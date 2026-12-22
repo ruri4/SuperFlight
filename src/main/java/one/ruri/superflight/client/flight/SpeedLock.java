@@ -97,7 +97,7 @@ public final class SpeedLock {
         } else if (stage != 0) {
             return DabrBoost.thrustAccelPerTickSq(stage);
         } else {
-            return FxConfig.SPEC.isLoaded() ? FxConfig.CRUISE_ACCEL.get() : 0.05;
+            return DabrBoost.cruiseAccel();
         }
     }
 

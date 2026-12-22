@@ -28,8 +28,6 @@ import net.minecraft.world.item.Items;
 
 public final class ControlPanelScreen extends Screen {
     private static final float HEAD_H = 46.0F;
-    private static final float PAGES_TOP = 46.0F;
-    private static final float PAGES_H = 322.0F;
     private static final float FOOT_TOP = 368.0F;
     private static final float CONTENT_X = 14.0F;
     private static final float CONTENT_TOP = 57.0F;
@@ -40,10 +38,9 @@ public final class ControlPanelScreen extends Screen {
     private static final float COL_SYS_X = 454.0F;
     private static final float COL_SYS_W = 252.0F;
     private static final float LADDER_ROW = 29.0F;
-    private static final float PAGES = 4.0F;
     private final List<PanelHit> hits = new ArrayList<>();
     private int page = 1;
-    private static final int LAST_PAGE = 4;
+    private static final int LAST_PAGE = 5;
     private final long openedAt = System.currentTimeMillis();
     private int lastHovered = -1;
     private static String localHintText = "";
@@ -68,6 +65,7 @@ public final class ControlPanelScreen extends Screen {
         super.init();
         open = true;
         ControlPanelPageTwo.resetEditorState();
+        ControlPanelPageFive.resetState();
         PanelSounds.open();
     }
 
@@ -123,6 +121,8 @@ public final class ControlPanelScreen extends Screen {
                 ControlPanelPageThree.render(graphics, this.hits);
             } else if (this.page == 4) {
                 ControlPanelPageFour.render(graphics);
+            } else if (this.page == 5) {
+                ControlPanelPageFive.render(graphics, this.hits);
             }
 
             if (PanelDraw.pushBlock(PanelDraw.block(0.26F, 0.16F), 6.0F)) {
@@ -139,7 +139,7 @@ public final class ControlPanelScreen extends Screen {
     }
 
     private void changePage(int next) {
-        if (next >= 1 && next <= 4 && next != this.page) {
+        if (next >= 1 && next <= LAST_PAGE && next != this.page) {
             this.page = next;
             this.hits.clear();
             this.lastHovered = -1;
@@ -249,8 +249,8 @@ public final class ControlPanelScreen extends Screen {
         float closeX = right - closeSize;
         this.navButton(closeX, buttonY, closeSize, "X", 9.0F, true, this::onClose);
         float nextX = closeX - 8.0F - closeSize;
-        this.navButton(nextX, buttonY, closeSize, ">", 9.0F, this.page < 4.0F, () -> this.changePage(this.page + 1));
-        String pageNo = String.format("%02d / %02d", this.page, 4);
+        this.navButton(nextX, buttonY, closeSize, ">", 9.0F, this.page < LAST_PAGE, () -> this.changePage(this.page + 1));
+        String pageNo = String.format("%02d / %02d", this.page, LAST_PAGE);
         float pageNoRight = nextX - 8.0F;
         PanelDraw.textRight(pageNo, pageNoRight, 27.5F, 6.5F, PanelDraw.FAINT, 0.2F);
         float pageNoLeft = pageNoRight - PanelDraw.textWidth(pageNo, 6.5F, 0.2F);
@@ -923,6 +923,9 @@ public final class ControlPanelScreen extends Screen {
         } else if (this.page == 3) {
             ControlPanelPageThree.scrollBy(scrollY);
             return true;
+        } else if (this.page == 5) {
+            ControlPanelPageFive.scrollBy(scrollY);
+            return true;
         } else {
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
@@ -944,6 +947,12 @@ public final class ControlPanelScreen extends Screen {
         } else if (this.page == 3 && ControlPanelPageThree.isDragging()) {
             ControlPanelPageThree.dragOnPage(PanelDraw.logicalX(mouseX));
             return true;
+        } else if (this.page == 5 && ControlPanelPageFive.isScrollDragging()) {
+            ControlPanelPageFive.dragScrollTo(PanelDraw.logicalY(mouseY));
+            return true;
+        } else if (this.page == 5 && ControlPanelPageFive.isDragging()) {
+            ControlPanelPageFive.drag(PanelDraw.logicalX(mouseX));
+            return true;
         } else {
             return super.mouseDragged(event, dragX, dragY);
         }
@@ -955,6 +964,8 @@ public final class ControlPanelScreen extends Screen {
         ControlPanelPageTwo.release();
         ControlPanelPageThree.releaseScroll();
         ControlPanelPageThree.release();
+        ControlPanelPageFive.releaseScroll();
+        ControlPanelPageFive.release();
         return super.mouseReleased(event);
     }
 

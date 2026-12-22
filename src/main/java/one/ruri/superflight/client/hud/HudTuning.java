@@ -53,13 +53,17 @@ public final class HudTuning {
         double ceiling3 = DabrBoost.getStageCeiling(3);
         double absolute = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 300.0;
         double redBandStart = 0.93;
-        double accelKmhPerSec = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_ACCEL_KMH_PER_SEC.get() : 500.0;
+        double accelKmhPerSec = DabrBoost.overdriveAccelPerTick() * 20.0 * kmhPerTick;
         double fallbackKmhPerSec = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_FALLBACK_KMH_PER_SEC.get() : 720.0;
         int durationTicks = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_DURATION.get() : 360;
         double burnSeconds = Math.max(0.0, (durationTicks - 60) / 20.0);
         double stage3FinalKmh = 2.05 * mach1Kmh + accelKmhPerSec * burnSeconds;
-        double stage3MaxFinalKmh = 2.05 * mach1Kmh + 8063.0 * burnSeconds;
-        double stage3MinFinalKmh = 2.05 * mach1Kmh + 325.0 * burnSeconds;
+        double odCap = DabrBoost.stage3Cap();
+        if (odCap > 0.0) {
+            stage3FinalKmh = Math.min(stage3FinalKmh, odCap * kmhPerTick);
+        }
+        double stage3MaxFinalKmh = 2.05 * mach1Kmh + 25000.0 * burnSeconds;
+        double stage3MinFinalKmh = 2.05 * mach1Kmh + 50.0 * burnSeconds;
         JsonObject o = new JsonObject();
         o.addProperty("kmhPerBlockTick", round(kmhPerTick));
         o.addProperty("machPerBlockTick", round(HudRenderer.machPerBlockTick(), 6));
@@ -81,8 +85,8 @@ public final class HudTuning {
         o.addProperty("maxKmh", round(Math.max(Math.max(ceiling3, ceiling2) * kmhPerTick, stage3MaxFinalKmh)));
         o.addProperty("stage3MinFinalKmh", round(stage3MinFinalKmh));
         o.addProperty("stage3MaxFinalKmh", round(stage3MaxFinalKmh));
-        o.addProperty("stage3AccelMinKmhPerSec", 325.0);
-        o.addProperty("stage3AccelMaxKmhPerSec", 8063.0);
+        o.addProperty("stage3AccelMinKmhPerSec", 50.0);
+        o.addProperty("stage3AccelMaxKmhPerSec", 25000.0);
         o.addProperty("borderDash", FxConfig.SPEC.isLoaded() && FxConfig.BORDER_DASH.get());
         o.addProperty("stage3AccelKmhPerSec", round(accelKmhPerSec));
         o.addProperty("stage3FallbackKmhPerSec", round(fallbackKmhPerSec));

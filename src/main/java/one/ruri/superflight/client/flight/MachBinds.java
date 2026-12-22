@@ -23,7 +23,8 @@ public final class MachBinds {
     public static final int YAW_NEG = 10;
     public static final int THROTTLE_POS = 11;
     public static final int THROTTLE_NEG = 12;
-    public static final int COUNT = 13;
+    public static final int DOWNSHIFT = 13;
+    public static final int COUNT = 14;
     public static final int FIRST_AXIS_ACTION = 5;
     public static final int TYPE_SINGLE = 0;
     public static final int TYPE_COMBO = 1;
@@ -31,15 +32,15 @@ public final class MachBinds {
     private static final int MOUSE_BASE = 1000;
     public static final int WHEEL_UP = 2000;
     public static final int WHEEL_DOWN = 2001;
-    private static final int[] TYPE = new int[13];
-    private static final int[][] KEYS = new int[13][];
-    private static final int[] PRESSES = new int[13];
-    private static final int[] INTERVAL = new int[13];
-    private static final boolean[] WAS_ALL_DOWN = new boolean[13];
-    private static final boolean[] WAS_KEY_DOWN = new boolean[13];
-    private static final int[] MULTI_HITS = new int[13];
-    private static final long[] MULTI_LAST_MS = new long[13];
-    private static final int[] WHEEL_HITS = new int[13];
+    private static final int[] TYPE = new int[COUNT];
+    private static final int[][] KEYS = new int[COUNT][];
+    private static final int[] PRESSES = new int[COUNT];
+    private static final int[] INTERVAL = new int[COUNT];
+    private static final boolean[] WAS_ALL_DOWN = new boolean[COUNT];
+    private static final boolean[] WAS_KEY_DOWN = new boolean[COUNT];
+    private static final int[] MULTI_HITS = new int[COUNT];
+    private static final long[] MULTI_LAST_MS = new long[COUNT];
+    private static final int[] WHEEL_HITS = new int[COUNT];
     private static boolean loaded;
     private static final int WHEEL_BASE_START = 2000;
 
@@ -54,14 +55,19 @@ public final class MachBinds {
     public static void reload() {
         loaded = true;
 
-        for (int i = 0; i < 13; i++) {
+        for (int i = 0; i < COUNT; i++) {
             parse(i, spec(i));
         }
     }
 
     private static String spec(int action) {
         if (!FxConfig.SPEC.isLoaded()) {
-            return action == 0 ? "S:k21" : (action == 1 ? "S:k25" : "");
+            return switch (action) {
+                case 0 -> "S:k21";
+                case 1 -> "S:k25";
+                case 13 -> "S:k27";
+                default -> "";
+            };
         }
 
         return switch (action) {
@@ -78,6 +84,7 @@ public final class MachBinds {
             case 10 -> (String) FxConfig.BIND_YAW_NEG.get();
             case 11 -> (String) FxConfig.BIND_THROTTLE_POS.get();
             case 12 -> (String) FxConfig.BIND_THROTTLE_NEG.get();
+            case 13 -> (String) FxConfig.BIND_DOWNSHIFT.get();
         };
     }
 
@@ -123,6 +130,9 @@ public final class MachBinds {
                     break;
                 case 12:
                     FxConfig.setValue(FxConfig.BIND_THROTTLE_NEG, value);
+                    break;
+                case 13:
+                    FxConfig.setValue(FxConfig.BIND_DOWNSHIFT, value);
             }
 
             FxConfig.saveClient();
@@ -353,6 +363,7 @@ public final class MachBinds {
             case 10 -> "YAW - (RIGHT)";
             case 11 -> "THROTTLE +";
             case 12 -> "THROTTLE - / BRAKE";
+            case 13 -> "DOWNSHIFT";
             default -> "BINDING";
         };
     }
@@ -364,7 +375,7 @@ public final class MachBinds {
     public static boolean wheelBound() {
         ensureLoaded();
 
-        for (int action = 0; action < 13; action++) {
+        for (int action = 0; action < COUNT; action++) {
             if (TYPE[action] == 0 && KEYS[action].length == 1 && (KEYS[action][0] == 2000 || KEYS[action][0] == 2001)) {
                 return true;
             }
@@ -383,7 +394,7 @@ public final class MachBinds {
         int notches = Math.max(1, (int) Math.round(Math.abs(delta)));
         boolean matched = false;
 
-        for (int action = 0; action < 13; action++) {
+        for (int action = 0; action < COUNT; action++) {
             if (TYPE[action] == 0 && KEYS[action].length == 1 && KEYS[action][0] == token) {
                 WHEEL_HITS[action] = WHEEL_HITS[action] + notches;
                 matched = true;
@@ -401,7 +412,7 @@ public final class MachBinds {
     }
 
     public static void discardWheel(int action) {
-        if (action >= 0 && action < 13) {
+        if (action >= 0 && action < COUNT) {
             WHEEL_HITS[action] = 0;
         }
     }
@@ -503,7 +514,7 @@ public final class MachBinds {
     }
 
     public static void reset() {
-        for (int i = 0; i < 13; i++) {
+        for (int i = 0; i < COUNT; i++) {
             WAS_ALL_DOWN[i] = false;
             WAS_KEY_DOWN[i] = false;
             MULTI_HITS[i] = 0;

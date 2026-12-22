@@ -390,16 +390,28 @@ public final class ElytraPhysics {
                 }
 
                 int stage = DabrBoost.getStage();
-                double ceiling = DabrBoost.getStageCeiling(stage);
-                double k = DabrBoost.dragCoefficient();
+                double ceiling = stage == 0 ? DabrBoost.cruiseMax() : DabrBoost.getStageCeiling(stage);
                 double gravity = cfg(FxConfig.GRAVITY_MS, 9.81) * 0.0025;
                 double pitchUp = -Math.sin(Math.toRadians(player.getXRot()));
                 boolean countingDown = stage == 3 && Stage3Sequence.getState() == 1;
                 double throttle = Throttle.value();
-                boolean throttled = !FuelGauge.empty() && stage != 0 && !countingDown && throttle > 0.005;
+                boolean throttled = !FuelGauge.empty() && !countingDown && throttle > 0.005;
+                double k = DabrBoost.effectiveDragCoefficient(stage, throttled);
                 double gravityAlong = -gravity * pitchUp;
                 if (DabrBoost.isOverdriveBurning()) {
                     speed += DabrBoost.overdriveAccelPerTick();
+                    double odCap = DabrBoost.stage3Cap();
+                    if (odCap > 0.0 && speed > odCap) {
+                        speed = odCap;
+                    }
+                } else if (stage != 3 && speed > ceiling + 1.0E-4) {
+                    double envelope = DabrBoost.activeEnvelopeCeiling(stage);
+                    if (DabrBoost.isDownshifting()) {
+                        speed = Math.max(0.0, Math.min(envelope, speed + gravityAlong));
+                    } else {
+                        double drag = Math.min(k * speed * speed, DabrBoost.overloadFallbackPerTick());
+                        speed = Math.max(ceiling, Math.min(envelope, speed - drag + gravityAlong));
+                    }
                 } else {
                     double thrustAccel =
                         throttled ? (stage == 0 ? DabrBoost.cruiseAccel() : DabrBoost.thrustAccelPerTickSq(stage)) * throttle : 0.0;
@@ -417,20 +429,13 @@ public final class ElytraPhysics {
                     speed = Math.max(0.0, speed + thrustAccel - drag + gravityAlong);
                 }
 
-                if (stage == 2 && speed > ceiling) {
+                if (!DabrBoost.isDownshifting() && stage == 2 && speed > ceiling) {
                     speed = Math.max(ceiling, speed - DabrBoost.overloadFallbackPerTick());
                 }
 
                 if (stage != 3) {
-                    double limit = cfg(FxConfig.ABSOLUTE_SPEED_LIMIT, 200.0);
-                    if (stage == 0) {
-                        limit = Math.min(limit, DabrBoost.cruiseMax());
-                    } else {
-                        double slack = stage == 1 && !SurvivalGate.supersonicAllowed() ? 1.0 : 1.05;
-                        limit = Math.min(limit, ceiling * slack);
-                    }
-
-                    speed = Math.min(speed, limit);
+                    double stageCap = DabrBoost.activeEnvelopeCeiling(stage);
+                    speed = Math.min(speed, DabrBoost.effectiveHardLimit(stageCap));
                 }
 
                 Vec3 look = player.getLookAngle();
@@ -494,7 +499,7 @@ public final class ElytraPhysics {
         Minecraft mc = Minecraft.getInstance();
         double speed = cfg(FxConfig.HOVER_SPEED, 1.04);
         if (!player.isInWater() && !player.isInLava() && mc.options != null && mc.options.keySprint.isDown()) {
-            speed *= 1.6;
+            speed *= cfg(FxConfig.HOVER_SPRINT_MULT, 1.6);
         }
 
         if (player.isInWater()) {

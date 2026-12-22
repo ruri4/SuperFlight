@@ -1,0 +1,356 @@
+package one.ruri.superflight.client.ui;
+
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.survival.SurvivalConfig;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+
+public final class ControlPanelPageFive {
+    private static final float VISIBLE_TOP = 49.0F;
+    private static final float VISIBLE_BOTTOM = 364.0F;
+    private static final int SPEED_ROWS = 9;
+    private static final int PHYSICS_ROWS = 8;
+    private static final int HOVER_ROWS = 6;
+    private static final int OVERDRIVE_ROWS = 6;
+    private static final int HANDLING_ROWS = 9;
+    private static final int CAMERA_ROWS = 6;
+    private static final int SURVIVAL_ROWS = 8;
+
+    private ControlPanelPageFive() {}
+
+    static void render(GuiGraphicsExtractor graphics, List<PanelHit> hits) {
+        if (!FxConfig.SPEC.isLoaded()) {
+            return;
+        }
+
+        float contentBottom = Math.max(
+            columnBottom(SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS),
+            columnBottom(OVERDRIVE_ROWS, HANDLING_ROWS, CAMERA_ROWS, SURVIVAL_ROWS)) + 6.0F;
+        TuningWidgets.updateMaxScroll(contentBottom);
+        int hitStart = hits.size();
+        float sy = TuningWidgets.scrollY();
+        graphics.enableScissor(
+            (int) Math.floor(PanelDraw.sx(0.0F)), (int) Math.floor(PanelDraw.sy(VISIBLE_TOP)),
+            (int) Math.ceil(PanelDraw.sx(720.0F)), (int) Math.ceil(PanelDraw.sy(VISIBLE_BOTTOM)));
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0.0F, -sy * PanelDraw.scale());
+
+        try {
+            renderLeft(hits);
+            renderRight(hits);
+        } finally {
+            graphics.pose().popMatrix();
+            graphics.disableScissor();
+        }
+
+        cropHits(hits, hitStart, sy);
+        TuningWidgets.drawScrollbar(hits);
+    }
+
+    private static float columnBottom(int... rows) {
+        float bottom = TuningWidgets.TOP;
+        for (int i = 0; i < rows.length; i++) {
+            if (i > 0) {
+                bottom += TuningWidgets.SECTION_GAP;
+            }
+
+            bottom += TuningWidgets.boxHeight(rows[i]);
+        }
+
+        return bottom;
+    }
+
+    private static void renderLeft(List<PanelHit> hits) {
+        float top = TuningWidgets.TOP;
+        top = speedStages(hits, top) + TuningWidgets.SECTION_GAP;
+        top = thrustPhysics(hits, top) + TuningWidgets.SECTION_GAP;
+        hoverLaunch(hits, top);
+    }
+
+    private static void renderRight(List<PanelHit> hits) {
+        float top = TuningWidgets.TOP;
+        top = overdrive(hits, top) + TuningWidgets.SECTION_GAP;
+        top = handlingBrakes(hits, top) + TuningWidgets.SECTION_GAP;
+        top = cameraFov(hits, top) + TuningWidgets.SECTION_GAP;
+        survival(hits, top);
+    }
+
+    private static float speedStages(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(SPEED_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.02F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_A_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "SPEED & STAGES", null,
+            () -> resetAll(FxConfig.ACCEL_MULTIPLIER, FxConfig.CRUISE_MAX, FxConfig.CRUISE_ACCEL, FxConfig.STAGE1_MAX,
+                FxConfig.STAGE2_MAX, FxConfig.STAGE3_MAX, FxConfig.ABSOLUTE_SPEED_LIMIT,
+                FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC, FxConfig.OVERDRIVE_ARM_RATIO), hits);
+        TuningWidgets.doubleSlider(x, w, row, "ACCEL MULTIPLIER", FxConfig.ACCEL_MULTIPLIER, 2.0, TuningWidgets::fmtMult,
+            hits, true);
+        TuningWidgets.doubleSlider(x, w, row + step, "CRUISE MAX SPEED", FxConfig.CRUISE_MAX, 2.0, TuningWidgets::fmtSpeed,
+            hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 2 * step, "CRUISE ACCEL", FxConfig.CRUISE_ACCEL, 2.5,
+            v -> String.format(Locale.ROOT, "%.3f", v), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 3 * step, "PUSH MAX (STG 1)", FxConfig.STAGE1_MAX, 2.0,
+            TuningWidgets::fmtSpeed, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 4 * step, "MAX CEILING (STG 2)", FxConfig.STAGE2_MAX, 2.2,
+            v -> TuningWidgets.fmtSpeedOrLabel(v, "AUTO"), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "OVERDRIVE CAP", FxConfig.STAGE3_MAX, 2.5,
+            v -> TuningWidgets.fmtSpeedOrLabel(v, "UNCAP"), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 6 * step, "ABSOLUTE LIMIT", FxConfig.ABSOLUTE_SPEED_LIMIT, 2.2,
+            TuningWidgets::fmtSpeed, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 7 * step, "DOWNSHIFT DECEL", FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC, 2.0,
+            TuningWidgets::fmtKmhS, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 8 * step, "OD ARM RATIO", FxConfig.OVERDRIVE_ARM_RATIO, 1.0,
+            TuningWidgets::fmtPct, hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float thrustPhysics(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(PHYSICS_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.05F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_A_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "THRUST & PHYSICS", null,
+            () -> resetAll(FxConfig.THRUST_PUSH_N, FxConfig.THRUST_MAX_N, FxConfig.THRUST_OVERDRIVE_N, FxConfig.MASS_KG,
+                FxConfig.DRAG_AREA_M2, FxConfig.GRAVITY_MS, FxConfig.DRAG_DELAY_TICKS, FxConfig.GLIDE_DAMPING_PCT), hits);
+        TuningWidgets.doubleSlider(x, w, row, "PUSH THRUST", FxConfig.THRUST_PUSH_N, 2.5, TuningWidgets::fmtNewton, hits,
+            true);
+        TuningWidgets.doubleSlider(x, w, row + step, "MAX THRUST", FxConfig.THRUST_MAX_N, 2.8, TuningWidgets::fmtNewton,
+            hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 2 * step, "OVERDRIVE THRUST", FxConfig.THRUST_OVERDRIVE_N, 2.8,
+            TuningWidgets::fmtNewton, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 3 * step, "PILOT MASS", FxConfig.MASS_KG, 1.5,
+            v -> String.format(Locale.ROOT, "%.0f kg", v), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 4 * step, "DRAG AREA", FxConfig.DRAG_AREA_M2, 2.5,
+            v -> String.format(Locale.ROOT, "%.4f", v), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "GRAVITY", FxConfig.GRAVITY_MS, 1.5,
+            v -> String.format(Locale.ROOT, "%.1f m/s2", v), hits, true);
+        TuningWidgets.intSlider(x, w, row + 6 * step, "COAST DELAY", FxConfig.DRAG_DELAY_TICKS, 1.5,
+            TuningWidgets::fmtTicksSec, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 7 * step, "GLIDE DAMPING", FxConfig.GLIDE_DAMPING_PCT, 1.0,
+            v -> String.format(Locale.ROOT, "%.1f%%/s", v), hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float hoverLaunch(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(HOVER_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.08F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_A_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "HOVER & LAUNCH", null,
+            () -> resetAll(FxConfig.HOVER_SPEED, FxConfig.HOVER_SPRINT_MULT, FxConfig.CRUISE_LAUNCH_SPEED,
+                FxConfig.STALL_SPEED, FxConfig.ENABLE_SAFE_LANDING, FxConfig.SAFE_LANDING_MARGIN), hits);
+        TuningWidgets.doubleSlider(x, w, row, "HOVER SPEED", FxConfig.HOVER_SPEED, 2.0, TuningWidgets::fmtSpeed, hits,
+            true);
+        TuningWidgets.doubleSlider(x, w, row + step, "HOVER SPRINT MULT", FxConfig.HOVER_SPRINT_MULT, 1.0,
+            TuningWidgets::fmtMult, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 2 * step, "LAUNCH SPEED", FxConfig.CRUISE_LAUNCH_SPEED, 2.0,
+            TuningWidgets::fmtSpeed, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 3 * step, "STALL SPEED", FxConfig.STALL_SPEED, 1.5, TuningWidgets::fmtSpeed,
+            hits, true);
+        TuningWidgets.toggleRow(x, w, row + 4 * step, "SAFE LANDING", FxConfig.ENABLE_SAFE_LANDING, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "LANDING MARGIN", FxConfig.SAFE_LANDING_MARGIN, 1.0,
+            v -> String.format(Locale.ROOT, "%.1f blk", v), hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float overdrive(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(OVERDRIVE_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.03F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_B_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "OVERDRIVE", null,
+            () -> resetAll(FxConfig.STAGE3_ACCEL_KMH_PER_SEC, FxConfig.STAGE3_FALLBACK_KMH_PER_SEC, FxConfig.STAGE3_DURATION,
+                FxConfig.STAGE3_COOLDOWN, FxConfig.STAGE3_CANCEL_COOLDOWN, FxConfig.BORDER_DASH), hits);
+        TuningWidgets.doubleSlider(x, w, row, "OD ACCEL", FxConfig.STAGE3_ACCEL_KMH_PER_SEC, 2.2, TuningWidgets::fmtKmhS,
+            hits, true);
+        TuningWidgets.doubleSlider(x, w, row + step, "OD FALLBACK DECEL", FxConfig.STAGE3_FALLBACK_KMH_PER_SEC, 2.0,
+            TuningWidgets::fmtKmhS, hits, true);
+        TuningWidgets.intSlider(x, w, row + 2 * step, "OD DURATION", FxConfig.STAGE3_DURATION, 2.0,
+            TuningWidgets::fmtTicksSec, hits, true);
+        TuningWidgets.intSlider(x, w, row + 3 * step, "OD COOLDOWN", FxConfig.STAGE3_COOLDOWN, 2.0,
+            TuningWidgets::fmtTicksSec, hits, true);
+        TuningWidgets.intSlider(x, w, row + 4 * step, "CANCEL COOLDOWN", FxConfig.STAGE3_CANCEL_COOLDOWN, 2.0,
+            TuningWidgets::fmtTicksSec, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 5 * step, "BORDER DASH", FxConfig.BORDER_DASH, hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float handlingBrakes(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(HANDLING_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.06F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_B_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "HANDLING & BRAKES", null,
+            () -> resetAll(FxConfig.MANEUVER_PITCH_RATE, FxConfig.MANEUVER_ROLL_RATE, FxConfig.MANEUVER_YAW_RATE,
+                FxConfig.MANEUVER_VELOCITY_ALIGN, FxConfig.ENABLE_TURN_ASSIST, FxConfig.TURN_RATE, FxConfig.TURN_SPEED_COST,
+                FxConfig.MANEUVER_BRAKE_DECAY, FxConfig.MANEUVER_BRAKE_LINEAR), hits);
+        TuningWidgets.doubleSlider(x, w, row, "PITCH RATE", FxConfig.MANEUVER_PITCH_RATE, 1.5,
+            TuningWidgets::fmtDegPerSec, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + step, "ROLL RATE", FxConfig.MANEUVER_ROLL_RATE, 1.5,
+            TuningWidgets::fmtDegPerSec, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 2 * step, "YAW RATE", FxConfig.MANEUVER_YAW_RATE, 1.5,
+            TuningWidgets::fmtDegPerSec, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 3 * step, "VELOCITY ALIGN", FxConfig.MANEUVER_VELOCITY_ALIGN, 1.0,
+            TuningWidgets::fmtPct, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 4 * step, "TURN ASSIST", FxConfig.ENABLE_TURN_ASSIST, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "TURN RATE", FxConfig.TURN_RATE, 2.0,
+            v -> String.format(Locale.ROOT, "%.0f deg/t", v), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 6 * step, "TURN SPEED COST", FxConfig.TURN_SPEED_COST, 1.0,
+            TuningWidgets::fmtPct, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 7 * step, "BRAKE DECAY", FxConfig.MANEUVER_BRAKE_DECAY, 1.0,
+            v -> String.format(Locale.ROOT, "%.3f", v), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 8 * step, "BRAKE LINEAR", FxConfig.MANEUVER_BRAKE_LINEAR, 2.0,
+            v -> String.format(Locale.ROOT, "%.3f", v), hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float cameraFov(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(CAMERA_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.09F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_B_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "CAMERA & FOV", null,
+            () -> resetAll(FxConfig.PUSH_FOV, FxConfig.MAX_FOV, FxConfig.OVERDRIVE_FOV, FxConfig.MANEUVER_CAMERA_SMOOTHING,
+                FxConfig.MANEUVER_CAMERA_ROLL_GAIN, FxConfig.ENABLE_SHAKE), hits);
+        TuningWidgets.doubleSlider(x, w, row, "PUSH FOV", FxConfig.PUSH_FOV, 1.0, TuningWidgets::fmtMult, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + step, "MAX FOV", FxConfig.MAX_FOV, 1.0, TuningWidgets::fmtMult, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 2 * step, "OVERDRIVE FOV", FxConfig.OVERDRIVE_FOV, 1.0,
+            TuningWidgets::fmtMult, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 3 * step, "CAM SMOOTHING", FxConfig.MANEUVER_CAMERA_SMOOTHING, 1.5,
+            v -> String.format(Locale.ROOT, "%.0f/s", v), hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 4 * step, "CAM ROLL GAIN", FxConfig.MANEUVER_CAMERA_ROLL_GAIN, 1.0,
+            TuningWidgets::fmtPct, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 5 * step, "CAMERA SHAKE", FxConfig.ENABLE_SHAKE, hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float survival(List<PanelHit> hits, float top) {
+        boolean canEditServer = SurvivalConfig.SPEC.isLoaded() && Minecraft.getInstance().getSingleplayerServer() != null;
+        Runnable reset = canEditServer
+            ? () -> resetAll(SurvivalConfig.SURVIVAL_ENABLED, SurvivalConfig.DROP_CORE_ON_DEATH, SurvivalConfig.MAX_MK_LEVEL,
+                SurvivalConfig.FUEL_RATE_MULTIPLIER, SurvivalConfig.HEAT_RATE_MULTIPLIER, SurvivalConfig.COOLING_MULTIPLIER,
+                SurvivalConfig.XP_COST_MULTIPLIER, SurvivalConfig.NATURAL_REFUEL_ENABLED)
+            : null;
+        String badge = canEditServer ? null : "SERVER ONLY";
+        float height = TuningWidgets.boxHeight(SURVIVAL_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.12F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_B_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "SURVIVAL RULES", badge, reset, hits);
+        TuningWidgets.toggleRow(x, w, row, "SURVIVAL MODE", SurvivalConfig.SURVIVAL_ENABLED, hits, canEditServer);
+        TuningWidgets.toggleRow(x, w, row + step, "DROP CORE ON DEATH", SurvivalConfig.DROP_CORE_ON_DEATH, hits,
+            canEditServer);
+        TuningWidgets.intSlider(x, w, row + 2 * step, "MAX MK LEVEL", SurvivalConfig.MAX_MK_LEVEL, 1.0, v -> "MK-" + v, hits,
+            canEditServer);
+        TuningWidgets.doubleSlider(x, w, row + 3 * step, "FUEL RATE", SurvivalConfig.FUEL_RATE_MULTIPLIER, 2.0,
+            TuningWidgets::fmtMult, hits, canEditServer);
+        TuningWidgets.doubleSlider(x, w, row + 4 * step, "HEAT RATE", SurvivalConfig.HEAT_RATE_MULTIPLIER, 2.0,
+            TuningWidgets::fmtMult, hits, canEditServer);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "COOLING RATE", SurvivalConfig.COOLING_MULTIPLIER, 2.0,
+            TuningWidgets::fmtMult, hits, canEditServer);
+        TuningWidgets.doubleSlider(x, w, row + 6 * step, "XP COST MULT", SurvivalConfig.XP_COST_MULTIPLIER, 2.0,
+            TuningWidgets::fmtMult, hits, canEditServer);
+        TuningWidgets.toggleRow(x, w, row + 7 * step, "NATURAL REFUEL", SurvivalConfig.NATURAL_REFUEL_ENABLED, hits,
+            canEditServer);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static void cropHits(List<PanelHit> hits, int hitStart, float sy) {
+        int write = hitStart;
+
+        for (int i = hitStart; i < hits.size(); i++) {
+            PanelHit hit = hits.get(i);
+            float y = hit.y() - sy;
+            if (y + hit.height() <= VISIBLE_TOP || y >= VISIBLE_BOTTOM) {
+                continue;
+            }
+
+            hits.set(write++, new PanelHit(hit.x(), y, hit.width(), hit.height(), hit.action()));
+        }
+
+        while (hits.size() > write) {
+            hits.remove(hits.size() - 1);
+        }
+    }
+
+    private static void resetAll(ConfigSpec.ConfigValue<?>... values) {
+        for (ConfigSpec.ConfigValue<?> value : values) {
+            resetOne(value);
+        }
+    }
+
+    private static <T> void resetOne(ConfigSpec.ConfigValue<T> cfg) {
+        cfg.set(cfg.getDefault());
+    }
+
+    static void scrollBy(double delta) {
+        TuningWidgets.scrollBy(delta);
+    }
+
+    static boolean isScrollDragging() {
+        return TuningWidgets.isScrollDragging();
+    }
+
+    static void dragScrollTo(float logicalY) {
+        TuningWidgets.dragScrollTo(logicalY);
+    }
+
+    static void releaseScroll() {
+        TuningWidgets.releaseScroll();
+    }
+
+    static boolean isDragging() {
+        return TuningWidgets.isDragging();
+    }
+
+    static void drag(float logicalX) {
+        TuningWidgets.drag(logicalX);
+    }
+
+    static void release() {
+        TuningWidgets.release();
+    }
+
+    static void resetState() {
+        TuningWidgets.resetState();
+    }
+}

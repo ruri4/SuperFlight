@@ -129,6 +129,7 @@ public final class FxConfig {
     public static final ConfigSpec.ConfigValue<String> BIND_AUTOPILOT;
     public static final ConfigSpec.ConfigValue<String> BIND_SPEED_LOCK;
     public static final ConfigSpec.ConfigValue<String> BIND_CAM_DISTANCE;
+    public static final ConfigSpec.ConfigValue<String> BIND_DOWNSHIFT;
     public static final ConfigSpec.ConfigValue<String> BIND_PITCH_POS;
     public static final ConfigSpec.ConfigValue<String> BIND_PITCH_NEG;
     public static final ConfigSpec.ConfigValue<String> BIND_ROLL_POS;
@@ -188,6 +189,9 @@ public final class FxConfig {
     public static final ConfigSpec.DoubleValue THRUST_PUSH_N;
     public static final ConfigSpec.DoubleValue THRUST_MAX_N;
     public static final ConfigSpec.DoubleValue THRUST_OVERDRIVE_N;
+    public static final ConfigSpec.DoubleValue ACCEL_MULTIPLIER;
+    public static final ConfigSpec.DoubleValue HOVER_SPRINT_MULT;
+    public static final ConfigSpec.DoubleValue DOWNSHIFT_DECEL_KMH_PER_SEC;
     public static final ConfigSpec.BooleanValue ENABLE_SAFE_LANDING;
     public static final ConfigSpec.DoubleValue SAFE_LANDING_MARGIN;
     public static final ConfigSpec.BooleanValue BLOCK_ELYTRA_ACCESSORIES;
@@ -247,6 +251,8 @@ public final class FxConfig {
     public static final ConfigSpec.DoubleValue CRUISE_MAX;
     public static final ConfigSpec.DoubleValue STAGE1_MIN;
     public static final ConfigSpec.DoubleValue STAGE2_MIN;
+    public static final ConfigSpec.DoubleValue STAGE1_MAX;
+    public static final ConfigSpec.DoubleValue STAGE2_MAX;
     public static final ConfigSpec.DoubleValue STAGE2_WIND_PITCH;
     public static final ConfigSpec.DoubleValue STAGE2_WIND_VOLUME;
     public static final ConfigSpec.DoubleValue STAGE2_WIND_CURVE;
@@ -258,6 +264,8 @@ public final class FxConfig {
     public static final ConfigSpec.DoubleValue TURN_SPEED_COST;
     public static final ConfigSpec.DoubleValue GLIDE_DAMPING_PCT;
     public static final ConfigSpec.DoubleValue STAGE3_MIN;
+    public static final ConfigSpec.DoubleValue STAGE3_MAX;
+    public static final ConfigSpec.DoubleValue OVERDRIVE_ARM_RATIO;
     public static final ConfigSpec.DoubleValue STAGE3_UNWIND;
     public static final ConfigSpec.DoubleValue STAGE3_ACCEL_KMH_PER_SEC;
     public static final ConfigSpec.DoubleValue STAGE3_FALLBACK_KMH_PER_SEC;
@@ -574,7 +582,7 @@ public final class FxConfig {
                                          + "the turn assist (it no longer zeroes the angle of attack), so this only catches anything "
                                          + "genuinely out of control: a runaway would otherwise choke the integrated server with chunk "
                                          + "loading. It sits far above normal flight, dives included. 200 blocks per tick is 10 Mach.")
-                                   .defineInRange("absoluteSpeedLimitBlocksPerTick", 200.0, 40.0, 600.0);
+                                   .defineInRange("absoluteSpeedLimitBlocksPerTick", 200.0, 20.0, 2000.0);
         b.pop();
         b.comment("Speed window used by PUSH, also the default ramp for MAX.").push("speed");
         START_SPEED = b.comment("Speed where PUSH effects start.").defineInRange("startSpeed", 5.0, 0.1, 60.0);
@@ -598,14 +606,22 @@ public final class FxConfig {
         THRUST_PUSH_N = b.comment("PUSH thrust in newtons. Top speed separates as sqrt(thrust / drag). 1400 still settles far above the "
                                   + "Mach 0.99 ceiling at the default drag area, and the ramp from cruise to that ceiling is about ten "
                                   + "seconds - the old 3155 N did it in five, which read as a shove, and 600 N took half a minute.")
-                            .defineInRange("thrustPushN", 1400.0, 20.0, 20000.0);
+                            .defineInRange("thrustPushN", 1400.0, 20.0, 50000.0);
         THRUST_MAX_N = b.comment("MAX thrust in newtons. 5853 settles level flight at Mach 5 (6174 km/h) with the default drag area; this "
                                  + "value alone is the low speed acceleration. 7138 (the old default) reached the envelope too quickly, so "
                                  + "thrust and drag were scaled together by 0.82.")
-                           .defineInRange("thrustMaxN", 5853.0, 20.0, 40000.0);
+                           .defineInRange("thrustMaxN", 5853.0, 20.0, 200000.0);
         THRUST_OVERDRIVE_N = b.comment("OVERDRIVE thrust in newtons. 13250 settles level flight at about 3 Mach with the default drag "
                                        + "area; push it higher to see how far it really goes.")
-                                 .defineInRange("thrustOverdriveN", 45761.0, 20.0, 120000.0);
+                                 .defineInRange("thrustOverdriveN", 45761.0, 20.0, 500000.0);
+        ACCEL_MULTIPLIER = b.comment("Global acceleration multiplier applied to cruise, PUSH, MAX and OVERDRIVE acceleration without "
+                                     + "changing top speeds. 1.0 is the default curve.")
+                               .defineInRange("accelMultiplier", 1.0, 0.1, 10.0);
+        HOVER_SPRINT_MULT = b.comment("Sprint speed multiplier while hovering. 1.6 turns 75 km/h hover into 120 km/h.")
+                                .defineInRange("hoverSprintMultiplier", 1.6, 1.0, 5.0);
+        DOWNSHIFT_DECEL_KMH_PER_SEC =
+            b.comment("Smooth deceleration rate in km/h per second when downshifting from a higher stage to a lower one.")
+                .defineInRange("downshiftDecelKmhPerSec", 900.0, 50.0, 8000.0);
         ENABLE_SAFE_LANDING = b.comment("Safe landing (single player): force generate the chunk under the player when it is missing and "
                                         + "lift them back above the surface. Off by default.")
                                   .define("enableSafeLanding", false);
@@ -625,12 +641,12 @@ public final class FxConfig {
                          .defineInRange("stallSinkBlocksPerTick", 0.2, 0.0, 1.0);
         HOVER_SPEED = b.comment("Hover flight speed in blocks per tick: plain creative flight behaviour with the yaw-only stick. 1.04 is "
                                 + "75 km/h; holding sprint goes to 120 km/h.")
-                          .defineInRange("hoverSpeedBlocksPerTick", 1.04, 0.05, 4.0);
+                          .defineInRange("hoverSpeedBlocksPerTick", 1.04, 0.05, 15.0);
         CRUISE_LAUNCH_SPEED =
             b.comment("Forward speed the aircraft launches with when the hover state turns into cruise, blocks per tick. 1.04 is 75 km/h, "
                       + "exactly the hover speed: cruise starts where hover left off and lets its own engine accelerate from there, "
                       + "instead of snapping straight to 216 km/h the way the old 3.0 launch did.")
-                .defineInRange("cruiseLaunchSpeedBlocksPerTick", 1.04, 0.5, 15.0);
+                .defineInRange("cruiseLaunchSpeedBlocksPerTick", 1.04, 0.1, 30.0);
         b.pop();
         b.comment("Chunk streaming cannot follow the aircraft at MAX and above: several chunks are crossed per tick, and a chunk that has "
                   + "not arrived yet has no collision, so the flight drops through the terrain. The terrain that does arrive late can also "
@@ -810,10 +826,10 @@ public final class FxConfig {
         CRUISE_ACCEL = b.comment("Cruise thrust in blocks per tick squared. The weak push available before PUSH is lit: linear "
                                  + "acceleration up to cruiseMax. 0.0175 is the only place cruise thrust is applied now, so it walks from "
                                  + "a hover launch to the 320 km/h ceiling in about ten seconds.")
-                           .defineInRange("cruiseAccelBlocksPerTickSq", 0.0175, 0.0, 0.25);
+                           .defineInRange("cruiseAccelBlocksPerTickSq", 0.0175, 0.0, 2.0);
         CRUISE_MAX = b.comment("Cruise speed cap in blocks per tick. 4.4444 is 320 km/h, a relaxed but usable cruise. The cruise engine "
                                + "never pushes past it, and cruise never lights PUSH on its own.")
-                         .defineInRange("cruiseMaxBlocksPerTick", 4.4444, 1.0, 20.0);
+                         .defineInRange("cruiseMaxBlocksPerTick", 4.4444, 0.5, 100.0);
         b.pop();
         b.comment("Maneuver flight: the aircraft style control feel of the REALISTIC control mode. Every value is read on the tick it is "
                   + "used, so moving a slider changes the feel immediately; the config screen shows pilot units (deg/s, deg, %, 1/s) while "
@@ -1110,6 +1126,8 @@ public final class FxConfig {
         BIND_CAM_DISTANCE =
             b.comment("Camera distance adjust: one key cycles the shoulder/chase zoom 1.00 -> 1.50 -> ... -> 6.00 -> 1.00 (default B).")
                 .define("bindCameraDistance", "S:k5");
+        BIND_DOWNSHIFT = b.comment("Thruster DOWNSHIFT key: steps down one stage smoothly without dropping into hover (default X).")
+                             .define("bindDownshift", "S:k27");
         BIND_PITCH_POS = b.comment("Flight pitch + (nose down). Empty: mouse axis only (default Y).").define("bindPitchPos", "");
         BIND_PITCH_NEG = b.comment("Flight pitch - (nose up).").define("bindPitchNeg", "");
         BIND_ROLL_POS = b.comment("Flight roll + (roll right). Empty: mouse axis only (default X).").define("bindRollPos", "");
@@ -1128,6 +1146,11 @@ public final class FxConfig {
         b.comment("Stage floors, wind and turn behaviour for the powered phases.").push("overdrive");
         STAGE1_MIN = b.comment("PUSH ignition kick / speed floor.").defineInRange("stage1Min", 5.0, 0.0, 60.0);
         STAGE2_MIN = b.comment("MAX ignition kick / speed floor.").defineInRange("stage2Min", 10.0, 0.0, 80.0);
+        STAGE1_MAX = b.comment("Direct PUSH stage top speed in blocks per tick. Default 17.5 (~1260 km/h, just above Mach 1).")
+                         .defineInRange("stage1MaxBlocksPerTick", 17.5, 2.0, 120.0);
+        STAGE2_MAX = b.comment("Direct MAX stage top speed in blocks per tick. 0 derives the ceiling from thrustMaxN and dragAreaM2 "
+                               + "(~85.75 b/t = Mach 5 by default); any positive value overrides the ceiling directly.")
+                         .defineInRange("stage2MaxBlocksPerTick", 0.0, 0.0, 500.0);
         STAGE2_WIND_PITCH = b.comment("Extra wind pitch in MAX.").defineInRange("stage2WindPitchBonus", 0.35, 0.0, 4.0);
         STAGE2_WIND_VOLUME = b.comment("Wind volume multiplier in MAX.").defineInRange("stage2WindVolumeMultiplier", 0.75, 0.0, 8.0);
         STAGE2_WIND_CURVE = b.comment("Loudness curve of the supersonic airflow: the wind at Mach 1 stays exactly where it is now (that is "
@@ -1154,6 +1177,12 @@ public final class FxConfig {
                                 .defineInRange("glideDampingPercentPerSecond", 0.0, -20.0, 40.0);
         b.push("stage3");
         STAGE3_MIN = b.comment("OVERDRIVE ignition kick / speed floor.").defineInRange("stage3Min", 30.0, 0.0, 160.0);
+        STAGE3_MAX = b.comment("Optional OVERDRIVE speed cap in blocks per tick. 0 leaves OVERDRIVE uncapped during its burn; any positive "
+                               + "value caps burn speed at that ceiling.")
+                         .defineInRange("stage3MaxBlocksPerTick", 0.0, 0.0, 1500.0);
+        OVERDRIVE_ARM_RATIO =
+            b.comment("Fraction of the MAX stage ceiling required to arm OVERDRIVE. 0.95 matches the default Mach 4.75 arm threshold.")
+                .defineInRange("overdriveArmRatio", 0.95, 0.1, 1.0);
         STAGE3_UNWIND = b.comment("How much the envelope target falls per tick after OVERDRIVE burns out. 0.22 is about 6 s from Mach 3 "
                                   + "down to the MAX cruise ceiling.")
                             .defineInRange("stage3UnwindPerTick", 0.22, 0.01, 4.0);
@@ -1161,12 +1190,12 @@ public final class FxConfig {
             b.comment("OVERDRIVE boost in km/h per second of boost. The burnout speed is the ignition speed (2.05 Mach) plus this value "
                       + "times the burn time (15 s with the default 360 tick duration minus the 3 s charge). Handy stops: 325 = 6 Mach, "
                       + "2301 = 30 Mach (default), 8063 = 100 Mach. Raise it and the burnout speed rises linearly.")
-                .defineInRange("stage3AccelKmhPerSec", 2301.0, 325.0, 8063.0);
+                .defineInRange("stage3AccelKmhPerSec", 2301.0, 50.0, 25000.0);
         STAGE3_FALLBACK_KMH_PER_SEC =
             b.comment(
                  "Linear fall back to the MAX ceiling after the overload, in km/h per second. 720 walks a 10000 km/h burnout down to 3 "
                  + "Mach (3704 km/h) in about 9 s instead of the quadratic drag cliff that stopped the aircraft in a couple of seconds.")
-                .defineInRange("stage3FallbackKmhPerSec", 2000.0, 20.0, 4000.0);
+                .defineInRange("stage3FallbackKmhPerSec", 2000.0, 20.0, 10000.0);
         STAGE3_BOOM_VOLUME = b.comment("Volume of the OVERDRIVE boom. Values above 1 are allowed and are the point.")
                                  .defineInRange("stage3BoomVolume", 12.0, 0.0, 40.0);
         STAGE3_DURATION = b.comment("How long OVERDRIVE lasts before it falls back to MAX, in ticks. Default 360 = 3 s countdown + 10 s of "

@@ -385,7 +385,14 @@ public final class RealisticFlight {
         if (engineLive && stage != 0 && !countingDown) {
             thrust = DabrBoost.thrustAccelPerTickSq(stage) * throttle;
         } else if (engineLive) {
-            thrust = (FxConfig.SPEC.isLoaded() ? FxConfig.CRUISE_ACCEL.get() : 0.025) * throttle;
+            thrust = DabrBoost.cruiseAccel() * throttle;
+        }
+
+        double baseCeiling = stage == 0 ? DabrBoost.cruiseMax() : DabrBoost.getStageCeiling(stage);
+        double currentSpeed = player.getDeltaMovement().length();
+        boolean aboveGearCeiling = stage != 3 && currentSpeed > baseCeiling + 1.0E-4;
+        if (aboveGearCeiling) {
+            thrust = 0.0;
         }
 
         double gravity = (FxConfig.SPEC.isLoaded() ? FxConfig.GRAVITY_MS.get() : 9.81) * 0.0025;
@@ -426,23 +433,36 @@ public final class RealisticFlight {
         }
 
         double speed;
-        if (!DabrBoost.isOverdriveBurning() && (speed = velocity.length()) > 1.0E-4) {
-            double drag = DabrBoost.dragCoefficient() * speed;
-            double keep = Math.max(0.0, 1.0 - drag);
-            if (stage != 0 && speed > DabrBoost.getStageCeiling(stage)) {
-                keep = Math.max(keep, Math.max(0.0, 1.0 - DabrBoost.overloadFallbackPerTick() / speed));
+        if (DabrBoost.isOverdriveBurning()) {
+            double odCap = DabrBoost.stage3Cap();
+            speed = velocity.length();
+            if (odCap > 0.0 && speed > odCap && speed > 0.05) {
+                velocity = velocity.scale(odCap / speed);
             }
+        } else if ((speed = velocity.length()) > 1.0E-4) {
+            if (DabrBoost.isDownshifting() && speed > baseCeiling) {
+                double envelope = DabrBoost.activeEnvelopeCeiling(stage);
+                if (speed > envelope) {
+                    velocity = velocity.scale(envelope / speed);
+                }
+            } else {
+                double drag = DabrBoost.effectiveDragCoefficient(stage, thrust > 0.0) * speed;
+                double keep = Math.max(0.0, 1.0 - drag);
+                if (stage != 0 && speed > baseCeiling) {
+                    keep = Math.max(keep, Math.max(0.0, 1.0 - DabrBoost.overloadFallbackPerTick() / speed));
+                }
 
-            if (thrust > 0.0) {
-                DabrBoost.noteThrottleHeld();
-            } else if (DabrBoost.coastDelayActive()) {
-                keep = 1.0;
+                if (thrust > 0.0) {
+                    DabrBoost.noteThrottleHeld();
+                } else if (!aboveGearCeiling && DabrBoost.coastDelayActive()) {
+                    keep = 1.0;
+                }
+
+                velocity = velocity.scale(keep);
             }
-
-            velocity = velocity.scale(keep);
         }
 
-        if (stage == 2) {
+        if (!DabrBoost.isDownshifting() && stage == 2) {
             double ceiling = DabrBoost.getStageCeiling(stage);
             double now = velocity.length();
             if (now > ceiling) {
@@ -452,27 +472,10 @@ public final class RealisticFlight {
         }
 
         speed = velocity.length();
-        if (stage != 3) {
-            double limit = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 140.0;
-            if (stage != 0) {
-                limit = Math.max(limit, DabrBoost.getStageCeiling(stage) * 1.6);
-            }
-
+        if (stage != 3 && !DabrBoost.isOverdriveBurning()) {
+            double limit = DabrBoost.effectiveHardLimit(DabrBoost.activeEnvelopeCeiling(stage));
             if (speed > limit && speed > 0.05) {
                 velocity = velocity.scale(limit / speed);
-            }
-        }
-
-        speed = velocity.length();
-        if (stage == 0 && !DabrBoost.isOverdriveBurning()) {
-            double cruise = DabrBoost.cruiseMax();
-            if (speed > cruise) {
-                velocity = velocity.scale(cruise / speed);
-            }
-        } else if (stage == 1 && !SurvivalGate.supersonicAllowed()) {
-            double cap = DabrBoost.getStageCeiling(1);
-            if (speed > cap) {
-                velocity = velocity.scale(cap / speed);
             }
         }
 

@@ -265,11 +265,19 @@ public final class ControlPanelPageTwo {
 
     private static void keyBinds(float boxX, float top, float width, List<PanelHit> hits) {
         float columnWidth = width / 3.0F;
+        int[] actions = {
+            MachBinds.PANEL,
+            MachBinds.BOOST,
+            MachBinds.AUTOPILOT,
+            MachBinds.SPEED_LOCK,
+            MachBinds.CAM_DISTANCE,
+            MachBinds.DOWNSHIFT
+        };
 
-        for (int i = 0; i < 5; i++) {
-            int action = i;
-            float x = boxX + action % 3 * columnWidth;
-            float rowTop = top + action / 3 * 18.0F;
+        for (int i = 0; i < actions.length; i++) {
+            int action = actions[i];
+            float x = boxX + i % 3 * columnWidth;
+            float rowTop = top + i / 3 * 18.0F;
             PanelDraw.text(MachBinds.name(action), x + 9.0F, rowTop + 13.0F, 6.0F, PanelDraw.INK2, 0.05F);
             String text = MachBinds.describe(action);
             float chipWidth = Math.max(52.0F, PanelDraw.textWidth(text, 5.4F, 0.06F) + 12.0F);
