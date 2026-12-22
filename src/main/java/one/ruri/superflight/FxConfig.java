@@ -203,6 +203,8 @@ public final class FxConfig {
     public static final ConfigSpec.DoubleValue CHUNK_SKIP_SPEED_OVERWORLD;
     public static final ConfigSpec.DoubleValue CHUNK_SKIP_SPEED_NETHER;
     public static final ConfigSpec.DoubleValue CHUNK_SKIP_SPEED_END;
+    public static final ConfigSpec.DoubleValue CHUNK_SKIP_EXIT_SPEED;
+    public static final ConfigSpec.IntValue CHUNK_SKIP_EXIT_HOLD_TICKS;
     public static final ConfigSpec.DoubleValue VOID_FLOOR_OFFSET;
     public static final ConfigSpec.IntValue SERVER_VIEW_DISTANCE;
     public static final ConfigSpec.BooleanValue ENABLE_LANDING_RITUAL;
@@ -326,6 +328,14 @@ public final class FxConfig {
         }
 
         return CHUNK_SKIP_SPEED.get();
+    }
+
+    public static double chunkSkipExitSpeed() {
+        return SPEC.isLoaded() ? CHUNK_SKIP_EXIT_SPEED.get() : 5.0;
+    }
+
+    public static int chunkSkipExitHoldTicks() {
+        return SPEC.isLoaded() ? CHUNK_SKIP_EXIT_HOLD_TICKS.get() : 20;
     }
 
     public static double camZoomMax() {
@@ -679,6 +689,12 @@ public final class FxConfig {
                                       .defineInRange("chunkSkipSpeedNether", 40.0, 7.0, 100.0);
         CHUNK_SKIP_SPEED_END = b.comment("End chunk skip threshold ceiling, blocks per tick of horizontal speed (7 to 100).")
                                    .defineInRange("chunkSkipSpeedEnd", 40.0, 7.0, 100.0);
+        CHUNK_SKIP_EXIT_SPEED = b.comment(
+                "Speed in blocks per tick at or below which chunk skip automatically disengages mid-flight so normal chunks reload around you (0 disables auto-exit and keeps skip on until flight ends). Kept below the 7.0 b/t packet-margin engage line for clean hysteresis. Default 5.0 (~360 km/h).")
+            .defineInRange("chunkSkipExitSpeedBlocksPerTick", 5.0, 0.0, 6.5);
+        CHUNK_SKIP_EXIT_HOLD_TICKS = b.comment(
+                "Ticks speed must remain at or below chunkSkipExitSpeedBlocksPerTick before chunk skip automatically turns off mid-flight. 20 ticks = 1 s.")
+            .defineInRange("chunkSkipExitHoldTicks", 20, 0, 200);
         VOID_FLOOR_OFFSET = b.comment("Void fallback catch height, in blocks ABOVE the bedrock layer (minBuildHeight). 1 = one block above "
                                       + "the bedrock, the default and the same rule in normal and superflat worlds. 0 catches exactly at "
                                       + "the bottom block. No terrain height is sampled.")

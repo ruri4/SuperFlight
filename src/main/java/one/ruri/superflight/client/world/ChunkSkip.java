@@ -57,6 +57,8 @@ public class ChunkSkip {
     private static final int SKIP_PHASE_HANDOFF = 2;
     private static final int SKIP_PHASE_SURFACE_TP = 3;
     private static final int REENGAGE_COOLDOWN_TICKS = 20;
+    private static final int EXIT_CHUNK_GRACE_TICKS = 80;
+    private static final double EXIT_HYSTERESIS_MARGIN = 0.5;
     private static final int RESCUE_RETRY_TICKS = 5;
     private static final double VOID_MARGIN = 1.0;
     private static final int VOID_RESCUE_TICKS = 60;
@@ -124,6 +126,8 @@ public class ChunkSkip {
     private static boolean flightShrinkAbandoned;
     private static boolean forceLanding;
     private static int reengageCooldown;
+    private static int exitBelowThresholdTicks;
+    private static int chunkPressureGraceTicks;
     private static int preloadChunkX = -2147483648;
     private static int preloadChunkZ = -2147483648;
     private static int preloadAttempts;
@@ -378,6 +382,7 @@ public class ChunkSkip {
         lastDhQueryDoneMs = now;
         skipProbePaused = false;
         lastProbeRetryMs = 0L;
+        exitBelowThresholdTicks = 0;
     }
 
     public static boolean shouldSkipCollision(LocalPlayer player, double horizontalSpeed) {
@@ -460,14 +465,20 @@ public class ChunkSkip {
         }
 
         if (!wasSkipping && !skipWanted) {
-            if (reengageCooldown > 0) {
-                reengageCooldown--;
-            }
-
+            exitBelowThresholdTicks = 0;
             ServerBridge bridge = ServerBridge.current(mc);
             if (mc.level != null && bridge != null && bridge.canReanchor()) {
                 Vec3 motion = player.getDeltaMovement();
                 double speed = motion.length();
+                double exitSpeed = FxConfig.chunkSkipExitSpeed();
+                double clampedExit = exitSpeed > 0.0 ? Math.min(exitSpeed, SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN) : 0.0;
+                boolean postExitRestoring = reengageCooldown > 0
+                    || chunkPressureGraceTicks > 0
+                    || skipPhase == 2
+                    || bridge.syncPending()
+                    || savedRenderDistance >= 0
+                    || (bridge.local() && groundViewResyncTicks > 0);
+                boolean aboveExitBand = clampedExit <= 0.0 || speed > clampedExit;
                 long observedTick = bridge.observedServerTickMs();
                 long tickMs = observedTick >= 0L ? observedTick : lastServerTickMs;
                 long serverAgeMs = 0L;
@@ -482,15 +493,17 @@ public class ChunkSkip {
                 boolean tickPressure = tickMs > 0L && tickMs >= 55L;
                 boolean agePressure = serverAgeMs >= 90L;
                 boolean safeToDrop = canDropCollisionNow(player, mc);
-                boolean chunkPressure = !chunkReadyWithMargin(mc, bridge, player, motion, horizontalSpeed);
-                boolean packetPressure = player.isFallFlying() && speed > 7.0;
+                boolean chunkPressure = !postExitRestoring
+                    && aboveExitBand
+                    && !chunkReadyWithMargin(mc, bridge, player, motion, horizontalSpeed);
+                boolean packetPressure = player.isFallFlying() && speed > SAFE_PACKET_SPEED;
                 boolean terrainBlocked = (packetPressure || chunkPressure && safeToDrop) && realTerrainBlocksEntry(player, mc, motion);
                 if (terrainBlocked && terrainVetoNotice <= 0) {
                     terrainVetoNotice = 40;
                 }
 
                 String reason = packetPressure && !terrainBlocked
-                    ? "packet-margin speed=" + String.format("%.2f", speed) + " limit=" + String.format("%.1f", 7.0)
+                    ? "packet-margin speed=" + String.format("%.2f", speed) + " limit=" + String.format("%.1f", SAFE_PACKET_SPEED)
                     : (chunkPressure && safeToDrop && !terrainBlocked ? "chunk-margin hspeed=" + String.format("%.2f", horizontalSpeed)
                                   + (tickPressure ? " +server-tick " + tickMs + "ms" : "")
                                   + (agePressure ? " +server-age " + serverAgeMs + "ms" : "")
@@ -521,6 +534,26 @@ public class ChunkSkip {
             }
         } else {
             pressureTicks = 0;
+            double exitSpeed = FxConfig.chunkSkipExitSpeed();
+            if (exitSpeed > 0.0 && player.isFallFlying() && !surfaceTpPending && !rescuePending && !landingHoldActive) {
+                double clampedExit = Math.min(exitSpeed, SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN);
+                double speed = player.getDeltaMovement().length();
+                int holdTicks = Math.max(0, FxConfig.chunkSkipExitHoldTicks());
+                if (speed <= clampedExit) {
+                    exitBelowThresholdTicks++;
+                    if (exitBelowThresholdTicks >= Math.max(1, holdTicks)) {
+                        exitBelowThresholdTicks = 0;
+                        LOG.info("chunk skip auto-off at {} blocks/tick (exit threshold {}, held {} ticks)",
+                            String.format("%.2f", speed), String.format("%.2f", clampedExit), holdTicks);
+                        return false;
+                    }
+                } else {
+                    exitBelowThresholdTicks = 0;
+                }
+            } else {
+                exitBelowThresholdTicks = 0;
+            }
+
             return true;
         }
     }
@@ -2154,6 +2187,7 @@ public class ChunkSkip {
                     skipWanted = false;
                     skipThisTick = false;
                     pressureTicks = 0;
+                    exitBelowThresholdTicks = 0;
                     serverSkipHold = 0;
                     serverSlowTicks = 0;
                     clientSlowTicks = 0;
@@ -2165,6 +2199,10 @@ public class ChunkSkip {
 
                 if (reengageCooldown > 0) {
                     reengageCooldown--;
+                }
+
+                if (chunkPressureGraceTicks > 0) {
+                    chunkPressureGraceTicks--;
                 }
 
                 if (settleGrace > 0) {
@@ -2285,6 +2323,8 @@ public class ChunkSkip {
                     peerHoverSettleTicks = 0;
                     hostHoverAnchorTicks = 0;
                     skipPhase = 1;
+                    exitBelowThresholdTicks = 0;
+                    chunkPressureGraceTicks = 0;
                     restoreViewAfterFlightReopen = false;
                     viewCenterAlignTicks = 0;
                     groundViewResyncTicks = 0;
@@ -2323,6 +2363,8 @@ public class ChunkSkip {
                         new Object[] {String.format("%.1f", horizontalSpeed), String.format("%.1f", speed),
                             String.format("%.1f", threshold), mc.options.renderDistance().get(), bridge.trackingViewDistance()});
                     reengageCooldown = 20;
+                    chunkPressureGraceTicks = EXIT_CHUNK_GRACE_TICKS;
+                    exitBelowThresholdTicks = 0;
                 }
 
                 wasSkipping = skipping;
@@ -2395,6 +2437,11 @@ public class ChunkSkip {
                             reapplyViewDistance(bridge, groundViewDistance());
                         }
                     }
+                }
+
+                if (restoreViewAfterFlightReopen && !inhibitPackets && savedRenderDistance < 0
+                    && (!bridge.local() || groundViewResyncTicks == 0) && !bridge.syncPending() && skipPhase == 0) {
+                    restoreViewAfterFlightReopen = false;
                 }
 
                 if (modeNoticeTicks > 0) {
@@ -3654,6 +3701,8 @@ public class ChunkSkip {
         burrowTicks = 0;
         forceLanding = false;
         reengageCooldown = 0;
+        exitBelowThresholdTicks = 0;
+        chunkPressureGraceTicks = 0;
         landingSyncDelay = 0;
         landingHoldActive = false;
         landingHoldTicks = 0;

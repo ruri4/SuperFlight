@@ -18,6 +18,7 @@ public final class ControlPanelPageFive {
     private static final int HANDLING_ROWS = 9;
     private static final int CAMERA_ROWS = 6;
     private static final int SURVIVAL_ROWS = 8;
+    private static final int CHUNK_SKIP_ROWS = 2;
 
     private ControlPanelPageFive() {}
 
@@ -27,7 +28,7 @@ public final class ControlPanelPageFive {
         }
 
         float contentBottom = Math.max(
-            columnBottom(SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS),
+            columnBottom(SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS, CHUNK_SKIP_ROWS),
             columnBottom(OVERDRIVE_ROWS, HANDLING_ROWS, CAMERA_ROWS, SURVIVAL_ROWS)) + 6.0F;
         TuningWidgets.updateMaxScroll(contentBottom);
         int hitStart = hits.size();
@@ -67,7 +68,8 @@ public final class ControlPanelPageFive {
         float top = TuningWidgets.TOP;
         top = speedStages(hits, top) + TuningWidgets.SECTION_GAP;
         top = thrustPhysics(hits, top) + TuningWidgets.SECTION_GAP;
-        hoverLaunch(hits, top);
+        top = hoverLaunch(hits, top) + TuningWidgets.SECTION_GAP;
+        chunkSkip(hits, top);
     }
 
     private static void renderRight(List<PanelHit> hits) {
@@ -168,6 +170,25 @@ public final class ControlPanelPageFive {
         TuningWidgets.toggleRow(x, w, row + 4 * step, "SAFE LANDING", FxConfig.ENABLE_SAFE_LANDING, hits, true);
         TuningWidgets.doubleSlider(x, w, row + 5 * step, "LANDING MARGIN", FxConfig.SAFE_LANDING_MARGIN, 1.0,
             v -> String.format(Locale.ROOT, "%.1f blk", v), hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float chunkSkip(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(CHUNK_SKIP_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.10F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_A_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "CHUNK SKIP", null,
+            () -> resetAll(FxConfig.CHUNK_SKIP_EXIT_SPEED, FxConfig.CHUNK_SKIP_EXIT_HOLD_TICKS), hits);
+        TuningWidgets.doubleSlider(x, w, row, "SKIP EXIT SPEED", FxConfig.CHUNK_SKIP_EXIT_SPEED, 1.0,
+            v -> v <= 0.001 ? "OFF" : TuningWidgets.fmtSpeed(v), hits, true);
+        TuningWidgets.intSlider(x, w, row + step, "SKIP EXIT DELAY", FxConfig.CHUNK_SKIP_EXIT_HOLD_TICKS, 1.5,
+            TuningWidgets::fmtTicksSec, hits, true);
         PanelDraw.popBlock();
         return top + height;
     }
