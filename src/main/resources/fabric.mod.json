@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "superflight",
+  "version": "${version}",
+  "name": "Superflight",
+  "description": "Realistic elytra flight: hover, cruise, supersonic stages and OVERDRIVE.",
+  "authors": [
+    "Ruri"
+  ],
+  "contact": {},
+  "license": "CC BY-NC-SA 4.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "one.ruri.superflight.fabric.SuperflightFabric"
+    ],
+    "client": [
+      "one.ruri.superflight.fabric.client.SuperflightFabricClient"
+    ]
+  },
+  "mixins": [
+    "superflight.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "fabric-api": "*",
+    "minecraft": "~26.4",
+    "java": ">=25"
+  }
+}

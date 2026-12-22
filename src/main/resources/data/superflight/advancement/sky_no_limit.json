@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "superflight:mach_drive"
+    },
+    "title": {
+      "translate": "advancements.superflight.sky_no_limit.title"
+    },
+    "description": {
+      "translate": "advancements.superflight.sky_no_limit.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false,
+    "background": "superflight:gui/advancements/backgrounds/sky_no_limit"
+  },
+  "criteria": {
+    "got_drive": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "superflight:mach_drive"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

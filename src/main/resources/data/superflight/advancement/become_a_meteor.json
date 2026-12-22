@@ -1,0 +1,23 @@
+{
+  "parent": "superflight:break_sound_barrier",
+  "display": {
+    "icon": {
+      "id": "minecraft:firework_rocket"
+    },
+    "title": {
+      "translate": "advancements.superflight.become_a_meteor.title"
+    },
+    "description": {
+      "translate": "advancements.superflight.become_a_meteor.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

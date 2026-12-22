@@ -1,0 +1,7 @@
+package one.ruri.superflight.client.world;
+
+import net.minecraft.server.level.ServerPlayer;
+
+public interface PilotChunkTrackingInvoker {
+    void superflight$updatePlayerStatus(ServerPlayer var1, boolean var2);
+}

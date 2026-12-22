@@ -1,0 +1,33 @@
+package one.ruri.superflight.fabric;
+
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.client.world.PilotChunkRadius;
+import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.item.ModItems;
+import one.ruri.superflight.network.ContrailNetwork;
+import one.ruri.superflight.survival.SurvivalConfig;
+import one.ruri.superflight.survival.SurvivalNetwork;
+import net.fabricmc.api.ModInitializer;
+import org.slf4j.Logger;
+
+public final class SuperflightFabric implements ModInitializer {
+    public static final String MOD_ID = "superflight";
+    public static final Logger LOG = ModLog.forClass(SuperflightFabric.class);
+
+    @Override
+    public void onInitialize() {
+        LOG.info("Initializing Superflight common entrypoint");
+        PilotChunkRadius.registerTickets();
+        ConfigStore.register("client", FxConfig.SPEC);
+        ConfigStore.register("server", SurvivalConfig.SPEC);
+        ConfigStore.loadAll();
+        FxConfig.onLoaded();
+        ModSounds.init();
+        ModItems.init();
+        SurvivalNetwork.registerCommon();
+        ContrailNetwork.registerCommon();
+        FabricServerBridge.initCommon();
+    }
+}

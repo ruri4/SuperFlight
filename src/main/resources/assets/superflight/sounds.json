@@ -1,0 +1,452 @@
+{
+  "wind_stage1": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "superflight:push_wind",
+        "stream": true
+      }
+    ]
+  },
+  "wind_stage2": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "superflight:wind_loop",
+        "stream": true
+      }
+    ]
+  },
+  "wind_stage3": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "superflight:wind3",
+        "stream": true
+      }
+    ]
+  },
+  "boom_stage1": {
+    "category": "player",
+    "sounds": [
+      "superflight:push_boost"
+    ]
+  },
+  "boom_stage2": {
+    "category": "player",
+    "sounds": [
+      "superflight:sonic_boom"
+    ]
+  },
+  "boom_stage3": {
+    "category": "player",
+    "sounds": [
+      "superflight:sonic_boom3"
+    ]
+  },
+  "countdown_stage3": {
+    "category": "player",
+    "sounds": [
+      "superflight:countdown3"
+    ]
+  },
+  "countdown_crackle": {
+    "category": "player",
+    "sounds": [
+      "superflight:crackle3"
+    ]
+  },
+  "flame_roar": {
+    "category": "player",
+    "sounds": [
+      {
+        "name": "superflight:flame_roar",
+        "stream": true
+      }
+    ]
+  },
+  "countdown_charge": {
+    "category": "player",
+    "sounds": [
+      "superflight:charge3"
+    ]
+  },
+  "thruster_engine_cruise": {
+    "category": "player",
+    "sounds": [
+      "superflight:thruster_engine_cruise"
+    ]
+  },
+  "thruster_engine_smooth_up": {
+    "category": "player",
+    "sounds": [
+      "superflight:thruster_engine_smooth_up"
+    ]
+  },
+  "thruster_engine_smooth_down": {
+    "category": "player",
+    "sounds": [
+      "superflight:thruster_engine_smooth_down"
+    ]
+  },
+  "thruster_deploy": {
+    "category": "player",
+    "sounds": [
+      "superflight:thruster_deploy"
+    ]
+  },
+  "thruster_stow": {
+    "category": "player",
+    "sounds": [
+      "superflight:thruster_stow"
+    ]
+  },
+  "thruster_deploy_fast": {
+    "category": "player",
+    "sounds": [
+      "superflight:thruster_deploy_fast"
+    ]
+  },
+  "boom_crossing": {
+    "category": "player",
+    "sounds": [
+      "superflight:sonic_crossing"
+    ]
+  },
+  "boom_pass_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:boom_pass_near"
+    ]
+  },
+  "boom_pass_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:boom_pass_mid"
+    ]
+  },
+  "boom_pass_far": {
+    "category": "player",
+    "sounds": [
+      "superflight:boom_pass_far"
+    ]
+  },
+  "boom_pass_vfar": {
+    "category": "player",
+    "sounds": [
+      "superflight:boom_pass_vfar"
+    ]
+  },
+  "flight_air_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_air_near"
+    ]
+  },
+  "flight_air_low": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_air_low"
+    ]
+  },
+  "flight_air_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_air_mid"
+    ]
+  },
+  "flight_super_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_super_near"
+    ]
+  },
+  "flight_super_low": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_super_low"
+    ]
+  },
+  "flight_super_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_super_mid"
+    ]
+  },
+  "flight_super_far": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_super_far"
+    ]
+  },
+  "flight_super_vfar": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_super_vfar"
+    ]
+  },
+  "flight_od_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_od_near"
+    ]
+  },
+  "flight_od_low": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_od_low"
+    ]
+  },
+  "flight_od_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_od_mid"
+    ]
+  },
+  "flight_od_far": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_od_far"
+    ]
+  },
+  "flight_od_vfar": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_od_vfar"
+    ]
+  },
+  "flight_od_vfar2": {
+    "category": "player",
+    "sounds": [
+      "superflight:flight_od_vfar2"
+    ]
+  },
+  "cue_boost1_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boost1_near"
+    ]
+  },
+  "cue_boost1_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boost1_mid"
+    ]
+  },
+  "cue_boost1_far": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boost1_far"
+    ]
+  },
+  "cue_boost2_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boost2_near"
+    ]
+  },
+  "cue_boost2_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boost2_mid"
+    ]
+  },
+  "cue_boost2_far": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boost2_far"
+    ]
+  },
+  "cue_boom_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boom_near"
+    ]
+  },
+  "cue_boom_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boom_mid"
+    ]
+  },
+  "cue_boom_far": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_boom_far"
+    ]
+  },
+  "cue_od_exit_near": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_od_exit_near"
+    ]
+  },
+  "cue_od_exit_mid": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_od_exit_mid"
+    ]
+  },
+  "cue_od_exit_far": {
+    "category": "player",
+    "sounds": [
+      "superflight:cue_od_exit_far"
+    ]
+  },
+  "overheat_alarm": {
+    "category": "player",
+    "sounds": [
+      "superflight:alarm3"
+    ]
+  },
+  "cooldown_ready": {
+    "category": "player",
+    "sounds": [
+      "superflight:cooldown_ready"
+    ]
+  },
+  "voice_bingo_fuel": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/bingo_fuel"
+    ]
+  },
+  "voice_overheat_warning": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/overheat_warning"
+    ]
+  },
+  "voice_overheat_land": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/overheat_land"
+    ]
+  },
+  "voice_fuel_low": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/fuel_low"
+    ]
+  },
+  "voice_fuel_critical": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/fuel_critical"
+    ]
+  },
+  "voice_refuel_complete": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/refuel_complete"
+    ]
+  },
+  "voice_speed_lock": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/speed_lock"
+    ]
+  },
+  "voice_initiating_overdrive": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/initiating_overdrive"
+    ]
+  },
+  "voice_od_ready": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/od_ready"
+    ]
+  },
+  "voice_overdrive_cancelled": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/overdrive_cancelled"
+    ]
+  },
+  "voice_warp_jump": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/warp_jump"
+    ]
+  },
+  "voice_boundary_reached": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/boundary_reached"
+    ]
+  },
+  "voice_autopilot_engaged": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/autopilot_engaged"
+    ]
+  },
+  "voice_autopilot_warning": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/autopilot_warning"
+    ]
+  },
+  "voice_pull_up": {
+    "category": "player",
+    "sounds": [
+      "superflight:voice/pull_up"
+    ]
+  },
+  "cruise_enter": {
+    "category": "player",
+    "sounds": [
+      "superflight:cruise_enter"
+    ]
+  },
+  "cruise_exit": {
+    "category": "player",
+    "sounds": [
+      "superflight:cruise_exit"
+    ]
+  },
+  "panel_open": {
+    "category": "ui",
+    "sounds": [
+      "superflight:panel_open"
+    ]
+  },
+  "panel_close": {
+    "category": "ui",
+    "sounds": [
+      "superflight:panel_close"
+    ]
+  },
+  "ui_hover": {
+    "category": "ui",
+    "sounds": [
+      "superflight:ui_hover"
+    ]
+  },
+  "ui_click": {
+    "category": "ui",
+    "sounds": [
+      "superflight:ui_click"
+    ]
+  },
+  "ui_switch": {
+    "category": "ui",
+    "sounds": [
+      "superflight:ui_switch"
+    ]
+  },
+  "ui_ok": {
+    "category": "ui",
+    "sounds": [
+      "superflight:ui_ok"
+    ]
+  },
+  "ui_deny": {
+    "category": "ui",
+    "sounds": [
+      "superflight:ui_deny"
+    ]
+  }
+}
