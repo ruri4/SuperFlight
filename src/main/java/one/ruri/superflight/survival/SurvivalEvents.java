@@ -59,10 +59,10 @@ public final class SurvivalEvents {
         CompoundTag saved = DEATH_LOGS.remove(newPlayer.getUUID());
         if (saved != null && !MachPlayerData.hasLog(newPlayer)) {
             MachPlayerData.restore(newPlayer, saved);
-            LOG.info("restored the flight log snapshot after death (deaths keep the log)");
+            LOG.debug("restored the flight log snapshot after death (deaths keep the log)");
         }
 
-        LOG.info("pilot data carried over the player clone (death={}, mk={})", wasDeath, MachPlayerData.mk(newPlayer));
+        LOG.debug("pilot data carried over the player clone (death={}, mk={})", wasDeath, MachPlayerData.mk(newPlayer));
 
         if (wasDeath) {
             ItemStack kept = KEPT_CORES.remove(newPlayer.getUUID());

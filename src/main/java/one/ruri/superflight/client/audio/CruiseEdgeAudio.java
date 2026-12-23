@@ -66,7 +66,7 @@ public final class CruiseEdgeAudio {
             EffectEditMode.playSound(mc.getSoundManager(),
                 new SimpleSoundInstance((enter ? ModSounds.CRUISE_ENTER : ModSounds.CRUISE_EXIT).location(), SoundSource.MASTER,
                     Math.max(0.05F, 0.85F * gain), 1.0F, RandomSource.create(), false, 0, Attenuation.NONE, 0.0, 0.0, 0.0, true));
-            LOG.info("cruise edge {} cue (gain {})", enter ? "enter" : "exit", String.format("%.2f", 0.85F * gain));
+            LOG.debug("cruise edge {} cue (gain {})", enter ? "enter" : "exit", String.format("%.2f", 0.85F * gain));
         }
     }
 }

@@ -54,7 +54,7 @@ public final class Milestones {
                     flag.set(true);
                     FxConfig.saveClient();
                     boolean granted = serverPlayer.getAdvancements().award(advancement, "code");
-                    LOG.info("milestone advancement {} {}", id, granted ? "granted" : "already had it");
+                    LOG.debug("milestone advancement {} {}", id, granted ? "granted" : "already had it");
                 }
             }
         }

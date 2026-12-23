@@ -34,7 +34,7 @@ public final class BodyGuard {
                     PREVIOUS_NO_GRAVITY.put(id, player.isNoGravity());
                     player.setPermanentlyInvulnerable(true);
                     keepParked(player);
-                    LOG.info("body guard on for {} (the server copy is frozen during the chunk skip)", player.getName().getString());
+                    LOG.debug("body guard on for {} (the server copy is frozen during the chunk skip)", player.getName().getString());
                 } else {
                     keepParked(player);
                 }
@@ -44,7 +44,7 @@ public final class BodyGuard {
                     player.setPermanentlyInvulnerable(false);
                 }
 
-                LOG.info("body guard off for {}", player.getName().getString());
+                LOG.debug("body guard off for {}", player.getName().getString());
             }
         }
     }

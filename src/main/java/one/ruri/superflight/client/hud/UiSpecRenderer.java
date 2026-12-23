@@ -235,7 +235,7 @@ public class UiSpecRenderer {
                                                     float flow = "msdf_flow".equals(element.effect)
                                                         ? flowAmount(element)
                                                         : ("msdf_test".equals(element.type) ? 1.0F : 0.0F);
-                                                    LOG.info("[hud] type={} effect={} bind={} text='{}' size={} flow={} guiScale={} "
+                                                    LOG.debug("[hud] type={} effect={} bind={} text='{}' size={} flow={} guiScale={} "
                                                              + "renderEm={} ring={}",
                                                         new Object[] {element.type, element.effect, element.bind, text, element.size, flow,
                                                             scale, Math.round(element.size * scale), element.ringThickness});
@@ -461,7 +461,7 @@ public class UiSpecRenderer {
                                 if (hudTimingWindowStart == 0L) {
                                     hudTimingWindowStart = nowPerfMs;
                                 } else if (nowPerfMs - hudTimingWindowStart >= 2000L) {
-                                    LOG.info("[hud-perf] frames={} avg={} ms", hudTimingCount,
+                                    LOG.debug("[hud-perf] frames={} avg={} ms", hudTimingCount,
                                         Math.round(hudTimingSum / 1000000.0 / hudTimingCount * 100.0) / 100.0);
                                     hudTimingSum = 0L;
                                     hudTimingCount = 0L;
@@ -1633,7 +1633,7 @@ public class UiSpecRenderer {
         long nowMs = System.currentTimeMillis();
         if (nowMs - lastFxDiagMs > 1000L) {
             lastFxDiagMs = nowMs;
-            LOG.info("[hudfx] kmh={} mach={} flow={} red={} stage={} throttle={} push={} dolly={}",
+            LOG.debug("[hudfx] kmh={} mach={} flow={} red={} stage={} throttle={} push={} dolly={}",
                 new Object[] {Math.round(kmh), Math.round(mach * 100.0F) / 100.0F, Math.round(flow * 100.0F) / 100.0F,
                     Math.round(red * 100.0F) / 100.0F, Math.round(stageLevelSmooth * 100.0F) / 100.0F, throttle,
                     Math.round(hudPush * 100.0F) / 100.0F, Math.round(hudDolly() * 1000.0F) / 1000.0F});

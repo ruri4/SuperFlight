@@ -139,7 +139,7 @@ public class DabrBoost {
             EffectEditMode.playSound(mc.getSoundManager(), SimpleSoundInstance.forUI(Holder.direct(ModSounds.UI_DENY), 1.0F, gain));
         }
 
-        LOG.info("supersonic boost refused ({}): fuel {} / tank {}, heat {} / cap {}",
+        LOG.debug("supersonic boost refused ({}): fuel {} / tank {}, heat {} / cap {}",
             new Object[] {reason == 1 ? "fuel" : "heat", String.format("%.1f", SurvivalClientState.fuel()),
                 String.format("%.0f", SurvivalClientState.tank()), String.format("%.1f", SurvivalClientState.heat()),
                 String.format("%.0f", SurvivalClientState.cap())});
@@ -187,7 +187,7 @@ public class DabrBoost {
             if (cooldownTicks == 0) {
                 readyFlashTicks = 60;
                 ClientFxHandler.playCooldownReady();
-                LOG.info("overdrive cooldown finished");
+                LOG.debug("overdrive cooldown finished");
             }
         }
 
@@ -215,16 +215,16 @@ public class DabrBoost {
             if (MachBinds.pressed(1)) {
                 if (player == null || !player.isPassenger() && player.getVehicle() == null) {
                     if (!ElytraPhysics.wearingUnit(player)) {
-                        LOG.info("overdrive ignored - no Mach Drive Unit equipped");
+                        LOG.debug("overdrive ignored - no Mach Drive Unit equipped");
                     } else if (player.onGround() && !player.isFallFlying()) {
-                        LOG.info("boost ignored on the ground - double jump to hover first");
+                        LOG.debug("boost ignored on the ground - double jump to hover first");
                     } else if (!player.isFallFlying()) {
                         launchIntoCruise(player);
                     } else if (stage == 0) {
                         enter(1, player);
                     } else if (stage == 1) {
                         if (!SurvivalGate.supersonicAllowed()) {
-                            LOG.info("supersonic boost ignored - SUPERSONIC stage not licensed");
+                            LOG.debug("supersonic boost ignored - SUPERSONIC stage not licensed");
                         } else if (canAffordBurst(3.0, 3.0)) {
                             enter(2, player);
                         }
@@ -232,12 +232,12 @@ public class DabrBoost {
                         double speed = player.getDeltaMovement().length();
                         double armSpeed = overdriveArmSpeed();
                         if (speed < armSpeed) {
-                            LOG.info("overdrive needs the red band to arm (speed {} < {})", String.format("%.2f", speed),
+                            LOG.debug("overdrive needs the red band to arm (speed {} < {})", String.format("%.2f", speed),
                                 String.format("%.2f", armSpeed));
                         } else if (cooldownTicks > 0) {
-                            LOG.info("overdrive cooling down ({} ticks left)", cooldownTicks);
+                            LOG.debug("overdrive cooling down ({} ticks left)", cooldownTicks);
                         } else if (!overdriveAvailable()) {
-                            LOG.info("overdrive not ready - fuel or heat headroom short (fuel {}, heat {} / cap {})",
+                            LOG.debug("overdrive not ready - fuel or heat headroom short (fuel {}, heat {} / cap {})",
                                 new Object[] {String.format("%.1f", SurvivalClientState.fuel()),
                                     String.format("%.1f", SurvivalClientState.heat()), String.format("%.0f", SurvivalClientState.cap())});
                         } else if (System.currentTimeMillis() - lastBoostPressMs <= 300L) {
@@ -245,15 +245,15 @@ public class DabrBoost {
                             enter(3, player);
                         } else {
                             lastBoostPressMs = System.currentTimeMillis();
-                            LOG.info("overdrive armed - double tap the boost key to fire");
+                            LOG.debug("overdrive armed - double tap the boost key to fire");
                         }
                     } else if (stage == 3) {
-                        LOG.info("overdrive is irreversible - the burn cannot be cancelled");
+                        LOG.debug("overdrive is irreversible - the burn cannot be cancelled");
                     } else {
-                        LOG.info("overdrive already at max stage");
+                        LOG.debug("overdrive already at max stage");
                     }
                 } else {
-                    LOG.info("boost ignored while riding a seat/vehicle");
+                    LOG.debug("boost ignored while riding a seat/vehicle");
                 }
             }
 
@@ -284,7 +284,7 @@ public class DabrBoost {
         }
 
         if (stage <= 0) {
-            LOG.info("downshift ignored - already in cruise");
+            LOG.debug("downshift ignored - already in cruise");
             return;
         }
 
@@ -305,14 +305,14 @@ public class DabrBoost {
             double target = effectiveStageLimit(2);
             beginDownshiftEnvelope(currentSpeed, target);
             stageTarget = Math.min(stageTarget, currentSpeed);
-            LOG.info("downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
+            LOG.debug("downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
                 String.format("%.2f", target));
         } else if (stage == 2) {
             stage = 1;
             double target = effectiveStageLimit(1);
             beginDownshiftEnvelope(currentSpeed, target);
             stageTarget = Math.min(stageTarget, currentSpeed);
-            LOG.info("downshifted from MAX to PUSH (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
+            LOG.debug("downshifted from MAX to PUSH (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
                 String.format("%.2f", target));
         } else {
             stage = 0;
@@ -320,7 +320,7 @@ public class DabrBoost {
             beginDownshiftEnvelope(currentSpeed, target);
             stageTarget = 0.0;
             playVanillaElytraSound();
-            LOG.info("downshifted from PUSH to CRUISE (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
+            LOG.debug("downshifted from PUSH to CRUISE (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
                 String.format("%.2f", target));
         }
     }
@@ -460,13 +460,13 @@ public class DabrBoost {
     private static void launchIntoCruise(LocalPlayer player) {
         if (player == null || !player.isPassenger() && player.getVehicle() == null) {
             if (player == null || player.onGround() || player.isSpectator()) {
-                LOG.info("launch ignored - jump and press jump again to hover first");
+                LOG.debug("launch ignored - jump and press jump again to hover first");
             } else if (player.isInWater() || player.isInLava()) {
-                LOG.info("cruise launch ignored - in fluid ({})", player.isInWater() ? "water" : "lava");
+                LOG.debug("cruise launch ignored - in fluid ({})", player.isInWater() ? "water" : "lava");
             } else if (!FuelGauge.canEngage()) {
-                LOG.info("cruise launch ignored - not enough fuel ({})", FuelGauge.percentText());
+                LOG.debug("cruise launch ignored - not enough fuel ({})", FuelGauge.percentText());
             } else if (!SurvivalGate.canCruise()) {
-                LOG.info("cruise launch ignored - survival licence (needs MK-II)");
+                LOG.debug("cruise launch ignored - survival licence (needs MK-II)");
             } else {
                 double launch = FxConfig.SPEC.isLoaded() ? FxConfig.CRUISE_LAUNCH_SPEED.get() : 3.0;
                 player.setDeltaMovement(player.getLookAngle().scale(launch));
@@ -480,10 +480,10 @@ public class DabrBoost {
 
                 ElytraPhysics.clearHover();
                 ElytraPhysics.noteCruiseLaunch();
-                LOG.info("launched into cruise at {} blocks/tick", String.format("%.2f", launch));
+                LOG.debug("launched into cruise at {} blocks/tick", String.format("%.2f", launch));
             }
         } else {
-            LOG.info("cruise launch ignored - riding a seat/vehicle");
+            LOG.debug("cruise launch ignored - riding a seat/vehicle");
         }
     }
 
@@ -540,9 +540,9 @@ public class DabrBoost {
 
     private static void enter(int newStage, LocalPlayer player, boolean silent) {
         if (!FuelGauge.canEngage()) {
-            LOG.info("boost unavailable - not enough fuel ({})", FuelGauge.percentText());
+            LOG.debug("boost unavailable - not enough fuel ({})", FuelGauge.percentText());
         } else if (!SurvivalGate.stageAllowed(newStage)) {
-            LOG.info("stage {} blocked by survival licence", newStage);
+            LOG.debug("stage {} blocked by survival licence", newStage);
         } else {
             int previousStage = stage;
             stage = newStage;
@@ -607,7 +607,7 @@ public class DabrBoost {
                 ElytraSoundMute.silenceCurrent();
             }
 
-            LOG.info("overdrive stage {}{} (speed {} -> {}, ceiling {})",
+            LOG.debug("overdrive stage {}{} (speed {} -> {}, ceiling {})",
                 new Object[] {newStage, silent ? " (silent hand over)" : "", String.format("%.2f", speed),
                     String.format("%.2f", stageTarget), String.format("%.1f", max)});
         }
@@ -627,7 +627,7 @@ public class DabrBoost {
             }
 
             ignitePulseTicks = 15;
-            LOG.info("stage 3 kick: {} -> {}", String.format("%.2f", speed), String.format("%.2f", stageTarget));
+            LOG.debug("stage 3 kick: {} -> {}", String.format("%.2f", speed), String.format("%.2f", stageTarget));
             BorderDash.begin(player, stage3TicksLeft);
         }
     }
@@ -647,7 +647,7 @@ public class DabrBoost {
 
     private static void cancelStage3(LocalPlayer player) {
         if (stage == 3) {
-            LOG.info("stage 3 cancelled by the pilot at {}/t", String.format("%.2f", player.getDeltaMovement().length()));
+            LOG.debug("stage 3 cancelled by the pilot at {}/t", String.format("%.2f", player.getDeltaMovement().length()));
             BorderDash.finish("overdrive cancelled", false);
             stage = 2;
             stage3TicksLeft = 0;
@@ -684,7 +684,7 @@ public class DabrBoost {
 
         LocalPlayer burnedOut = Minecraft.getInstance().player;
         BorderDash.finish("overdrive burned out", false);
-        LOG.info("stage 3 burned out at speed {} - back to stage 2, unwinding target {} to {}",
+        LOG.debug("stage 3 burned out at speed {} - back to stage 2, unwinding target {} to {}",
             new Object[] {burnedOut == null ? "?" : String.format("%.2f", burnedOut.getDeltaMovement().length()),
                 String.format("%.2f", stageTarget), String.format("%.2f", stageMax(2))});
     }
@@ -719,7 +719,7 @@ public class DabrBoost {
             if (allowed >= 1) {
                 if (stage > allowed) {
                     enter(allowed, player, true);
-                    LOG.info("flight clamped to stage {} by survival licence", allowed);
+                    LOG.debug("flight clamped to stage {} by survival licence", allowed);
                 }
             } else if (SurvivalGate.canCruise()) {
                 leave("survival licence");
@@ -727,7 +727,7 @@ public class DabrBoost {
                 leave("survival licence");
                 ElytraPhysics.stopGlideBilateral(player);
                 ElytraPhysics.requestHover();
-                LOG.info("licence fallback: gliding ended, back to hover");
+                LOG.debug("licence fallback: gliding ended, back to hover");
             }
         }
     }
@@ -745,7 +745,7 @@ public class DabrBoost {
         clearDownshiftEnvelope();
         Stage3Sequence.stop();
         BorderDash.finish("overdrive off", false);
-        LOG.info("overdrive OFF from stage {} ({})", previous, reason);
+        LOG.debug("overdrive OFF from stage {} ({})", previous, reason);
         playVanillaElytraSound();
     }
 

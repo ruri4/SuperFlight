@@ -1066,7 +1066,7 @@ public interface ServerBridge {
 
                 long tookMs = (System.nanoTime() - startedNs) / 1000000L;
                 if (tookMs >= 30L) {
-                    LOG.info("server setViewDistance({}) took {} ms (thread {})", distance, tookMs, Thread.currentThread().getName());
+                    LOG.debug("server setViewDistance({}) took {} ms (thread {})", distance, tookMs, Thread.currentThread().getName());
                 }
             });
             return true;

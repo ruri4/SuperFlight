@@ -45,7 +45,7 @@ public final class PassengerSync {
                 }
             }
 
-            LOG.info("passenger sync: moving {} riding passenger(s) ({} player(s)) with {} to {},{},{} teleport={}",
+            LOG.debug("passenger sync: moving {} riding passenger(s) ({} player(s)) with {} to {},{},{} teleport={}",
                 new Object[] {passengers.size(), playerCount, carrier.getName().getString(), String.format(Locale.ROOT, "%.1f", x),
                     String.format(Locale.ROOT, "%.1f", y), String.format(Locale.ROOT, "%.1f", z), sendTeleport});
 

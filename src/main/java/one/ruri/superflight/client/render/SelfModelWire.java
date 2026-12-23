@@ -101,7 +101,7 @@ public final class SelfModelWire {
         long now = System.nanoTime();
         if (now - lastLogNanos > 1000000000L) {
             lastLogNanos = now;
-            LOG.info("od_wire progress={} lines={}", new Object[] {String.format("%.2f", progress), lineVertices});
+            LOG.debug("od_wire progress={} lines={}", new Object[] {String.format("%.2f", progress), lineVertices});
         }
 
         lineFloats = 0;

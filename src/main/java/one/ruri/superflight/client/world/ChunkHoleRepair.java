@@ -94,7 +94,7 @@ public final class ChunkHoleRepair {
                                         lastPushMs.put(key, nowMs);
                                         pushCooldown = 5;
                                         bridge.pushChunk(player, cx, cz);
-                                        LOG.info("chunk repair: re-requesting missing chunk {},{}", cx, cz);
+                                        LOG.debug("chunk repair: re-requesting missing chunk {},{}", cx, cz);
                                         break;
                                     }
                                 }

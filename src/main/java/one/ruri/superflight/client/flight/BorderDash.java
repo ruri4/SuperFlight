@@ -93,10 +93,10 @@ public final class BorderDash {
                 lockedYaw = yaw;
                 lockedY = player.getY();
                 armed = true;
-                LOG.info("[borderdash] armed during charge: yaw {} y {} border {} blocks away",
+                LOG.debug("[borderdash] armed during charge: yaw {} y {} border {} blocks away",
                     new Object[] {String.format("%.1f", lockedYaw), String.format("%.1f", lockedY), String.format("%.0f", distance)});
             } else {
-                LOG.info("[borderdash] charge is a normal overdrive: border only {} blocks away", String.format("%.0f", distance));
+                LOG.debug("[borderdash] charge is a normal overdrive: border only {} blocks away", String.format("%.0f", distance));
             }
         }
     }
@@ -104,7 +104,7 @@ public final class BorderDash {
     private static void disarm(String reason) {
         if (armed) {
             armed = false;
-            LOG.info("[borderdash] charge lock released: {}", reason);
+            LOG.debug("[borderdash] charge lock released: {}", reason);
         }
     }
 
@@ -141,13 +141,13 @@ public final class BorderDash {
                 double solveLength = runLength * 1.45;
                 double accelPerSecond = 2.0 * (solveLength - v0 * seconds) / (seconds * seconds);
                 if (!(accelPerSecond > 0.0)) {
-                    LOG.info("[borderdash] not started: the burn is already long enough");
+                    LOG.debug("[borderdash] not started: the burn is already long enough");
                 } else {
                     accelPerTick = accelPerSecond / 400.0;
                     double finalSpeed = v0 + accelPerSecond * seconds;
                     active = true;
                     leapStarts++;
-                    LOG.info("[borderdash] start: yaw {} y {} distance {} blocks in {} s (margin x{}) -> accel {} km/h per s, final {} "
+                    LOG.debug("[borderdash] start: yaw {} y {} distance {} blocks in {} s (margin x{}) -> accel {} km/h per s, final {} "
                              + "blocks/tick",
                         new Object[] {String.format("%.1f", lockedYaw), String.format("%.1f", lockedY), String.format("%.0f", runLength),
                             String.format("%.1f", seconds), String.format("%.2f", 1.45), String.format("%.0f", accelPerSecond * 3.6),
@@ -155,7 +155,7 @@ public final class BorderDash {
                     VoiceCallout.warpJump();
                 }
             } else {
-                LOG.info("[borderdash] not started: border is only {} blocks away", String.format("%.0f", distance));
+                LOG.debug("[borderdash] not started: border is only {} blocks away", String.format("%.0f", distance));
             }
         } else {
             armed = false;
@@ -187,7 +187,7 @@ public final class BorderDash {
                 FxConfig.setValue(FxConfig.WARP_CREATIVE_DEFAULTED, true);
                 if (FxConfig.BORDER_DASH.get()) {
                     FxConfig.setValue(FxConfig.BORDER_DASH, false);
-                    LOG.info("[borderdash] first creative session: WARP defaulted off");
+                    LOG.debug("[borderdash] first creative session: WARP defaulted off");
                 }
 
                 FxConfig.saveClient();
@@ -259,7 +259,7 @@ public final class BorderDash {
                 }
             }
 
-            LOG.info("[borderdash] stop: {} (travelled {} blocks)", reason, String.format("%.0f", travelled));
+            LOG.debug("[borderdash] stop: {} (travelled {} blocks)", reason, String.format("%.0f", travelled));
         }
     }
 }

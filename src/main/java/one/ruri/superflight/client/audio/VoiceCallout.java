@@ -103,7 +103,7 @@ public final class VoiceCallout {
             boolean heatCrit = HeatAlarm.critical();
             if (heatCrit && !heatCritWasActive) {
                 heatVoiceDelay = -1;
-                LOG.info("voice callout: overheat land ({} % of cap)", Math.round(HeatAlarm.ratio() * 100.0));
+                LOG.debug("voice callout: overheat land ({} % of cap)", Math.round(HeatAlarm.ratio() * 100.0));
                 call(ModSounds.VOICE_OVERHEAT_LAND);
             } else if (heatWarn && !heatWarnWasActive && !heatCrit) {
                 heatVoiceDelay = 30;
@@ -112,7 +112,7 @@ public final class VoiceCallout {
             if (heatVoiceDelay > 0) {
                 heatVoiceDelay--;
                 if (heatVoiceDelay == 0 && HeatAlarm.active() && !HeatAlarm.critical()) {
-                    LOG.info("voice callout: overheat warning ({} % of cap)", Math.round(HeatAlarm.ratio() * 100.0));
+                    LOG.debug("voice callout: overheat warning ({} % of cap)", Math.round(HeatAlarm.ratio() * 100.0));
                     call(ModSounds.VOICE_OVERHEAT_WARNING);
                 }
             }

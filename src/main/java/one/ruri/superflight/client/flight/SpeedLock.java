@@ -45,7 +45,7 @@ public final class SpeedLock {
         if (locked) {
             reset();
             lastTapMs = 0L;
-            LOG.info("speed lock released from the quick menu");
+            LOG.debug("speed lock released from the quick menu");
             return false;
         } else if (player != null && player.isFallFlying()) {
             locked = true;
@@ -55,7 +55,7 @@ public final class SpeedLock {
             lastTapMs = 0L;
             lockTapMs = 0L;
             commitAtMs = 0L;
-            LOG.info("speed lock engaged from the quick menu at {}/t ({} km/h)", String.format("%.2f", targetSpeed),
+            LOG.debug("speed lock engaged from the quick menu at {}/t ({} km/h)", String.format("%.2f", targetSpeed),
                 String.format("%.0f", lockedKmh()));
             return true;
         } else {

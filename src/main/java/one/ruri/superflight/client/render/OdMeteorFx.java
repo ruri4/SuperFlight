@@ -204,7 +204,7 @@ public final class OdMeteorFx {
                     float zt = (float) relT.dot(fwd3);
                     float nxT = zt > 0.05F ? (float) relT.dot(right3) / (zt * tanHalfProbe * aspectNow) : 0.0F / 0.0F;
                     float nyT = zt > 0.05F ? (float) relT.dot(up3) / (zt * tanHalfProbe) : 0.0F / 0.0F;
-                    LOG.info("od_meteor probe t={} ramp={} space={} dist={} scale={} fov={} headZ={} headNdc=({},{}) tailZ={} "
+                    LOG.debug("od_meteor probe t={} ramp={} space={} dist={} scale={} fov={} headZ={} headNdc=({},{}) tailZ={} "
                              + "tailNdc=({},{}) bend=({},{})",
                         new Object[] {String.format("%.2f", shaderTime), String.format("%.2f", rampUse),
                             EffectSpace.active(player) ? "model" : "world", String.format("%.1f", camDistWorld),

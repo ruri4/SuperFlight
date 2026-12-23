@@ -236,14 +236,14 @@ public final class DhCompat {
                 long stamp = System.currentTimeMillis();
                 if (stamp >= nextPrimeLogMs) {
                     nextPrimeLogMs = stamp + 5000L;
-                    LOG.info("dh prime wrapper={} loadedLevels={}", wrapper == null ? "null" : wrapper.getClass().getSimpleName(),
+                    LOG.debug("dh prime wrapper={} loadedLevels={}", wrapper == null ? "null" : wrapper.getClass().getSimpleName(),
                         wrapper == null && getAllLoadedLevels == null ? "no-api" : "queried");
                 }
             } catch (Throwable t) {
                 long stamp = System.currentTimeMillis();
                 if (stamp >= nextPrimeLogMs) {
                     nextPrimeLogMs = stamp + 5000L;
-                    LOG.info("dh prime failed: {}", t.toString());
+                    LOG.debug("dh prime failed: {}", t.toString());
                 }
             }
         }

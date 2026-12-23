@@ -61,13 +61,13 @@ public class SelfModelFallback {
             if (poseBlendLiveActive) {
                 poseBlendLiveActive = false;
                 poseBlendLiveFrames = 0;
-                LOG.info("pose_anim end ramp={}", String.format(Locale.ROOT, "%.2f", flightPoseRamp));
+                LOG.debug("pose_anim end ramp={}", String.format(Locale.ROOT, "%.2f", flightPoseRamp));
             }
         } else {
             if (!poseBlendLiveActive) {
                 poseBlendLiveActive = true;
                 poseBlendLiveFrames = 0;
-                LOG.info("pose_anim start target={} duration={}s dt={}ms",
+                LOG.debug("pose_anim start target={} duration={}s dt={}ms",
                     new Object[] {String.format(Locale.ROOT, "%.2f", target), String.format(Locale.ROOT, "%.2f", durationSeconds),
                         Math.round(dt * 1000.0F)});
             }
@@ -76,7 +76,7 @@ public class SelfModelFallback {
                 poseBlendLiveFrames = 0;
             } else {
                 if (++poseBlendLiveFrames % 10 == 0) {
-                    LOG.info("pose_anim f={} target={} ramp={}",
+                    LOG.debug("pose_anim f={} target={} ramp={}",
                         new Object[] {poseBlendLiveFrames, String.format(Locale.ROOT, "%.2f", target),
                             String.format(Locale.ROOT, "%.2f", flightPoseRamp)});
                 }
@@ -317,7 +317,7 @@ public class SelfModelFallback {
 
                             if (!logged) {
                                 logged = true;
-                                LOG.info("model takeover engaged");
+                                LOG.debug("model takeover engaged");
                             }
                         }
                     }

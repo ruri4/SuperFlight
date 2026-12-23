@@ -33,6 +33,6 @@ public final class ModItems {
     private ModItems() {}
 
     public static void init() {
-        LOG.info("Registered creative tab {}", BuiltInRegistries.CREATIVE_MODE_TAB.getKey(MACH_TAB));
+        LOG.debug("Registered creative tab {}", BuiltInRegistries.CREATIVE_MODE_TAB.getKey(MACH_TAB));
     }
 }

@@ -287,7 +287,7 @@ public final class PeerBridgeServer {
                         ContrailNetwork.sendPeerReply(player, seq, 1, 1, surface, 0, 0);
                         if (!anchorProbed) {
                             anchorProbed = true;
-                            LOG.info("peer anchor applied for {} at {},{},{} surface={}",
+                            LOG.debug("peer anchor applied for {} at {},{},{} surface={}",
                                 new Object[] {
                                     player.getName().getString(), Mth.floor(state.ax), Mth.floor(state.ay), Mth.floor(state.az), surface});
                         }
@@ -322,7 +322,7 @@ public final class PeerBridgeServer {
                         player.connection.teleport(state.rx, state.ry, state.rz, state.resumeYaw, state.resumePitch);
                         PassengerSync.moveWithCarrier(
                             player, level, resumePassengers, state.rx, state.ry, state.rz, state.resumeYaw, state.resumePitch, true);
-                        LOG.info("peer resume teleport for {} to {},{},{}",
+                        LOG.debug("peer resume teleport for {} to {},{},{}",
                             new Object[] {player.getName().getString(), Mth.floor(state.rx), Mth.floor(state.ry), Mth.floor(state.rz)});
                     } catch (Throwable t) {
                         LOG.debug("peer resume failed for {}: {}", player.getName().getString(), t.toString());
@@ -372,7 +372,7 @@ public final class PeerBridgeServer {
                     pushChunk(player, level, chunk);
                     if (!pushProbed) {
                         pushProbed = true;
-                        LOG.info("peer chunk push for {} chunk={},{}", new Object[] {player.getName().getString(), chunkX, chunkZ});
+                        LOG.debug("peer chunk push for {} chunk={},{}", new Object[] {player.getName().getString(), chunkX, chunkZ});
                     }
                 }
             }

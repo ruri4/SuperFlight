@@ -155,7 +155,7 @@ public final class ElytraPhysics {
                                     LOG.debug("could not send the fall-flying start packet: {}", var11.toString());
                                 }
 
-                                LOG.info("cruise launch re-asserted after a flag sync");
+                                LOG.debug("cruise launch re-asserted after a flag sync");
                             }
                         }
 
@@ -163,7 +163,7 @@ public final class ElytraPhysics {
                             if (++strayGlideTicks >= 2) {
                                 strayGlideTicks = 0;
                                 stopGlideBilateral(player);
-                                LOG.info("hover: cleared a stray glide flag (flag sync while hovering)");
+                                LOG.debug("hover: cleared a stray glide flag (flag sync while hovering)");
                             }
                         } else {
                             strayGlideTicks = 0;
@@ -181,14 +181,13 @@ public final class ElytraPhysics {
                                             stopGlideBilateral(player);
                                             hoverActive = true;
                                             ChunkSkip.onHoverEntered(player);
-                                            LOG.info("hover: switched back from subsonic stage {}", DabrBoost.getStage());
+                                            LOG.debug("hover: switched back from subsonic stage {}", DabrBoost.getStage());
                                         } else {
-                                            LOG.info(
-                                                "hover ignored - only stages below supersonic hand back (stage {})", DabrBoost.getStage());
+                                            LOG.debug("hover ignored - only stages below supersonic hand back (stage {})", DabrBoost.getStage());
                                         }
                                     } else if (hoverActive) {
                                         hoverActive = false;
-                                        LOG.info("hover: released to the ground state");
+                                        LOG.debug("hover: released to the ground state");
                                     } else {
                                         hoverActive = true;
                                         stopGlideBilateral(player);
@@ -313,7 +312,7 @@ public final class ElytraPhysics {
         }
 
         if (first) {
-            LOG.info("glide re-asserted after a stale flag sync (stage {})", DabrBoost.getStage());
+            LOG.debug("glide re-asserted after a stale flag sync (stage {})", DabrBoost.getStage());
         }
 
         return true;
@@ -362,7 +361,7 @@ public final class ElytraPhysics {
 
         if (!engagedLogged) {
             engagedLogged = true;
-            LOG.info("own flight physics engaged (vanilla elytra branch replaced)");
+            LOG.debug("own flight physics engaged (vanilla elytra branch replaced)");
         }
 
         return true;
@@ -563,7 +562,7 @@ public final class ElytraPhysics {
     private static void probe(LocalPlayer player, int stage, double speed, Vec3 heading, Vec3 look, double angle) {
         if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_DEBUG.get()) {
             if (player.tickCount % 10 == 0) {
-                LOG.info("flight: stage={} speed={}/t mach={} pitch={} heading=({},{},{}) look=({},{},{}) angle={}",
+                LOG.debug("flight: stage={} speed={}/t mach={} pitch={} heading=({},{},{}) look=({},{},{}) angle={}",
                     new Object[] {stage, f(speed), f(speed / 17.15), f(player.getXRot()), f(heading.x), f(heading.y), f(heading.z),
                         f(look.x), f(look.y), f(look.z), f(Math.toDegrees(angle))});
             }

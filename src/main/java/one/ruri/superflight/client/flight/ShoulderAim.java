@@ -50,7 +50,7 @@ public final class ShoulderAim {
             if (shotPlayer.equals(shooter.getUUID()) && System.nanoTime() - shotNanos <= 1000000000L) {
                 if (!aimUsedLogged) {
                     aimUsedLogged = true;
-                    LOG.info("shoulder aim: arrow fired at the camera crosshair");
+                    LOG.debug("shoulder aim: arrow fired at the camera crosshair");
                 }
 
                 return direction;

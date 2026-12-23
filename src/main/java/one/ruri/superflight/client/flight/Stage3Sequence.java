@@ -60,7 +60,7 @@ public final class Stage3Sequence {
         windStarted = false;
         crackleSound = play(ModSounds.COUNTDOWN_CRACKLE, 1.7F, 1.0F, 0.0);
         chargeSound = play(ModSounds.COUNTDOWN_CHARGE, 1.2F, 1.0F, 0.0);
-        LOG.info("stage 3 countdown started ({} ticks)", 60);
+        LOG.debug("stage 3 countdown started ({} ticks)", 60);
     }
 
     public static int countdownSecondsLeft() {
@@ -134,7 +134,7 @@ public final class Stage3Sequence {
             play(ModSounds.BOOM_STAGE3, (float) volume, 1.0F, 0.0);
             DabrBoost.kickStage3();
             ClientFxHandler.onStage3Ignition();
-            LOG.info("stage 3 ignited - boom first, wind follows in {} ticks", 20);
+            LOG.debug("stage 3 ignited - boom first, wind follows in {} ticks", 20);
         } else {
             stop();
         }
@@ -144,7 +144,7 @@ public final class Stage3Sequence {
         double volume = cfgDouble(FxConfig.STAGE3_WIND_VOLUME, 1.6);
         windSound = play(ModSounds.WIND_STAGE3, (float) volume, 1.0F, 0.0);
         windStarted = true;
-        LOG.info("stage 3 wind started (volume {})", volume);
+        LOG.debug("stage 3 wind started (volume {})", volume);
     }
 
     public static WindLoopSound revertToStage2() {
@@ -184,7 +184,7 @@ public final class Stage3Sequence {
                 float tailGain = (float) (cfgDouble(FxConfig.MASTER_VOLUME, 1.0) * cfgDouble(FxConfig.WIND_MAX_VOLUME_MULT, 1.0));
                 stage2Wind.setTarget(0.85F * tailGain, 1.0F);
                 stage2WindStarted = true;
-                LOG.info("stage 2 wind layered over the stage 3 tail");
+                LOG.debug("stage 2 wind layered over the stage 3 tail");
             }
         }
     }

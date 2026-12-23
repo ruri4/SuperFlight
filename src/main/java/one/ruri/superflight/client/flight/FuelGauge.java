@@ -81,7 +81,7 @@ public final class FuelGauge {
                 if (fuelSeconds <= 0.0) {
                     if (!emptyAnnounced && rate > 0.0) {
                         emptyAnnounced = true;
-                        LOG.info("fuel tank empty - thrust cut, glide only");
+                        LOG.debug("fuel tank empty - thrust cut, glide only");
                     }
                 } else {
                     emptyAnnounced = false;

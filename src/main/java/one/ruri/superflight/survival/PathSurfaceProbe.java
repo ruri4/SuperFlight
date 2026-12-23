@@ -48,7 +48,7 @@ public final class PathSurfaceProbe {
             SAMPLES.addAndGet(xs.length);
             RESOLVED.addAndGet(resolved);
             if (requests % 20L == 0L) {
-                LOG.info("path probe batch={} resolved={} took={}us totalSamples={} totalResolved={}",
+                LOG.debug("path probe batch={} resolved={} took={}us totalSamples={} totalResolved={}",
                     new Object[] {xs.length, resolved, tookUs, SAMPLES.get(), RESOLVED.get()});
             }
         }

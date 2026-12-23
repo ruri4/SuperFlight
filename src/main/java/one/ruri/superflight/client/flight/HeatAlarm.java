@@ -61,7 +61,7 @@ public final class HeatAlarm {
                 critical = false;
                 repeatTicks = 0;
                 playBeep();
-                LOG.info("core overheat alarm: {} % of cap ({} / {})",
+                LOG.debug("core overheat alarm: {} % of cap ({} / {})",
                     new Object[] {Math.round(ratio * 100.0), String.format("%.1f", SurvivalClientState.heat()),
                         String.format("%.1f", SurvivalClientState.cap())});
             } else if (active && (!live || ratio <= 0.66)) {
@@ -70,13 +70,13 @@ public final class HeatAlarm {
                 critical = false;
                 repeatTicks = 0;
                 stopBeep();
-                LOG.info("core overheat alarm cleared at {} % of cap", Math.round(ratio * 100.0));
+                LOG.debug("core overheat alarm cleared at {} % of cap", Math.round(ratio * 100.0));
             }
 
             if (active) {
                 if (!warm && ratio >= 0.7) {
                     warm = true;
-                    LOG.info("core heat warning: {} % of cap", Math.round(ratio * 100.0));
+                    LOG.debug("core heat warning: {} % of cap", Math.round(ratio * 100.0));
                 } else if (warm && ratio <= 0.66) {
                     warm = false;
                 }
@@ -85,7 +85,7 @@ public final class HeatAlarm {
                     critical = true;
                     playBeep();
                     repeatTicks = 20;
-                    LOG.info("core heat critical: {} % of cap, OFFLINE at 100 %", Math.round(ratio * 100.0));
+                    LOG.debug("core heat critical: {} % of cap, OFFLINE at 100 %", Math.round(ratio * 100.0));
                 } else if (critical && ratio <= 0.87) {
                     critical = false;
                     repeatTicks = 0;

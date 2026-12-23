@@ -68,7 +68,7 @@ public class FovHandler {
                     if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_DEBUG.get() && !Float.isNaN(lastAppliedFov)
                         && Math.abs(applied - lastAppliedFov) > 3.0F && System.nanoTime() - lastFovJumpNanos > 30000000L) {
                         lastFovJumpNanos = System.nanoTime();
-                        LOG.info("fov_jump applied={} prev={} base={} mult={} target={} dt={}ms stage={}",
+                        LOG.debug("fov_jump applied={} prev={} base={} mult={} target={} dt={}ms stage={}",
                             new Object[] {String.format(Locale.ROOT, "%.2f", applied), String.format(Locale.ROOT, "%.2f", lastAppliedFov),
                                 String.format(Locale.ROOT, "%.2f", base), String.format(Locale.ROOT, "%.3f", multiplier),
                                 String.format(Locale.ROOT, "%.3f", target), String.format(Locale.ROOT, "%.1f", dt * 1000.0),

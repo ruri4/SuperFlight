@@ -61,7 +61,7 @@ public final class SurfaceRescue {
                     ServerLevel level = server.getLevel(dimension);
                     if (level != null) {
                         level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, pos, 1);
-                        LOG.info("surface tp: prewarm column {} {}", pos.x() << 4, pos.z() << 4);
+                        LOG.debug("surface tp: prewarm column {} {}", pos.x() << 4, pos.z() << 4);
                     }
                 } catch (Throwable var11) {
                     LOG.debug("surface tp: prewarm ticket failed for dimension {}: {}", dimension.identifier(), var11.toString());
@@ -102,7 +102,7 @@ public final class SurfaceRescue {
                 SurfaceRescue.Request request = new SurfaceRescue.Request(id, dimension, bx, bz, reason);
                 REQUESTS.put(id, request);
                 armTicket(server, request);
-                LOG.info("surface tp: requested column {} {} (point to point)", bx, bz);
+                LOG.debug("surface tp: requested column {} {} (point to point)", bx, bz);
             }
         }
     }
@@ -263,7 +263,7 @@ public final class SurfaceRescue {
                                 surfaceTeleportFailed = false;
                                 surfaceTeleportFailure = "";
                                 surfaceTeleportLanded = true;
-                                LOG.info("surface tp: teleported the player to y={} at {} {}",
+                                LOG.debug("surface tp: teleported the player to y={} at {} {}",
                                     new Object[] {String.format("%.1f", targetY), request.x, request.z});
                                 releaseTicket(server, request);
                                 iterator.remove();

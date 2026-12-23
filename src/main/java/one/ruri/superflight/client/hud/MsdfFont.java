@@ -290,7 +290,7 @@ public final class MsdfFont {
             lastFxDiagMs = now;
             boolean superUniform = true;
             boolean redUniform = true;
-            LOG.info("[msdf] t={} super={} red={} uniforms(super={}, red={})",
+            LOG.debug("[msdf] t={} super={} red={} uniforms(super={}, red={})",
                 new Object[] {Math.round(flowTime * 100.0F) / 100.0F, fxFlow, fxRedness, superUniform, redUniform});
         }
     }

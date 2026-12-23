@@ -369,7 +369,7 @@ public class ChunkSkip {
                 }
 
                 long ms = (System.nanoTime() - start) / 1000000L;
-                LOG.info("client render distance {} -> {} ({}) took {} ms{}",
+                LOG.debug("client render distance {} -> {} ({}) took {} ms{}",
                     new Object[] {before, value, reason, ms, direct ? " [direct, no allChanged]" : ""});
             }
         }
@@ -543,7 +543,7 @@ public class ChunkSkip {
                     exitBelowThresholdTicks++;
                     if (exitBelowThresholdTicks >= Math.max(1, holdTicks)) {
                         exitBelowThresholdTicks = 0;
-                        LOG.info("chunk skip auto-off at {} blocks/tick (exit threshold {}, held {} ticks)",
+                        LOG.debug("chunk skip auto-off at {} blocks/tick (exit threshold {}, held {} ticks)",
                             String.format("%.2f", speed), String.format("%.2f", clampedExit), holdTicks);
                         return false;
                     }
@@ -1026,7 +1026,7 @@ public class ChunkSkip {
                         Vec3 hit =
                             DhCompat.raycast(Minecraft.getInstance(), new Vec3(eyeX, eyeY, eyeZ), new Vec3(dirX, dirY, dirZ), maxDistance);
                         if (LOD_RAY_COUNT.incrementAndGet() % 10 == 0) {
-                            LOG.info("lod ray speed={} maxD={} hit={} took={}ms",
+                            LOG.debug("lod ray speed={} maxD={} hit={} took={}ms",
                                 new Object[] {String.format("%.1f", speed), maxDistance,
                                     hit == null ? "null" : String.format("%.1f,%.1f,%.1f", hit.x, hit.y, hit.z),
                                     (System.nanoTime() - rayStart) / 1000000L});
@@ -1076,7 +1076,7 @@ public class ChunkSkip {
         if (inhibitPackets && !skipWanted && !surfaceTpPending && !rescuePending && !landingHoldActive && ElytraPhysics.isHoverActive()
             && bridge != null && bridge.local() && hoverCatchUpRequested && !player.onGround()) {
             if (hostHoverAnchorTicks == 0 && horizontalSpeed > 2.0) {
-                LOG.info("hover: coasting at {} blocks/tick, holding the anchor until it slows", String.format("%.2f", horizontalSpeed));
+                LOG.debug("hover: coasting at {} blocks/tick, holding the anchor until it slows", String.format("%.2f", horizontalSpeed));
             }
 
             if (!(horizontalSpeed <= 2.0) && hostHoverAnchorTicks < 80) {
@@ -1085,7 +1085,7 @@ public class ChunkSkip {
             }
 
             if (hostHoverAnchorTicks > 0) {
-                LOG.info("hover: anchor released after {} ticks at {} blocks/tick", hostHoverAnchorTicks,
+                LOG.debug("hover: anchor released after {} ticks at {} blocks/tick", hostHoverAnchorTicks,
                     String.format("%.2f", horizontalSpeed));
             }
 
@@ -1107,7 +1107,7 @@ public class ChunkSkip {
                 if (skipWanted) {
                     if (lodCollisionEnabled()) {
                         if (player.tickCount % 100 == 0) {
-                            LOG.info("lod stats pending={} urgent={} budget={} queries={} rays={} pathReq={} pathHit={}",
+                            LOG.debug("lod stats pending={} urgent={} budget={} queries={} rays={} pathReq={} pathHit={}",
                                 new Object[] {LOD_HEIGHT_PENDING.size(), LOD_URGENT_INFLIGHT.get(), lodHeightBudget, LOD_QUERY_COUNT.get(),
                                     LOD_RAY_COUNT.get(), PATH_SAMPLES_REQUESTED.get(), PATH_SAMPLES_RESOLVED.get()});
                         }
@@ -1174,7 +1174,7 @@ public class ChunkSkip {
                                 int probe4X = Mth.floor(player.getX() + motion.x * 4.0);
                                 int probe4Z = Mth.floor(player.getZ() + motion.z * 4.0);
                                 if (!lodProbeMuted) {
-                                    LOG.info("lod probe y={} feet={}({}) ahead2={}({}) ahead4={}({}) dh={} chunkFeet={} chunkAhead2={}",
+                                    LOG.debug("lod probe y={} feet={}({}) ahead2={}({}) ahead4={}({}) dh={} chunkFeet={} chunkAhead2={}",
                                         new Object[] {String.format("%.1f", player.getY()),
                                             String.format("%.1f", lodHeightCached(probeX, probeZ)),
                                             lodEvidenceName(lodEvidenceState(probeX, probeZ)),
@@ -1267,7 +1267,7 @@ public class ChunkSkip {
                                 }
 
                                 if (player.tickCount % 10 == 0) {
-                                    LOG.info("seg scan known={}/{} querying={} noData={} unknown={} minGap={} y={} vy={} spd={}",
+                                    LOG.debug("seg scan known={}/{} querying={} noData={} unknown={} minGap={} y={} vy={} spd={}",
                                         new Object[] {scanKnown, samplesNow, scanQuerying, scanNoData, scanUnknown,
                                             scanMinGap == 1.7976931348623157E308 ? "none" : String.format("%.1f", scanMinGap),
                                             String.format("%.1f", player.getY()), String.format("%.2f", motion.y),
@@ -1323,7 +1323,7 @@ public class ChunkSkip {
         }
 
         if (LOD_QUERY_COUNT.incrementAndGet() % 40 == 0) {
-            LOG.info("lod column {} {} height={} took={}ms pending={} points={}",
+            LOG.debug("lod column {} {} height={} took={}ms pending={} points={}",
                 new Object[] {x, z, String.format("%.1f", height), queryMs, LOD_HEIGHT_PENDING.size(), DhCompat.describeColumn(x, z)});
         }
 
@@ -2288,7 +2288,7 @@ public class ChunkSkip {
                             restoreViewAfterFlightReopen = (staleFlight || skipExitHandoff) && !terrainLoad && !flightEnded;
                             alignChunkCenter(mc, player);
                             viewCenterAlignTicks = 40;
-                            LOG.info("chunk center aligned to {},{} for gate reopen", player.blockPosition().getX() >> 4,
+                            LOG.debug("chunk center aligned to {},{} for gate reopen", player.blockPosition().getX() >> 4,
                                 player.blockPosition().getZ() >> 4);
                             bridge.syncPlayer(player);
                             if (ElytraPhysics.isHoverActive()) {
@@ -2346,7 +2346,7 @@ public class ChunkSkip {
                         }
                     }
 
-                    LOG.info("chunk skip on at {} blocks/tick horizontal (total {}, threshold {}, terrainMissing {}, unhealthy {}, "
+                    LOG.debug("chunk skip on at {} blocks/tick horizontal (total {}, threshold {}, terrainMissing {}, unhealthy {}, "
                              + "serverTickMs={}, serverAgeMs={}, clientTickMs={}, clientRd={}, tracking={}, switches clientShrink={} "
                              + "serverShrink={} dhOverdraw={} directRd={})",
                         new Object[] {String.format("%.1f", horizontalSpeed), String.format("%.1f", speed),
@@ -2359,7 +2359,7 @@ public class ChunkSkip {
 
                 if (!skipping && wasSkipping) {
                     forceLanding = false;
-                    LOG.info("chunk skip off at {} blocks/tick horizontal (total {}), threshold {}, clientRd={}, tracking={}",
+                    LOG.debug("chunk skip off at {} blocks/tick horizontal (total {}), threshold {}, clientRd={}, tracking={}",
                         new Object[] {String.format("%.1f", horizontalSpeed), String.format("%.1f", speed),
                             String.format("%.1f", threshold), mc.options.renderDistance().get(), bridge.trackingViewDistance()});
                     reengageCooldown = 20;
@@ -2585,7 +2585,7 @@ public class ChunkSkip {
                             ElytraPhysics.requestHover();
                         }
 
-                        LOG.info("chunk skip: caught the aircraft on the nether roof floor from y={}", String.format("%.1f", from));
+                        LOG.debug("chunk skip: caught the aircraft on the nether roof floor from y={}", String.format("%.1f", from));
                         return;
                     }
                 }
@@ -2636,10 +2636,10 @@ public class ChunkSkip {
                                 ElytraPhysics.endFlight(player, "void floor");
                                 if (ElytraPhysics.hoverAvailable() && !player.isSpectator()) {
                                     ElytraPhysics.requestHover();
-                                    LOG.info("chunk skip: caught the aircraft on the void floor in hover");
+                                    LOG.debug("chunk skip: caught the aircraft on the void floor in hover");
                                 }
 
-                                LOG.info("chunk skip: holding the aircraft above the void at y={}", String.format("%.1f", floor));
+                                LOG.debug("chunk skip: holding the aircraft above the void at y={}", String.format("%.1f", floor));
                             }
                         }
 
@@ -2770,7 +2770,7 @@ public class ChunkSkip {
                 long tickMs = (System.nanoTime() - tickStart) / 1000000L;
                 lastClientTickMs = tickMs;
                 if (tickMs >= 40L) {
-                    LOG.info("slow client tick {} ms (skip={} inhibit={} clientRd={} tracking={})",
+                    LOG.debug("slow client tick {} ms (skip={} inhibit={} clientRd={} tracking={})",
                         new Object[] {
                             tickMs, skipWanted, inhibitPackets, mc.options.renderDistance().get(), bridge.trackingViewDistance()});
                 }
@@ -2803,7 +2803,7 @@ public class ChunkSkip {
                 lastServerTickMs = Math.min(ms, 5000L);
                 if (ms >= 60L && now - lastSlowServerLogNs > 3000000000L) {
                     lastSlowServerLogNs = now;
-                    LOG.info("slow server tick {} ms (skip={} inhibit={} tracking={})",
+                    LOG.debug("slow server tick {} ms (skip={} inhibit={} tracking={})",
                         new Object[] {ms, skipWanted, inhibitPackets, appliedViewDistance});
                 }
             } else {
@@ -2997,7 +2997,7 @@ public class ChunkSkip {
             groundViewResyncTicks = 20;
             fallbackLoad = false;
             voidEscapeTicks = Math.max(voidEscapeTicks, 40);
-            LOG.info("chunk skip: no surface rescue on this server, hovering the aircraft above the void at y={} (fly out manually)",
+            LOG.debug("chunk skip: no surface rescue on this server, hovering the aircraft above the void at y={} (fly out manually)",
                 String.format("%.1f", player.getY()));
         }
     }
@@ -3200,7 +3200,7 @@ public class ChunkSkip {
                     int elapsedTicks = player.tickCount - surfaceTpStartTick;
                     if (elapsedTicks > 0 && elapsedTicks % 200 == 0 && surfaceTpPreRetick != elapsedTicks) {
                         surfaceTpPreRetick = elapsedTicks;
-                        LOG.info("surface tp: still waiting after {}s for column {} {}",
+                        LOG.debug("surface tp: still waiting after {}s for column {} {}",
                             new Object[] {elapsedTicks / 20, surfaceTpTargetX, surfaceTpTargetZ});
                     }
                 }
@@ -3247,7 +3247,7 @@ public class ChunkSkip {
         settleGrace = 40;
         settledY = player.getY();
         groundViewResyncTicks = 20;
-        LOG.info("chunk skip: surface tp done at y={}", String.format("%.1f", player.getY()));
+        LOG.debug("chunk skip: surface tp done at y={}", String.format("%.1f", player.getY()));
     }
 
     private static void cancelSurfaceTp(LocalPlayer player) {
@@ -3300,7 +3300,7 @@ public class ChunkSkip {
                             boolean impatient = rescueAttempts > 60;
                             if (!serverChunk || !clientChunk && !impatient) {
                                 if (rescueAttempts == 1 || rescueAttempts % 10 == 0) {
-                                    LOG.info("chunk skip rescue: waiting for chunk {} {} (attempt {}, server {}, client {})",
+                                    LOG.debug("chunk skip rescue: waiting for chunk {} {} (attempt {}, server {}, client {})",
                                         new Object[] {feet.getX() >> 4, feet.getZ() >> 4, rescueAttempts, serverChunk, clientChunk});
                                 }
                             } else {
@@ -3332,7 +3332,7 @@ public class ChunkSkip {
                                         player.setDeltaMovement(Vec3.ZERO);
                                         player.fallDistance = 0.0F;
                                         bridge.syncPlayer(player);
-                                        LOG.info("chunk skip rescue: lifted onto the surface at y={} after {} attempts",
+                                        LOG.debug("chunk skip rescue: lifted onto the surface at y={} after {} attempts",
                                             String.format("%.1f", target), rescueAttempts);
                                     }
 

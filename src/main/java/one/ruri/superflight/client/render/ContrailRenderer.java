@@ -1291,7 +1291,7 @@ public final class ContrailRenderer {
                     driven = new ContrailRenderer.Driven(real, senderId, false, playerId);
                     DRIVEN.put(senderId, driven);
                     if (headLoggedIds.add(senderId)) {
-                        LOG.info("contrail sync driving real entity {}", senderId);
+                        LOG.debug("contrail sync driving real entity {}", senderId);
                         syncLog("drive REAL sender=" + senderId + " uuid=" + playerId + " entity=" + senderId);
                     }
                 } else {
@@ -1335,7 +1335,7 @@ public final class ContrailRenderer {
                     driven = new ContrailRenderer.Driven(ghost, senderId, true, playerId);
                     DRIVEN.put(senderId, driven);
                     if (headLoggedIds.add(senderId)) {
-                        LOG.info("contrail sync driving ghost {}", senderId);
+                        LOG.debug("contrail sync driving ghost {}", senderId);
                         syncLog(
                             "drive GHOST sender=" + senderId + " uuid=" + playerId + " id=" + ghost.getId() + " name=" + profile.name());
                     }

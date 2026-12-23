@@ -374,7 +374,7 @@ public class ClientFxHandler {
 
                                 sendObserverCue(3);
                                 crossingPunch = Math.max(crossingPunch, (float) cfgDouble(FxConfig.PUNCH_CROSSING, 2.25));
-                                LOG.info("cruise mach 1 crossing - boom cloud + camera hit");
+                                LOG.debug("cruise mach 1 crossing - boom cloud + camera hit");
                             }
                         }
                     }
@@ -401,7 +401,7 @@ public class ClientFxHandler {
                 crossingPunch = Math.max(crossingPunch, (float) cfgDouble(FxConfig.PUNCH_CROSSING, 2.25));
                 transonicStep = -1;
                 transonicDelay = -1;
-                LOG.info("transonic sequence finished");
+                LOG.debug("transonic sequence finished");
             }
         }
     }
@@ -458,7 +458,7 @@ public class ClientFxHandler {
             if (flameRoar == null) {
                 flameRoar = new WindLoopSound(ModSounds.FLAME_ROAR);
                 EffectEditMode.playSound(mc.getSoundManager(), flameRoar);
-                LOG.info("flame roar started");
+                LOG.debug("flame roar started");
             }
 
             float roarGain = (float) (cfgDouble(FxConfig.MASTER_VOLUME, 1.0) * cfgDouble(FxConfig.WIND_OD_VOLUME_MULT, 1.0));
@@ -604,7 +604,7 @@ public class ClientFxHandler {
                 fovMultiplier = fovMultiplier + (target - fovMultiplier) * 0.22F;
                 if (cfgBool(FxConfig.ENABLE_DEBUG, false) && Minecraft.getInstance().level != null
                     && Minecraft.getInstance().level.getGameTime() % 20L == 0L) {
-                    LOG.info("fov: active={} stage={} speed={} target={} mult={}",
+                    LOG.debug("fov: active={} stage={} speed={} target={} mult={}",
                         new Object[] {active, stage, String.format("%.2f", speed), String.format("%.3f", target),
                             String.format("%.3f", fovMultiplier)});
                 }
@@ -695,7 +695,7 @@ public class ClientFxHandler {
                 if (windSound == null) {
                     windSound = new WindLoopSound(desired);
                     mc.getSoundManager().play(windSound);
-                    LOG.info("wind loop started (stage {}, event {})", stage, desired.location());
+                    LOG.debug("wind loop started (stage {}, event {})", stage, desired.location());
                 }
 
                 windSound.setTarget(volume, pitch);

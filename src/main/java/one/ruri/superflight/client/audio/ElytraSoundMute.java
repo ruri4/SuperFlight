@@ -83,7 +83,7 @@ public class ElytraSoundMute {
             Minecraft mc = Minecraft.getInstance();
             if (mc.getSoundManager() != null && mc.getSoundManager().isActive(sound)) {
                 mc.getSoundManager().stop(sound);
-                LOG.info("extra vanilla elytra wind stopped (double layer guard)");
+                LOG.debug("extra vanilla elytra wind stopped (double layer guard)");
             }
         } catch (Throwable var2) {
             LOG.debug("could not stop a duplicate vanilla elytra wind sound: {}", var2.toString());
