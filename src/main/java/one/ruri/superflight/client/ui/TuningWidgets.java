@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 
 final class TuningWidgets {
@@ -237,6 +238,30 @@ final class TuningWidgets {
         if (changed) {
             chip(rightX - DEF_W, rowTop + 3.5F, DEF_W, 12.0F, "DEF", 4.4F, PanelDraw.BLUE, () -> cfg.set(def), hits);
         }
+    }
+
+    static <E extends Enum<E>> void enumRow(float boxX, float boxW, float rowTop, String label,
+        ConfigSpec.EnumValue<E> cfg, Function<E, String> fmt, List<PanelHit> hits, boolean editable) {
+        E current = cfg.get();
+        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
+        float chipW = 72.0F;
+        float chipH = 12.0F;
+        float chipX = boxX + boxW - 9.0F - chipW;
+        float chipY = rowTop + 3.5F;
+        PanelDraw.box(chipX, chipY, chipW, chipH, 2.0F, PanelDraw.SURFACE,
+            editable ? PanelDraw.LINE_BLUE : PanelDraw.LINE, 1.0F);
+        PanelDraw.textCenter(fmt.apply(current), chipX + chipW * 0.5F, PanelDraw.centeredBaseline(chipY, chipH, 5.0F),
+            5.0F, editable ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED, 0.05F);
+        if (!editable) {
+            return;
+        }
+        hits.add(new PanelHit(chipX, chipY, chipW, chipH, () -> {
+            PanelSounds.switchValue();
+            E cur = cfg.get();
+            E[] values = cfg.enumType().getEnumConstants();
+            cfg.set(values[(cur.ordinal() + 1) % values.length]);
+            FxConfig.saveClient();
+        }));
     }
 
     static String fmtSpeed(double bpt) {

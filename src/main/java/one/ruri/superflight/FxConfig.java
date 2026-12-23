@@ -153,6 +153,14 @@ public final class FxConfig {
     public static final ConfigSpec.IntValue HUD_X;
     public static final ConfigSpec.IntValue HUD_Y;
     public static final ConfigSpec.BooleanValue HUD_BLINK;
+    public static final ConfigSpec.BooleanValue ENABLE_RADAR;
+    public static final ConfigSpec.BooleanValue RADAR_ALWAYS_SHOW;
+    public static final ConfigSpec.EnumValue<FxConfig.RadarCorner> RADAR_CORNER;
+    public static final ConfigSpec.IntValue RADAR_SIZE;
+    public static final ConfigSpec.DoubleValue RADAR_OPACITY;
+    public static final ConfigSpec.DoubleValue RADAR_RANGE_SCALE;
+    public static final ConfigSpec.BooleanValue RADAR_TERRAIN;
+    public static final ConfigSpec.BooleanValue RADAR_BLIPS;
     public static final ConfigSpec.EnumValue<FxConfig.UiStyle> UI_STYLE;
     public static final ConfigSpec.IntValue VANILLA_ACCENT_COLOR;
     public static final ConfigSpec.IntValue VANILLA_TEXT_COLOR;
@@ -348,6 +356,38 @@ public final class FxConfig {
 
     public static double voidFloorOffset() {
         return SPEC.isLoaded() ? VOID_FLOOR_OFFSET.get() : 1.0;
+    }
+
+    public static boolean radarEnabled() {
+        return SPEC.isLoaded() ? ENABLE_RADAR.get() : true;
+    }
+
+    public static boolean radarAlwaysShow() {
+        return SPEC.isLoaded() ? RADAR_ALWAYS_SHOW.get() : false;
+    }
+
+    public static RadarCorner radarCorner() {
+        return SPEC.isLoaded() ? RADAR_CORNER.get() : RadarCorner.TOP_RIGHT;
+    }
+
+    public static int radarSize() {
+        return SPEC.isLoaded() ? RADAR_SIZE.get() : 104;
+    }
+
+    public static double radarOpacity() {
+        return SPEC.isLoaded() ? RADAR_OPACITY.get() : 0.85;
+    }
+
+    public static double radarRangeScale() {
+        return SPEC.isLoaded() ? RADAR_RANGE_SCALE.get() : 1.0;
+    }
+
+    public static boolean radarTerrain() {
+        return SPEC.isLoaded() ? RADAR_TERRAIN.get() : true;
+    }
+
+    public static boolean radarBlips() {
+        return SPEC.isLoaded() ? RADAR_BLIPS.get() : true;
     }
 
     public static void setChunkSkipForAll(boolean enabled) {
@@ -1251,8 +1291,19 @@ public final class FxConfig {
                                          + "selected. It does not affect the MACH skin or any world effect.")
                                    .defineInRange("vanillaAccentColor", 8191100, 0, 16777215);
         VANILLA_TEXT_COLOR = b.comment("Vanilla skin text colour as a packed 0xRRGGBB integer: the HUD readouts and the panel text. Edited "
-                                       + "by the control panel colour row while the vanilla skin is selected.")
-                                 .defineInRange("vanillaTextColor", 16777215, 0, 16777215);
+                                      + "by the control panel colour row while the vanilla skin is selected.")
+                                .defineInRange("vanillaTextColor", 16777215, 0, 16777215);
+        b.pop();
+        b.push("radar");
+        ENABLE_RADAR = b.comment("Show the tactical radar HSD widget.").define("enableRadar", true);
+        RADAR_ALWAYS_SHOW = b.comment("Keep the radar visible even when not flying.").define("radarAlwaysShow", false);
+        RADAR_CORNER =
+            b.comment("Screen corner the radar anchors to.").defineEnum("radarCorner", FxConfig.RadarCorner.TOP_RIGHT);
+        RADAR_SIZE = b.comment("Radar diameter in GUI pixels.").defineInRange("radarSize", 104, 64, 180);
+        RADAR_OPACITY = b.comment("Radar widget opacity.").defineInRange("radarOpacity", 0.85, 0.25, 1.0);
+        RADAR_RANGE_SCALE = b.comment("Radar range scale multiplier.").defineInRange("radarRangeScale", 1.0, 0.4, 2.5);
+        RADAR_TERRAIN = b.comment("Render terrain and contours inside the radar.").define("radarTerrain", true);
+        RADAR_BLIPS = b.comment("Render pilot blips on the radar.").define("radarBlips", true);
         b.pop();
         b.comment("Per effect switches. Turn one off to isolate what the others are doing.").push("effects");
         ENABLE_FIRE = b.comment("OVERDRIVE fire trail: the big flame of the overload.").define("enableFire", true);
@@ -1343,5 +1394,12 @@ public final class FxConfig {
     public enum UiStyle {
         MACH,
         VANILLA;
+    }
+
+    public enum RadarCorner {
+        TOP_RIGHT,
+        TOP_LEFT,
+        BOTTOM_RIGHT,
+        BOTTOM_LEFT;
     }
 }

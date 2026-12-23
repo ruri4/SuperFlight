@@ -28,6 +28,8 @@ import one.ruri.superflight.client.hud.HudRing;
 import one.ruri.superflight.client.hud.HudShape;
 import one.ruri.superflight.client.hud.HudStageFx;
 import one.ruri.superflight.client.hud.HudStick;
+import one.ruri.superflight.client.hud.RadarHudRenderer;
+import one.ruri.superflight.client.hud.RadarTracker;
 import one.ruri.superflight.client.render.LevelRenderFrame;
 import one.ruri.superflight.client.flight.Milestones;
 import one.ruri.superflight.client.hud.MsdfFont;
@@ -84,6 +86,7 @@ public final class FabricClientBridge {
             ClientFxHandler.onClientTick();
             DabrBoost.onClientTick();
             HudRenderer.sampleSpeed();
+            RadarTracker.onClientTick();
             ContrailRenderer.onClientTick();
             CameraController.onClientTick();
             FlightFeel.onClientTick();
@@ -134,6 +137,7 @@ public final class FabricClientBridge {
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             lastFrame = null;
+            RadarTracker.reset();
             if (client.level != null) {
                 ContrailRenderer.onLevelUnload(client.level);
                 ChunkSkip.onLevelUnload(client.level);
@@ -156,6 +160,7 @@ public final class FabricClientBridge {
             HudAttitude.onRegisterShaders(resources);
             HudFuel.onRegisterShaders(resources);
             HudFpm.onRegisterShaders(resources);
+            RadarHudRenderer.onRegisterShaders(resources);
             PanelRing.onRegisterShaders(resources);
         }
     }

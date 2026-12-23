@@ -19,6 +19,7 @@ public final class ControlPanelPageFive {
     private static final int CAMERA_ROWS = 6;
     private static final int SURVIVAL_ROWS = 8;
     private static final int CHUNK_SKIP_ROWS = 2;
+    private static final int RADAR_ROWS = 8;
 
     private ControlPanelPageFive() {}
 
@@ -28,7 +29,7 @@ public final class ControlPanelPageFive {
         }
 
         float contentBottom = Math.max(
-            columnBottom(SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS, CHUNK_SKIP_ROWS),
+            columnBottom(SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS, CHUNK_SKIP_ROWS, RADAR_ROWS),
             columnBottom(OVERDRIVE_ROWS, HANDLING_ROWS, CAMERA_ROWS, SURVIVAL_ROWS)) + 6.0F;
         TuningWidgets.updateMaxScroll(contentBottom);
         int hitStart = hits.size();
@@ -69,7 +70,8 @@ public final class ControlPanelPageFive {
         top = speedStages(hits, top) + TuningWidgets.SECTION_GAP;
         top = thrustPhysics(hits, top) + TuningWidgets.SECTION_GAP;
         top = hoverLaunch(hits, top) + TuningWidgets.SECTION_GAP;
-        chunkSkip(hits, top);
+        top = chunkSkip(hits, top) + TuningWidgets.SECTION_GAP;
+        radar(hits, top);
     }
 
     private static void renderRight(List<PanelHit> hits) {
@@ -189,6 +191,38 @@ public final class ControlPanelPageFive {
             v -> v <= 0.001 ? "OFF" : TuningWidgets.fmtSpeed(v), hits, true);
         TuningWidgets.intSlider(x, w, row + step, "SKIP EXIT DELAY", FxConfig.CHUNK_SKIP_EXIT_HOLD_TICKS, 1.5,
             TuningWidgets::fmtTicksSec, hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float radar(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(RADAR_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.12F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_A_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "RADAR HSD", null,
+            () -> resetAll(FxConfig.ENABLE_RADAR, FxConfig.RADAR_ALWAYS_SHOW, FxConfig.RADAR_CORNER,
+                FxConfig.RADAR_SIZE, FxConfig.RADAR_OPACITY, FxConfig.RADAR_RANGE_SCALE, FxConfig.RADAR_TERRAIN,
+                FxConfig.RADAR_BLIPS), hits);
+        TuningWidgets.toggleRow(x, w, row, "RADAR", FxConfig.ENABLE_RADAR, hits, true);
+        TuningWidgets.toggleRow(x, w, row + step, "ON GROUND", FxConfig.RADAR_ALWAYS_SHOW, hits, true);
+        TuningWidgets.enumRow(x, w, row + 2 * step, "CORNER", FxConfig.RADAR_CORNER, corner -> switch (corner) {
+            case TOP_RIGHT -> "TOP RIGHT";
+            case TOP_LEFT -> "TOP LEFT";
+            case BOTTOM_RIGHT -> "BTM RIGHT";
+            case BOTTOM_LEFT -> "BTM LEFT";
+        }, hits, true);
+        TuningWidgets.intSlider(x, w, row + 3 * step, "SIZE", FxConfig.RADAR_SIZE, 1.0, v -> v + "px", hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 4 * step, "OPACITY", FxConfig.RADAR_OPACITY, 1.0,
+            v -> Math.round(v * 100.0) + "%", hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "RANGE SCALE", FxConfig.RADAR_RANGE_SCALE, 1.2,
+            v -> String.format(Locale.ROOT, "%.2fx", v), hits, true);
+        TuningWidgets.toggleRow(x, w, row + 6 * step, "TERRAIN TAWS", FxConfig.RADAR_TERRAIN, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 7 * step, "PILOT BLIPS", FxConfig.RADAR_BLIPS, hits, true);
         PanelDraw.popBlock();
         return top + height;
     }

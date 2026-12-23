@@ -1610,6 +1610,8 @@ public final class ContrailRenderer {
                 if (RemoteHeadSync.isFresh(driven.id) && !driven.entity.isRemoved() && nowMs - driven.fxFreshMs <= 1000L) {
                     ContrailRenderer.RemoteFxState state = new ContrailRenderer.RemoteFxState();
                     state.entityId = driven.id;
+                    state.playerId = driven.playerId;
+                    state.flags = driven.flags;
                     double[] pose = driven.renderPose(nowMs);
                     state.x = pose[0];
                     state.y = pose[1];
@@ -2546,6 +2548,8 @@ public final class ContrailRenderer {
 
     public static final class RemoteFxState {
         public int entityId;
+        public UUID playerId;
+        public int flags;
         public double x;
         public double y;
         public double z;

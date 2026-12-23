@@ -2,6 +2,7 @@ package one.ruri.superflight.mixin;
 
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.hud.HudRenderer;
+import one.ruri.superflight.client.hud.RadarHudRenderer;
 import one.ruri.superflight.client.hud.UiSpecRenderer;
 import one.ruri.superflight.client.hud.VanillaHudRenderer;
 import one.ruri.superflight.client.render.ContrailRenderer;
@@ -34,6 +35,7 @@ public class GuiRenderMixin {
         SpeedLinesOverlay.onRenderHotbarPost(graphics, deltaTracker);
         UiSpecRenderer.onRenderHotbarPost(graphics, deltaTracker);
         VanillaHudRenderer.onRenderHotbarPost(graphics, deltaTracker);
+        RadarHudRenderer.onRenderGuiPost(graphics, deltaTracker);
         CameraController.onRenderGuiPost(graphics, deltaTracker);
         RingOverlay.onRenderGuiPost(graphics, deltaTracker);
         CountdownOverlay.onRenderGuiPost(graphics, deltaTracker);
