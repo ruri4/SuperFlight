@@ -46,6 +46,7 @@ import one.ruri.superflight.client.flight.SafeLanding;
 import one.ruri.superflight.client.render.HoverPose;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import one.ruri.superflight.client.render.WornPack;
+import one.ruri.superflight.client.render.WornPackGlow;
 import one.ruri.superflight.client.audio.SoundPreviews;
 import one.ruri.superflight.client.flight.SpeedLock;
 import one.ruri.superflight.client.flight.SurvivalReporter;
@@ -145,6 +146,7 @@ public final class FabricClientBridge {
             AfterburnerFx.onRenderAfterEntities(frame);
             EffectEditMode.onRenderAfterEntities(frame);
             ContrailRenderer.onCaptureEffectDepth(frame);
+            WornPackGlow.keepOnly(context.submitNodeCollector());
         });
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> OnboardingHandler.onScreenInit(screen));
@@ -221,6 +223,7 @@ public final class FabricClientBridge {
         RawShockwaveRenderer.onRenderAfterLevel(renderFrame);
         RemoteFxRenderer.onRenderAfterLevel(renderFrame);
         ChargeOrbRenderer.onRenderAfterLevel(renderFrame);
+        WornPackGlow.onRenderAfterLevel(renderFrame);
         AfterburnerFx.onRenderAfterLevel(renderFrame);
         // Shifts the finished image, so anything drawn after it would stay still while the scene shakes.
         PostFxHandler.onRenderAfterLevel(renderFrame);

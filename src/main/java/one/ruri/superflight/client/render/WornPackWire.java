@@ -1,6 +1,5 @@
 package one.ruri.superflight.client.render;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -17,7 +16,7 @@ final class WornPackWire {
     private static final float SWEEP_START = 0.4F;
     private static final float SWEEP_LENGTH = 0.96F;
 
-    static void write(float[] edges, Matrix4f matrix, VertexConsumer out, float presence, float age) {
+    static void write(float[] edges, Matrix4f matrix, GlowQuads out, float presence, float age) {
         for (int at = 0; at < edges.length; at += EDGE_FLOATS) {
             int fromColor = color(edges[at + 2], presence, age);
             int toColor = color(edges[at + 5], presence, age);
@@ -30,17 +29,17 @@ final class WornPackWire {
     }
 
     /** Positions are relative to the camera, so a position is also the view direction the line has to face. */
-    private static void writeLine(Vector3f from, Vector3f to, VertexConsumer out, int fromColor, int toColor) {
+    private static void writeLine(Vector3f from, Vector3f to, GlowQuads out, int fromColor, int toColor) {
         Vector3f across = new Vector3f(to).sub(from).cross(from);
         if (across.lengthSquared() < 1.0E-12F) {
             return;
         }
 
         across.normalize(Math.clamp(from.length() * WIDTH_PER_DISTANCE, MIN_HALF_WIDTH, MAX_HALF_WIDTH));
-        out.addVertex(from.x - across.x, from.y - across.y, from.z - across.z).setColor(fromColor);
-        out.addVertex(from.x + across.x, from.y + across.y, from.z + across.z).setColor(fromColor);
-        out.addVertex(to.x + across.x, to.y + across.y, to.z + across.z).setColor(toColor);
-        out.addVertex(to.x - across.x, to.y - across.y, to.z - across.z).setColor(toColor);
+        out.vertex(from.x + across.x, from.y + across.y, from.z + across.z, fromColor);
+        out.vertex(from.x - across.x, from.y - across.y, from.z - across.z, fromColor);
+        out.vertex(to.x - across.x, to.y - across.y, to.z - across.z, toColor);
+        out.vertex(to.x + across.x, to.y + across.y, to.z + across.z, toColor);
     }
 
     private static int color(float z, float presence, float age) {

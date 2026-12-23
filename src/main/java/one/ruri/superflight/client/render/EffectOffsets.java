@@ -21,7 +21,7 @@ import org.slf4j.Logger;
 
 public final class EffectOffsets {
     private static final Logger LOG = ModLog.forClass(EffectOffsets.class);
-    public static final List<EffectOffsets.Entry> EFFECTS = List.of(new EffectOffsets.Entry("afterburner", "Afterburner plume"),
+    public static final List<EffectOffsets.Entry> EFFECTS = List.of(new EffectOffsets.Entry("afterburner", "Jetpack flames"),
         new EffectOffsets.Entry("thruster", "Jetpack"), new EffectOffsets.Entry("airflow", "Supersonic airflow"),
         new EffectOffsets.Entry("vapour", "Condensation cloud"), new EffectOffsets.Entry("contrail", "Contrail"),
         new EffectOffsets.Entry("odmeteor", "OD meteor"), new EffectOffsets.Entry("orb", "Charge orbs"));

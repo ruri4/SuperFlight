@@ -181,8 +181,11 @@ final class WornPackMesh {
             glowing ? LightCoordsUtil.FULL_BRIGHT : light, normal.x, normal.y, normal.z);
     }
 
-    void writeWire(PoseStack.Pose pose, VertexConsumer out, Look look, float age) {
-        Matrix4f torso = torsoMatrix(pose);
+    void writeWire(Matrix4f torso, GlowQuads out, Look look, float age) {
+        if (look.presence >= 1.0F) {
+            return;
+        }
+
         Transforms right = new Transforms(torso, look, 1);
         Transforms left = new Transforms(torso, look, -1);
         for (Piece piece : this.pieces) {
@@ -192,19 +195,20 @@ final class WornPackMesh {
         }
     }
 
-    void writeGlow(PoseStack.Pose pose, VertexConsumer out, Look look) {
-        Matrix4f torso = torsoMatrix(pose);
-        for (int side = -1; side <= 1; side += 2) {
-            Matrix4f axis = new Transforms(torso, look, side).axis(side);
-            look.rings.writeHalo(axis, out, look.presence);
-            if (look.flame.visible()) {
-                look.flame.write(axis.translate(0.0F, 0.0F, NOZZLE_Z + look.rings.shift(WornPackRings.NOZZLE)), out);
-            }
+    void writeHalo(Matrix4f torso, GlowQuads out, Look look) {
+        if (look.rings.visible()) {
+            look.rings.writeHalo(new Transforms(torso, look, 1).axis(1), out, look.presence);
+            look.rings.writeHalo(new Transforms(torso, look, -1).axis(-1), out, look.presence);
         }
     }
 
+    /** The end of one engine, with the exhaust leaving along +z. */
+    static Matrix4f nozzle(Matrix4f torso, Look look, int side) {
+        return new Transforms(torso, look, side).axis(side).translate(0.0F, 0.0F, NOZZLE_Z + look.rings.shift(WornPackRings.NOZZLE));
+    }
+
     /** The layout offsets are in blocks from the feet, while the torso starts at the neck in model units and points down. */
-    private static Matrix4f torsoMatrix(PoseStack.Pose pose) {
+    static Matrix4f torsoMatrix(PoseStack.Pose pose) {
         Vec3 offset = EffectOffsets.raw("thruster");
         float scale = (float) EffectOffsets.scale("thruster") / MODEL_SCALE;
         float x = (float) -offset.x / MODEL_SCALE;

@@ -122,13 +122,8 @@ public final class WornPack {
         poseStack.pushPose();
         model.body.translateAndRotate(poseStack);
         collector.submitCustomGeometry(poseStack, solid, (pose, out) -> parts.writeSolid(pose, out, look, light, overlay));
-        if (building) {
-            collector.submitCustomGeometry(
-                poseStack, WornPackJet.RENDER_TYPE, (pose, out) -> parts.writeWire(pose, out, look, age));
-        }
-
-        if (look.flame().visible() || look.rings().visible()) {
-            collector.submitCustomGeometry(poseStack, WornPackJet.RENDER_TYPE, (pose, out) -> parts.writeGlow(pose, out, look));
+        if (building || look.flame().visible() || look.rings().visible()) {
+            WornPackGlow.capture(collector, parts, poseStack.last(), look, age);
         }
 
         poseStack.popPose();

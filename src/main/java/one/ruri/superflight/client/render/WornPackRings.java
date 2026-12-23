@@ -13,7 +13,7 @@ final class WornPackRings {
     static final int NOZZLE = 5;
     /** The ring at wing height stays put and the others move away from it. */
     private static final int FIXED = 3;
-    private static final float GAP = 0.06F;
+    private static final float GAP = 0.09F;
     private static final float OPEN_LIMIT = 0.001F;
     private static final float COOL_STEP = 1.0F / 24.0F;
     /** Countdown progress at which each gap opens, from the cap down. */
@@ -24,8 +24,9 @@ final class WornPackRings {
     private static final float CORE_BOTTOM = 0.27F;
     private static final float CORE_RADIUS = 0.085F;
     private static final float HALO_RADIUS = 0.165F;
-    private static final float HALO_SPREAD = 0.05F;
-    private static final float HALO_STRENGTH = 0.45F;
+    private static final float HALO_SPREAD = 0.08F;
+    private static final float HALO_STRENGTH = 0.8F;
+    private static final float HALO_COLD = 0.35F;
     private static final int SIDES = 16;
     private static final int COLD_COLOR = 0x0E456B;
     private static final int HOT_COLOR = 0x55F0FF;
@@ -117,9 +118,9 @@ final class WornPackRings {
         }
 
         /** Light spilling out of every open gap. */
-        void writeHalo(Matrix4f axis, VertexConsumer out, float presence) {
+        void writeHalo(Matrix4f axis, GlowQuads out, float presence) {
             for (int gap = 0; gap < this.widths.length; gap++) {
-                float strength = HALO_STRENGTH * this.heat * presence * Math.min(this.widths[gap] / GAP, 1.0F);
+                float strength = HALO_STRENGTH * Mth.lerp(this.heat, HALO_COLD, 1.0F) * presence * Math.min(this.widths[gap] / GAP, 1.0F);
                 if (!Float.isNaN(SEAMS[gap]) && strength > 0.004F) {
                     float top = SEAMS[gap] + this.shift(gap);
                     float bottom = SEAMS[gap] + this.shift(gap + 1);
@@ -132,7 +133,7 @@ final class WornPackRings {
         }
     }
 
-    private static void writeBand(Matrix4f axis, VertexConsumer out, float top, int topColor, float bottom, int bottomColor) {
+    private static void writeBand(Matrix4f axis, GlowQuads out, float top, int topColor, float bottom, int bottomColor) {
         for (int side = 0; side < SIDES; side++) {
             float from = Mth.TWO_PI * side / SIDES;
             float to = Mth.TWO_PI * (side + 1) / SIDES;
@@ -143,8 +144,8 @@ final class WornPackRings {
         }
     }
 
-    private static void writeHaloVertex(Matrix4f axis, VertexConsumer out, float angle, float z, int color) {
-        out.addVertex(axis, HALO_RADIUS * Mth.cos(angle), HALO_RADIUS * Mth.sin(angle), z).setColor(color);
+    private static void writeHaloVertex(Matrix4f axis, GlowQuads out, float angle, float z, int color) {
+        out.vertex(axis, HALO_RADIUS * Mth.cos(angle), HALO_RADIUS * Mth.sin(angle), z, color);
     }
 
     private static void writeCoreVertex(

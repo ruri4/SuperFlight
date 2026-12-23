@@ -588,12 +588,30 @@ public final class AfterburnerFx {
 
     private static void drawPlume(Vec3 camPos, Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, Vector3f camForward, Vector3f camUp,
         Vector3f camRight, double time, Vec3 bodyA, Vec3 bodyB, Vec3 legA, Vec3 legB, double throttle) {
+        double length = 3.0938000679016113 * (0.38 + 0.62 * throttle) * EffectOffsets.length("afterburner");
+        drawPlume(camPos, origin, axis, right, up, camForward, camUp, camRight, time, bodyA, bodyB, legA, legB, length, throttle);
+    }
+
+    /** The same plume at a worn pack's nozzle, at its own length. Origin and axes are relative to the camera. */
+    static void drawNozzleFlame(Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, double time, double length, double strength,
+        @Nullable GpuTextureView sceneDepth) {
+        Minecraft mc = Minecraft.getInstance();
+        MachRender.CameraBasis basis = MachRender.stageCameraBasis(mc);
+        passDepthView = sceneDepth;
+        bodyDepthScreenW = Math.max(1, mc.getWindow().getWidth());
+        bodyDepthScreenH = Math.max(1, mc.getWindow().getHeight());
+        try {
+            drawPlume(Vec3.ZERO, origin, axis, right, up, basis.forward(), basis.up(), basis.right(), time, Vec3.ZERO, Vec3.ZERO,
+                Vec3.ZERO, Vec3.ZERO, length, strength);
+        } finally {
+            passDepthView = null;
+        }
+    }
+
+    private static void drawPlume(Vec3 camPos, Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, Vector3f camForward, Vector3f camUp,
+        Vector3f camRight, double time, Vec3 bodyA, Vec3 bodyB, Vec3 legA, Vec3 legB, double length, double throttle) {
         if (EffectOffsets.visible("afterburner") || EffectEditMode.isEditing("afterburner")) {
-            double scale = 0.38 + 0.62 * throttle;
-            double plumeScale = EffectOffsets.scale("afterburner");
-            double plumeLengthScale = EffectOffsets.length("afterburner");
-            double length = 3.0938000679016113 * scale * plumeLengthScale;
-            double nozzleRadius = 0.28125 * plumeScale;
+            double nozzleRadius = 0.28125 * EffectOffsets.scale("afterburner");
             double radiusMouth = nozzleRadius;
             double radiusTip = nozzleRadius * 0.16640044748783112;
             double rnLimit = 1.0 + Math.max(0.0, 0.05);
@@ -714,6 +732,10 @@ public final class AfterburnerFx {
 
     public static boolean jetpackVisualsEnabled() {
         return !FxConfig.SPEC.isLoaded() || FxConfig.JETPACK_ENABLED.get();
+    }
+
+    static boolean plumesEnabled() {
+        return !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SHOCKWAVES.get();
     }
 
     public static float plumeStrength() {

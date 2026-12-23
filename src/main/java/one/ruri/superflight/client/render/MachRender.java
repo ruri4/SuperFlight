@@ -53,7 +53,6 @@ public final class MachRender {
     public static final String HUD_PARAMS_UNIFORM = "HudParams";
     public static final BindGroupLayout HUD_PARAMS_LAYOUT =
         BindGroupLayout.builder().withUniform(HUD_PARAMS_UNIFORM, UniformType.UNIFORM_BUFFER).build();
-    public static final DepthStencilState DEPTH_READ_ONLY = new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false);
     public static final DepthStencilState DEPTH_READ_WRITE = DepthStencilState.DEFAULT;
     public static final DepthStencilState DEPTH_ALWAYS_NO_WRITE = new DepthStencilState(CompareOp.ALWAYS_PASS, false);
     public static final ColorTargetState BLEND_TRANSLUCENT = new ColorTargetState(BlendFunction.TRANSLUCENT);
@@ -167,21 +166,6 @@ public final class MachRender {
             b.withBindGroupLayout(layout);
         }
         return b.build();
-    }
-
-    /** Additive untextured quads that leave the depth buffer alone, so later depth-tested effects still draw behind them. */
-    public static RenderPipeline createGlowGeometryPipeline(String name) {
-        Identifier shader = Identifier.withDefaultNamespace("core/rendertype_lightning");
-        return RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
-            .withVertexShader(shader)
-            .withFragmentShader(shader)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-            .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withColorTargetState(BLEND_ADDITIVE)
-            .withDepthStencilState(DEPTH_READ_ONLY)
-            .withCull(false)
-            .build();
     }
 
     public static CameraBasis stageCameraBasis(Minecraft mc) {
