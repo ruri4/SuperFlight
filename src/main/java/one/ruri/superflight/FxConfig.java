@@ -1323,9 +1323,9 @@ public final class FxConfig {
         b.pop();
         b.comment("Per effect switches. Turn one off to isolate what the others are doing.").push("effects");
         ENABLE_FIRE = b.comment("OVERDRIVE fire trail: the big flame of the overload.").define("enableFire", true);
-        JETPACK_ENABLED = b.comment("Foot thruster pack: the shell strapped to the pilot's feet, with its own materialise / stow animation "
-                                    + "and engine sound. Turn it off to fly with the flame and the magic circle only - the afterburner "
-                                    + "itself keeps working, only the pack disappears.")
+        JETPACK_ENABLED = b.comment("Drive unit on the pilot's back: builds itself when you take off, folds and fades a moment after "
+                                    + "landing, with its own engine sound. Turn it off to fly with the flame and the magic circle "
+                                    + "only - the afterburner itself keeps working, only the pack disappears.")
                               .define("enableJetpack", true);
         ENABLE_AURA = b.comment("Supersonic aura: the small flame that trails the aircraft once it is past Mach 1, before the OVERDRIVE "
                                 + "fireball. This is a different effect from the speed lines.")

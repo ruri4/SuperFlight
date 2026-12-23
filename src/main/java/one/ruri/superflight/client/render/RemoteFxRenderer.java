@@ -115,7 +115,8 @@ public final class RemoteFxRenderer {
                                     if ((state.fxFlags & 1) != 0 && state.hasAttitude) {
                                         boolean overdrive = (state.fxFlags & 4) != 0;
                                         float plume = Math.max(0.0F, Math.min(1.0F, state.plume));
-                                        float reveal = Math.max(0.0F, Math.min(1.0F, state.reveal));
+                                        float reveal =
+                                            WornPack.drew(state.entityId) ? 0.0F : Math.max(0.0F, Math.min(1.0F, state.reveal));
                                         if (!overdrive && (!(plume < 0.01F) || !(reveal < 0.01F))
                                             && !ContrailRenderer.lineOfSightBlocked(mc, camPos, new Vec3(state.x, state.y, state.z))) {
                                             AfterburnerFx.drawRemoteFx(mc, camPos, state.x, state.y, state.z,

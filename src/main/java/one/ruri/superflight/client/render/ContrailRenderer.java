@@ -79,6 +79,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class ContrailRenderer {
@@ -483,15 +484,21 @@ public final class ContrailRenderer {
             : Vec3.ZERO;
     }
 
-    public static boolean isRemoteUnitWorn(Entity entity) {
-        if (entity != null && !DRIVEN.isEmpty()) {
-            ContrailRenderer.Driven driven = DRIVEN.get(entity.getId());
-            return driven != null && driven.entity == entity && (driven.fxFlags & 1) != 0
-                && System.currentTimeMillis() - driven.lastMs <= 500L;
-        } else {
-            return false;
+    /** Synced pack state of a remote player, or null when nothing recent has arrived. */
+    static ContrailRenderer.@Nullable RemotePack remotePack(Entity entity) {
+        ContrailRenderer.Driven driven = DRIVEN.get(entity.getId());
+        if (driven == null || driven.entity != entity || System.currentTimeMillis() - driven.lastMs > 500L) {
+            return null;
         }
+
+        boolean powered = (driven.flags & 3) != 0 && (driven.fxFlags & 1) != 0;
+        float throttle = Math.clamp(driven.fxThrottle, 0.0F, 1.0F);
+        WornPackJet.Drive drive =
+            new WornPackJet.Drive(powered, driven.fxStage, throttle, driven.fxPlume, (float) remoteVelocity(entity).y);
+        return new ContrailRenderer.RemotePack((driven.fxFlags & 16) != 0, (driven.fxFlags & 12) != 0, driven.fxReveal, drive);
     }
+
+    record RemotePack(boolean enabled, boolean overdrive, float reveal, WornPackJet.Drive drive) {}
 
     public static float remoteLimbSwing(Entity entity) {
         if (entity != null && !DRIVEN.isEmpty()) {

@@ -140,7 +140,7 @@ public final class AfterburnerFx {
     private static int thrusterTriangles;
     private static long[] thrusterSortKeys = new long[0];
     private static double passMach;
-    private static final Identifier JETPACK_TEXTURE = Identifier.fromNamespaceAndPath("superflight", "textures/effect/jetpack.png");
+    static final Identifier JETPACK_TEXTURE = Identifier.fromNamespaceAndPath("superflight", "textures/effect/jetpack.png");
     private static boolean thrusterMeshTextured;
     private static @Nullable GpuTextureView passDepthView;
     private static @Nullable GpuTextureView remoteDepthView;
@@ -318,7 +318,7 @@ public final class AfterburnerFx {
                         if (fast) {
                             playThrusterSound(ModSounds.THRUSTER_DEPLOY_FAST, 1.0F * thrusterGain(), 1.0F);
                         } else {
-                            playThrusterSound(ModSounds.THRUSTER_DEPLOY, 0.9F * thrusterGain(), 1.0F);
+                            playBuildSound();
                         }
                     }
 
@@ -505,7 +505,8 @@ public final class AfterburnerFx {
                                                 bodyDepthScreenH = Math.max(1, mc.getWindow().getHeight());
                                                 boolean terrainBlocked =
                                                     ContrailRenderer.lineOfSightBlocked(mc, camPos, player.getEyePosition(partial));
-                                                if (!terrainBlocked && reveal > 0.01 && thrusterSolidVerts > 0) {
+                                                if (!terrainBlocked && reveal > 0.01 && thrusterSolidVerts > 0
+                                                    && !WornPack.drew(player.getId())) {
                                                     Vec3 thrusterOffset = EffectOffsets.raw("thruster");
                                                     Vec3 thrusterOrigin = frameOrigin.add(frameRight.scale(thrusterOffset.x))
                                                                               .add(frameNormal.scale(thrusterOffset.y))
@@ -701,6 +702,16 @@ public final class AfterburnerFx {
         }
     }
 
+    /** Vertex data of the textured pack, twelve floats per vertex, or null when the mesh file could not be read. */
+    static float @Nullable [] packMesh() {
+        return ensureInitialized() && thrusterMeshTextured ? thrusterSolidCpu : null;
+    }
+
+    /** Box outlines of the same pack, two vertices per edge, or null when the mesh file could not be read. */
+    static float @Nullable [] packEdges() {
+        return ensureInitialized() && thrusterMeshTextured ? thrusterWireCpu : null;
+    }
+
     public static boolean jetpackVisualsEnabled() {
         return !FxConfig.SPEC.isLoaded() || FxConfig.JETPACK_ENABLED.get();
     }
@@ -870,6 +881,10 @@ public final class AfterburnerFx {
         } else {
             return !FxConfig.ENABLE_SOUND.get() ? 0.0F : (float) (FxConfig.JETPACK_BUILD_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
         }
+    }
+
+    static void playBuildSound() {
+        playThrusterSound(ModSounds.THRUSTER_DEPLOY, 0.9F * thrusterGain(), 1.0F);
     }
 
     private static void playThrusterSound(SoundEvent event, float volume, float pitch) {
