@@ -47,7 +47,7 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/hud/` | MSDF text renderer, HUD widgets/layout, `UiSpec` editable layer, HSD radar renderer & terrain tracker |
 | `client/ui/` | 5-page Control Panel (`ControlPanelScreen` + `ControlPanelPageTwo..Five`), `KeyBindScreen`, `EffectWheelScreen`, `EffectEditScreen`, `OnboardingScreen` |
 | `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
-| `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, worn drive unit (`WornPack` motion, `WornPackMesh` parts, `WornPackWire` build-in outline, `WornPackJet` nozzle flames, drawn from the armor layer; bodies without vanilla layers fall back to `AfterburnerFx`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
+| `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, worn drive unit (`WornPack` motion, `WornPackMesh` parts, `WornPackWire` build-in outline, `WornPackRings` overdrive opening, `WornPackSpring` part swing, `WornPackJet` nozzle flames, drawn from the armor layer; bodies without vanilla layers fall back to `AfterburnerFx`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
 | `client/audio/` | `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
 | `client/world/` | `ChunkSkip`, `ChunkHoleRepair`, `ServerBridge`, `PeerServerBridge`, `PilotViewDistanceServer`, `PilotChunkRadius`, `DhCompat`, `DhTuning`, `DhPresence`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
 

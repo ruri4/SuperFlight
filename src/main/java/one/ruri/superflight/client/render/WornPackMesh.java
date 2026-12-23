@@ -36,8 +36,6 @@ final class WornPackMesh {
     private static final float TILE_INSET = 0.03F;
     private static final float ROUND_LIMIT = 0.8F;
     private static final int BOX_EDGES = 12;
-    private static final float SWEEP_START = 0.4F;
-    private static final float SWEEP_LENGTH = 0.96F;
 
     private final List<Piece> pieces;
 
@@ -72,10 +70,14 @@ final class WornPackMesh {
         float minX = Float.MAX_VALUE;
         float maxX = -Float.MAX_VALUE;
         float minBack = Float.MAX_VALUE;
+        float minZ = Float.MAX_VALUE;
+        float maxZ = -Float.MAX_VALUE;
         for (int i = 0; i < box.length; i += STRIDE) {
             minX = Math.min(minX, box[i]);
             maxX = Math.max(maxX, box[i]);
             minBack = Math.min(minBack, box[i + 1]);
+            minZ = Math.min(minZ, box[i + 2]);
+            maxZ = Math.max(maxZ, box[i + 2]);
         }
 
         if (minX < 0.0F && maxX > 0.0F) {
@@ -83,7 +85,7 @@ final class WornPackMesh {
                 lightUp(box);
             }
 
-            return new Piece(Kind.SPINE, 1, box, edges);
+            return new Piece(Kind.SPINE, 1, WornPackRings.ringOf(minZ, maxZ), box, edges);
         }
 
         int side = minX + maxX > 0.0F ? 1 : -1;
@@ -94,7 +96,7 @@ final class WornPackMesh {
             finishEngine(box, side);
         }
 
-        return new Piece(kind, side, box, edges);
+        return new Piece(kind, side, WornPackRings.ringOf(minZ, maxZ), box, edges);
     }
 
     /** Pulls every corner slightly inside its texture tile so neighbouring tiles cannot bleed in as thin lines. */
@@ -145,9 +147,14 @@ final class WornPackMesh {
         Transforms left = new Transforms(torso, look, -1);
         for (Piece piece : this.pieces) {
             if (piece.kind != Kind.WING || look.shape.wing >= WING_HIDDEN) {
-                Matrix4f matrix = (piece.side > 0 ? right : left).of(piece.kind);
+                Matrix4f matrix = (piece.side > 0 ? right : left).of(piece);
                 writePiece(piece.vertices, matrix, out, look, light, overlay);
             }
+        }
+
+        if (look.rings.visible()) {
+            look.rings.writeCore(right.axis(1), out, look.presence, overlay);
+            look.rings.writeCore(left.axis(-1), out, look.presence, overlay);
         }
     }
 
@@ -169,18 +176,9 @@ final class WornPackMesh {
         Vector3f position = matrix.transformPosition(box[at], box[at + 1], box[at + 2], new Vector3f());
         Vector3f normal = normalMatrix.transform(box[at + 3], box[at + 4], box[at + 5], new Vector3f()).normalize();
         boolean glowing = box[at + 11] > 2.5F;
-        out.addVertex(position.x, position.y, position.z, solidity(box[at + 2], presence) << 24 | (glowing ? glowColor : 0xFFFFFF),
-            box[at + 9], box[at + 10], overlay, glowing ? LightCoordsUtil.FULL_BRIGHT : light, normal.x, normal.y, normal.z);
-    }
-
-    /** The dissolve shader keeps the pixels whose mask is below this alpha. The body fills in from the nozzles up. */
-    private static int solidity(float z, float presence) {
-        if (presence >= 1.0F) {
-            return 255;
-        }
-
-        float sweep = Math.clamp((SWEEP_START - z) / SWEEP_LENGTH, 0.0F, 1.0F);
-        return Math.round(255.0F * Math.clamp(presence * 1.6F - 0.2F - 0.4F * sweep, 0.0F, 1.0F));
+        out.addVertex(position.x, position.y, position.z,
+            WornPackWire.solidity(box[at + 2], presence) << 24 | (glowing ? glowColor : 0xFFFFFF), box[at + 9], box[at + 10], overlay,
+            glowing ? LightCoordsUtil.FULL_BRIGHT : light, normal.x, normal.y, normal.z);
     }
 
     void writeWire(PoseStack.Pose pose, VertexConsumer out, Look look, float age) {
@@ -189,15 +187,19 @@ final class WornPackMesh {
         Transforms left = new Transforms(torso, look, -1);
         for (Piece piece : this.pieces) {
             if (piece.kind != Kind.WING || look.shape.wing >= WING_HIDDEN) {
-                WornPackWire.write(piece.edges, (piece.side > 0 ? right : left).of(piece.kind), out, look.presence, age);
+                WornPackWire.write(piece.edges, (piece.side > 0 ? right : left).of(piece), out, look.presence, age);
             }
         }
     }
 
-    void writeFlames(PoseStack.Pose pose, VertexConsumer out, Look look) {
+    void writeGlow(PoseStack.Pose pose, VertexConsumer out, Look look) {
         Matrix4f torso = torsoMatrix(pose);
         for (int side = -1; side <= 1; side += 2) {
-            look.flame.write(new Transforms(torso, look, side).engine.translate(side * ENGINE_X, ENGINE_BACK, NOZZLE_Z), out);
+            Matrix4f axis = new Transforms(torso, look, side).axis(side);
+            look.rings.writeHalo(axis, out, look.presence);
+            if (look.flame.visible()) {
+                look.flame.write(axis.translate(0.0F, 0.0F, NOZZLE_Z + look.rings.shift(WornPackRings.NOZZLE)), out);
+            }
         }
     }
 
@@ -220,7 +222,7 @@ final class WornPackMesh {
         WING
     }
 
-    private record Piece(Kind kind, int side, float[] vertices, float[] edges) {}
+    private record Piece(Kind kind, int side, int ring, float[] vertices, float[] edges) {}
 
     /** Where the engines sit and how far the wings are out. */
     record Shape(float x, float back, float slide, float scale, float wing, float splay) {
@@ -236,13 +238,14 @@ final class WornPackMesh {
     }
 
     /** One frame of the pack. The gimbal turns the engines in mesh axes, presence runs from gone to solid. */
-    record Look(Shape shape, Quaternionf gimbal, float glow, float presence, WornPackJet.Flame flame) {}
+    record Look(Shape shape, Quaternionf gimbal, float glow, float presence, WornPackRings.Opening rings, WornPackJet.Flame flame) {}
 
     private static final class Transforms {
         private final Matrix4f spine;
         private final Matrix4f strut;
         private final Matrix4f engine;
         private final Matrix4f wing;
+        private final Matrix4f[] rings = new Matrix4f[WornPackRings.COUNT];
 
         private Transforms(Matrix4f torso, Look look, int side) {
             Shape shape = look.shape;
@@ -254,6 +257,10 @@ final class WornPackMesh {
                               .translate(0.0F, 0.0F, shape.slide - MOUNT_Z)
                               .scale(shape.scale)
                               .translate(-side * ENGINE_X, -ENGINE_BACK, 0.0F);
+            for (int ring = 0; ring < this.rings.length; ring++) {
+                this.rings[ring] = new Matrix4f(this.engine).translate(0.0F, 0.0F, look.rings.shift(ring));
+            }
+
             this.wing = new Matrix4f(this.engine)
                             .translate(side * ENGINE_X, 0.0F, 0.0F)
                             .scale(Math.max(shape.wing, WING_HIDDEN), 1.0F, 1.0F)
@@ -269,13 +276,18 @@ final class WornPackMesh {
                              .mul(shear);
         }
 
-        private Matrix4f of(Kind kind) {
-            return switch (kind) {
+        private Matrix4f of(Piece piece) {
+            return switch (piece.kind) {
                 case SPINE -> this.spine;
                 case STRUT -> this.strut;
-                case ENGINE -> this.engine;
+                case ENGINE -> this.rings[piece.ring];
                 case WING -> this.wing;
             };
+        }
+
+        /** The engine with its origin on the barrel axis. */
+        private Matrix4f axis(int side) {
+            return new Matrix4f(this.engine).translate(side * ENGINE_X, ENGINE_BACK, 0.0F);
         }
     }
 }

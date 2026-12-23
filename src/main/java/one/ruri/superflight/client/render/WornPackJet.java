@@ -30,6 +30,8 @@ final class WornPackJet {
     private static final float PLUME_FULL = 0.99F;
     private static final int BURST_WINDUP_TICKS = 3;
     private static final int BURST_LIMIT_TICKS = 40;
+    /** The engines light just before the countdown ends, once every ring is open. */
+    private static final float IGNITION = 0.85F;
     private static final int SIDES = 12;
     private static final int CORE_COLOR = 0xD9F7FF;
     private static final int SHELL_COLOR = 0x4DB8FF;
@@ -43,11 +45,18 @@ final class WornPackJet {
     private int lastGear = GROUNDED;
     private int windup = -1;
     private float lastClimb;
+    private boolean ignited;
 
     void tick(boolean hovering, Drive drive) {
         int gear = drive.powered ? drive.gear : GROUNDED;
         this.watchBoost(gear, drive.plume);
         this.lastGear = gear;
+        boolean ignites = gear == 3 && drive.overdrive >= IGNITION;
+        if (ignites && !this.ignited) {
+            this.burstDrive = 1.35F;
+        }
+
+        this.ignited = ignites;
         float lift = this.lift(drive.climb);
         float fall = hovering ? RISE : FALL;
 
@@ -63,6 +72,9 @@ final class WornPackJet {
             // The large plume adds its own light on top.
             targetPower = (0.85F + 0.15F * drive.throttle) * (1.0F - 0.35F * drive.plume);
             targetLength = 0.55F + 0.8F * drive.throttle;
+        } else if (ignites) {
+            targetPower = 1.3F;
+            targetLength = 1.7F;
         } else if (hovering) {
             targetPower = lift > 0.0F ? 1.0F + 0.2F * lift : 1.0F + 0.5F * lift;
             targetLength = HOVER_LENGTH + (lift > 0.0F ? 0.55F : 0.28F) * lift;
@@ -116,9 +128,14 @@ final class WornPackJet {
         return new Flame(this.length.at(partial) * (1.0F + 1.1F * kick) * flicker, 1.0F + 0.35F * kick, strength);
     }
 
-    /** What the engines are being asked to do. Gear 0 is cruise and climb is in blocks per tick. */
-    record Drive(boolean powered, int gear, float throttle, float plume, float climb) {
-        static final Drive IDLE = new Drive(false, 0, 0.0F, 0.0F, 0.0F);
+    /** What the engines are being asked to do. Gear 0 is cruise, climb is in blocks per tick, overdrive is the countdown from 0 to 1. */
+    record Drive(boolean powered, int gear, float throttle, float plume, float climb, float overdrive) {
+        static final float NO_OVERDRIVE = -1.0F;
+        static final Drive IDLE = new Drive(false, 0, 0.0F, 0.0F, 0.0F, NO_OVERDRIVE);
+
+        boolean inOverdrive() {
+            return this.overdrive >= 0.0F;
+        }
     }
 
     /** One frame of the flame, written from the nozzle along +z. */

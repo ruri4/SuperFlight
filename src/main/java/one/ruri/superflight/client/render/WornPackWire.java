@@ -14,6 +14,8 @@ final class WornPackWire {
     private static final float MAX_HALF_WIDTH = 0.012F;
     /** Pulls the lines towards the camera so they do not flicker against the faces they outline. */
     private static final float DEPTH_PULL = 0.998F;
+    private static final float SWEEP_START = 0.4F;
+    private static final float SWEEP_LENGTH = 0.96F;
 
     static void write(float[] edges, Matrix4f matrix, VertexConsumer out, float presence, float age) {
         for (int at = 0; at < edges.length; at += EDGE_FLOATS) {
@@ -53,6 +55,16 @@ final class WornPackWire {
     static float smooth(float from, float to, float value) {
         float amount = Math.clamp((value - from) / (to - from), 0.0F, 1.0F);
         return amount * amount * (3.0F - 2.0F * amount);
+    }
+
+    /** The dissolve shader keeps the pixels whose mask is below this alpha. The body fills in from the nozzles up. */
+    static int solidity(float z, float presence) {
+        if (presence >= 1.0F) {
+            return 255;
+        }
+
+        float sweep = Math.clamp((SWEEP_START - z) / SWEEP_LENGTH, 0.0F, 1.0F);
+        return Math.round(255.0F * Math.clamp(presence * 1.6F - 0.2F - 0.4F * sweep, 0.0F, 1.0F));
     }
 
     private WornPackWire() {}

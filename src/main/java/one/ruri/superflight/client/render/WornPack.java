@@ -127,8 +127,8 @@ public final class WornPack {
                 poseStack, WornPackJet.RENDER_TYPE, (pose, out) -> parts.writeWire(pose, out, look, age));
         }
 
-        if (look.flame().visible()) {
-            collector.submitCustomGeometry(poseStack, WornPackJet.RENDER_TYPE, (pose, out) -> parts.writeFlames(pose, out, look));
+        if (look.flame().visible() || look.rings().visible()) {
+            collector.submitCustomGeometry(poseStack, WornPackJet.RENDER_TYPE, (pose, out) -> parts.writeGlow(pose, out, look));
         }
 
         poseStack.popPose();
@@ -146,13 +146,12 @@ public final class WornPack {
 
     private static Signal localSignal(AbstractClientPlayer player) {
         float reveal = AfterburnerFx.revealStrength();
-        boolean overdrive = Stage3Sequence.getState() != 0;
         boolean hovering = ElytraPhysics.isHovering(Minecraft.getInstance().player);
         // Flight can be allowed without the item, so an active pack shows either way.
         WornPackJet.Drive drive = localDrive();
-        boolean active = hovering || overdrive || drive.powered() || reveal > 0.02F;
+        boolean active = hovering || drive.inOverdrive() || drive.powered() || reveal > 0.02F;
         boolean shown = AfterburnerFx.jetpackVisualsEnabled() && (active || MachDriveItem.isWorn(player));
-        return new Signal(shown, active, hovering, overdrive, reveal, drive);
+        return new Signal(shown, active, hovering, reveal, drive);
     }
 
     private static WornPackJet.Drive localDrive() {
@@ -161,19 +160,28 @@ public final class WornPack {
         boolean powered = flying && ElytraPhysics.wearingUnit(player) && !FuelGauge.empty();
         float throttle = SpeedLock.isLocked() ? 1.0F : (float) Throttle.value();
         float climb = (float) player.getDeltaMovement().y;
-        return new WornPackJet.Drive(powered, DabrBoost.getStage(), throttle, AfterburnerFx.plumeStrength(), climb);
+        return new WornPackJet.Drive(powered, DabrBoost.getStage(), throttle, AfterburnerFx.plumeStrength(), climb, localOverdrive());
+    }
+
+    private static float localOverdrive() {
+        return switch (Stage3Sequence.getState()) {
+            case Stage3Sequence.COUNTDOWN ->
+                1.0F - (float) Stage3Sequence.countdownTicksLeft() / Stage3Sequence.totalCountdownTicks();
+            case Stage3Sequence.BURNING -> 1.0F;
+            default -> WornPackJet.Drive.NO_OVERDRIVE;
+        };
     }
 
     private static Signal remoteSignal(AbstractClientPlayer player) {
         ContrailRenderer.RemotePack remote = ContrailRenderer.remotePack(player);
         if (remote == null) {
-            return new Signal(MachDriveItem.isWorn(player), false, false, false, 0.0F, WornPackJet.Drive.IDLE);
+            return new Signal(MachDriveItem.isWorn(player), false, false, 0.0F, WornPackJet.Drive.IDLE);
         }
 
         boolean hovering = ContrailRenderer.isRemoteHovering(player);
-        boolean active = hovering || remote.overdrive() || remote.drive().powered() || remote.reveal() > 0.02F;
+        boolean active = hovering || remote.drive().inOverdrive() || remote.drive().powered() || remote.reveal() > 0.02F;
         boolean shown = remote.enabled() && (active || MachDriveItem.isWorn(player));
-        return new Signal(shown, active, hovering, remote.overdrive(), remote.reveal(), remote.drive());
+        return new Signal(shown, active, hovering, remote.reveal(), remote.drive());
     }
 
     private static @Nullable Motion motionOf(Entity entity) {
@@ -183,14 +191,15 @@ public final class WornPack {
 
     private WornPack() {}
 
-    private record Signal(boolean shown, boolean active, boolean hovering, boolean overdrive, float reveal, WornPackJet.Drive drive) {}
+    private record Signal(boolean shown, boolean active, boolean hovering, float reveal, WornPackJet.Drive drive) {}
 
     private static final class Motion {
         private final Entity entity;
-        private final Spring hover = new Spring();
-        private final Spring cruise = new Spring();
-        private final Spring deploy = new Spring();
+        private final WornPackSpring hover = new WornPackSpring();
+        private final WornPackSpring cruise = new WornPackSpring();
+        private final WornPackSpring deploy = new WornPackSpring();
         private final WornPackJet jet = new WornPackJet();
+        private final WornPackRings rings = new WornPackRings();
         private float lastReveal;
         private float presence;
         private float presenceBefore;
@@ -210,7 +219,7 @@ public final class WornPack {
             float step = signal.reveal - this.lastReveal;
             this.lastReveal = signal.reveal;
             // The reveal ramp only tells which way to swing, the springs do the moving.
-            if (signal.overdrive || signal.reveal >= 0.999F || step > 1.0E-4F) {
+            if (signal.drive.inOverdrive() || signal.reveal >= 0.999F || step > 1.0E-4F) {
                 this.spread = true;
             } else if (signal.reveal <= 0.02F || step < -1.0E-4F) {
                 this.spread = false;
@@ -221,6 +230,7 @@ public final class WornPack {
             this.cruise.tick(signal.drive.powered(), false);
             this.deploy.tick(this.spread, this.fast);
             this.jet.tick(signal.hovering, signal.drive);
+            this.rings.tick(signal.drive.overdrive());
         }
 
         /** Airborne without power keeps whatever is there, so a normal jump shows nothing and a cut engine does not vanish mid-air. */
@@ -253,7 +263,7 @@ public final class WornPack {
             float awake = Math.clamp(Math.max(out, powered), 0.0F, 1.0F);
             WornPackJet.Flame flame = this.jet.at(partial, age).dimmed(WornPackWire.smooth(0.4F, 0.9F, presence));
             return new WornPackMesh.Look(
-                shape, this.gimbal(bodyYaw, hovering), Mth.lerp(awake, IDLE_GLOW, 1.0F), presence, flame);
+                shape, this.gimbal(bodyYaw, hovering), Mth.lerp(awake, IDLE_GLOW, 1.0F), presence, this.rings.at(partial), flame);
         }
 
         /** Turns the engines back against the body lean so the exhaust stays close to straight down. */
@@ -261,25 +271,6 @@ public final class WornPack {
             Quaternionf lean = HoverPose.lean(this.entity, bodyYaw);
             Quaternionf counter = new Quaternionf(-lean.x, -lean.z, lean.y, lean.w);
             return new Quaternionf().slerp(counter, HOVER_GIMBAL * hovering);
-        }
-    }
-
-    /** A swing that lands with a small overshoot. */
-    private static final class Spring {
-        private float value;
-        private float before;
-        private float speed;
-
-        private void tick(boolean out, boolean fast) {
-            float pull = fast ? 0.6F : 0.25F;
-            float damping = fast ? 0.45F : 0.58F;
-            this.before = this.value;
-            this.speed = (this.speed + pull * ((out ? 1.0F : 0.0F) - this.value)) * damping;
-            this.value += this.speed;
-        }
-
-        private float at(float partial) {
-            return Mth.lerp(partial, this.before, this.value);
         }
     }
 }

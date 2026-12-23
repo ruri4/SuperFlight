@@ -493,12 +493,19 @@ public final class ContrailRenderer {
 
         boolean powered = (driven.flags & 3) != 0 && (driven.fxFlags & 1) != 0;
         float throttle = Math.clamp(driven.fxThrottle, 0.0F, 1.0F);
+        float overdrive = WornPackJet.Drive.NO_OVERDRIVE;
+        if ((driven.fxFlags & 4) != 0) {
+            overdrive = 1.0F;
+        } else if ((driven.fxFlags & 8) != 0) {
+            overdrive = driven.fxCountdownProgress > 0.0F ? Math.min(driven.fxCountdownProgress, 1.0F) : 0.0F;
+        }
+
         WornPackJet.Drive drive =
-            new WornPackJet.Drive(powered, driven.fxStage, throttle, driven.fxPlume, (float) remoteVelocity(entity).y);
-        return new ContrailRenderer.RemotePack((driven.fxFlags & 16) != 0, (driven.fxFlags & 12) != 0, driven.fxReveal, drive);
+            new WornPackJet.Drive(powered, driven.fxStage, throttle, driven.fxPlume, (float) remoteVelocity(entity).y, overdrive);
+        return new ContrailRenderer.RemotePack((driven.fxFlags & 16) != 0, driven.fxReveal, drive);
     }
 
-    record RemotePack(boolean enabled, boolean overdrive, float reveal, WornPackJet.Drive drive) {}
+    record RemotePack(boolean enabled, float reveal, WornPackJet.Drive drive) {}
 
     public static float remoteLimbSwing(Entity entity) {
         if (entity != null && !DRIVEN.isEmpty()) {
