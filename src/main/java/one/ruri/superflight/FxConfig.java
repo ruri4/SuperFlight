@@ -2,6 +2,8 @@ package one.ruri.superflight;
 
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.survival.OperatorClientState;
+import java.util.List;
 import java.util.Objects;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -607,6 +609,19 @@ public final class FxConfig {
     }
 
     private FxConfig() {}
+
+    // Settings that change flight performance. A server can hold them at their defaults for non-operators.
+    private static void lockFlightTuning() {
+        for (ConfigSpec.ConfigValue<?> value : List.of(ACCEL_MULTIPLIER, CRUISE_MAX, CRUISE_ACCEL, STAGE1_MAX, STAGE2_MAX, STAGE3_MAX,
+                 ABSOLUTE_SPEED_LIMIT, DOWNSHIFT_DECEL_KMH_PER_SEC, OVERDRIVE_ARM_RATIO, THRUST_PUSH_N, THRUST_MAX_N,
+                 THRUST_OVERDRIVE_N, MASS_KG, DRAG_AREA_M2, GRAVITY_MS, DRAG_DELAY_TICKS, GLIDE_DAMPING_PCT, HOVER_SPEED,
+                 HOVER_SPRINT_MULT, CRUISE_LAUNCH_SPEED, STALL_SPEED, STAGE3_ACCEL_KMH_PER_SEC, STAGE3_FALLBACK_KMH_PER_SEC,
+                 STAGE3_DURATION, STAGE3_COOLDOWN, STAGE3_CANCEL_COOLDOWN, MANEUVER_PITCH_RATE, MANEUVER_ROLL_RATE,
+                 MANEUVER_YAW_RATE, MANEUVER_VELOCITY_ALIGN, ENABLE_TURN_ASSIST, TURN_RATE, TURN_SPEED_COST, MANEUVER_BRAKE_DECAY,
+                 MANEUVER_BRAKE_LINEAR)) {
+            value.lockWhen(OperatorClientState::tuningLocked);
+        }
+    }
 
     static {
         ConfigSpec.Builder b = new ConfigSpec.Builder();
@@ -1379,6 +1394,7 @@ public final class FxConfig {
                               .defineInRange("configRevision", 25, 0, 100000);
         b.pop();
         SPEC = b.build();
+        lockFlightTuning();
     }
 
     public enum FlightControlMode {

@@ -110,6 +110,11 @@ public final class PanelText {
             case 15 -> "Carry a dragon egg (not consumed)";
             case 16 -> "Carry an elytra for the cruise upgrade (not consumed)";
             case 17 -> "Creative mode already unlocks every tier";
+            case SurvivalFeedback.OPERATOR_ONLY -> "Only operators can do that";
+            case SurvivalFeedback.REFILLED -> "Core refueled and cooled down";
+            case SurvivalFeedback.MAXED_OUT -> "Everything maxed out at MK-" + roman((int) Math.round(result.b()));
+            case SurvivalFeedback.ALREADY_MAXED -> "Everything is already maxed out";
+            case SurvivalFeedback.CHEAT_CHANGED -> result.cheatText();
             default -> "Unknown action";
         };
     }

@@ -89,7 +89,7 @@ final class YamlIO {
                 } else if (value instanceof ConfigSpec.EnumValue<?> ev) {
                     out.append(prefix).append("# Allowed: ").append(ev.allowedValuesText()).append('\n');
                 }
-                out.append(prefix).append(value.name).append(": ").append(formatScalar(value.get())).append('\n');
+                out.append(prefix).append(value.name).append(": ").append(formatScalar(value.stored())).append('\n');
             }
         }
     }

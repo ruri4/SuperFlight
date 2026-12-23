@@ -68,6 +68,11 @@ Operator commands (permission level 2):
 - `/superflight upgrade <mk|heatcap|cool|fuel|regen>` - Raise the core tier or an upgrade by one level, free of charge.
 - `/superflight upgrade max` - Max out the core tier and every upgrade.
 - `/superflight set <mk|heatcap|cool|fuel|regen|all|mileage|heat|fuelpct> <value>` - Set progression, mileage, heat, or fuel directly.
+- `/superflight cheat <fuel|heat|crash> <on|off>` - Turn infinite fuel, no heat, or no fall and crash damage on or off for yourself. Cheats switch off when you log out or lose operator status.
+
+Operators can do the same from the Control Panel. Hold `Shift` on the first page for free upgrades, a full refill, and a button that maxes everything. The cheats are at the top of page 5.
+
+On servers running SuperFlight, flight tuning on page 5 (speed, thrust, hover, overdrive, and handling) is for operators only. Everyone else flies with the default values, and their own saved settings return when they leave. Radar, camera, landing, and Chunk Skip settings stay available to everyone.
 
 ## Configuration
 

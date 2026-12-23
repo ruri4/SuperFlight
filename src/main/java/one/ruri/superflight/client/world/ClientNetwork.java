@@ -2,8 +2,11 @@ package one.ruri.superflight.client.world;
 
 import one.ruri.superflight.network.ContrailNetwork;
 import one.ruri.superflight.survival.SurvivalNetwork;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import one.ruri.superflight.survival.OperatorClientState;
+import one.ruri.superflight.survival.OperatorMessage;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public final class ClientNetwork {
@@ -14,6 +17,9 @@ public final class ClientNetwork {
             SurvivalNetwork.StateMessage.TYPE, (payload, context) -> context.client().execute(payload::applyClient));
         ClientPlayNetworking.registerGlobalReceiver(
             SurvivalNetwork.Feedback.TYPE, (payload, context) -> context.client().execute(payload::applyClient));
+        ClientPlayNetworking.registerGlobalReceiver(
+            OperatorMessage.TYPE, (payload, context) -> context.client().execute(payload::applyClient));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(OperatorClientState::clear));
         ClientPlayNetworking.registerGlobalReceiver(ContrailNetwork.S2CSamples.TYPE, (payload, context) -> payload.applyClient());
         ClientPlayNetworking.registerGlobalReceiver(ContrailNetwork.S2CHead.TYPE, (payload, context) -> payload.applyClient());
         ClientPlayNetworking.registerGlobalReceiver(ContrailNetwork.S2CFxEvent.TYPE, (payload, context) -> payload.applyClient());

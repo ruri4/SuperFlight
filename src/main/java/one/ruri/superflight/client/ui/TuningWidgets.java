@@ -240,6 +240,19 @@ final class TuningWidgets {
         }
     }
 
+    static void switchRow(float boxX, float boxW, float rowTop, String label, boolean on, Runnable action, List<PanelHit> hits) {
+        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
+        float switchX = boxX + boxW - 9.0F - 24.0F;
+        PanelDraw.textRight(
+            on ? "ON" : "OFF", switchX - 6.0F, rowTop + 12.5F, 5.6F, on ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED, 0.12F);
+        PanelDraw.box(switchX, rowTop + 6.0F, 24.0F, 12.0F, 0.0F, on ? PanelDraw.BLUE : PanelDraw.SURFACE, PanelDraw.LINE_BLUE, 1.0F);
+        PanelDraw.fill(switchX + (on ? 13.0F : 1.0F), rowTop + 7.0F, 8.0F, 10.0F, on ? -1 : PanelDraw.FAINT);
+        hits.add(new PanelHit(boxX + 9.0F, rowTop + 1.0F, boxW - 18.0F, 17.0F, () -> {
+            PanelSounds.switchValue();
+            action.run();
+        }));
+    }
+
     static <E extends Enum<E>> void enumRow(float boxX, float boxW, float rowTop, String label,
         ConfigSpec.EnumValue<E> cfg, Function<E, String> fmt, List<PanelHit> hits, boolean editable) {
         E current = cfg.get();

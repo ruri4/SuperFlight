@@ -18,6 +18,7 @@ public final class SurvivalNetwork {
     public static void registerCommon() {
         PayloadTypeRegistry.clientboundPlay().register(StateMessage.TYPE, StateMessage.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Feedback.TYPE, Feedback.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(OperatorMessage.TYPE, OperatorMessage.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(FlightReport.TYPE, FlightReport.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Action.TYPE, Action.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(
@@ -49,6 +50,9 @@ public final class SurvivalNetwork {
         if (player != null) {
             try {
                 ServerPlayNetworking.send(player, StateMessage.of(player));
+                if (ServerPlayNetworking.canSend(player, OperatorMessage.TYPE)) {
+                    ServerPlayNetworking.send(player, OperatorMessage.of(player));
+                }
             } catch (Throwable ignored) {
                 LOG.debug("survival state send failed for {}: {}", player.getName().getString(), ignored.toString());
             }
@@ -81,7 +85,9 @@ public final class SurvivalNetwork {
 
         public void handleServer(ServerPlayer player) {
             SurvivalFeedback feedback;
-            if (!SurvivalConfig.survivalEnabled()) {
+            if (OperatorControls.owns(this.action)) {
+                feedback = OperatorControls.handle(player, this.action);
+            } else if (!SurvivalConfig.survivalEnabled()) {
                 feedback = SurvivalFeedback.fail(0);
             } else {
                 feedback = switch (this.action) {

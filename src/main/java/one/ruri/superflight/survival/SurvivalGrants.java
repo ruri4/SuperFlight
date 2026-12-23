@@ -1,6 +1,7 @@
 package one.ruri.superflight.survival;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /** Upgrades without costs or requirements. Level caps still apply. */
 final class SurvivalGrants {
@@ -28,6 +29,19 @@ final class SurvivalGrants {
 
         MachPlayerData.setTrack(player, track, level + 1);
         return SurvivalFeedback.success(SurvivalFeedback.TRACK_UPGRADED, level + 1, 0.0, track);
+    }
+
+    /** Fills the tank, clears heat and brings the worn core back online. */
+    static SurvivalFeedback refill(ServerPlayer player) {
+        ItemStack core = MachCoreData.wornCore(player);
+        if (core.isEmpty()) {
+            return SurvivalFeedback.fail(SurvivalFeedback.NEED_CORE);
+        }
+
+        MachCoreData.setFuel(core, SurvivalRules.tankMax(MachPlayerData.track(player, 2)));
+        MachCoreData.setHeat(core, 0.0);
+        MachCoreData.setOffline(core, false);
+        return SurvivalFeedback.success(SurvivalFeedback.REFILLED, 0.0, 0.0, -1);
     }
 
     /** Returns false when the tier and every track were already at their caps. */

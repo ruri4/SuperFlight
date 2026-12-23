@@ -30,6 +30,7 @@ public final class SurvivalEvents {
                 ItemStack worn = MachCoreData.wornCore(player);
                 boolean offlineBefore = !worn.isEmpty() && MachCoreData.offline(worn);
                 double burstBefore = worn.isEmpty() ? 0.0 : MachCoreData.burstFuel(worn) + MachCoreData.burstHeat(worn);
+                OperatorControls.tick(player);
                 SurvivalEngine.tick(player);
                 ItemStack after = MachCoreData.wornCore(player);
                 boolean offlineAfter = !after.isEmpty() && MachCoreData.offline(after);
@@ -51,6 +52,7 @@ public final class SurvivalEvents {
     public static void onLogout(ServerPlayer player) {
         if (player != null) {
             SurvivalReports.clear(player);
+            OperatorControls.clear(player);
         }
     }
 
@@ -73,10 +75,14 @@ public final class SurvivalEvents {
     }
 
     public static boolean shouldCancelDamage(LivingEntity entity, DamageSource source, float amount) {
+        boolean impact = source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.FLY_INTO_WALL);
+        if (impact && entity instanceof ServerPlayer pilot && OperatorControls.active(pilot, OperatorCheat.CRASH)) {
+            return true;
+        }
         if (entity instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
             ItemStack core = MachCoreData.wornCore(player);
             if (!core.isEmpty() && !MachCoreData.offline(core)) {
-                if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.FLY_INTO_WALL)) {
+                if (impact) {
                     return true;
                 }
             }
@@ -86,6 +92,9 @@ public final class SurvivalEvents {
     }
 
     public static boolean shouldCancelFall(LivingEntity entity, float distance) {
+        if (entity instanceof ServerPlayer pilot && OperatorControls.active(pilot, OperatorCheat.CRASH)) {
+            return true;
+        }
         if (entity instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
             ItemStack core = MachCoreData.wornCore(player);
             if (!core.isEmpty() && !MachCoreData.offline(core)) {

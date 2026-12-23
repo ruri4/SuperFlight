@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 public final class ConfigSpec {
     private final List<Node> roots = new ArrayList<>();
@@ -182,6 +183,7 @@ public final class ConfigSpec {
         final T defaultValue;
         final List<String> comments;
         T value;
+        private BooleanSupplier lock = () -> false;
 
         ConfigValue(ConfigSpec spec, String name, String path, T defaultValue, List<String> comments) {
             this.spec = spec;
@@ -192,8 +194,18 @@ public final class ConfigSpec {
             this.value = defaultValue;
         }
 
+        /** The value in effect: the default while locked, otherwise the player's own setting. */
         public T get() {
+            return this.lock.getAsBoolean() ? this.defaultValue : this.value;
+        }
+
+        /** The player's own setting, even while locked. Saving uses this so a lock never overwrites it. */
+        T stored() {
             return this.value;
+        }
+
+        public void lockWhen(BooleanSupplier condition) {
+            this.lock = Objects.requireNonNull(condition, "condition");
         }
 
         public T getDefault() {

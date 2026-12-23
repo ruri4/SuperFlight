@@ -31,7 +31,8 @@ public final class SurvivalCommand {
             .then(skipTree())
             .then(operator(action("fill", SurvivalCommand::fill)))
             .then(operator(upgradeTree()))
-            .then(operator(setTree())));
+            .then(operator(setTree()))
+            .then(operator(cheatTree())));
         dispatcher.register(Commands.literal("sf").redirect(root));
     }
 
@@ -68,6 +69,16 @@ public final class SurvivalCommand {
             set.then(number(track.name(), 0, 10, (source, player, level) -> setTrack(source, player, track.index(), level)));
         }
         return set;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> cheatTree() {
+        LiteralArgumentBuilder<CommandSourceStack> cheats = Commands.literal("cheat");
+        for (OperatorCheat cheat : OperatorCheat.values()) {
+            cheats.then(Commands.literal(cheat.commandName())
+                .then(action("on", (source, player) -> setCheat(source, player, cheat, true)))
+                .then(action("off", (source, player) -> setCheat(source, player, cheat, false))));
+        }
+        return cheats;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> action(String name, PlayerAction action) {
@@ -127,16 +138,9 @@ public final class SurvivalCommand {
     }
 
     private static int fill(CommandSourceStack source, ServerPlayer player) {
-        ItemStack core = MachCoreData.wornCore(player);
-        if (core.isEmpty()) {
-            return SurvivalMessages.fail(source, NO_CORE);
-        }
-
-        MachCoreData.setFuel(core, SurvivalRules.tankMax(MachPlayerData.track(player, 2)));
-        MachCoreData.setHeat(core, 0.0);
-        MachCoreData.setOffline(core, false);
+        SurvivalFeedback result = SurvivalGrants.refill(player);
         SurvivalNetwork.send(player);
-        return SurvivalMessages.ok(source, "Core refueled and cooled down");
+        return SurvivalMessages.feedback(source, result);
     }
 
     private static int upgrade(CommandSourceStack source, ServerPlayer player, SurvivalFeedback result) {
@@ -151,6 +155,12 @@ public final class SurvivalCommand {
 
         SurvivalNetwork.send(player);
         return SurvivalMessages.ok(source, "Everything maxed out: MK-" + MachPlayerData.mk(player) + " and all upgrades at level 10");
+    }
+
+    private static int setCheat(CommandSourceStack source, ServerPlayer player, OperatorCheat cheat, boolean enabled) {
+        SurvivalFeedback result = OperatorControls.setCheat(player, cheat, enabled);
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.feedback(source, result);
     }
 
     private static int setMk(CommandSourceStack source, ServerPlayer player, int tier) {

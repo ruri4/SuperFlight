@@ -8,6 +8,8 @@ import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.hud.UiSkin;
 import one.ruri.superflight.survival.ClientFeedback;
 import one.ruri.superflight.survival.MachCosts;
+import one.ruri.superflight.survival.OperatorClientState;
+import one.ruri.superflight.survival.OperatorControls;
 import one.ruri.superflight.survival.SurvivalClientState;
 import one.ruri.superflight.survival.SurvivalFeedback;
 import one.ruri.superflight.survival.SurvivalNetwork;
@@ -456,6 +458,15 @@ public final class ControlPanelScreen extends Screen {
             y += this.requirements(x, y, width, mk) + 6.0F;
         }
 
+        if (operatorMode()) {
+            int ownedMk = SurvivalClientState.mk();
+            float half = (width - 6.0F) * 0.5F;
+            this.primaryButton(x, y, half, 22.0F, ownedMk >= 6 ? "HIGHEST TIER" : "FREE " + PanelText.mk(ownedMk + 1), 6.2F,
+                OperatorControls.FREE_MK, ownedMk < 6);
+            this.primaryButton(x + half + 6.0F, y, half, 22.0F, "MAX EVERYTHING", 6.2F, OperatorControls.MAX_ALL, true);
+            return;
+        }
+
         boolean canUpgrade = SurvivalClientState.survivalActive() && !SurvivalClientState.creative() && mk < 6;
         String label = mk >= 6 ? "HIGHEST TIER" : "UPGRADE CORE → " + PanelText.mk(mk + 1);
         this.primaryButton(x, y, width, 22.0F, label, 6.8F, 0, canUpgrade);
@@ -520,6 +531,11 @@ public final class ControlPanelScreen extends Screen {
             int have = count(cost.item());
             segments.add(
                 new ControlPanelScreen.Seg(name + " ×" + cost.count() + "  ", have >= cost.count() ? PanelDraw.INK2 : PanelDraw.BAD));
+        }
+
+        if (operatorMode()) {
+            this.paragraph(x, top, width, 5.7F, 0.03F, noCost());
+            return this.measureParagraph(width, 5.7F, 0.03F, segments);
         }
 
         return this.paragraph(x, top, width, 5.7F, 0.03F, segments);
@@ -618,7 +634,12 @@ public final class ControlPanelScreen extends Screen {
             y = this.statusRow(y, x, width, "CHARGE WHEN", chargeState, chargeStateColor);
             boolean canCharge = SurvivalClientState.survivalActive() && !SurvivalClientState.creative() && SurvivalClientState.hasCore()
                 && !full && !offline;
-            this.primaryButton(x, y + 7.0F, width, 21.0F, "CHARGE", 6.4F, 5, canCharge);
+            if (operatorMode()) {
+                this.primaryButton(
+                    x, y + 7.0F, width, 21.0F, "REFILL + COOL", 6.4F, OperatorControls.REFILL, SurvivalClientState.hasCore());
+            } else {
+                this.primaryButton(x, y + 7.0F, width, 21.0F, "CHARGE", 6.4F, 5, canCharge);
+            }
             PanelDraw.popBlock();
         }
     }
@@ -689,7 +710,7 @@ public final class ControlPanelScreen extends Screen {
         float x = 454.0F;
         float width = 252.0F;
         if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.14F, 0.16F), 8.0F)) {
-            this.sectionHeader(x, 57.0F, width, "SYSTEMS", null);
+            this.sectionHeader(x, 57.0F, width, "SYSTEMS", operatorHint());
             PanelDraw.popBlock();
         }
 
@@ -753,10 +774,16 @@ public final class ControlPanelScreen extends Screen {
             }
 
             cursor += 9.0F;
-            this.paragraph(left, cursor, inner, 5.5F, 0.02F, bill);
+            this.paragraph(left, cursor, inner, 5.5F, 0.02F, operatorMode() ? noCost() : bill);
             cursor += costHeight + 3.0F;
-            boolean enabled = SurvivalClientState.survivalActive() && !SurvivalClientState.creative() && !maxed;
-            this.primaryButton(left, cursor, inner, 17.0F, maxed ? "MAXED" : "UPGRADE", 5.8F, track + 1, enabled);
+            if (operatorMode()) {
+                boolean full = ownedLevel(track) >= 10;
+                this.primaryButton(
+                    left, cursor, inner, 17.0F, full ? "MAXED" : "FREE +1", 5.8F, OperatorControls.FREE_TRACK + track, !full);
+            } else {
+                boolean enabled = SurvivalClientState.survivalActive() && !SurvivalClientState.creative() && !maxed;
+                this.primaryButton(left, cursor, inner, 17.0F, maxed ? "MAXED" : "UPGRADE", 5.8F, track + 1, enabled);
+            }
             PanelDraw.popBlock();
         }
 
@@ -833,6 +860,31 @@ public final class ControlPanelScreen extends Screen {
         if (enabled) {
             this.hits.add(new PanelHit(x, y, width, height, () -> SurvivalNetwork.sendAction(action)));
         }
+    }
+
+    private static List<ControlPanelScreen.Seg> noCost() {
+        return List.of(new ControlPanelScreen.Seg("NO COST", PanelDraw.BLUE));
+    }
+
+    private static boolean operatorMode() {
+        return OperatorClientState.operator() && Minecraft.getInstance().hasShiftDown();
+    }
+
+    private static String operatorHint() {
+        if (!OperatorClientState.operator()) {
+            return null;
+        }
+        return operatorMode() ? "OP MODE" : "HOLD SHIFT FOR OP MODE";
+    }
+
+    // Creative displays every level as maxed, so free upgrades read the levels the player really has.
+    private static int ownedLevel(int track) {
+        return switch (track) {
+            case 0 -> SurvivalClientState.heatLevel();
+            case 1 -> SurvivalClientState.coolLevel();
+            case 2 -> SurvivalClientState.fuelLevel();
+            default -> SurvivalClientState.recoveryLevel();
+        };
     }
 
     private static int trackLevel(int track) {

@@ -116,14 +116,15 @@ Forced tickets are released on logout. Pumps execute from `FabricServerBridge` `
 
 ### Survival (`SurvivalNetwork`)
 
-Four payloads under `superflight:survival/*`:
+Five payloads under `superflight:survival/*`:
 
 | Channel | Direction | Payload |
 |---|---|---|
 | `action` | C2S | `0=upgradeMk`, `1..4=upgradeTrack`, `5=chargeFromInventory` |
 | `flight_report` | C2S | per-tick stage, flying, hover, speed, altitude, thrust, jump/boost ignition flags; stored in `SurvivalReports` with 40-tick expiry |
 | `state` | S2C | MK, tracks, fuel/heat/tank/cap, mileage, flight log stats/counters |
-| `feedback` | S2C | feedback codes `0..16` + numeric params |
+| `feedback` | S2C | feedback codes `0..22` + numeric params |
+| `operator` | S2C | `OperatorMessage`: operator flag, tuning flag, cheat bit mask; sent with the survival state when the client can receive it |
 
 ## Soft Third-Party Compatibility
 

@@ -20,6 +20,12 @@ public record SurvivalFeedback(int code, double a, double b, int index, String i
     public static final int NEED_ELYTRA = 16;
     public static final int CREATIVE_MODE = 17;
 
+    public static final int OPERATOR_ONLY = 18;
+    public static final int REFILLED = 19;
+    public static final int MAXED_OUT = 20;
+    public static final int ALREADY_MAXED = 21;
+    public static final int CHEAT_CHANGED = 22;
+
     public static SurvivalFeedback success(int code, double a, double b, int index) {
         return new SurvivalFeedback(code, a, b, index, "", true);
     }
@@ -55,6 +61,12 @@ public record SurvivalFeedback(int code, double a, double b, int index, String i
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
+    /** Text for a CHEAT_CHANGED result, for example "No heat is on". */
+    public String cheatText() {
+        OperatorCheat cheat = OperatorCheat.byIndex(this.index);
+        return cheat == null ? "Unknown cheat" : cheat.title() + (this.a > 0.0 ? " is on" : " is off");
+    }
+
     public String english() {
         return switch (this.code) {
             case RULES_DISABLED -> "Survival rules are off on this server";
@@ -75,6 +87,11 @@ public record SurvivalFeedback(int code, double a, double b, int index, String i
             case NEED_DRAGON_EGG -> "Carry a dragon egg (it is not consumed)";
             case NEED_ELYTRA -> "Carry an elytra (it is not consumed)";
             case CREATIVE_MODE -> "Creative mode already unlocks every tier";
+            case OPERATOR_ONLY -> "Only operators can do that";
+            case REFILLED -> "Core refueled and cooled down";
+            case MAXED_OUT -> "Everything maxed out: MK-" + Math.round(this.b) + " and all upgrades at level 10";
+            case ALREADY_MAXED -> "Everything is already maxed out";
+            case CHEAT_CHANGED -> this.cheatText();
             default -> "Unknown action";
         };
     }

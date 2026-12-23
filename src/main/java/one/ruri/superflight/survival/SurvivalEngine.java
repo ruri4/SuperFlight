@@ -110,6 +110,14 @@ public final class SurvivalEngine {
                     MachCoreData.setBurst(core, burstFuel - fuelStep, burstHeat - heatStep);
                 }
 
+                if (OperatorControls.active(player, OperatorCheat.FUEL)) {
+                    fuel = tank;
+                }
+
+                if (OperatorControls.active(player, OperatorCheat.HEAT)) {
+                    heat = 0.0;
+                }
+
                 if (!offline && heat >= cap - 1.0E-6) {
                     offline = true;
                     if (logFlight) {

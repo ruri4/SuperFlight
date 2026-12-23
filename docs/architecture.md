@@ -122,7 +122,11 @@ Per-tick fuel/heat simulation, offline lockout/recovery, fall and `fly_into_wall
 
 ### Commands
 
-`SurvivalCommand`: `/superflight` subcommands (alias `/sf`): `status`, `charge`, `skip` (singleplayer or LAN host only), plus GM level 2 `fill`, `upgrade`, `set`. `upgrade` applies `SurvivalGrants`, which skips costs and requirements but keeps level caps; Control Panel upgrades go through the paid `SurvivalEngine` path.
+`SurvivalCommand`: `/superflight` subcommands (alias `/sf`): `status`, `charge`, `skip` (singleplayer or LAN host only), plus GM level 2 `fill`, `upgrade`, `set`, `cheat`. `upgrade` applies `SurvivalGrants`, which skips costs and requirements but keeps level caps; Control Panel upgrades go through the paid `SurvivalEngine` path.
+
+`OperatorControls` handles the operator-only Control Panel actions (`Action` ids 10 and up) and the per-player `OperatorCheat` set. Every call checks `Permissions.COMMANDS_GAMEMASTER` on the server. Cheats live in memory only and are cleared on logout or loss of permission. `OperatorMessage` tells the client whether it is an operator, whether flight tuning is allowed (operators and the singleplayer or LAN owner), and which cheats are on.
+
+Flight tuning keys are registered in `FxConfig.lockFlightTuning()`. While `OperatorClientState.tuningLocked()` is true, `ConfigValue.get()` returns the default and saving writes `stored()`, so the player's own values survive. The lock is applied by the client, so it covers the UI and edited config files but not a modified client.
 
 ## HUD, UI, Camera, Rendering & Audio
 
