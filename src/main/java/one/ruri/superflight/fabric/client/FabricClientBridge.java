@@ -187,7 +187,6 @@ public final class FabricClientBridge {
         }
         LevelRenderFrame renderFrame = new LevelRenderFrame(frame.levelRenderer(), new PoseStack(), new Matrix4f(frame.projection()),
             new Matrix4f(frame.viewRotation()), frame.camera(), frame.cameraRenderState(), null, frame.tickCounter(), frame.world(), false);
-        PostFxHandler.onRenderAfterLevel(renderFrame);
         PreloadMarkerRenderer.onRenderAfterLevel(renderFrame);
         ContrailRenderer.onRenderAfterLevel(renderFrame);
         SelfModelFallback.onRenderAfterLevel(renderFrame);
@@ -197,6 +196,8 @@ public final class FabricClientBridge {
         RemoteFxRenderer.onRenderAfterLevel(renderFrame);
         ChargeOrbRenderer.onRenderAfterLevel(renderFrame);
         AfterburnerFx.onRenderAfterLevel(renderFrame);
+        // Shifts the finished image, so anything drawn after it would stay still while the scene shakes.
+        PostFxHandler.onRenderAfterLevel(renderFrame);
     }
 
     private record FrameContext(LevelRenderer levelRenderer, Matrix4f projection, Matrix4f viewRotation, Camera camera,

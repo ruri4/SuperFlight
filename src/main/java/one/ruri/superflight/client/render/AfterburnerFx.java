@@ -242,7 +242,6 @@ public final class AfterburnerFx {
     private static final float TUNE_RING_AX = 0.3F;
     private static final float TUNE_RING_RAD = 0.47F;
     private static final float TUNE_WAKE_AX = 10.3F;
-    private static final float TUNE_PLUME_SHAKE = 0.012F;
     private static final float TUNE_EXPOSURE = 0.35F;
     private static boolean remoteOverdrivePalette;
     private static boolean remotePassActive;
@@ -473,22 +472,6 @@ public final class AfterburnerFx {
                                                 }
                                             }
 
-                                            double airspeed = player.getDeltaMovement().length();
-                                            double shakeRamp = Math.min(1.0, Math.max(0.0, (airspeed - 1.2) / 8.0));
-                                            double packShake = DabrBoost.getStage() == 3 ? 0.0 : 0.0215 * shakeRamp;
-                                            if ((reveal > 0.01 || plume > 0.01) && packShake > 1.0E-4) {
-                                                double shakeTime = time * 0.05;
-                                                frameOrigin =
-                                                    frameOrigin
-                                                        .add(frameRight.scale(
-                                                            (Math.sin(shakeTime * 80.0) * 0.5 + Math.sin(shakeTime * 134.0) * 0.25)
-                                                            * packShake))
-                                                        .add(frameUp.scale(
-                                                            (Math.cos(shakeTime * 107.0) * 0.45 + Math.cos(shakeTime * 167.0) * 0.15)
-                                                            * packShake * 0.9))
-                                                        .add(frameNormal.scale(Math.sin(shakeTime * 64.0 + 1.3) * 0.2 * packShake * 0.5));
-                                            }
-
                                             Vec3 afterburnerOffset = EffectOffsets.raw("afterburner");
                                             Vec3 plumeOrigin = frameOrigin.add(frameRight.scale(afterburnerOffset.x))
                                                                    .add(frameNormal.scale(afterburnerOffset.y))
@@ -628,8 +611,7 @@ public final class AfterburnerFx {
             putVec4(ubo, 20, basis.right().x, basis.right().y, basis.right().z, basis.aspect());
             putVec4(ubo, 24, basis.up().x, basis.up().y, basis.up().z, Math.max(1, mc.getWindow().getHeight()));
             putVec4(ubo, 28, basis.forward().x, basis.forward().y, basis.forward().z, 40.0F);
-            putVec4(ubo, 32, bodyDepthScreenW, bodyDepthScreenH, passDepthView != null ? 1.0F : 0.0F,
-                (float) (0.012000000104308128 * Math.pow(throttle, 1.3)));
+            putVec4(ubo, 32, bodyDepthScreenW, bodyDepthScreenH, passDepthView != null ? 1.0F : 0.0F, 0.0F);
             putVec4(ubo, 36, (float) bodyA.x, (float) bodyA.y, (float) bodyA.z, (float) length);
             putVec4(ubo, 40, (float) bodyB.x, (float) bodyB.y, (float) bodyB.z, (float) radiusMax);
             putVec4(ubo, 44, (float) legA.x, (float) legA.y, (float) legA.z, (float) throttle);

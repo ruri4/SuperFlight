@@ -9,7 +9,7 @@ layout(std140) uniform AbPlumeParams {
     vec4 C1;  // xyz=uCamRight, w=uAspect
     vec4 C2;  // xyz=uCamUp, w=uScreenH
     vec4 C3;  // xyz=uCamForward, w=float(uSteps)
-    vec4 C4;  // xy=uScreen, z=float(uUseDepth), w=uPlumeShake
+    vec4 C4;  // xy=uScreen, z=float(uUseDepth), w=0
     vec4 C5;  // xyz=uBodyA, w=uLength
     vec4 C6;  // xyz=uBodyB, w=uRadiusMax
     vec4 C7;  // xyz=uLegA, w=uEmerge
@@ -63,7 +63,6 @@ layout(std140) uniform AbPlumeParams {
 #define uSteps int(C3.w + 0.5)
 #define uScreen C4.xy
 #define uUseDepth int(C4.z + 0.5)
-#define uPlumeShake C4.w
 #define uBodyA C5.xyz
 #define uLength C5.w
 #define uBodyB C6.xyz
@@ -207,11 +206,6 @@ void main() {
             + uCamUp * (ndc.y * uTanHalfFov));
 
     vec3 origin = uOrigin;
-    // whole plume shivers with the throttle (rings / shell / streaks all move together)
-    origin += vec3(sin(uTime * 131.0) + 0.5 * sin(uTime * 257.0 + 1.3),
-                   cos(uTime * 149.0 + 0.7) + 0.5 * sin(uTime * 271.0 + 2.1),
-                   sin(uTime * 167.0 + 1.9) + 0.5 * cos(uTime * 233.0 + 0.4))
-            * uPlumeShake;
     vec3 axis = normalize(uAxis);
     vec3 m = uCamPos - origin;
     float nd = dot(rd, axis);
