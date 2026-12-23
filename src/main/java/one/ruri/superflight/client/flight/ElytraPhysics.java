@@ -31,6 +31,9 @@ public final class ElytraPhysics {
     private static final double HOVER_SPEED_DEFAULT = 1.04;
     private static final double HOVER_SPRINT_MULTIPLIER = 1.6;
     private static final double HOVER_INERTIA = 0.18;
+    private static final double HOVER_VERTICAL_BRAKE = 0.35;
+    private static final double HOVER_VERTICAL_REST = 0.005;
+    private static boolean landingSneakHeld;
     private static boolean wasWearingUnit;
     private static boolean wasInWater;
     private static boolean wasInLava;
@@ -56,6 +59,7 @@ public final class ElytraPhysics {
     }
 
     public static void tickHoverState(LocalPlayer player) {
+        landingSneakHeld = landingSneakHeld && Minecraft.getInstance().options.keyShift.isDown();
         if (player == null) {
             hoverActive = false;
             wasInWater = false;
@@ -139,6 +143,7 @@ public final class ElytraPhysics {
                         boolean touchingDown =
                             player.verticalCollisionBelow || player.onGround() && !player.isInWater() && !player.isInLava();
                         if (touchingDown && cruiseLaunchGrace <= 0 && (player.isFallFlying() || hoverActive)) {
+                            landingSneakHeld = hoverActive;
                             endFlight(player, "ground contact");
                         }
 
@@ -228,7 +233,9 @@ public final class ElytraPhysics {
     }
 
     public static boolean suppressSneak(LocalPlayer player) {
-        return player != null && !player.isSpectator() && wearingUnit(player) ? hoverActive || player.isFallFlying() : false;
+        return player != null && !player.isSpectator() && wearingUnit(player)
+            ? hoverActive || landingSneakHeld || player.isFallFlying()
+            : false;
     }
 
     public static void tickUnitPresence(LocalPlayer player) {
@@ -527,7 +534,7 @@ public final class ElytraPhysics {
         Vec3 current = player.getDeltaMovement();
         Vec3 velocity = current.lerp(target, 0.18);
         if (vertical == 0.0) {
-            velocity = new Vec3(velocity.x, 0.0, velocity.z);
+            velocity = new Vec3(velocity.x, coastVertical(current.y, speed), velocity.z);
         }
 
         if (current.length() <= speed && velocity.lengthSqr() > speed * speed) {
@@ -559,6 +566,12 @@ public final class ElytraPhysics {
         probeIntendedMove = velocity.length();
         player.move(MoverType.SELF, velocity);
         probeActualMove = player.getDeltaMovement().length();
+    }
+
+    /** Capped at hover speed so entering hover from a steep dive still stops short. */
+    private static double coastVertical(double current, double speed) {
+        double next = Math.clamp(current, -speed, speed) * (1.0 - HOVER_VERTICAL_BRAKE);
+        return Math.abs(next) < HOVER_VERTICAL_REST ? 0.0 : next;
     }
 
     private static void probe(LocalPlayer player, int stage, double speed, Vec3 heading, Vec3 look, double angle) {

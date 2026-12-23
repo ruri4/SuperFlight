@@ -18,7 +18,7 @@ public class LocalPlayerSneakMixin {
         }
     }
 
-    /** Covers the change check too, so sneak still held after landing gets sent. */
+    /** Covers the change check too, so sneak still held once suppression ends gets sent. */
     @ModifyExpressionValue(
         method = "sendChanges",
         at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/ClientInput;keyPresses:Lnet/minecraft/world/entity/player/Input;"))
