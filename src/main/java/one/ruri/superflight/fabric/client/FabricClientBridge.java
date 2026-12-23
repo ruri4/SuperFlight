@@ -78,11 +78,20 @@ public final class FabricClientBridge {
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             fireShaderHooksOnce(client);
+            if (client.isPaused()) {
+                return;
+            }
+
             CameraController.onClientTickPre();
             RealisticFlight.onClientTickPre();
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.isPaused()) {
+                onPausedTick();
+                return;
+            }
+
             Throttle.onClientTick();
             ClientFxHandler.onClientTick();
             DabrBoost.onClientTick();
@@ -146,6 +155,15 @@ public final class FabricClientBridge {
             ChunkSkip.onLoggingOut();
             FlightResume.onLoggingOut();
         });
+    }
+
+    /** Client ticks keep firing while the game is paused, so flight timers and sound cues must not run from here. */
+    private static void onPausedTick() {
+        // Feeds the hang watchdog, which reports a freeze when client ticks stop arriving.
+        ContrailRenderer.onClientTick();
+        // Records when the pause began and ended.
+        ChunkSkip.onClientTick();
+        SoundPreviews.onClientTick();
     }
 
     private static void fireShaderHooksOnce(Minecraft client) {

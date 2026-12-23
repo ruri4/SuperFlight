@@ -7,6 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.render.ClientFxHandler;
+import one.ruri.superflight.client.render.EffectClock;
 
 public class CameraHandler {
     private static double phaseYawA;
@@ -96,7 +97,7 @@ public class CameraHandler {
 
         float odBuzz = ClientFxHandler.getOverdriveBuzz();
         if (odBuzz > 0.0F) {
-            double odTime = System.nanoTime() / 1.0E9;
+            double odTime = EffectClock.nanos() / 1.0E9;
             float odYaw = (float) (Math.sin(odTime * 333.0) * 0.55 + Math.sin(odTime * 445.0) * 0.3) * odBuzz;
             float odPitch = (float) (Math.cos(odTime * 297.0) * 0.45 + Math.cos(odTime * 419.0) * 0.25) * odBuzz;
             yaw += odYaw;
@@ -105,7 +106,7 @@ public class CameraHandler {
 
         float odRelease = ClientFxHandler.getOdReleaseShake();
         if (odRelease > 0.0F) {
-            double releaseTime = System.nanoTime() / 1.0E9;
+            double releaseTime = EffectClock.nanos() / 1.0E9;
             float releaseYaw = (float) (Math.sin(releaseTime * 611.0) * 0.6 + Math.sin(releaseTime * 887.0) * 0.4) * odRelease;
             float releasePitch = (float) (Math.cos(releaseTime * 573.0) * 0.55 + Math.cos(releaseTime * 941.0) * 0.45) * odRelease;
             yaw += releaseYaw;
@@ -118,7 +119,7 @@ public class CameraHandler {
         if (!(amplitude <= 0.02F)) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null) {
-                double speed = 1.35;
+                double speed = mc.isPaused() ? 0.0 : 1.35;
                 phaseYawA += 12.7 * speed;
                 phaseYawB += 21.3 * speed;
                 phaseYawC += 33.1 * speed;
@@ -126,7 +127,7 @@ public class CameraHandler {
                 phasePitchB += 24.7 * speed;
                 phasePitchC += 35.9 * speed;
                 phaseRoll += 18.2 * speed;
-                phaseDrift += 0.05;
+                phaseDrift += mc.isPaused() ? 0.0 : 0.05;
                 double buzzYaw = Math.sin(phaseYawA) * 0.55 + Math.sin(phaseYawB) * 0.3 + Math.sin(phaseYawC) * 0.15;
                 double buzzPitch = Math.cos(phasePitchA) * 0.55 + Math.cos(phasePitchB) * 0.3 + Math.sin(phasePitchC) * 0.15;
                 double buzzRoll = Math.sin(phaseRoll) * 0.45;

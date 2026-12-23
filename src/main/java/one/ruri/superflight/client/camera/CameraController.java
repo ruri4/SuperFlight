@@ -34,6 +34,7 @@ import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.UiScale;
 import one.ruri.superflight.client.hud.UiSkin;
 import one.ruri.superflight.client.render.ClientFxHandler;
+import one.ruri.superflight.client.render.EffectClock;
 import one.ruri.superflight.client.render.LevelRenderFrame;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
 import one.ruri.superflight.config.ConfigSpec;
@@ -890,7 +891,7 @@ public final class CameraController {
             return angles;
         }
 
-        long now = System.nanoTime();
+        long now = EffectClock.nanos();
         double dt = buzzLastNanos == 0L ? 0.016 : Math.min(0.1, (now - buzzLastNanos) / 1.0E9);
         buzzLastNanos = now;
         double tau = 6.283185307179586 * dt;
