@@ -1,0 +1,154 @@
+# SuperFlight Architecture
+
+Technical reference for the SuperFlight Fabric mod (`superflight`, group `one.ruri.superflight`). Covers build setup, initialization, package layout, configuration state, flight physics, survival systems, and the client-side HUD/render/audio stack.
+
+## Build & Toolchain
+
+- Gradle wrapper 9.9.4, Fabric Loom `1.20-SNAPSHOT`, Java 25 toolchain (`options.release = 25`, UTF-8).
+- Versions (`gradle.properties`):
+  - `minecraft_version=26.4.1`
+  - `loader_version=0.20.1`
+  - `fabric_api_version=0.170.0+26.4.1`
+  - `version=1.1.13+mc26.4.1`, `group=one.ruri.superflight`, archive base `superflight-26.4.1-fabric`
+- Commands: `./gradlew compileJava`, `./gradlew build`, `./gradlew runClient`.
+- `processResources` expands `${version}` into `src/main/resources/fabric.mod.json`.
+
+## Initialization & Entrypoints
+
+### `SuperflightFabric` (`main` entrypoint, `MOD_ID = "superflight"`)
+
+1. Registers `FxConfig.SPEC` (`"client"`) and `SurvivalConfig.SPEC` (`"server"`) with `ConfigStore`.
+2. Calls `ConfigStore.loadAll()` and `FxConfig.onLoaded()` (runs `migrateDefaults()`).
+3. Initializes `ModSounds.init()`, `ModItems.init()`, `SurvivalNetwork.registerCommon()`, `ContrailNetwork.registerCommon()`, and `FabricServerBridge.initCommon()`.
+
+### `FabricServerBridge`
+
+Hooks server tick, player join/logout/clone, commands (`/superflight`), and elytra/damage events.
+
+### `SuperflightFabricClient` (`client` entrypoint)
+
+Delegates to `FabricClientBridge.initClient()`: registers `ClientNetwork`, keybinds (`ControlPanelKey.KEY`), client tick, render/HUD hooks, disconnect cleanup, and custom shaders/pipelines.
+
+## Package Map
+
+Root: `src/main/java/one/ruri/superflight/`
+
+| Package | Contents |
+|---|---|
+| root | `FxConfig`, `ModSounds` (73 `SoundEvent`s), `ModLog` (SLF4J logger factory: `Superflight` / `Superflight/<scope>`) |
+| `api/` | `SuperflightApi` (static modpack integration hooks, see [modpack-api.md](modpack-api.md)) |
+| `config/` | `ConfigStore`, `ConfigSpec`, `YamlIO` (atomic `.tmp` + rename writer with `# Range:` and `# Allowed:` comments) |
+| `fabric/`, `fabric/client/` | Fabric loader entrypoints and event bridges |
+| `item/` | `ModItems` (`superflight:mach_drive`, creative tab `superflight:main`), `MachDriveItem` (chest `Equippable`, armor 10 / toughness 5 / enchantability 12, elytra flight gated on core online state unless creative/spectator) |
+| `network/` | `ContrailNetwork` (7 C2S/S2C payload pairs), `PeerBridgeServer` (opcodes 0..16) |
+| `survival/` | progression, fuel/heat simulation, commands, networking, NBT persistence, protection guards |
+| `mixin/` | 9 common/server + 40 client mixins (`superflight.mixins.json`) |
+| `client/flight/` | flight stages, physics, realistic stick model, hover, boost, throttle, autopilot, speed lock, border dash, keybinds, milestones, onboarding |
+| `client/hud/` | MSDF text renderer, HUD widgets/layout, `UiSpec` editable layer, HSD radar renderer & terrain tracker |
+| `client/ui/` | 5-page Control Panel (`ControlPanelScreen` + `ControlPanelPageTwo..Five`), `KeyBindScreen`, `EffectWheelScreen`, `EffectEditScreen`, `OnboardingScreen` |
+| `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
+| `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
+| `client/audio/` | `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
+| `client/world/` | `ChunkSkip`, `ChunkHoleRepair`, `ServerBridge`, `PeerServerBridge`, `PilotViewDistanceServer`, `PilotChunkRadius`, `DhCompat`, `DhTuning`, `DhPresence`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
+
+## Configuration & Local State Files
+
+All under `config/`:
+
+- `superflight/config.yml` — unified YAML file.
+  - `client:` (`FxConfig`): sections `general`, `speed`, `physics`, `chunkSkip`, `probe`, `cruise`, `maneuver`, `stagefx`, `cockpit`, `trail`, `countdown`, `impact`, `sound`, `hotkeys`, `overdrive`, `hud`, `radar`, `effects`, `compat`, `internal`.
+  - `server:` (`SurvivalConfig`): `survival.*` and `multiplayer.peerChunkSkip`.
+- `FxConfig.internal.configRevision` (currently `25`) drives selective default migration in `FxConfig.migrateDefaults()` without overwriting user edits.
+- `superflight-ui.json` — HUD layout/spec file seeded from `/superflight-ui-default.json` (`UiSpec` v2, live reload via `tickReload`).
+- `superflight-onboarding.done` — first-launch onboarding completion marker (`OnboardingHandler`).
+- `superflight-flight-resume-<uuid>.txt` — per-player v2 flight position checkpoint (`FlightResume`, 12 h max age).
+- `superflight-dh-original.txt` — Distant Horizons settings backup (`DhTuning`).
+
+## Flight Physics & Stage State Machine
+
+### `DabrBoost` stages
+
+`OFF=0`, `STAGE1=1`, `STAGE2=2`, `STAGE3=3` (OVERDRIVE).
+
+- Default ceilings/floors: `stage1Min=5.0`, `stage1Max=17.5` b/t (clamped to `16.9785` b/t in survival when supersonic is locked), `stage2Min=10.0`, `stage2Max=0` (derived from thrust/drag equilibrium), `stage3Min=30.0`, `stage3Max=0` (uncapped during burn).
+- Default thrusts: 508 N (Stage 1), 972 N (Stage 2), 3974 N (Stage 3); drag `0.6125 * DRAG_AREA_M2 / MASS_KG`, capped during thrust so stages settle at their ceiling; 40-tick coast delay.
+- Stage 3 Overdrive arms at `STAGE3_ARM_MACH = 4.75`, runs countdown + burn (`Stage3Sequence`), accelerates at `stage3AccelKmhPerSec` (default 500 km/h/s) or `BorderDash.accelOverride()`, and supports mid-burn cancel (throttle down at idle) with a smooth downshift envelope (`downshiftCeiling`).
+- Manual gear downshift via `DOWNSHIFT` bind (`X` by default).
+
+### Flight control
+
+- `ElytraPhysics`: hover over land/water/lava (`tickHoverState`, double-tap jump ignition) and standard elytra flight physics; delegates to `RealisticFlight` when `MANEUVER` mode is active.
+- `RealisticFlight` & `FlightFeel`: two control styles, `MANEUVER` (realistic attitude/omega stick flight) vs `AIM` (direct look steering).
+- `Throttle` (0..1 smoothed lever), `Autopilot` (PI-style altitude and heading hold), `SpeedLock` (double-tap forward within 280 ms or optional bind), `BorderDash` (world-border leap), `ShoulderAim` (third-person bow aim), `SafeLanding` (chunk pre-request).
+
+### Keybinds
+
+`MachBinds` & `FlightBinds`: 14 indexed actions (`PANEL=0 .. DOWNSHIFT=13`) stored as SDL scancode strings (`S:k<code`, `C:...`, `M:...`) plus 4 analog/digital axes (`PITCH`, `ROLL`, `YAW`, `THROTTLE`). Only two vanilla `KeyMapping`s exist: `ControlPanelKey.KEY` (`R`) and `RealisticFlight.HIDE_HAND_KEY` (`F9`).
+
+### Milestones
+
+- `superflight:break_sound_barrier` (stage >= 2)
+- `superflight:become_a_meteor` (stage >= 3)
+- `superflight:transcend_time` (`BorderDash.leapStarts() > 0`)
+- `superflight:sky_no_limit` triggers on obtaining `superflight:mach_drive`
+
+## Survival Progression, Persistence & Guards
+
+### `SurvivalRules` & `SurvivalGate`
+
+MK 1..6 (`MAX_MK=6`) and 4 upgrade tracks (`0=heat cap`, `1=cooling`, `2=fuel tank`, `3=fuel regeneration`, levels 0..10).
+
+- MK unlocks: MK 1 hover only; MK 2 cruise (stage 0); MK 3 Stage 1 (Mach 1); MK 4 Stage 2 (supersonic); MK 5 Stage 3 (Overdrive); MK 6 Border Leap.
+- Branch prerequisites: MK2->3 cooling 3; MK3->4 heat+cooling 5; MK4->5 heat+fuel 8; MK5->6 heat+cooling+fuel 10.
+- XP costs `{0, 15, 25, 35, 50, 75}` scaled by `xpCostMultiplier`; item bills defined in `MachCosts`.
+- Refuel items: coal/charcoal (0.25), blaze powder (0.1875), blaze rod (0.375), dried kelp block (0.625), coal block (2.5), lava bucket (3.125).
+
+### `SurvivalEngine` & `SurvivalEvents`
+
+Per-tick fuel/heat simulation, offline lockout/recovery, fall and `fly_into_wall` damage cancellation when wearing an online core, death handling (`dropCoreOnDeath` preserves core in `KEPT_CORES` when false), periodic `SurvivalNetwork.send` state sync.
+
+### Persistence
+
+`MachPlayerData` & `PlayerDataPersistenceMixin`: persists pilot MK, tracks, mileage, and flight log under `SuperflightPersistent` / `SuperflightPilot` NBT (survives death).
+
+### Guards
+
+- `BodyGuard`: 200-tick protection leases.
+- `SurfaceRescue`: surface/void lift rescue.
+- `PassengerSync`: recursive passenger movement sync.
+- `FloatingGuard`: resets server floating kick counters for core wearers.
+- `ServerAbilitiesGuard`: keeps vanilla creative fly off while wearing unit.
+- `HoverMiningServer`: 5x airborne mining speed compensation while hovering.
+
+### Commands
+
+`SurvivalCommand`: `/superflight` subcommands (`status`, `charge`, `skip`, plus GM level 2 `fill`, `upgrade`, `set`).
+
+## HUD, UI, Camera, Rendering & Audio
+
+### HUD
+
+- `HudRenderer` hooks post-hotbar rendering; `HudLayout` manages anchors/scale/visibility.
+- `UiSpec`/`UiSpecRenderer` render the editable JSON HUD layer; `UiSkin` switches `MACH`/`VANILLA`.
+- `MsdfFont` draws MSDF text (`core/mach_msdf_text`).
+
+### Radar
+
+`RadarHudRenderer` (3 shaders: `mach_hud_radar_terrain`, `mach_hud_radar_overlay`, `mach_hud_radar_vector`, 27x27 grid, 16-block contours) backed by `RadarTracker` (180 cells/tick round-robin, 8192-entry cache, DH fallback capped at 24/tick, range 280..3200 scaled by stage/speed and `RADAR_RANGE_SCALE`, disabled in ceiling dimensions).
+
+### UI Screens
+
+`ControlPanelScreen` (frame + Page 1 upgrades/systems), `ControlPanelPageTwo` (display/settings/audio/keys/flight), `ControlPanelPageThree` (VFX offsets/contrail/3rd-person sound), `ControlPanelPageFour` (flight log/records), `ControlPanelPageFive` (speed/physics/hover/chunk-skip/radar/overdrive/handling/camera/survival tuning), plus `KeyBindScreen`, `EffectWheelScreen`, `EffectEditScreen`, `OnboardingScreen`.
+
+### Camera & FOV
+
+`CameraController` (`OFF=0`, `SHOULDER=1`, `CHASE=2`, `FLYBY=3`, zoom cycle, free-look orbit, terrain-safe flyby), `CameraRollHelper`, `CameraHandler` (procedural sine buzz/drift shake), `FovHandler` (clamped at 150, smoothed transitions).
+
+### Rendering
+
+`MachRender` centralizes HUD/3D/fullscreen/post pipeline and UBO helpers. Core pipelines include `mach_hud_*`, `mach_msdf_text`, `mach_ab_{circle,plume,thruster}`, `mach_contrail`, `mach_shockwave`, `mach_remote_fx`, `mach_raw_{meteor,glow}`, `mach_od_{meteor,exit_rays}`, `mach_self_wire`, `mach_countdown`, `mach_preload_marker`, `mach_charge_orb`, `mach_panel_ring`, and post passes `post/mach_{aberration,od_dim,sonic_boom}`. `EffectEditMode` freezes a preview anchor for live VFX offset tuning.
+
+### Audio
+
+- `ThrusterEngineAudio`: looping bed + timed clips from `sounds/thruster_engine_timing.txt`.
+- `CruiseEdgeAudio`, `VoiceCallout` (rate-limited cockpit callouts), `ElytraSoundMute` (suppresses/scales vanilla elytra wind).
