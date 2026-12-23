@@ -72,6 +72,7 @@ All under `config/`:
 
 - Default ceilings/floors: `stage1Min=5.0`, `stage1Max=17.5` b/t (clamped to `16.9785` b/t in survival when supersonic is locked), `stage2Min=10.0`, `stage2Max=0` (derived from thrust/drag equilibrium), `stage3Min=30.0`, `stage3Max=0` (uncapped during burn).
 - Default thrusts: 508 N (Stage 1), 972 N (Stage 2), 3974 N (Stage 3); drag `0.6125 * DRAG_AREA_M2 / MASS_KG`, capped during thrust so stages settle at their ceiling; 40-tick coast delay.
+- Stage minimums are not speed floors. Below `stage2Min`, Stage 2 thrust scales by `(speed / stage2Min)⁴`, bounded below at 70% of Stage 1 thrust (`DabrBoost.gearFade`), and the gear label dims below the selected stage's minimum. Wind loops follow speed: Stage 1 loop from `startSpeed`, Stage 2 loop from Mach 1 (released below 15.5 b/t), vanilla elytra wind below `startSpeed`.
 - Stage 3 Overdrive arms at `STAGE3_ARM_MACH = 4.75`, runs countdown + burn (`Stage3Sequence`), accelerates at `stage3AccelKmhPerSec` (default 500 km/h/s) or `BorderDash.accelOverride()`, and supports mid-burn cancel (throttle down at idle) with a smooth downshift envelope (`downshiftCeiling`).
 - Manual gear downshift via `DOWNSHIFT` bind (`X` by default).
 

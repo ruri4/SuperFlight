@@ -42,6 +42,7 @@ public class DabrBoost {
     private static int burnoutDecelTicks;
     private static double burnoutDecelFrom;
     private static double downshiftCeiling = -1.0;
+    private static final double FADE_FLOOR_OF_PUSH = 0.7;
     private static int cooldownTicks;
     private static boolean brakeWasDown;
     private static boolean supersonicBoostPending;
@@ -751,7 +752,7 @@ public class DabrBoost {
 
     private static void playVanillaElytraSound() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.isFallFlying() && stage == 0) {
+        if (mc.player != null && mc.player.isFallFlying() && stage == 0 && !ElytraSoundMute.isPlaying()) {
             try {
                 mc.getSoundManager().play(new ElytraOnPlayerSoundInstance(mc.player));
             } catch (Throwable var2) {
@@ -776,6 +777,21 @@ public class DabrBoost {
         } else {
             return loaded ? FxConfig.STAGE1_MIN.get() : 5.0;
         }
+    }
+
+    public static double gearFade(int s, double speed) {
+        double minimum = stageMin(2);
+        if (s != 2 || minimum <= 0.0 || speed >= minimum) {
+            return 1.0;
+        }
+
+        // The floor is relative to PUSH thrust so PUSH always accelerates harder at low speed.
+        double floor = Math.min(1.0, FADE_FLOOR_OF_PUSH * thrustForStage(1) / thrustForStage(2));
+        return Math.max(floor, Math.pow(speed / minimum, 4.0));
+    }
+
+    public static boolean belowGearMinimum(double speed) {
+        return (stage == 1 || stage == 2) && speed < stageMin(stage);
     }
 
     public static double getStageCeiling(int s) {

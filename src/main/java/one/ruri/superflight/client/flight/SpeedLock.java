@@ -109,7 +109,8 @@ public final class SpeedLock {
             double speed = motion.length();
             if (!(speed < 0.05) && !(targetSpeed < 0.05)) {
                 double accel = maxAccelPerTick();
-                double wanted = speed < targetSpeed ? Math.min(targetSpeed, speed + accel) : Math.max(targetSpeed, speed - accel * 0.25);
+                double gain = accel * DabrBoost.gearFade(DabrBoost.getStage(), speed);
+                double wanted = speed < targetSpeed ? Math.min(targetSpeed, speed + gain) : Math.max(targetSpeed, speed - accel * 0.25);
                 player.setDeltaMovement(motion.scale(wanted / speed));
             }
         }

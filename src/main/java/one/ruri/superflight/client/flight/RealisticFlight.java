@@ -380,16 +380,16 @@ public final class RealisticFlight {
         int stage = DabrBoost.getStage();
         boolean countingDown = stage == 3 && Stage3Sequence.getState() == 1;
         double throttle = Throttle.value();
+        double currentSpeed = player.getDeltaMovement().length();
         double thrust = 0.0;
         boolean engineLive = !FuelGauge.empty() && throttle > 0.005;
         if (engineLive && stage != 0 && !countingDown) {
-            thrust = DabrBoost.thrustAccelPerTickSq(stage) * throttle;
+            thrust = DabrBoost.thrustAccelPerTickSq(stage) * DabrBoost.gearFade(stage, currentSpeed) * throttle;
         } else if (engineLive) {
             thrust = DabrBoost.cruiseAccel() * throttle;
         }
 
         double baseCeiling = stage == 0 ? DabrBoost.cruiseMax() : DabrBoost.getStageCeiling(stage);
-        double currentSpeed = player.getDeltaMovement().length();
         boolean aboveGearCeiling = stage != 3 && currentSpeed > baseCeiling + 1.0E-4;
         if (aboveGearCeiling) {
             thrust = 0.0;

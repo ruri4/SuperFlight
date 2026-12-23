@@ -1215,8 +1215,8 @@ public final class FxConfig {
             b.comment("Mouse axis feeding the throttle lever: empty, X, Y, -X or -Y. Default none.").define("mouseThrottle", "");
         b.pop();
         b.comment("Stage floors, wind and turn behaviour for the powered phases.").push("overdrive");
-        STAGE1_MIN = b.comment("PUSH ignition kick / speed floor.").defineInRange("stage1Min", 5.0, 0.0, 60.0);
-        STAGE2_MIN = b.comment("MAX ignition kick / speed floor.").defineInRange("stage2Min", 10.0, 0.0, 80.0);
+        STAGE1_MIN = b.comment("Speed below which the PUSH label dims.").defineInRange("stage1Min", 5.0, 0.0, 60.0);
+        STAGE2_MIN = b.comment("Speed below which MAX loses thrust and its label dims.").defineInRange("stage2Min", 10.0, 0.0, 80.0);
         STAGE1_MAX = b.comment("Direct PUSH stage top speed in blocks per tick. Default 17.5 (~1260 km/h, just above Mach 1).")
                          .defineInRange("stage1MaxBlocksPerTick", 17.5, 2.0, 120.0);
         STAGE2_MAX = b.comment("Direct MAX stage top speed in blocks per tick. 0 derives the ceiling from thrustMaxN and dragAreaM2 "

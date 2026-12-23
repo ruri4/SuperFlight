@@ -117,6 +117,7 @@ public class UiSpecRenderer {
     private static final float[] PERIMETER_A = new float[2];
     private static final float[] PERIMETER_B = new float[2];
     private static float stageLevelSmooth;
+    private static float gearDim = 1.0F;
     private static float stagePulse;
     private static int stageTargetLast = -1;
     private static int stagePendingTarget = -1;
@@ -1461,6 +1462,8 @@ public class UiSpecRenderer {
         stagePulse = Math.max(0.0F, stagePulse - delta * 1.7F);
         float secs = seconds();
         float kmh = (float) HudRenderer.measuredKmh();
+        float dimTarget = DabrBoost.belowGearMinimum(kmh / 72.0) ? 0.45F : 1.0F;
+        gearDim += (dimTarget - gearDim) * Math.min(1.0F, delta * 7.0F);
         float mach = kmh / 1111.0F;
         float flow = 0.0F;
         double ceilingKmh = Math.max(1.0, HudTuning.kmh(DabrBoost.getStageCeiling(2)));
@@ -1646,7 +1649,7 @@ public class UiSpecRenderer {
         } else {
             boolean onGround = stageTargetLast < 0;
             float pixelSize = element.size * depthScale(element) * hudDolly();
-            int color = withDepthAlpha(FxTheme.remap(element.color), depthAlpha(element));
+            int color = withDepthAlpha(FxTheme.remap(element.color), depthAlpha(element) * gearDim);
             float width = Math.max(1.0F, Math.round(MsdfFont.width(text, pixelSize)));
 
             int anchorX = switch (element.anchor) {

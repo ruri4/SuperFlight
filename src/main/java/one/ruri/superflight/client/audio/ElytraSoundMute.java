@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import one.ruri.superflight.FxConfig;
@@ -14,6 +15,8 @@ import org.slf4j.Logger;
 public class ElytraSoundMute {
     private static final Logger LOG = ModLog.forClass(ElytraSoundMute.class);
     private static final List<SoundInstance> ACTIVE = new ArrayList<>();
+    private static final double RESUME_MARGIN = 0.5;
+    private static boolean slowInGear;
 
     public static SoundInstance filterSound(SoundInstance sound) {
         if (!(sound instanceof ElytraOnPlayerSoundInstance vanillaWind)) {
@@ -21,7 +24,7 @@ public class ElytraSoundMute {
         }
 
         stopAll();
-        if (DabrBoost.isActive()) {
+        if (DabrBoost.isActive() && !slowInGear) {
             return null;
         }
 
@@ -40,12 +43,46 @@ public class ElytraSoundMute {
 
     public static void onClientTick() {
         prune();
-        if (DabrBoost.isActive()) {
+        boolean wasSlow = slowInGear;
+        slowInGear = isSlowInGear();
+        if (DabrBoost.isActive() && !slowInGear) {
             stopAll();
-        } else {
-            while (ACTIVE.size() > 1) {
-                stop(ACTIVE.remove(0));
-            }
+            return;
+        }
+
+        while (ACTIVE.size() > 1) {
+            stop(ACTIVE.remove(0));
+        }
+
+        if (slowInGear && !wasSlow && ACTIVE.isEmpty()) {
+            startVanillaWind();
+        }
+    }
+
+    public static boolean isPlaying() {
+        prune();
+        return !ACTIVE.isEmpty();
+    }
+
+    // The boost wind loop is silent below this speed, so the vanilla elytra wind covers it.
+    private static boolean isSlowInGear() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        int stage = DabrBoost.getStage();
+        if (player == null || !player.isFallFlying() || stage < 1 || stage > 2) {
+            return false;
+        }
+
+        double start = FxConfig.SPEC.isLoaded() ? FxConfig.START_SPEED.get() : 5.0;
+        double limit = slowInGear ? start + RESUME_MARGIN : start;
+        return player.getDeltaMovement().length() < limit;
+    }
+
+    private static void startVanillaWind() {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            mc.getSoundManager().play(new ElytraOnPlayerSoundInstance(mc.player));
+        } catch (Throwable error) {
+            LOG.debug("could not start the vanilla elytra wind sound: {}", error.toString());
         }
     }
 

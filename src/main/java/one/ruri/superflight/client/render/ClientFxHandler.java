@@ -69,6 +69,8 @@ public class ClientFxHandler {
     private static long lastPreFlashTick = -9223372036854775808L;
     private static final float IGNITION_CROSSING_GUARD = 0.5F;
     private static final double MACH_ONE = 17.15;
+    private static final double FAST_WIND_RELEASE = 15.5;
+    private static boolean fastWind;
 
     public static float getChargeProgress() {
         if (Stage3Sequence.getState() != 1) {
@@ -278,6 +280,7 @@ public class ClientFxHandler {
         double span = full - start;
         float intensity = active && span > 0.0 ? (float) clamp01((speed - start) / span) : 0.0F;
         boolean overStart = active && speed >= start;
+        boolean windy = active && speed >= cfgDouble(FxConfig.START_SPEED, 5.0);
         intensityNow = overStart ? intensity : 0.0F;
         overStartNow = overStart;
         int tier = !active ? 0 : (stage >= 2 ? 3 : (overStart ? 2 : 1));
@@ -299,8 +302,8 @@ public class ClientFxHandler {
             updateFov(fovActive, overStart, intensity, stage, fovActualSpeed);
         }
 
-        updateShake(active, overStart, intensity, stage, speed);
-        updateSound(mc, overStart, intensity, stage, speed);
+        updateShake(active, windy, intensity, stage, speed);
+        updateSound(mc, windy, stage, speed);
         if (!RawShockwaveRenderer.available()) {
             RawShockwaveRenderer.warmUp();
         }
@@ -648,7 +651,7 @@ public class ClientFxHandler {
         shakeSpeed = shakeSpeed + (wanted - shakeSpeed) * 0.3F;
     }
 
-    private static void updateSound(Minecraft mc, boolean overStart, float intensity, int stage, double speed) {
+    private static void updateSound(Minecraft mc, boolean windy, int stage, double speed) {
         if (stage >= 3) {
             windDelayTicks = 0;
             if (windSound != null) {
@@ -662,16 +665,15 @@ public class ClientFxHandler {
                 windSound = null;
             }
         } else {
-            if (overStart && cfgBool(FxConfig.ENABLE_SOUND, true)) {
+            if (windy && cfgBool(FxConfig.ENABLE_SOUND, true)) {
+                int tier = windTier(speed);
+                float intensity = (float) stageFraction(tier, speed);
                 float minVolume = (float) cfgDouble(FxConfig.WIND_MIN_VOLUME, 0.75);
                 float maxVolume = (float) cfgDouble(FxConfig.WIND_MAX_VOLUME, 1.8);
                 float volume = minVolume + (maxVolume - minVolume) * intensity;
                 volume *= (float) cfgDouble(FxConfig.MASTER_VOLUME, 1.0);
                 float pitch = 0.95F + 0.25F * intensity;
-                if (stage >= 3) {
-                    volume *= (float) cfgDouble(FxConfig.STAGE3_WIND_VOLUME, 0.6) * (float) cfgDouble(FxConfig.WIND_OD_VOLUME_MULT, 1.0);
-                    pitch += (float) cfgDouble(FxConfig.STAGE3_WIND_PITCH, 0.6);
-                } else if (stage >= 2) {
+                if (tier >= 2) {
                     volume *=
                         0.7F * (float) cfgDouble(FxConfig.STAGE2_WIND_VOLUME, 0.75) * (float) cfgDouble(FxConfig.WIND_MAX_VOLUME_MULT, 1.0);
                     pitch += (float) cfgDouble(FxConfig.STAGE2_WIND_PITCH, 0.35);
@@ -680,13 +682,11 @@ public class ClientFxHandler {
                     double ramp = clamp01((mach - 1.0) / (topMach - 1.0));
                     ramp = ramp * ramp * (3.0 - 2.0 * ramp);
                     volume *= (float) (1.0 + cfgDouble(FxConfig.STAGE2_WIND_CURVE, 1.0) * ramp);
-                }
-
-                if (stage < 2) {
+                } else {
                     volume *= (float) cfgDouble(FxConfig.WIND_PUSH_VOLUME, 1.0);
                 }
 
-                SoundEvent desired = stage >= 3 ? ModSounds.WIND_STAGE3 : (stage >= 2 ? ModSounds.WIND_STAGE2 : ModSounds.WIND_STAGE1);
+                SoundEvent desired = tier >= 2 ? ModSounds.WIND_STAGE2 : ModSounds.WIND_STAGE1;
                 if (windSound != null && !windSound.matches(desired)) {
                     windSound.fadeOut();
                     windSound = null;
@@ -706,6 +706,12 @@ public class ClientFxHandler {
                 }
             }
         }
+    }
+
+    // Separate enter and release speeds keep the loops from flickering around Mach 1.
+    private static int windTier(double speed) {
+        fastWind = speed >= (fastWind ? FAST_WIND_RELEASE : MACH_ONE);
+        return fastWind ? 2 : 1;
     }
 
     public static void playCooldownReady() {

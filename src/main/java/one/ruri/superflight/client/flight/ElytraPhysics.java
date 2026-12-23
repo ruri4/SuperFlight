@@ -412,8 +412,10 @@ public final class ElytraPhysics {
                         speed = Math.max(ceiling, Math.min(envelope, speed - drag + gravityAlong));
                     }
                 } else {
-                    double thrustAccel =
-                        throttled ? (stage == 0 ? DabrBoost.cruiseAccel() : DabrBoost.thrustAccelPerTickSq(stage)) * throttle : 0.0;
+                    double gearAccel = stage == 0
+                        ? DabrBoost.cruiseAccel()
+                        : DabrBoost.thrustAccelPerTickSq(stage) * DabrBoost.gearFade(stage, speed);
+                    double thrustAccel = throttled ? gearAccel * throttle : 0.0;
                     double drag = k * speed * speed;
                     if (stage != 0 && speed > ceiling) {
                         drag = Math.min(drag, DabrBoost.overloadFallbackPerTick());
