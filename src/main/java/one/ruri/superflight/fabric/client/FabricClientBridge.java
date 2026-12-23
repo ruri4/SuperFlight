@@ -146,7 +146,7 @@ public final class FabricClientBridge {
             AfterburnerFx.onRenderAfterEntities(frame);
             EffectEditMode.onRenderAfterEntities(frame);
             ContrailRenderer.onCaptureEffectDepth(frame);
-            WornPackGlow.keepOnly(context.submitNodeCollector());
+            WornPackGlow.drawOnly(context.submitNodeCollector());
         });
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> OnboardingHandler.onScreenInit(screen));

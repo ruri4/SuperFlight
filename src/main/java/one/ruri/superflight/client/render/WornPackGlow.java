@@ -36,18 +36,21 @@ public final class WornPackGlow {
         FORMAT, PrimitiveTopology.TRIANGLES, null, MachRender.BLEND_ONE_ONE, false, UBO_LAYOUT, DEPTH_LAYOUT);
     private static final List<Capture> CAPTURES = new ArrayList<>();
     private static final GlowQuads QUADS = new GlowQuads();
+    private static @Nullable SubmitNodeCollector levelCollector;
 
     static void capture(SubmitNodeCollector collector, WornPackMesh parts, PoseStack.Pose pose, WornPackMesh.Look look, float age) {
         CAPTURES.add(new Capture(collector, parts, WornPackMesh.torsoMatrix(pose), look, age));
     }
 
-    /** Shadow maps and inventory previews submit players too, with poses that mean nothing in the level. */
-    public static void keepOnly(SubmitNodeCollector level) {
-        CAPTURES.removeIf(capture -> capture.collector != level);
+    /** Names the collector whose packs are drawn this frame. */
+    public static void drawOnly(SubmitNodeCollector level) {
+        levelCollector = level;
     }
 
     public static void onRenderAfterLevel(LevelRenderFrame frame) {
         Minecraft mc = Minecraft.getInstance();
+        // Shadow maps and inventory previews submit players in unrelated poses, shadow maps as late as the main pass.
+        CAPTURES.removeIf(capture -> capture.collector != levelCollector);
         if (CAPTURES.isEmpty() || mc.level == null) {
             CAPTURES.clear();
             return;
