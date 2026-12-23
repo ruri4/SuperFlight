@@ -16,7 +16,8 @@ public abstract class ClientPacketListenerEntitySyncMixin {
     @Inject(method = "handleMoveEntity", at = @At("HEAD"), cancellable = true)
     private void superflight$ignoreStaleMove(ClientboundMoveEntityPacket packet, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) {
+        // HEAD also runs on the network thread, where level and sync state are unsafe to read.
+        if (mc.isSameThread() && mc.level != null) {
             Entity entity = packet.getEntity(mc.level);
             if (RemoteHeadSync.shouldIgnore(entity)) {
                 ci.cancel();
@@ -26,7 +27,7 @@ public abstract class ClientPacketListenerEntitySyncMixin {
 
     @Inject(method = "handleTeleportEntity", at = @At("HEAD"), cancellable = true)
     private void superflight$ignoreStaleTeleport(ClientboundTeleportEntityPacket packet, CallbackInfo ci) {
-        if (RemoteHeadSync.isFresh(packet.id())) {
+        if (Minecraft.getInstance().isSameThread() && RemoteHeadSync.isFresh(packet.id())) {
             ci.cancel();
         }
     }
