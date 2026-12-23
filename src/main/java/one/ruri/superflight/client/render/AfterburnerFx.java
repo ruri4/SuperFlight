@@ -377,7 +377,7 @@ public final class AfterburnerFx {
         if (!ControlPanelScreen.isOpen()) {
             if (frame != null) {
                 Minecraft entityStage = Minecraft.getInstance();
-                if (!pilotDepthReady && entityStage.player != null && entityStage.level != null && entityStage.gui.screen() == null) {
+                if (!pilotDepthReady && entityStage.player != null && entityStage.level != null) {
                     capturePilotDepth(entityStage, frame.partialTick().getGameTimeDeltaPartialTick(false));
                 }
             }
@@ -390,7 +390,7 @@ public final class AfterburnerFx {
                 if (!(draw <= 0.01) || !(plume <= 0.01) || !(reveal <= 0.01)) {
                     Minecraft mc = Minecraft.getInstance();
                     LocalPlayer player = mc.player;
-                    if (player != null && mc.level != null && (mc.gui.screen() == null || EffectEditMode.isActive()) && !mc.isPaused()) {
+                    if (player != null && mc.level != null) {
                         if (mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
                             if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SHOCKWAVES.get()) {
                                 RenderSystem.assertOnRenderThread();
@@ -419,7 +419,8 @@ public final class AfterburnerFx {
                                     if (viewDot >= 0.9F || perspectivePass) {
                                         float stampPartial = frame.partialTick().getGameTimeDeltaPartialTick(false);
                                         long frameStamp = mc.level.getGameTime() * 2000L + (long) (stampPartial * 1000.0F);
-                                        if (frameStamp != lastDrawnFrameStamp) {
+                                        // Game time stops while paused, so every paused frame has the same stamp.
+                                        if (mc.isPaused() || frameStamp != lastDrawnFrameStamp) {
                                             lastDrawnFrameStamp = frameStamp;
                                             Vec3 frameCamPos;
                                             Vec3 frameOrigin;

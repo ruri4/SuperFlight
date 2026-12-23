@@ -268,7 +268,7 @@ public class ClientFxHandler {
             fovActualSpeed = player.getDeltaMovement().length();
         }
 
-        boolean fovFrozen = mc.isPaused() || mc.gui.screen() != null;
+        boolean fovFrozen = mc.isPaused();
         if (fovActive) {
             fovGraceTicks = 10;
         } else if (fovGraceTicks > 0) {

@@ -11,6 +11,7 @@ import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.client.render.ContrailRenderer;
 import one.ruri.superflight.client.ui.ControlPanelKey;
 import one.ruri.superflight.client.render.CountdownOverlay;
+import one.ruri.superflight.client.render.EffectClock;
 import one.ruri.superflight.client.audio.CruiseEdgeAudio;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.render.EffectEditMode;
@@ -185,6 +186,7 @@ public final class FabricClientBridge {
             lastFrame = null;
             return;
         }
+        EffectClock.advance();
         LevelRenderFrame renderFrame = new LevelRenderFrame(frame.levelRenderer(), new PoseStack(), new Matrix4f(frame.projection()),
             new Matrix4f(frame.viewRotation()), frame.camera(), frame.cameraRenderState(), null, frame.tickCounter(), frame.world(), false);
         PreloadMarkerRenderer.onRenderAfterLevel(renderFrame);

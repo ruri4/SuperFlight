@@ -14,6 +14,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,9 +30,16 @@ public class GuiRenderMixin {
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void superflight$hudPost(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        DeltaTracker deltaTracker = Minecraft.getInstance().getDeltaTracker();
-        HudRenderer.onRenderHotbarPost(graphics, deltaTracker);
+        Minecraft mc = Minecraft.getInstance();
+        DeltaTracker deltaTracker = mc.getDeltaTracker();
         ContrailRenderer.onRenderHotbarPost(graphics, deltaTracker);
+        // Pause menus on servers do not pause the game, so the screen type is checked instead of isPaused().
+        Screen screen = mc.gui.screen();
+        if (screen != null && screen.isPauseScreen()) {
+            return;
+        }
+
+        HudRenderer.onRenderHotbarPost(graphics, deltaTracker);
         SpeedLinesOverlay.onRenderHotbarPost(graphics, deltaTracker);
         UiSpecRenderer.onRenderHotbarPost(graphics, deltaTracker);
         VanillaHudRenderer.onRenderHotbarPost(graphics, deltaTracker);

@@ -153,9 +153,10 @@ public final class RawMeteorRenderer {
             {
                 if (EffectOffsets.visible("odmeteor") || EffectEditMode.isActive() && EffectEditMode.isEditing("airflow")) {
                     Minecraft mc = Minecraft.getInstance();
-                    if (mc.level != null && mc.player != null && (mc.gui.screen() == null || EffectEditMode.isActive()) && !mc.isPaused()) {
+                    if (mc.level != null && mc.player != null) {
                         stageTanHalf = 1.0F / Math.max(FabricClientBridge.lastProjectionMatrix().m11(), 1.0E-4F);
-                        long now = System.nanoTime();
+                        boolean paused = mc.isPaused();
+                        long now = EffectClock.nanos();
                         float dt = lastFrameNanos == 0L ? 0.0F : (float) (now - lastFrameNanos) / 1.0E9F;
                         lastFrameNanos = now;
                         dt = Math.min(Math.max(dt, 0.0F), 0.1F);
@@ -214,11 +215,11 @@ public final class RawMeteorRenderer {
                             targetScale = 0.32F;
                         }
 
-                        float fadeRate = targetIntensity > fade ? 0.06F : Math.min(1.0F, dt * 0.55F);
+                        float fadeRate = paused ? 0.0F : targetIntensity > fade ? 0.06F : Math.min(1.0F, dt * 0.55F);
                         fade = fade + (targetIntensity - fade) * fadeRate;
-                        float scaleRate = targetScale > scale ? 0.03F : Math.min(1.0F, dt * 0.55F);
+                        float scaleRate = paused ? 0.0F : targetScale > scale ? 0.03F : Math.min(1.0F, dt * 0.55F);
                         scale = scale + (targetScale - scale) * scaleRate;
-                        whiten = whiten + (whitenTarget - whiten) * 0.05F;
+                        whiten = whiten + (whitenTarget - whiten) * (paused ? 0.0F : 0.05F);
                         if (burning) {
                             stage3Ramp = Math.max(0.0F, Math.min(1.0F, fade));
                         } else if ((stage3Ramp = stage3Ramp + (0.0F - stage3Ramp) * Math.min(1.0F, dt * 0.55F)) < 0.004F) {
@@ -231,7 +232,7 @@ public final class RawMeteorRenderer {
                             fxRamp = Math.max(0.0F, fxRamp - dt * 4.5F);
                         }
 
-                        if (vapourDelay > 0 && --vapourDelay == 0) {
+                        if (!paused && vapourDelay > 0 && --vapourDelay == 0) {
                             triggerVapour(vapourDelayPeak, vapourDelayDuration, vapourDelaySize);
                         }
 
@@ -259,7 +260,7 @@ public final class RawMeteorRenderer {
                                         smoothAxis = rawAxis;
                                     } else if (smoothAxis == null) {
                                         smoothAxis = rawAxis;
-                                    } else {
+                                    } else if (!paused) {
                                         smoothAxis = smoothAxis.scale(0.55).add(rawAxis.scale(0.45));
                                         smoothAxis = smoothAxis.length() < 1.0E-4 ? rawAxis : smoothAxis.normalize();
                                     }
@@ -521,7 +522,7 @@ public final class RawMeteorRenderer {
         float[] u = new float[8];
         u[0] = amount * fxRamp;
         u[1] = grain() * fxRamp;
-        u[2] = (float) (System.nanoTime() & 65535L) / 65535.0F;
+        u[2] = (float) (EffectClock.nanos() & 65535L) / 65535.0F;
         u[4] = (float) copy.getWidth(0);
         u[5] = (float) copy.getHeight(0);
         MachRender.drawFullscreenPost("Superflight Aberration", ABERRATION_PIPELINE, ABERRATION_UBO, MachRender.packFloats(u), copy);

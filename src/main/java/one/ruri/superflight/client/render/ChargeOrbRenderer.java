@@ -35,7 +35,7 @@ public final class ChargeOrbRenderer {
     private static final Map<Integer, List<ChargeOrbRenderer.Orb>> REMOTE = new HashMap<>();
 
     public static void spawn(Vec3 offset, float durationSeconds, float startRadius, float strength) {
-        ORBS.add(new ChargeOrbRenderer.Orb(offset, System.nanoTime(), Math.max(0.04F, durationSeconds), startRadius, strength));
+        ORBS.add(new ChargeOrbRenderer.Orb(offset, EffectClock.nanos(), Math.max(0.04F, durationSeconds), startRadius, strength));
 
         while (ORBS.size() > MAX_ORBS) {
             ORBS.remove(0);
@@ -49,7 +49,7 @@ public final class ChargeOrbRenderer {
 
     public static void spawnRemote(int ownerId, float durationSeconds, float startRadius, float strength) {
         List<ChargeOrbRenderer.Orb> list = REMOTE.computeIfAbsent(ownerId, key -> new ArrayList<>());
-        list.add(new ChargeOrbRenderer.Orb(Vec3.ZERO, System.nanoTime(), Math.max(0.04F, durationSeconds), startRadius, strength));
+        list.add(new ChargeOrbRenderer.Orb(Vec3.ZERO, EffectClock.nanos(), Math.max(0.04F, durationSeconds), startRadius, strength));
 
         while (list.size() > MAX_ORBS) {
             list.remove(0);
@@ -79,7 +79,7 @@ public final class ChargeOrbRenderer {
             return;
         }
 
-        long nowNanos = System.nanoTime();
+        long nowNanos = EffectClock.nanos();
         ORBS.removeIf(orb -> (nowNanos - orb.bornNanos) / 1.0E9 > orb.duration);
         boolean anyRemote = false;
 
@@ -91,10 +91,6 @@ public final class ChargeOrbRenderer {
         }
 
         if (ORBS.isEmpty() && !anyRemote) {
-            return;
-        }
-
-        if (mc.gui.screen() != null && !EffectEditMode.isActive()) {
             return;
         }
 

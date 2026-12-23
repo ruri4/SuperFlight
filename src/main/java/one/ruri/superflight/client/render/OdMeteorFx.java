@@ -27,6 +27,8 @@ public final class OdMeteorFx {
     private static final Logger LOG = ModLog.forClass(OdMeteorFx.class);
     private static Vec3 prevAxis;
     private static long prevAxisNanos;
+    private static double heldYawRate;
+    private static double heldPitchRate;
     private static final double EDITOR_CAMERA_DISTANCE = 104.7;
     private static final double GAME_FRAMING = 1.0;
     private static final double INNER_CAMERA_DISTANCE = 0.75;
@@ -155,7 +157,10 @@ public final class OdMeteorFx {
                     Vec3 bodyRight = EffectAnchor.right(player);
                     Vec3 bodyUp = EffectAnchor.up(player);
                     long now = System.nanoTime();
-                    if (prevAxis != null && now - prevAxisNanos > 1000000L && now - prevAxisNanos < 200000000L) {
+                    if (mc.isPaused()) {
+                        yawRate = heldYawRate;
+                        pitchRate = heldPitchRate;
+                    } else if (prevAxis != null && now - prevAxisNanos > 1000000L && now - prevAxisNanos < 200000000L) {
                         double dt = (now - prevAxisNanos) / 1.0E9;
                         Vec3 omega = prevAxis.cross(axis).scale(1.0 / dt);
                         yawRate = omega.dot(bodyUp);
@@ -169,6 +174,8 @@ public final class OdMeteorFx {
                         }
                     }
 
+                    heldYawRate = yawRate;
+                    heldPitchRate = pitchRate;
                     prevAxis = axis;
                     prevAxisNanos = now;
                     double maxSlant = Math.sin(Math.toRadians(40.0));
@@ -222,7 +229,7 @@ public final class OdMeteorFx {
                 float warm = clamp01((odElapsed - 12.0F) / 2.0F);
                 float flashAge;
                 if (odElapsed >= 17.85F) {
-                    long nowMillis = System.currentTimeMillis();
+                    long nowMillis = EffectClock.nanos() / 1000000L;
                     if (!exitStarted) {
                         exitStarted = true;
                         exitStartMillis = nowMillis;

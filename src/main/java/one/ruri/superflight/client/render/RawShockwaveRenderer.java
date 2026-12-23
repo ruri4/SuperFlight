@@ -32,7 +32,7 @@ public final class RawShockwaveRenderer {
     public static void trigger(Vec3 origin, Vec3 axis, double speed, double maxRadius, float strength) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
-            SHOCKS.add(new RawShockwaveRenderer.Shock(origin, axis, System.nanoTime(), speed, maxRadius, strength));
+            SHOCKS.add(new RawShockwaveRenderer.Shock(origin, axis, EffectClock.nanos(), speed, maxRadius, strength));
 
             while (SHOCKS.size() > MAX_SHOCKS) {
                 SHOCKS.remove(0);
@@ -50,7 +50,7 @@ public final class RawShockwaveRenderer {
             return;
         }
 
-        long nowNanos = System.nanoTime();
+        long nowNanos = EffectClock.nanos();
         SHOCKS.removeIf(shock -> {
             double age = (nowNanos - shock.bornNanos) / 1.0E9;
             double lifex = shock.maxRadius / shock.speed;
@@ -58,10 +58,6 @@ public final class RawShockwaveRenderer {
         });
 
         if (SHOCKS.isEmpty()) {
-            return;
-        }
-
-        if (mc.gui.screen() != null && !EffectEditMode.isActive()) {
             return;
         }
 
