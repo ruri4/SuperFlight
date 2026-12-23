@@ -391,7 +391,8 @@ public final class RealisticFlight {
 
         double baseCeiling = stage == 0 ? DabrBoost.cruiseMax() : DabrBoost.getStageCeiling(stage);
         boolean aboveGearCeiling = stage != 3 && currentSpeed > baseCeiling + 1.0E-4;
-        if (aboveGearCeiling) {
+        boolean coasting = CoastDrag.isActive(currentSpeed);
+        if (aboveGearCeiling || coasting) {
             thrust = 0.0;
         }
 
@@ -399,13 +400,9 @@ public final class RealisticFlight {
         Vec3 velocity = player.getDeltaMovement();
         probeVIn = velocity.length();
         probeThrust = thrust;
-        boolean braking = FlightBinds.throttleDown() && Throttle.atZero();
-        double brakeDecay = FxConfig.SPEC.isLoaded() ? FxConfig.MANEUVER_BRAKE_DECAY.get() : 0.95;
-        double brakeLinear = FxConfig.SPEC.isLoaded() ? FxConfig.MANEUVER_BRAKE_LINEAR.get() : 0.05;
-        if (braking) {
+        if (CoastDrag.isBraking()) {
             double brakeSpeed = velocity.length();
-            double speedBrake = Math.min(0.06, Math.max(0.0, brakeSpeed) * 0.002);
-            double braked = Math.max(0.0, brakeSpeed * (brakeDecay - speedBrake) - brakeLinear);
+            double braked = CoastDrag.brakedSpeed(brakeSpeed);
             velocity = brakeSpeed > 1.0E-4 ? velocity.scale(braked / brakeSpeed) : Vec3.ZERO;
             double steerSpeed = velocity.length();
             if (steerSpeed > 0.05) {
@@ -440,7 +437,9 @@ public final class RealisticFlight {
                 velocity = velocity.scale(odCap / speed);
             }
         } else if ((speed = velocity.length()) > 1.0E-4) {
-            if (DabrBoost.isDownshifting() && speed > baseCeiling) {
+            if (coasting) {
+                velocity = velocity.scale(CoastDrag.slowedSpeed(player, speed) / speed);
+            } else if (DabrBoost.isDownshifting() && speed > baseCeiling) {
                 double envelope = DabrBoost.activeEnvelopeCeiling(stage);
                 if (speed > envelope) {
                     velocity = velocity.scale(envelope / speed);
@@ -448,9 +447,6 @@ public final class RealisticFlight {
             } else {
                 double drag = DabrBoost.effectiveDragCoefficient(stage, thrust > 0.0) * speed;
                 double keep = Math.max(0.0, 1.0 - drag);
-                if (stage != 0 && speed > baseCeiling) {
-                    keep = Math.max(keep, Math.max(0.0, 1.0 - DabrBoost.overloadFallbackPerTick() / speed));
-                }
 
                 if (thrust > 0.0) {
                     DabrBoost.noteThrottleHeld();
@@ -462,17 +458,8 @@ public final class RealisticFlight {
             }
         }
 
-        if (!DabrBoost.isDownshifting() && stage == 2) {
-            double ceiling = DabrBoost.getStageCeiling(stage);
-            double now = velocity.length();
-            if (now > ceiling) {
-                double next = Math.max(ceiling, now - DabrBoost.overloadFallbackPerTick());
-                velocity = velocity.scale(next / now);
-            }
-        }
-
         speed = velocity.length();
-        if (stage != 3 && !DabrBoost.isOverdriveBurning()) {
+        if (stage != 3 && !coasting) {
             double limit = DabrBoost.effectiveHardLimit(DabrBoost.activeEnvelopeCeiling(stage));
             if (speed > limit && speed > 0.05) {
                 velocity = velocity.scale(limit / speed);

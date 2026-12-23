@@ -396,6 +396,7 @@ public final class ElytraPhysics {
                 }
 
                 int stage = DabrBoost.getStage();
+                boolean coasting = CoastDrag.isActive(speed);
                 double ceiling = stage == 0 ? DabrBoost.cruiseMax() : DabrBoost.getStageCeiling(stage);
                 double gravity = cfg(FxConfig.GRAVITY_MS, 9.81) * 0.0025;
                 double pitchUp = -Math.sin(Math.toRadians(player.getXRot()));
@@ -410,23 +411,19 @@ public final class ElytraPhysics {
                     if (odCap > 0.0 && speed > odCap) {
                         speed = odCap;
                     }
-                } else if (stage != 3 && speed > ceiling + 1.0E-4) {
-                    double envelope = DabrBoost.activeEnvelopeCeiling(stage);
-                    if (DabrBoost.isDownshifting()) {
-                        speed = Math.max(0.0, Math.min(envelope, speed + gravityAlong));
-                    } else {
-                        double drag = Math.min(k * speed * speed, DabrBoost.overloadFallbackPerTick());
-                        speed = Math.max(ceiling, Math.min(envelope, speed - drag + gravityAlong));
+                } else if (coasting) {
+                    speed = CoastDrag.slowedSpeed(player, speed + gravityAlong);
+                    if (CoastDrag.isBraking()) {
+                        speed = Math.max(CoastDrag.normalTopSpeed(), CoastDrag.brakedSpeed(speed));
                     }
+                } else if (stage != 3 && speed > ceiling + 1.0E-4) {
+                    speed = Math.max(0.0, Math.min(DabrBoost.activeEnvelopeCeiling(stage), speed + gravityAlong));
                 } else {
                     double gearAccel = stage == 0
                         ? DabrBoost.cruiseAccel()
                         : DabrBoost.thrustAccelPerTickSq(stage) * DabrBoost.gearFade(stage, speed);
                     double thrustAccel = throttled ? gearAccel * throttle : 0.0;
                     double drag = k * speed * speed;
-                    if (stage != 0 && speed > ceiling) {
-                        drag = Math.min(drag, DabrBoost.overloadFallbackPerTick());
-                    }
 
                     if (throttled) {
                         DabrBoost.noteThrottleHeld();
@@ -437,11 +434,7 @@ public final class ElytraPhysics {
                     speed = Math.max(0.0, speed + thrustAccel - drag + gravityAlong);
                 }
 
-                if (!DabrBoost.isDownshifting() && stage == 2 && speed > ceiling) {
-                    speed = Math.max(ceiling, speed - DabrBoost.overloadFallbackPerTick());
-                }
-
-                if (stage != 3) {
+                if (stage != 3 && !coasting) {
                     double stageCap = DabrBoost.activeEnvelopeCeiling(stage);
                     speed = Math.min(speed, DabrBoost.effectiveHardLimit(stageCap));
                 }

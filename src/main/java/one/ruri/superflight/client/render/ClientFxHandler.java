@@ -575,9 +575,9 @@ public class ClientFxHandler {
             fovMultiplierPrev = fovMultiplier;
             fovMultiplier = target;
             fovReleaseTick = -1;
-        } else if (DabrBoost.burnoutDecelActive()) {
+        } else if (DabrBoost.burnoutFadeActive()) {
             wasBurningFov = false;
-            float p = DabrBoost.burnoutDecelProgress();
+            float p = DabrBoost.burnoutFadeProgress();
             float peak = (float) Math.min(2.1, cfgDouble(FxConfig.OVERDRIVE_FOV, 2.1));
             float bonus = (float) cfgDouble(FxConfig.BURNOUT_FOV_BONUS, 0.06);
             target = peak + (target - peak) * (p * p) + bonus * (float) Math.sin(3.141592653589793 * p);

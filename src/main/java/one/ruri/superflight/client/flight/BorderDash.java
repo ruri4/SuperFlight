@@ -251,11 +251,12 @@ public final class BorderDash {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
             double travelled = player == null ? 0.0 : Math.hypot(player.getX() - startX, player.getZ() - startZ);
-            if (clampSpeed && player != null) {
-                double ceiling = DabrBoost.getStageCeiling(2);
+            if (player != null) {
+                // A dash cut short must not carry its speed past the OVERDRIVE cap.
+                double limit = clampSpeed ? DabrBoost.getStageCeiling(2) : DabrBoost.stage3Cap();
                 double speed = player.getDeltaMovement().length();
-                if (speed > ceiling && speed > 0.001) {
-                    player.setDeltaMovement(dirX * ceiling, 0.0, dirZ * ceiling);
+                if (limit > 0.0 && speed > limit) {
+                    player.setDeltaMovement(player.getDeltaMovement().scale(limit / speed));
                 }
             }
 

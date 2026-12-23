@@ -20,6 +20,7 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -72,6 +73,7 @@ public final class ControlPanelScreen extends Screen {
     }
 
     public void removed() {
+        SliderInput.cancel();
         open = false;
         super.removed();
     }
@@ -961,6 +963,7 @@ public final class ControlPanelScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         if (event.isLeftMouse()) {
+            SliderInput.commit();
             float logicalX = PanelDraw.logicalX(mouseX);
             float logicalY = PanelDraw.logicalY(mouseY);
 
@@ -1036,6 +1039,11 @@ public final class ControlPanelScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (SliderInput.isActive()) {
+            SliderInput.key(event);
+            return true;
+        }
+
         if (!ControlPanelKey.KEY.matches(event) && event.key() != InputConstants.KEY_ESCAPE) {
             return super.keyPressed(event);
         }
@@ -1043,6 +1051,16 @@ public final class ControlPanelScreen extends Screen {
         ControlPanelKey.suppressReopen();
         this.onClose();
         return true;
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        if (SliderInput.isActive()) {
+            SliderInput.type(event.codepoint());
+            return true;
+        }
+
+        return super.charTyped(event);
     }
 
     private record Seg(String text, int color) {}

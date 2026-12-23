@@ -18,7 +18,7 @@ public final class ControlPanelPageFive {
     private static final int SPEED_ROWS = 9;
     private static final int PHYSICS_ROWS = 8;
     private static final int HOVER_ROWS = 6;
-    private static final int OVERDRIVE_ROWS = 6;
+    private static final int OVERDRIVE_ROWS = 9;
     private static final int HANDLING_ROWS = 9;
     private static final int CAMERA_ROWS = 6;
     private static final int SURVIVAL_ROWS = 8;
@@ -131,22 +131,22 @@ public final class ControlPanelPageFive {
                 FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC, FxConfig.OVERDRIVE_ARM_RATIO), hits);
         TuningWidgets.doubleSlider(x, w, row, "ACCEL MULTIPLIER", FxConfig.ACCEL_MULTIPLIER, 2.0, TuningWidgets::fmtMult,
             hits, editable);
-        TuningWidgets.doubleSlider(x, w, row + step, "CRUISE MAX SPEED", FxConfig.CRUISE_MAX, 2.0, TuningWidgets::fmtSpeed,
+        TuningWidgets.doubleSlider(x, w, row + step, "CRUISE MAX SPEED", FxConfig.CRUISE_MAX, 2.0, SliderFormat.SPEED,
             hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 2 * step, "CRUISE ACCEL", FxConfig.CRUISE_ACCEL, 2.5,
             v -> String.format(Locale.ROOT, "%.3f", v), hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 3 * step, "PUSH MAX (STG 1)", FxConfig.STAGE1_MAX, 2.0,
-            TuningWidgets::fmtSpeed, hits, editable);
+            SliderFormat.SPEED, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 4 * step, "MAX CEILING (STG 2)", FxConfig.STAGE2_MAX, 2.2,
-            v -> TuningWidgets.fmtSpeedOrLabel(v, "AUTO"), hits, editable);
-        TuningWidgets.doubleSlider(x, w, row + 5 * step, "OVERDRIVE CAP", FxConfig.STAGE3_MAX, 2.5,
-            v -> TuningWidgets.fmtSpeedOrLabel(v, "UNCAP"), hits, editable);
-        TuningWidgets.doubleSlider(x, w, row + 6 * step, "ABSOLUTE LIMIT", FxConfig.ABSOLUTE_SPEED_LIMIT, 2.2,
-            TuningWidgets::fmtSpeed, hits, editable);
+            SliderFormat.speedOr("AUTO"), hits, editable);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "OVERDRIVE CAP", FxConfig.STAGE3_MAX, 3.0,
+            SliderFormat.speedOr("UNCAP"), hits, editable);
+        TuningWidgets.doubleSlider(x, w, row + 6 * step, "ABSOLUTE LIMIT", FxConfig.ABSOLUTE_SPEED_LIMIT, 3.0,
+            SliderFormat.speedOr("OFF"), hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 7 * step, "DOWNSHIFT DECEL", FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC, 2.0,
             TuningWidgets::fmtKmhS, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 8 * step, "OD ARM RATIO", FxConfig.OVERDRIVE_ARM_RATIO, 1.0,
-            TuningWidgets::fmtPct, hits, editable);
+            SliderFormat.PERCENT, hits, editable);
         PanelDraw.popBlock();
         return top + height;
     }
@@ -177,7 +177,7 @@ public final class ControlPanelPageFive {
         TuningWidgets.doubleSlider(x, w, row + 5 * step, "GRAVITY", FxConfig.GRAVITY_MS, 1.5,
             v -> String.format(Locale.ROOT, "%.1f m/s2", v), hits, editable);
         TuningWidgets.intSlider(x, w, row + 6 * step, "COAST DELAY", FxConfig.DRAG_DELAY_TICKS, 1.5,
-            TuningWidgets::fmtTicksSec, hits, editable);
+            SliderFormat.SECONDS, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 7 * step, "GLIDE DAMPING", FxConfig.GLIDE_DAMPING_PCT, 1.0,
             v -> String.format(Locale.ROOT, "%.1f%%/s", v), hits, editable);
         PanelDraw.popBlock();
@@ -197,13 +197,13 @@ public final class ControlPanelPageFive {
         float row = TuningWidgets.box(x, top, w, height, "HOVER & LAUNCH", editable ? null : LOCKED,
             tuningReset(FxConfig.HOVER_SPEED, FxConfig.HOVER_SPRINT_MULT, FxConfig.CRUISE_LAUNCH_SPEED,
                 FxConfig.STALL_SPEED, FxConfig.ENABLE_SAFE_LANDING, FxConfig.SAFE_LANDING_MARGIN), hits);
-        TuningWidgets.doubleSlider(x, w, row, "HOVER SPEED", FxConfig.HOVER_SPEED, 2.0, TuningWidgets::fmtSpeed, hits,
+        TuningWidgets.doubleSlider(x, w, row, "HOVER SPEED", FxConfig.HOVER_SPEED, 2.0, SliderFormat.SPEED, hits,
             editable);
         TuningWidgets.doubleSlider(x, w, row + step, "HOVER SPRINT MULT", FxConfig.HOVER_SPRINT_MULT, 1.0,
             TuningWidgets::fmtMult, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 2 * step, "LAUNCH SPEED", FxConfig.CRUISE_LAUNCH_SPEED, 2.0,
-            TuningWidgets::fmtSpeed, hits, editable);
-        TuningWidgets.doubleSlider(x, w, row + 3 * step, "STALL SPEED", FxConfig.STALL_SPEED, 1.5, TuningWidgets::fmtSpeed,
+            SliderFormat.SPEED, hits, editable);
+        TuningWidgets.doubleSlider(x, w, row + 3 * step, "STALL SPEED", FxConfig.STALL_SPEED, 1.5, SliderFormat.SPEED,
             hits, editable);
         TuningWidgets.toggleRow(x, w, row + 4 * step, "SAFE LANDING", FxConfig.ENABLE_SAFE_LANDING, hits, true);
         TuningWidgets.doubleSlider(x, w, row + 5 * step, "LANDING MARGIN", FxConfig.SAFE_LANDING_MARGIN, 1.0,
@@ -224,9 +224,9 @@ public final class ControlPanelPageFive {
         float row = TuningWidgets.box(x, top, w, height, "CHUNK SKIP", null,
             () -> resetAll(FxConfig.CHUNK_SKIP_EXIT_SPEED, FxConfig.CHUNK_SKIP_EXIT_HOLD_TICKS), hits);
         TuningWidgets.doubleSlider(x, w, row, "SKIP EXIT SPEED", FxConfig.CHUNK_SKIP_EXIT_SPEED, 1.0,
-            v -> v <= 0.001 ? "OFF" : TuningWidgets.fmtSpeed(v), hits, true);
+            new SliderFormat.Speed("OFF", SliderFormat.KMH), hits, true);
         TuningWidgets.intSlider(x, w, row + step, "SKIP EXIT DELAY", FxConfig.CHUNK_SKIP_EXIT_HOLD_TICKS, 1.5,
-            TuningWidgets::fmtTicksSec, hits, true);
+            SliderFormat.SECONDS, hits, true);
         PanelDraw.popBlock();
         return top + height;
     }
@@ -252,9 +252,9 @@ public final class ControlPanelPageFive {
             case BOTTOM_RIGHT -> "BTM RIGHT";
             case BOTTOM_LEFT -> "BTM LEFT";
         }, hits, true);
-        TuningWidgets.intSlider(x, w, row + 3 * step, "SIZE", FxConfig.RADAR_SIZE, 1.0, v -> v + "px", hits, true);
+        TuningWidgets.intSlider(x, w, row + 3 * step, "SIZE", FxConfig.RADAR_SIZE, 1.0, v -> (int) v + "px", hits, true);
         TuningWidgets.doubleSlider(x, w, row + 4 * step, "OPACITY", FxConfig.RADAR_OPACITY, 1.0,
-            v -> Math.round(v * 100.0) + "%", hits, true);
+            SliderFormat.PERCENT, hits, true);
         TuningWidgets.doubleSlider(x, w, row + 5 * step, "RANGE SCALE", FxConfig.RADAR_RANGE_SCALE, 1.2,
             v -> String.format(Locale.ROOT, "%.2fx", v), hits, true);
         TuningWidgets.toggleRow(x, w, row + 6 * step, "TERRAIN TAWS", FxConfig.RADAR_TERRAIN, hits, true);
@@ -274,21 +274,32 @@ public final class ControlPanelPageFive {
         float step = TuningWidgets.ROW_H;
         boolean editable = !OperatorClientState.tuningLocked();
         float row = TuningWidgets.box(x, top, w, height, "OVERDRIVE", editable ? null : LOCKED,
-            tuningReset(FxConfig.STAGE3_ACCEL_KMH_PER_SEC, FxConfig.STAGE3_FALLBACK_KMH_PER_SEC, FxConfig.STAGE3_DURATION,
-                FxConfig.STAGE3_COOLDOWN, FxConfig.STAGE3_CANCEL_COOLDOWN, FxConfig.BORDER_DASH), hits);
+            tuningReset(FxConfig.STAGE3_ACCEL_KMH_PER_SEC, FxConfig.STAGE3_DURATION, FxConfig.STAGE3_COOLDOWN,
+                FxConfig.STAGE3_CANCEL_COOLDOWN, FxConfig.COAST_DRAG_MULTIPLIER, FxConfig.AIR_THINNING_BLOCKS,
+                FxConfig.AIR_THINNING_START, FxConfig.AIR_MIN_DENSITY, FxConfig.BORDER_DASH), hits);
         TuningWidgets.doubleSlider(x, w, row, "OD ACCEL", FxConfig.STAGE3_ACCEL_KMH_PER_SEC, 2.2, TuningWidgets::fmtKmhS,
             hits, editable);
-        TuningWidgets.doubleSlider(x, w, row + step, "OD FALLBACK DECEL", FxConfig.STAGE3_FALLBACK_KMH_PER_SEC, 2.0,
-            TuningWidgets::fmtKmhS, hits, editable);
-        TuningWidgets.intSlider(x, w, row + 2 * step, "OD DURATION", FxConfig.STAGE3_DURATION, 2.0,
-            TuningWidgets::fmtTicksSec, hits, editable);
-        TuningWidgets.intSlider(x, w, row + 3 * step, "OD COOLDOWN", FxConfig.STAGE3_COOLDOWN, 2.0,
-            TuningWidgets::fmtTicksSec, hits, editable);
-        TuningWidgets.intSlider(x, w, row + 4 * step, "CANCEL COOLDOWN", FxConfig.STAGE3_CANCEL_COOLDOWN, 2.0,
-            TuningWidgets::fmtTicksSec, hits, editable);
-        TuningWidgets.toggleRow(x, w, row + 5 * step, "BORDER DASH", FxConfig.BORDER_DASH, hits, true);
+        TuningWidgets.intSlider(x, w, row + step, "OD DURATION", FxConfig.STAGE3_DURATION, 2.0,
+            SliderFormat.SECONDS, hits, editable);
+        TuningWidgets.intSlider(x, w, row + 2 * step, "OD COOLDOWN", FxConfig.STAGE3_COOLDOWN, 2.0,
+            SliderFormat.SECONDS, hits, editable);
+        TuningWidgets.intSlider(x, w, row + 3 * step, "CANCEL COOLDOWN", FxConfig.STAGE3_CANCEL_COOLDOWN, 2.0,
+            SliderFormat.SECONDS, hits, editable);
+        TuningWidgets.doubleSlider(x, w, row + 4 * step, "COAST DRAG", FxConfig.COAST_DRAG_MULTIPLIER, 2.0,
+            v -> v <= 0.001 ? "OFF" : TuningWidgets.fmtMult(v), hits, editable);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "AIR THINNING", FxConfig.AIR_THINNING_BLOCKS, 2.0,
+            v -> v < 0.5 ? "OFF" : fmtBlocks(v), hits, editable);
+        TuningWidgets.doubleSlider(x, w, row + 6 * step, "THIN AIR STARTS", FxConfig.AIR_THINNING_START, 2.5,
+            ControlPanelPageFive::fmtBlocks, hits, editable);
+        TuningWidgets.doubleSlider(x, w, row + 7 * step, "THINNEST AIR", FxConfig.AIR_MIN_DENSITY, 2.0,
+            SliderFormat.PERCENT_FINE, hits, editable);
+        TuningWidgets.toggleRow(x, w, row + 8 * step, "BORDER DASH", FxConfig.BORDER_DASH, hits, true);
         PanelDraw.popBlock();
         return top + height;
+    }
+
+    private static String fmtBlocks(double v) {
+        return String.format(Locale.ROOT, "%.0f blk", v);
     }
 
     private static float handlingBrakes(List<PanelHit> hits, float top) {
@@ -306,18 +317,18 @@ public final class ControlPanelPageFive {
                 FxConfig.MANEUVER_VELOCITY_ALIGN, FxConfig.ENABLE_TURN_ASSIST, FxConfig.TURN_RATE, FxConfig.TURN_SPEED_COST,
                 FxConfig.MANEUVER_BRAKE_DECAY, FxConfig.MANEUVER_BRAKE_LINEAR), hits);
         TuningWidgets.doubleSlider(x, w, row, "PITCH RATE", FxConfig.MANEUVER_PITCH_RATE, 1.5,
-            TuningWidgets::fmtDegPerSec, hits, editable);
+            SliderFormat.DEGREES, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + step, "ROLL RATE", FxConfig.MANEUVER_ROLL_RATE, 1.5,
-            TuningWidgets::fmtDegPerSec, hits, editable);
+            SliderFormat.DEGREES, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 2 * step, "YAW RATE", FxConfig.MANEUVER_YAW_RATE, 1.5,
-            TuningWidgets::fmtDegPerSec, hits, editable);
+            SliderFormat.DEGREES, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 3 * step, "VELOCITY ALIGN", FxConfig.MANEUVER_VELOCITY_ALIGN, 1.0,
-            TuningWidgets::fmtPct, hits, editable);
+            SliderFormat.PERCENT, hits, editable);
         TuningWidgets.toggleRow(x, w, row + 4 * step, "TURN ASSIST", FxConfig.ENABLE_TURN_ASSIST, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 5 * step, "TURN RATE", FxConfig.TURN_RATE, 2.0,
             v -> String.format(Locale.ROOT, "%.0f deg/t", v), hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 6 * step, "TURN SPEED COST", FxConfig.TURN_SPEED_COST, 1.0,
-            TuningWidgets::fmtPct, hits, editable);
+            SliderFormat.PERCENT, hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 7 * step, "BRAKE DECAY", FxConfig.MANEUVER_BRAKE_DECAY, 1.0,
             v -> String.format(Locale.ROOT, "%.3f", v), hits, editable);
         TuningWidgets.doubleSlider(x, w, row + 8 * step, "BRAKE LINEAR", FxConfig.MANEUVER_BRAKE_LINEAR, 2.0,
@@ -345,7 +356,7 @@ public final class ControlPanelPageFive {
         TuningWidgets.doubleSlider(x, w, row + 3 * step, "CAM SMOOTHING", FxConfig.MANEUVER_CAMERA_SMOOTHING, 1.5,
             v -> String.format(Locale.ROOT, "%.0f/s", v), hits, true);
         TuningWidgets.doubleSlider(x, w, row + 4 * step, "CAM ROLL GAIN", FxConfig.MANEUVER_CAMERA_ROLL_GAIN, 1.0,
-            TuningWidgets::fmtPct, hits, true);
+            SliderFormat.PERCENT, hits, true);
         TuningWidgets.toggleRow(x, w, row + 5 * step, "CAMERA SHAKE", FxConfig.ENABLE_SHAKE, hits, true);
         PanelDraw.popBlock();
         return top + height;
@@ -371,8 +382,8 @@ public final class ControlPanelPageFive {
         TuningWidgets.toggleRow(x, w, row, "SURVIVAL MODE", SurvivalConfig.SURVIVAL_ENABLED, hits, canEditServer);
         TuningWidgets.toggleRow(x, w, row + step, "DROP CORE ON DEATH", SurvivalConfig.DROP_CORE_ON_DEATH, hits,
             canEditServer);
-        TuningWidgets.intSlider(x, w, row + 2 * step, "MAX MK LEVEL", SurvivalConfig.MAX_MK_LEVEL, 1.0, v -> "MK-" + v, hits,
-            canEditServer);
+        TuningWidgets.intSlider(x, w, row + 2 * step, "MAX MK LEVEL", SurvivalConfig.MAX_MK_LEVEL, 1.0,
+            v -> "MK-" + (int) v, hits, canEditServer);
         TuningWidgets.doubleSlider(x, w, row + 3 * step, "FUEL RATE", SurvivalConfig.FUEL_RATE_MULTIPLIER, 2.0,
             TuningWidgets::fmtMult, hits, canEditServer);
         TuningWidgets.doubleSlider(x, w, row + 4 * step, "HEAT RATE", SurvivalConfig.HEAT_RATE_MULTIPLIER, 2.0,

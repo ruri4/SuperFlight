@@ -51,10 +51,9 @@ public final class HudTuning {
         double ceiling1 = DabrBoost.getStageCeiling(1);
         double ceiling2 = DabrBoost.getStageCeiling(2);
         double ceiling3 = DabrBoost.getStageCeiling(3);
-        double absolute = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 300.0;
+        double absolute = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 0.0;
         double redBandStart = 0.93;
         double accelKmhPerSec = DabrBoost.overdriveAccelPerTick() * 20.0 * kmhPerTick;
-        double fallbackKmhPerSec = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_FALLBACK_KMH_PER_SEC.get() : 720.0;
         int durationTicks = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_DURATION.get() : 360;
         double burnSeconds = Math.max(0.0, (durationTicks - 60) / 20.0);
         double stage3FinalKmh = 2.05 * mach1Kmh + accelKmhPerSec * burnSeconds;
@@ -89,7 +88,6 @@ public final class HudTuning {
         o.addProperty("stage3AccelMaxKmhPerSec", 25000.0);
         o.addProperty("borderDash", FxConfig.SPEC.isLoaded() && FxConfig.BORDER_DASH.get());
         o.addProperty("stage3AccelKmhPerSec", round(accelKmhPerSec));
-        o.addProperty("stage3FallbackKmhPerSec", round(fallbackKmhPerSec));
         o.addProperty("stage3BurnSeconds", round(burnSeconds));
         int cooldownTicks = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_COOLDOWN.get() : 600;
         o.addProperty("stage3CooldownSeconds", round(cooldownTicks / 20.0));

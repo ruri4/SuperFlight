@@ -12,7 +12,7 @@ import org.slf4j.Logger;
 public final class FxConfig {
     public static final double KMH_PER_MPH = 1.609344;
     public static final ConfigSpec SPEC;
-    private static final int CURRENT_CONFIG_REVISION = 25;
+    private static final int CURRENT_CONFIG_REVISION = 26;
     public static final ConfigSpec.BooleanValue ENABLE_SOUND;
     public static final ConfigSpec.BooleanValue ENABLE_FOV;
     public static final ConfigSpec.BooleanValue FOV_IN_FIRST_PERSON;
@@ -196,6 +196,10 @@ public final class FxConfig {
     public static final ConfigSpec.DoubleValue MASS_KG;
     public static final ConfigSpec.DoubleValue GRAVITY_MS;
     public static final ConfigSpec.DoubleValue DRAG_AREA_M2;
+    public static final ConfigSpec.DoubleValue COAST_DRAG_MULTIPLIER;
+    public static final ConfigSpec.DoubleValue AIR_THINNING_BLOCKS;
+    public static final ConfigSpec.DoubleValue AIR_THINNING_START;
+    public static final ConfigSpec.DoubleValue AIR_MIN_DENSITY;
     public static final ConfigSpec.DoubleValue THRUST_PUSH_N;
     public static final ConfigSpec.DoubleValue THRUST_MAX_N;
     public static final ConfigSpec.DoubleValue THRUST_OVERDRIVE_N;
@@ -280,7 +284,6 @@ public final class FxConfig {
     public static final ConfigSpec.DoubleValue OVERDRIVE_ARM_RATIO;
     public static final ConfigSpec.DoubleValue STAGE3_UNWIND;
     public static final ConfigSpec.DoubleValue STAGE3_ACCEL_KMH_PER_SEC;
-    public static final ConfigSpec.DoubleValue STAGE3_FALLBACK_KMH_PER_SEC;
     public static final ConfigSpec.DoubleValue STAGE3_WIND_PITCH;
     public static final ConfigSpec.DoubleValue STAGE3_WIND_VOLUME;
     public static final ConfigSpec.IntValue STAGE3_WIND_DELAY;
@@ -402,7 +405,7 @@ public final class FxConfig {
     private static void migrateDefaults() {
         if (SPEC.isLoaded()) {
             int revision = CONFIG_REVISION.get();
-            if (revision < 25) {
+            if (revision < CURRENT_CONFIG_REVISION) {
                 try {
                     if (revision < 2) {
                         applyDefault("thrustMaxN", THRUST_MAX_N, 9730.0);
@@ -413,7 +416,6 @@ public final class FxConfig {
                         applyDefault("dragAreaM2", DRAG_AREA_M2, 0.011);
                         applyDefault("thrustMaxN", THRUST_MAX_N, 7138.0);
                         applyDefault("stage3AccelKmhPerSec", STAGE3_ACCEL_KMH_PER_SEC, 2301.0);
-                        applyDefault("stage3FallbackKmhPerSec", STAGE3_FALLBACK_KMH_PER_SEC, 2000.0);
                         applyDefault("brakeDecay", MANEUVER_BRAKE_DECAY, 0.985);
                         applyDefault("brakeLinear", MANEUVER_BRAKE_LINEAR, 0.01);
                     }
@@ -422,7 +424,6 @@ public final class FxConfig {
                         applyDefault("dragAreaM2", DRAG_AREA_M2, 0.011);
                         applyDefault("thrustMaxN", THRUST_MAX_N, 7138.0);
                         applyDefault("stage3AccelKmhPerSec", STAGE3_ACCEL_KMH_PER_SEC, 2301.0);
-                        applyDefault("stage3FallbackKmhPerSec", STAGE3_FALLBACK_KMH_PER_SEC, 2000.0);
                         applyDefault("brakeDecay", MANEUVER_BRAKE_DECAY, 0.985);
                         applyDefault("brakeLinear", MANEUVER_BRAKE_LINEAR, 0.01);
                     }
@@ -533,14 +534,32 @@ public final class FxConfig {
                         LOG.info("LOD collision switch migrated to ON (1.1.12 default)");
                     }
 
-                    CONFIG_REVISION.set(25);
+                    // 200 was the old default and 2000 the old maximum, and neither held OVERDRIVE.
+                    double oldLimit = ABSOLUTE_SPEED_LIMIT.get();
+                    if (revision < 26 && (oldLimit == 200.0 || oldLimit == 2000.0)) {
+                        setValue(ABSOLUTE_SPEED_LIMIT, 0.0);
+                        LOG.info("absolute speed limit migrated from {} to off, it now caps OVERDRIVE too", oldLimit);
+                    }
+
+                    // The new cap would cut short an OVERDRIVE that was tuned to go faster.
+                    if (revision < 26 && STAGE3_MAX.get() == 0.0 && stockOverdrive()) {
+                        applyDefault("stage3MaxBlocksPerTick", STAGE3_MAX, STAGE3_MAX.getDefault());
+                    }
+
+                    CONFIG_REVISION.set(CURRENT_CONFIG_REVISION);
                     SPEC.save();
-                    LOG.info("config migrated from revision {} to {}", revision, 25);
+                    LOG.info("config migrated from revision {} to {}", revision, CURRENT_CONFIG_REVISION);
                 } catch (Throwable t) {
                     LOG.warn("config migration failed: {}", t.toString());
                 }
             }
         }
+    }
+
+    private static boolean stockOverdrive() {
+        return STAGE3_ACCEL_KMH_PER_SEC.get().equals(STAGE3_ACCEL_KMH_PER_SEC.getDefault())
+            && STAGE3_DURATION.get().equals(STAGE3_DURATION.getDefault())
+            && ACCEL_MULTIPLIER.get().equals(ACCEL_MULTIPLIER.getDefault());
     }
 
     private static <T> void applyDefault(String key, ConfigSpec.ConfigValue<T> value, T target) {
@@ -614,11 +633,11 @@ public final class FxConfig {
     private static void lockFlightTuning() {
         for (ConfigSpec.ConfigValue<?> value : List.of(ACCEL_MULTIPLIER, CRUISE_MAX, CRUISE_ACCEL, STAGE1_MAX, STAGE2_MAX, STAGE3_MAX,
                  ABSOLUTE_SPEED_LIMIT, DOWNSHIFT_DECEL_KMH_PER_SEC, OVERDRIVE_ARM_RATIO, THRUST_PUSH_N, THRUST_MAX_N,
-                 THRUST_OVERDRIVE_N, MASS_KG, DRAG_AREA_M2, GRAVITY_MS, DRAG_DELAY_TICKS, GLIDE_DAMPING_PCT, HOVER_SPEED,
-                 HOVER_SPRINT_MULT, CRUISE_LAUNCH_SPEED, STALL_SPEED, STAGE3_ACCEL_KMH_PER_SEC, STAGE3_FALLBACK_KMH_PER_SEC,
-                 STAGE3_DURATION, STAGE3_COOLDOWN, STAGE3_CANCEL_COOLDOWN, MANEUVER_PITCH_RATE, MANEUVER_ROLL_RATE,
-                 MANEUVER_YAW_RATE, MANEUVER_VELOCITY_ALIGN, ENABLE_TURN_ASSIST, TURN_RATE, TURN_SPEED_COST, MANEUVER_BRAKE_DECAY,
-                 MANEUVER_BRAKE_LINEAR)) {
+                 THRUST_OVERDRIVE_N, MASS_KG, DRAG_AREA_M2, COAST_DRAG_MULTIPLIER, AIR_THINNING_BLOCKS, AIR_THINNING_START,
+                 AIR_MIN_DENSITY, GRAVITY_MS, DRAG_DELAY_TICKS, GLIDE_DAMPING_PCT, HOVER_SPEED, HOVER_SPRINT_MULT,
+                 CRUISE_LAUNCH_SPEED, STALL_SPEED, STAGE3_ACCEL_KMH_PER_SEC, STAGE3_DURATION, STAGE3_COOLDOWN,
+                 STAGE3_CANCEL_COOLDOWN, MANEUVER_PITCH_RATE, MANEUVER_ROLL_RATE, MANEUVER_YAW_RATE, MANEUVER_VELOCITY_ALIGN,
+                 ENABLE_TURN_ASSIST, TURN_RATE, TURN_SPEED_COST, MANEUVER_BRAKE_DECAY, MANEUVER_BRAKE_LINEAR)) {
             value.lockWhen(OperatorClientState::tuningLocked);
         }
     }
@@ -643,11 +662,10 @@ public final class FxConfig {
         ENABLE_POST_FX = b.comment("Our own sonic_boom post chain (chromatic aberration + screen buzz).").define("enablePostFx", true);
         ENABLE_SONIC_BOOM = b.comment("Play a sonic boom on every overdrive ignition.").define("enableSonicBoom", true);
         ENABLE_DEBUG = b.comment("Log speed / stage changes (for debugging).").define("enableDebugLog", false);
-        ABSOLUTE_SPEED_LIMIT = b.comment("Backstop speed limit in blocks per tick, on top of every stage ceiling. The physics fix lives in "
-                                         + "the turn assist (it no longer zeroes the angle of attack), so this only catches anything "
-                                         + "genuinely out of control: a runaway would otherwise choke the integrated server with chunk "
-                                         + "loading. It sits far above normal flight, dives included. 200 blocks per tick is 10 Mach.")
-                                   .defineInRange("absoluteSpeedLimitBlocksPerTick", 200.0, 20.0, 2000.0);
+        ABSOLUTE_SPEED_LIMIT = b.comment("Speed nothing can exceed, in blocks per tick, on top of every stage ceiling. It also holds "
+                                         + "OVERDRIVE, however often it is chained, and the coast after it. A border dash cannot reach "
+                                         + "the border with a limit set. 171.5 blocks per tick is 10 Mach. 0 turns the limit off.")
+                                   .defineInRange("absoluteSpeedLimitBlocksPerTick", 0.0, 0.0, 20000.0);
         b.pop();
         b.comment("Speed window used by PUSH, also the default ramp for MAX.").push("speed");
         START_SPEED = b.comment("Speed where PUSH effects start.").defineInRange("startSpeed", 5.0, 0.1, 60.0);
@@ -668,6 +686,19 @@ public final class FxConfig {
                  + "gives quick acceleration and almost no dive gain. Top speeds stay put if you scale thrust and area together. 0.0032497 "
                  + "with 5853 N settles level flight at Mach 5 (6174 km/h) with a 18% softer acceleration than the old 7138 N.")
                 .defineInRange("dragAreaM2", 0.0032497, 5.0E-4, 0.2);
+        COAST_DRAG_MULTIPLIER =
+            b.comment("Drag strength while flying faster than the normal top speed, for example after OVERDRIVE ends. 1 is the real drag "
+                      + "from dragAreaM2, 2 slows down twice as hard, 0 keeps the speed until you brake.")
+                .defineInRange("coastDragMultiplier", 1.0, 0.0, 10.0);
+        AIR_THINNING_BLOCKS =
+            b.comment("Blocks of climb that make the air about 2.7 times thinner. Thin air only counts above the normal top speed. 8500 "
+                      + "matches the real atmosphere, smaller values thin out sooner, 0 keeps sea level air at every height.")
+                .defineInRange("airThinningBlocks", 8500.0, 0.0, 100000.0);
+        AIR_THINNING_START = b.comment("Blocks above sea level where the air starts to thin out.")
+                                 .defineInRange("airThinningStartBlocks", 0.0, 0.0, 100000.0);
+        AIR_MIN_DENSITY = b.comment("Thinnest the air can get, as a fraction of sea level air. 0 lets it fade to nothing, so very high "
+                                    + "flight keeps its speed. 0.05 always leaves a little drag.")
+                              .defineInRange("airMinDensity", 0.0, 0.0, 1.0);
         THRUST_PUSH_N = b.comment("PUSH thrust in newtons. Top speed separates as sqrt(thrust / drag). 1400 still settles far above the "
                                   + "Mach 0.99 ceiling at the default drag area, and the ramp from cruise to that ceiling is about ten "
                                   + "seconds - the old 3155 N did it in five, which read as a shove, and 600 N took half a minute.")
@@ -873,8 +904,8 @@ public final class FxConfig {
         OD_SHAKE = b.comment("OVERDRIVE shake master switch: camera buzz, ignition punch and the meteor's own shaking. Off since 1.0.0; "
                              + "the individual values are kept so it can be switched back on.")
                        .define("odShake", false);
-        BURNOUT_FOV_BONUS = b.comment("Extra FOV multiplier at the middle of the five second glide back to the MAX ceiling after "
-                                      + "OVERDRIVE. 0.06 is a slight widening; 0 keeps the old curve.")
+        BURNOUT_FOV_BONUS = b.comment("Extra FOV multiplier halfway through the five second view change "
+                                      + "after OVERDRIVE burns out. 0.06 is a slight widening; 0 keeps the old curve.")
                                 .defineInRange("burnoutFovBonus", 0.06, 0.0, 1.0);
         b.pop();
         b.pop();
@@ -1248,9 +1279,10 @@ public final class FxConfig {
                                 .defineInRange("glideDampingPercentPerSecond", 0.0, -20.0, 40.0);
         b.push("stage3");
         STAGE3_MIN = b.comment("OVERDRIVE ignition kick / speed floor.").defineInRange("stage3Min", 30.0, 0.0, 160.0);
-        STAGE3_MAX = b.comment("Optional OVERDRIVE speed cap in blocks per tick. 0 leaves OVERDRIVE uncapped during its burn; any positive "
-                               + "value caps burn speed at that ceiling.")
-                         .defineInRange("stage3MaxBlocksPerTick", 0.0, 0.0, 1500.0);
+        STAGE3_MAX = b.comment("Optional OVERDRIVE speed cap in blocks per tick, however often OVERDRIVE is chained. 0 leaves it uncapped. "
+                               + "A border dash ignores this cap, and drops to it when cut short. The default 857.5 is 50 Mach, which "
+                               + "a single OVERDRIVE at default settings never reaches.")
+                         .defineInRange("stage3MaxBlocksPerTick", 857.5, 0.0, 20000.0);
         OVERDRIVE_ARM_RATIO =
             b.comment("Fraction of the MAX stage ceiling required to arm OVERDRIVE. 0.95 matches the default Mach 4.75 arm threshold.")
                 .defineInRange("overdriveArmRatio", 0.95, 0.1, 1.0);
@@ -1262,11 +1294,6 @@ public final class FxConfig {
                       + "times the burn time (15 s with the default 360 tick duration minus the 3 s charge). Handy stops: 325 = 6 Mach, "
                       + "2301 = 30 Mach (default), 8063 = 100 Mach. Raise it and the burnout speed rises linearly.")
                 .defineInRange("stage3AccelKmhPerSec", 2301.0, 50.0, 25000.0);
-        STAGE3_FALLBACK_KMH_PER_SEC =
-            b.comment(
-                 "Linear fall back to the MAX ceiling after the overload, in km/h per second. 720 walks a 10000 km/h burnout down to 3 "
-                 + "Mach (3704 km/h) in about 9 s instead of the quadratic drag cliff that stopped the aircraft in a couple of seconds.")
-                .defineInRange("stage3FallbackKmhPerSec", 2000.0, 20.0, 10000.0);
         STAGE3_BOOM_VOLUME = b.comment("Volume of the OVERDRIVE boom. Values above 1 are allowed and are the point.")
                                  .defineInRange("stage3BoomVolume", 12.0, 0.0, 40.0);
         STAGE3_DURATION = b.comment("How long OVERDRIVE lasts before it falls back to MAX, in ticks. Default 360 = 3 s countdown + 10 s of "
@@ -1391,7 +1418,7 @@ public final class FxConfig {
             .push("internal");
         CONFIG_REVISION = b.comment("Configuration revision. On start the mod rewrites only the defaults it changed in a newer revision "
                                     + "(logged), and leaves every other key - including your own edits - untouched. Do not edit by hand.")
-                              .defineInRange("configRevision", 25, 0, 100000);
+                              .defineInRange("configRevision", CURRENT_CONFIG_REVISION, 0, 100000);
         b.pop();
         SPEC = b.build();
         lockFlightTuning();

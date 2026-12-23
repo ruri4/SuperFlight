@@ -277,7 +277,7 @@ public final class RawMeteorRenderer {
                                     if (burning) {
                                         handover = Stage3Sequence.burnTicks() >= 297 ? 1.0F : 0.0F;
                                     } else if (DabrBoost.getStage() == 2) {
-                                        handover = Math.max(0.0F, 1.0F - DabrBoost.burnoutDecelProgress());
+                                        handover = Math.max(0.0F, 1.0F - DabrBoost.burnoutFadeProgress());
                                     }
 
                                     burnoutHandover = handover;

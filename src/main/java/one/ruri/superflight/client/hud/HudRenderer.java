@@ -81,7 +81,7 @@ public class HudRenderer {
                 double moved = pos.distanceTo(lastSamplePos);
                 double teleportLimit = BorderDash.isActive()
                     ? 5000000.0
-                    : Math.max(2000.0, FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() * 10.0 : 2000.0);
+                    : Math.max(2000.0, player.getDeltaMovement().length() * 10.0);
                 if (moved < teleportLimit) {
                     measuredSpeed = moved;
                     measuredVertical = pos.y - lastSamplePos.y;

@@ -38,9 +38,8 @@ public class DabrBoost {
     private static long lastThrottleTick = -2305843009213693952L;
     private static double stageTarget;
     private static int stage3TicksLeft;
-    private static final int BURNOUT_DECEL_TICKS = 100;
-    private static int burnoutDecelTicks;
-    private static double burnoutDecelFrom;
+    private static final int BURNOUT_FADE_TICKS = 100;
+    private static int burnoutFadeTicks;
     private static double downshiftCeiling = -1.0;
     private static final double FADE_FLOOR_OF_PUSH = 0.7;
     private static int cooldownTicks;
@@ -295,7 +294,7 @@ public class DabrBoost {
 
         double currentSpeed = player.getDeltaMovement().length();
         lastBoostPressMs = 0L;
-        burnoutDecelTicks = 0;
+        burnoutFadeTicks = 0;
         if (stage == 3) {
             BorderDash.finish("overdrive downshifted", false);
             Stage3Sequence.stop();
@@ -304,7 +303,6 @@ public class DabrBoost {
             cooldownTicks = configuredCancelCooldown();
             VoiceCallout.overdriveCancelled();
             double target = effectiveStageLimit(2);
-            beginDownshiftEnvelope(currentSpeed, target);
             stageTarget = Math.min(stageTarget, currentSpeed);
             LOG.debug("downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
                 String.format("%.2f", target));
@@ -347,8 +345,10 @@ public class DabrBoost {
         return kmhPerSecond / 20.0 / 72.0;
     }
 
-    private static double absoluteSpeedLimit() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 200.0;
+    /** Speed nothing may exceed, OVERDRIVE included. Infinite when the limit is off. */
+    public static double absoluteSpeedLimit() {
+        double limit = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 0.0;
+        return limit > 0.0 ? limit : Double.POSITIVE_INFINITY;
     }
 
     public static double effectiveStageLimit(int currentStage) {
@@ -358,12 +358,7 @@ public class DabrBoost {
 
     public static double activeEnvelopeCeiling(int currentStage) {
         double base = currentStage == 0 ? cruiseMax() : getStageCeiling(currentStage);
-        double ceiling = downshiftCeiling > base ? downshiftCeiling : base;
-        if (currentStage == 2 && burnoutDecelTicks > 0 && burnoutDecelFrom > ceiling) {
-            double k = burnoutDecelTicks / 100.0;
-            ceiling = Math.max(ceiling, base + (burnoutDecelFrom - base) * k);
-        }
-        return ceiling;
+        return Math.max(downshiftCeiling, base);
     }
 
     private static void tickDownshiftEnvelope(LocalPlayer player) {
@@ -371,20 +366,21 @@ public class DabrBoost {
             downshiftCeiling = -1.0;
             return;
         }
-        double targetCeiling = effectiveStageLimit(stage);
         double speed = player.getDeltaMovement().length();
+        // Above the normal top speed only drag slows the flight.
+        if (CoastDrag.isActive(speed)) {
+            downshiftCeiling = -1.0;
+            return;
+        }
+        double targetCeiling = effectiveStageLimit(stage);
         if (downshiftCeiling <= 0.0) {
-            if (burnoutDecelTicks <= 0 && speed > targetCeiling + 1.0E-4) {
+            if (speed > targetCeiling + 1.0E-4) {
                 downshiftCeiling = speed;
             } else {
                 return;
             }
         }
-        double decel = downshiftDecelPerTick();
-        if (downshiftCeiling > getStageCeiling(2)) {
-            decel = Math.max(decel, overloadFallbackPerTick());
-        }
-        downshiftCeiling = Math.max(targetCeiling, downshiftCeiling - decel);
+        downshiftCeiling = Math.max(targetCeiling, downshiftCeiling - downshiftDecelPerTick());
         if (speed < downshiftCeiling) {
             downshiftCeiling = Math.max(targetCeiling, speed);
         }
@@ -394,12 +390,7 @@ public class DabrBoost {
     }
 
     public static double effectiveHardLimit(double stageCap) {
-        double backstop = absoluteSpeedLimit();
-        double effectiveBackstop = downshiftCeiling > backstop ? downshiftCeiling : backstop;
-        if (stage == 2 && burnoutDecelTicks > 0 && stageCap > effectiveBackstop) {
-            effectiveBackstop = stageCap;
-        }
-        return Math.min(effectiveBackstop, stageCap);
+        return Math.min(absoluteSpeedLimit(), stageCap);
     }
 
     private static void clampAbsoluteSpeed(LocalPlayer player) {
@@ -414,7 +405,7 @@ public class DabrBoost {
                     player.setDeltaMovement(motion.scale(odCap / speed));
                 }
             } else {
-                double limit = effectiveHardLimit(activeEnvelopeCeiling(stage));
+                double limit = CoastDrag.isActive(speed) ? absoluteSpeedLimit() : effectiveHardLimit(activeEnvelopeCeiling(stage));
                 if (speed > limit && speed > 0.05) {
                     player.setDeltaMovement(motion.scale(limit / speed));
                 }
@@ -547,7 +538,7 @@ public class DabrBoost {
         } else {
             int previousStage = stage;
             stage = newStage;
-            burnoutDecelTicks = 0;
+            burnoutFadeTicks = 0;
             clearDownshiftEnvelope();
             if (!silent && newStage == 2 && previousStage == 1) {
                 supersonicBoostPending = true;
@@ -653,28 +644,25 @@ public class DabrBoost {
             stage = 2;
             stage3TicksLeft = 0;
             Stage3Sequence.stop();
-            beginDownshiftEnvelope(player.getDeltaMovement().length(), effectiveStageLimit(2));
             cooldownTicks = configuredCancelCooldown();
             VoiceCallout.overdriveCancelled();
         }
     }
 
-    public static boolean burnoutDecelActive() {
-        if (burnoutDecelTicks > 0) {
-            burnoutDecelTicks--;
+    public static boolean burnoutFadeActive() {
+        if (burnoutFadeTicks > 0) {
+            burnoutFadeTicks--;
         }
 
-        return burnoutDecelTicks > 0;
+        return burnoutFadeTicks > 0;
     }
 
-    public static float burnoutDecelProgress() {
-        return 1.0F - Math.max(0, burnoutDecelTicks) / 100.0F;
+    public static float burnoutFadeProgress() {
+        return 1.0F - (float) Math.max(0, burnoutFadeTicks) / BURNOUT_FADE_TICKS;
     }
 
     private static void revertToStage2() {
-        LocalPlayer glider = Minecraft.getInstance().player;
-        burnoutDecelFrom = glider == null ? 0.0 : glider.getDeltaMovement().length();
-        burnoutDecelTicks = 100;
+        burnoutFadeTicks = BURNOUT_FADE_TICKS;
         stage = 2;
         cooldownTicks = configuredCooldown();
         stage3TicksLeft = 0;
@@ -742,7 +730,7 @@ public class DabrBoost {
 
         stage = 0;
         stage3TicksLeft = 0;
-        burnoutDecelTicks = 0;
+        burnoutFadeTicks = 0;
         clearDownshiftEnvelope();
         Stage3Sequence.stop();
         BorderDash.finish("overdrive off", false);
@@ -845,8 +833,11 @@ public class DabrBoost {
         return Math.min(base, targetDrag);
     }
 
+    /** OVERDRIVE speed cap with the absolute limit applied, 0 when neither is set. A border dash only has the absolute limit. */
     public static double stage3Cap() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_MAX.get() : 0.0;
+        double configured = FxConfig.SPEC.isLoaded() && !BorderDash.isActive() ? FxConfig.STAGE3_MAX.get() : 0.0;
+        double cap = Math.min(configured > 0.0 ? configured : Double.POSITIVE_INFINITY, absoluteSpeedLimit());
+        return Double.isFinite(cap) ? cap : 0.0;
     }
 
     private static double stageMax(int s) {
@@ -859,8 +850,9 @@ public class DabrBoost {
             double configured = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE2_MAX.get() : 0.0;
             return configured > 0.0 ? configured : derived;
         } else if (s == 3) {
-            double configured = stage3Cap();
-            return configured > 0.0 ? configured : derived;
+            double configured = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_MAX.get() : 0.0;
+            // Effects scale to this value, so a high cap must not weaken them.
+            return configured > 0.0 ? Math.min(configured, derived) : derived;
         }
 
         return derived;
@@ -895,11 +887,6 @@ public class DabrBoost {
 
         double kmhPerSecond = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_ACCEL_KMH_PER_SEC.get() : 500.0;
         return kmhPerSecond / 20.0 / 72.0 * accelMultiplier();
-    }
-
-    public static double overloadFallbackPerTick() {
-        double kmhPerSecond = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_FALLBACK_KMH_PER_SEC.get() : 720.0;
-        return kmhPerSecond / 20.0 / 72.0;
     }
 
     public static boolean isOverdriveBurning() {

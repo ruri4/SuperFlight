@@ -6,9 +6,7 @@ import one.ruri.superflight.config.ConfigSpec;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleConsumer;
-import java.util.function.DoubleFunction;
 import java.util.function.Function;
-import java.util.function.IntFunction;
 
 final class TuningWidgets {
     static final float COL_A_X = 14.0F;
@@ -119,6 +117,7 @@ final class TuningWidgets {
         scrollDragging = false;
         draggingSlider = false;
         sliderSetter = null;
+        SliderInput.cancel();
     }
 
     static float boxHeight(int rows) {
@@ -159,35 +158,50 @@ final class TuningWidgets {
     }
 
     static void doubleSlider(float boxX, float boxW, float rowTop, String label, ConfigSpec.DoubleValue cfg, double power,
-        DoubleFunction<String> fmt, List<PanelHit> hits, boolean editable) {
-        double value = cfg.get();
+        SliderFormat fmt, List<PanelHit> hits, boolean editable) {
         double def = cfg.getDefault();
-        boolean changed = Math.abs(value - def) > Math.max(1.0E-5, Math.abs(def) * 1.0E-4);
-        sliderRow(boxX, boxW, rowTop, label, value, def, cfg.min(), cfg.max(), power, changed, fmt.apply(value), cfg::set,
-            hits, editable);
+        boolean changed = Math.abs(cfg.get() - def) > Math.max(1.0E-5, Math.abs(def) * 1.0E-4);
+        sliderRow(boxX, boxW, rowTop, label, def, power, changed,
+            new SliderInput.Target(cfg, fmt, cfg.min(), cfg.max(), cfg::get, cfg::set), hits, editable);
     }
 
     static void intSlider(float boxX, float boxW, float rowTop, String label, ConfigSpec.IntValue cfg, double power,
-        IntFunction<String> fmt, List<PanelHit> hits, boolean editable) {
-        int value = cfg.get();
+        SliderFormat fmt, List<PanelHit> hits, boolean editable) {
         int def = cfg.getDefault();
-        sliderRow(boxX, boxW, rowTop, label, value, def, cfg.min(), cfg.max(), power, value != def, fmt.apply(value),
-            v -> cfg.set((int) Math.round(v)), hits, editable);
+        sliderRow(boxX, boxW, rowTop, label, def, power, cfg.get() != def,
+            new SliderInput.Target(cfg, fmt, cfg.min(), cfg.max(), cfg::get, v -> cfg.set((int) Math.round(v))), hits, editable);
     }
 
-    private static void sliderRow(float boxX, float boxW, float rowTop, String label, double value, double def, double min,
-        double max, double power, boolean changed, String valueText, DoubleConsumer setter, List<PanelHit> hits,
-        boolean editable) {
+    private static void sliderRow(float boxX, float boxW, float rowTop, String label, double def, double power, boolean changed,
+        SliderInput.Target target, List<PanelHit> hits, boolean editable) {
         PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
         float rightX = boxX + boxW - 9.0F;
-        float valRight = editable ? rightX - DEF_W - 4.0F : rightX;
-        float trackLeft = valRight - VALUE_W - 6.0F - (editable ? TRACK_W : 0.0F);
-        int valueColor = editable ? (changed ? PanelDraw.BLUE_BRIGHT : PanelDraw.INK2) : PanelDraw.MUTED;
-        PanelDraw.textRight(valueText, valRight, rowTop + 12.5F, 6.0F, valueColor, 0.04F);
-        if (editable) {
-            drawTrack(trackLeft, rowTop, value, min, max, power, setter, hits);
-            chip(rightX - DEF_W, rowTop + 3.5F, DEF_W, 12.0F, "DEF", 4.4F, PanelDraw.BLUE, () -> setter.accept(def), hits);
+        double value = target.getter().getAsDouble();
+        String valueText = target.format().show(value);
+        if (!editable) {
+            PanelDraw.textRight(valueText, rightX, rowTop + 12.5F, 6.0F, PanelDraw.MUTED, 0.04F);
+            if (SliderInput.isEditing(target.id())) {
+                SliderInput.cancel();
+            }
+            return;
         }
+
+        float valRight = rightX - DEF_W - 4.0F;
+        drawTrack(valRight - VALUE_W - 6.0F - TRACK_W, rowTop, value, target.min(), target.max(), power, target.setter(), hits);
+        drawValue(valRight, rowTop, valueText, changed ? PanelDraw.BLUE_BRIGHT : PanelDraw.INK2, target, hits);
+        chip(rightX - DEF_W, rowTop + 3.5F, DEF_W, 12.0F, "DEF", 4.4F, PanelDraw.BLUE, () -> target.setter().accept(def), hits);
+    }
+
+    private static void drawValue(float right, float rowTop, String text, int color, SliderInput.Target target,
+        List<PanelHit> hits) {
+        if (SliderInput.isEditing(target.id())) {
+            SliderInput.draw(right, rowTop, VALUE_W);
+        } else {
+            float width = PanelDraw.textWidth(text, 6.0F, 0.04F);
+            PanelDraw.textRight(text, right, rowTop + 12.5F, 6.0F, color, 0.04F);
+            PanelDraw.hline(right - width, rowTop + 14.5F, width, PanelDraw.LINE_BLUE);
+        }
+        hits.add(new PanelHit(right - VALUE_W, rowTop + 1.0F, VALUE_W, 17.0F, () -> SliderInput.begin(target)));
     }
 
     private static void drawTrack(float left, float rowTop, double value, double min, double max, double power,
@@ -277,15 +291,6 @@ final class TuningWidgets {
         }));
     }
 
-    static String fmtSpeed(double bpt) {
-        return bpt >= 17.15 ? String.format(Locale.ROOT, "M%.2f", bpt / 17.15)
-                            : String.format(Locale.ROOT, "%.0f km/h", bpt * 72.0);
-    }
-
-    static String fmtSpeedOrLabel(double bpt, String zeroLabel) {
-        return bpt <= 1.0E-4 ? zeroLabel : fmtSpeed(bpt);
-    }
-
     static String fmtMult(double v) {
         return String.format(Locale.ROOT, "%.2fx", v);
     }
@@ -298,19 +303,6 @@ final class TuningWidgets {
     static String fmtNewton(double v) {
         return v >= 10000.0 ? String.format(Locale.ROOT, "%.1fkN", v / 1000.0)
                             : String.format(Locale.ROOT, "%.0f N", v);
-    }
-
-    static String fmtTicksSec(int ticks) {
-        return ticks >= 200 ? String.format(Locale.ROOT, "%.0fs", ticks / 20.0)
-                            : String.format(Locale.ROOT, "%.1fs", ticks / 20.0);
-    }
-
-    static String fmtDegPerSec(double radPerTick) {
-        return String.format(Locale.ROOT, "%.0f deg/s", Math.toDegrees(radPerTick) * 20.0);
-    }
-
-    static String fmtPct(double frac) {
-        return String.format(Locale.ROOT, "%.0f%%", frac * 100.0);
     }
 
     private static double clamp01(double value) {
