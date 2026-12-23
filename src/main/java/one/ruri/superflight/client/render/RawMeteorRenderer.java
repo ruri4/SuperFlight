@@ -79,7 +79,7 @@ public final class RawMeteorRenderer {
     private static final Random RANDOM = new Random();
 
     public static boolean odMeteorActive() {
-        return odRamp > 0.004F;
+        return odRamp > 0.004F && OdMeteorFx.shown();
     }
 
     public static Vec3 getFlameHead() {
@@ -151,9 +151,9 @@ public final class RawMeteorRenderer {
     public static void onRenderAfterLevel(LevelRenderFrame frame) {
         if (!ControlPanelScreen.isOpen()) {
             {
-                if (EffectOffsets.visible("odmeteor") || EffectEditMode.isActive() && EffectEditMode.isEditing("airflow")) {
-                    Minecraft mc = Minecraft.getInstance();
-                    if (mc.level != null && mc.player != null) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.level != null) {
+                    if (mc.player != null) {
                         stageTanHalf = 1.0F / Math.max(FabricClientBridge.lastProjectionMatrix().m11(), 1.0E-4F);
                         boolean paused = mc.isPaused();
                         long now = EffectClock.nanos();
@@ -183,11 +183,11 @@ public final class RawMeteorRenderer {
                             odRamp = Math.max(0.0F, odRamp - dt / 0.9F);
                         }
 
-                        updateOdDim(dt, burning);
+                        updateOdDim(dt, burning && OdMeteorFx.shown());
                         OdDimFilter.render(mc, odDim * OdDimFilter.brightnessScale(mc));
                         odWasBurning = burning;
                         boolean firstPersonView = mc.options != null && mc.options.getCameraType().isFirstPerson();
-                        boolean meteorOn = odRamp > 0.004F && !firstPersonView;
+                        boolean meteorOn = odMeteorActive() && !firstPersonView;
                         float targetScale;
                         float targetIntensity;
                         if (meteorOn) {
@@ -286,8 +286,9 @@ public final class RawMeteorRenderer {
                                     }
 
                                     boolean flameOn = airflowEdit
-                                        || (stage3Flame ? effectEnabled(FxConfig.ENABLE_FIRE, true)
-                                                        : effectEnabled(FxConfig.ENABLE_AURA, true));
+                                        || EffectOffsets.visible("airflow")
+                                            && (stage3Flame ? effectEnabled(FxConfig.ENABLE_FIRE, true)
+                                                            : effectEnabled(FxConfig.ENABLE_AURA, true));
                                     if ((fade > 0.01F || burnoutHandover > 0.01F) && flameOn) {
                                         float auraScale = stage3Flame ? 1.0F : auraSize();
                                         float auraOpacity = stage3Flame ? 1.0F : auraDensity();
@@ -303,7 +304,9 @@ public final class RawMeteorRenderer {
                                         airflowTint = 0.0F;
                                     }
 
-                                    if (vapourPeak > 0.0F && effectEnabled(FxConfig.ENABLE_VAPOUR, true)) {
+                                    boolean vapourOn = EffectEditMode.isEditing("vapour")
+                                        || EffectOffsets.visible("vapour") && effectEnabled(FxConfig.ENABLE_VAPOUR, true);
+                                    if (vapourPeak > 0.0F && vapourOn) {
                                         float t = Math.min(1.0F, vapourAge / vapourDuration);
                                         float curveSize = sampleCurve(KEY_SIZE, t);
                                         float curveAlpha = sampleCurve(KEY_ALPHA, t);

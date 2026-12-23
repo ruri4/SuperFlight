@@ -359,7 +359,7 @@ public final class AfterburnerFx {
                 plume = 0.0;
                 target = 0.0;
             } else if (!placing && (countingDown || Stage3Sequence.isBurning())) {
-                double keep = countingDown ? Stage3Sequence.modelWireKeep(0.0F) : 0.0;
+                double keep = Stage3Sequence.modelWireKeep(0.0F);
                 reveal = Math.min(reveal, keep);
                 plume = Math.min(plume, keep);
                 target = Math.min(target, keep);

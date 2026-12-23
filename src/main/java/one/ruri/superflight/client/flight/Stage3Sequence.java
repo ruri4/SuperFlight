@@ -15,6 +15,7 @@ import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.audio.WindLoopSound;
 import one.ruri.superflight.client.render.ClientFxHandler;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.OdMeteorFx;
 import one.ruri.superflight.config.ConfigSpec;
 import org.slf4j.Logger;
 
@@ -73,7 +74,7 @@ public final class Stage3Sequence {
     }
 
     public static float modelWireProgress(float partialTick) {
-        if (state != 1) {
+        if (state != 1 || !OdMeteorFx.shown()) {
             return -1.0F;
         }
 
@@ -82,14 +83,14 @@ public final class Stage3Sequence {
     }
 
     public static boolean modelHidden(float partialTick) {
-        return state == 2 ? true : state == 1 && ticks + partialTick >= 60.0F;
+        return OdMeteorFx.shown() && (state == 2 || state == 1 && ticks + partialTick >= 60.0F);
     }
 
     public static float modelWireKeep(float partialTick) {
-        if (state == 2) {
-            return 0.0F;
-        } else if (state != 1) {
+        if (state == OFF || !OdMeteorFx.shown()) {
             return 1.0F;
+        } else if (state == BURNING) {
+            return 0.0F;
         } else {
             float elapsed = ticks + partialTick;
             if (elapsed < 50.0F) {

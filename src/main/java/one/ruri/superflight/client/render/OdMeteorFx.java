@@ -320,6 +320,11 @@ public final class OdMeteorFx {
         }
     }
 
+    /** With the meteor switched off, the pilot stays visible in its place. */
+    public static boolean shown() {
+        return EffectOffsets.visible(WHEEL_ID);
+    }
+
     public static float currentScale() {
         return lastScale > 1.0E-4F ? lastScale : 0.04775549F;
     }

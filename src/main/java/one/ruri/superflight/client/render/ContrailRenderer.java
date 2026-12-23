@@ -1716,7 +1716,7 @@ public final class ContrailRenderer {
 
                 for (ContrailRenderer.Driven driven : DRIVEN.values()) {
                     if (RemoteHeadSync.isFresh(driven.id) && !driven.entity.isRemoved()) {
-                        boolean hostModelHidden = (driven.fxFlags & 4) != 0 || driven.fxCountdownProgress >= 1.0F;
+                        boolean hostModelHidden = OdMeteorFx.shown() && ((driven.fxFlags & 4) != 0 || driven.fxCountdownProgress >= 1.0F);
                         if (!hostModelHidden) {
                             double smoothX = driven.entity.getX();
                             double smoothY = driven.entity.getY();

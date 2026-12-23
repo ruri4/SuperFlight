@@ -113,11 +113,11 @@ public final class RemoteFxRenderer {
                             try {
                                 for (ContrailRenderer.RemoteFxState state : NEAR) {
                                     if ((state.fxFlags & 1) != 0 && state.hasAttitude) {
-                                        boolean overdrive = (state.fxFlags & 4) != 0;
+                                        boolean meteor = (state.fxFlags & 4) != 0 && OdMeteorFx.shown();
                                         float plume = Math.max(0.0F, Math.min(1.0F, state.plume));
                                         float reveal =
                                             WornPack.drew(state.entityId) ? 0.0F : Math.max(0.0F, Math.min(1.0F, state.reveal));
-                                        if (!overdrive && (!(plume < 0.01F) || !(reveal < 0.01F))
+                                        if (!meteor && (!(plume < 0.01F) || !(reveal < 0.01F))
                                             && !ContrailRenderer.lineOfSightBlocked(mc, camPos, new Vec3(state.x, state.y, state.z))) {
                                             AfterburnerFx.drawRemoteFx(mc, camPos, state.x, state.y, state.z,
                                                 new Quaternionf(state.attitude), plume, reveal, 1.5F, false, worldForward, worldUp,
@@ -213,7 +213,7 @@ public final class RemoteFxRenderer {
                                             OD_EXIT_SOUNDED.remove(state.entityId);
                                         }
 
-                                        if (!ContrailRenderer.lineOfSightBlocked(mc, camPos, smooth.head)) {
+                                        if (OdMeteorFx.shown() && !ContrailRenderer.lineOfSightBlocked(mc, camPos, smooth.head)) {
                                             ContrailRenderer.logRemoteFx("remote_od_meteor d=" + fmt(odDistance) + " gain=" + fmt(odGain)
                                                 + " ramp=" + fmt(state.odRamp) + " elapsed=" + fmt(elapsed)
                                                 + " trail=" + (state.odPath == null ? 0 : state.odPath.size()) + " occ="
@@ -317,9 +317,10 @@ public final class RemoteFxRenderer {
                         float[] vapRadius = new float[12];
                         float[] vapAlpha = new float[12];
                         int vapCount = 0;
+                        boolean vapourOn = EffectOffsets.visible("vapour");
 
                         for (RemoteFxRenderer.Vapour vapour : VAPOURS) {
-                            if (vapCount >= 12) {
+                            if (!vapourOn || vapCount >= 12) {
                                 break;
                             }
 
