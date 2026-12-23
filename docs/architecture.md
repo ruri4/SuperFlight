@@ -122,7 +122,7 @@ Per-tick fuel/heat simulation, offline lockout/recovery, fall and `fly_into_wall
 
 ### Commands
 
-`SurvivalCommand`: `/superflight` subcommands (`status`, `charge`, `skip`, plus GM level 2 `fill`, `upgrade`, `set`).
+`SurvivalCommand`: `/superflight` subcommands (alias `/sf`): `status`, `charge`, `skip` (singleplayer or LAN host only), plus GM level 2 `fill`, `upgrade`, `set`. `upgrade` applies `SurvivalGrants`, which skips costs and requirements but keeps level caps; Control Panel upgrades go through the paid `SurvivalEngine` path.
 
 ## HUD, UI, Camera, Rendering & Audio
 

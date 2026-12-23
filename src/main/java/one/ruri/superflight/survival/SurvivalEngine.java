@@ -3,7 +3,6 @@ package one.ruri.superflight.survival;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -311,8 +310,12 @@ public final class SurvivalEngine {
     }
 
     public static SurvivalEngine.UpgradeResult upgradeMk(ServerPlayer player) {
-        if (!SurvivalConfig.survivalEnabled() || player.isCreative()) {
-            return new SurvivalEngine.UpgradeResult(false, SurvivalFeedback.fail(0));
+        if (!SurvivalConfig.survivalEnabled()) {
+            return new SurvivalEngine.UpgradeResult(false, SurvivalFeedback.fail(SurvivalFeedback.RULES_DISABLED));
+        }
+
+        if (player.isCreative()) {
+            return new SurvivalEngine.UpgradeResult(false, SurvivalFeedback.fail(SurvivalFeedback.CREATIVE_MODE));
         }
 
         if (airborne(player)) {
@@ -379,8 +382,12 @@ public final class SurvivalEngine {
     }
 
     public static SurvivalEngine.UpgradeResult upgradeTrack(ServerPlayer player, int track) {
-        if (!SurvivalConfig.survivalEnabled() || player.isCreative()) {
-            return new SurvivalEngine.UpgradeResult(false, SurvivalFeedback.fail(0));
+        if (!SurvivalConfig.survivalEnabled()) {
+            return new SurvivalEngine.UpgradeResult(false, SurvivalFeedback.fail(SurvivalFeedback.RULES_DISABLED));
+        }
+
+        if (player.isCreative()) {
+            return new SurvivalEngine.UpgradeResult(false, SurvivalFeedback.fail(SurvivalFeedback.CREATIVE_MODE));
         }
 
         if (airborne(player)) {
@@ -456,20 +463,6 @@ public final class SurvivalEngine {
                 offhand.shrink(Math.min(left, offhand.getCount()));
             }
         }
-    }
-
-    public static String trackName(int track) {
-        return switch (track) {
-            case 0 -> "heat cap";
-            case 1 -> "cooling";
-            case 2 -> "fuel tank";
-            case 3 -> "fuel regeneration";
-            default -> "unknown";
-        };
-    }
-
-    public static Component message(String text) {
-        return Component.literal("Superflight | " + text);
     }
 
     public record UpgradeResult(boolean success, SurvivalFeedback feedback) {}

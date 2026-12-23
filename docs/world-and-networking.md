@@ -31,7 +31,7 @@ Engagement requires `bridge.canReanchor()` and a pressure condition held for `PR
 
 ### Per-dimension toggles
 
-`overworld`, `nether`, and `end` can be toggled independently in `FxConfig` or via `/superflight skip <dim> <bool>`.
+`overworld`, `nether`, and `end` can be toggled independently in `FxConfig` or, for the singleplayer or LAN host, via `/superflight skip <dim> <bool>`.
 
 ## Chunk Hole Repair, Safe Landing & Flight Resume
 

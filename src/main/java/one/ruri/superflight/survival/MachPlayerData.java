@@ -114,6 +114,10 @@ public final class MachPlayerData {
         return root(player).getDoubleOr("MileageKm", 0.0);
     }
 
+    public static void setMileageKm(Player player, double km) {
+        root(player).putDouble("MileageKm", Math.max(0.0, km));
+    }
+
     public static void addMileageKm(Player player, double km) {
         if (!(km <= 0.0)) {
             CompoundTag tag = root(player);

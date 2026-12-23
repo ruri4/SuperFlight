@@ -56,14 +56,17 @@ Autopilot, Speed Lock, and all flight axes can be bound or adjusted in the Contr
 
 ## Commands
 
+`/sf` works as a short form of `/superflight`.
+
 - `/superflight status` - Show core fuel, heat, and status.
 - `/superflight charge` - Refuel the core using fuel items in your inventory (coal, charcoal, blaze powder, blaze rods, dried kelp blocks, coal blocks, or lava buckets).
-- `/superflight skip <overworld|nether|end|all> <true|false>` - Toggle Chunk Skip per dimension.
+- `/superflight skip <overworld|nether|end|all> <true|false>` - Toggle Chunk Skip per dimension. Available in your own world; on servers, use the Control Panel.
 
 Operator commands (permission level 2):
 
 - `/superflight fill` - Refill fuel, clear heat, and bring the core online.
-- `/superflight upgrade <mk|heatcap|cool|fuel|regen>` - Upgrade core tier or subsystem tracks.
+- `/superflight upgrade <mk|heatcap|cool|fuel|regen>` - Raise the core tier or an upgrade by one level, free of charge.
+- `/superflight upgrade max` - Max out the core tier and every upgrade.
 - `/superflight set <mk|heatcap|cool|fuel|regen|all|mileage|heat|fuelpct> <value>` - Set progression, mileage, heat, or fuel directly.
 
 ## Configuration

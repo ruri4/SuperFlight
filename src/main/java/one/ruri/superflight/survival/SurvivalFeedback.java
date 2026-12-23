@@ -18,6 +18,7 @@ public record SurvivalFeedback(int code, double a, double b, int index, String i
     public static final int UNKNOWN_ACTION = 14;
     public static final int NEED_DRAGON_EGG = 15;
     public static final int NEED_ELYTRA = 16;
+    public static final int CREATIVE_MODE = 17;
 
     public static SurvivalFeedback success(int code, double a, double b, int index) {
         return new SurvivalFeedback(code, a, b, index, "", true);
@@ -49,25 +50,32 @@ public record SurvivalFeedback(int code, double a, double b, int index, String i
         };
     }
 
+    public static String trackTitle(int track) {
+        String name = trackName(track);
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
     public String english() {
         return switch (this.code) {
-            case 0 -> "Survival rules are disabled";
-            case 1 -> "Land first";
-            case 2 -> "Wear a Mach core first";
-            case 3 -> "MK-" + Math.round(this.b) + " is the cap on this server";
-            case 4 -> "Need " + Math.round(this.a) + " XP levels, have " + Math.round(this.b);
-            case 5 -> String.format("Need %.0f km flown, have %.1f km", this.a, this.b);
-            case 6 -> "Requires " + trackName(this.index) + " level " + Math.round(this.a) + ", have " + Math.round(this.b);
-            case 7 -> "Missing " + this.itemId + " x" + Math.round(this.a) + " (have " + Math.round(this.b) + ")";
-            case 8 -> "Upgraded to MK-" + Math.round(this.b);
-            case 9 -> trackName(this.index) + " is already maxed";
-            case 10 -> trackName(this.index) + " reached level " + Math.round(this.a);
-            case 11 -> String.format("Charged +%.1f endurance from the inventory", this.a);
-            case 12 -> "Tank already full";
-            case 13 -> "No usable fuel in the inventory";
+            case RULES_DISABLED -> "Survival rules are off on this server";
+            case LAND_FIRST -> "Land first";
+            case NEED_CORE -> "Wear a Mach core first";
+            case MK_CAP -> "Already at MK-" + Math.round(this.b) + ", the highest tier on this server";
+            case NEED_XP -> "Need " + Math.round(this.a) + " XP levels, have " + Math.round(this.b);
+            case NEED_MILEAGE -> String.format("Need %.0f km flown, have %.1f km", this.a, this.b);
+            case NEED_BRANCH ->
+                "Needs " + trackName(this.index) + " level " + Math.round(this.a) + ", currently " + Math.round(this.b);
+            case NEED_MATERIALS -> "Missing " + this.itemId + " x" + Math.round(this.a) + " (have " + Math.round(this.b) + ")";
+            case MK_UPGRADED -> "Core upgraded to MK-" + Math.round(this.b);
+            case TRACK_MAXED -> trackTitle(this.index) + " is already at the max level";
+            case TRACK_UPGRADED -> trackTitle(this.index) + " upgraded to level " + Math.round(this.a);
+            case CHARGE_OK -> String.format("Refueled +%.1f from your inventory", this.a);
+            case CHARGE_FULL -> "Fuel tank is already full";
+            case CHARGE_NO_FUEL -> "No usable fuel in your inventory";
+            case NEED_DRAGON_EGG -> "Carry a dragon egg (it is not consumed)";
+            case NEED_ELYTRA -> "Carry an elytra (it is not consumed)";
+            case CREATIVE_MODE -> "Creative mode already unlocks every tier";
             default -> "Unknown action";
-            case 15 -> "Carry a dragon egg (it is not consumed)";
-            case 16 -> "Carry an elytra for the cruise upgrade (it is not consumed)";
         };
     }
 }

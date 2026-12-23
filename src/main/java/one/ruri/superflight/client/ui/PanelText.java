@@ -107,9 +107,10 @@ public final class PanelText {
             case 11 -> "Charged +" + num(result.a()) + " endurance";
             case 12 -> "Tank already full";
             case 13 -> "No usable fuel in the inventory";
-            default -> "Unknown action";
             case 15 -> "Carry a dragon egg (not consumed)";
             case 16 -> "Carry an elytra for the cruise upgrade (not consumed)";
+            case 17 -> "Creative mode already unlocks every tier";
+            default -> "Unknown action";
         };
     }
 }

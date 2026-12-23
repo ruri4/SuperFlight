@@ -1,512 +1,216 @@
 package one.ruri.superflight.survival;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.BooleanArgument;
-import net.minecraft.commands.arguments.DoubleArgument;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import one.ruri.superflight.FxConfig;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
+import one.ruri.superflight.FxConfig;
 
 public final class SurvivalCommand {
+    private static final String NO_CORE = "Wear a Mach core first";
+    private static final List<Track> TRACKS = List.of(new Track("heatcap", 0), new Track("cool", 1), new Track("fuel", 2),
+        new Track("regen", 3), new Track("regeneration", 3));
+    private static final List<String> DIMENSIONS = List.of("overworld", "nether", "end", "all");
+
     private SurvivalCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register((
-            LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) Commands
-                                                                                                                                                 .literal(
-                                                                                                                                                     "superflight")
-                                                                                                                                                 .then(
-                                                                                                                                                     Commands
-                                                                                                                                                         .literal(
-                                                                                                                                                             "status")
-                                                                                                                                                         .executes(
-                                                                                                                                                             ctx
-                                                                                                                                                             -> status(
-                                                                                                                                                                 (CommandSourceStack) ctx
-                                                                                                                                                                     .getSource()))))
-                                                                                                                       .then(Commands
-                                                                                                                               .literal(
-                                                                                                                                   "charge")
-                                                                                                                               .executes(ctx
-                                                                                                                                   -> charge((
-                                                                                                                                       CommandSourceStack) ctx
-                                                                                                                                           .getSource()))))
-                                                                                             .then(((LiteralArgumentBuilder) Commands
-                                                                                                        .literal("fill")
-                                                                                                        .requires(Commands.hasPermission(
-                                                                                                            new PermissionCheck.Require(
-                                                                                                                Permissions
-                                                                                                                    .COMMANDS_GAMEMASTER))))
-                                                                                                     .executes(ctx
-                                                                                                         -> fill((CommandSourceStack)
-                                                                                                                 ctx.getSource()))))
-                                                                   .then(((
-                                                                              LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((
-                                                                                                                                                               LiteralArgumentBuilder) ((
-                                                                                                                                                                                            LiteralArgumentBuilder) ((LiteralArgumentBuilder)
-                                                                                                                                                                                                                         Commands
-                                                                                                                                                                                                                             .literal(
-                                                                                                                                                                                                                                 "upgrade")
-                                                                                                                                                                                                                             .requires(
-                                                                                                                                                                                                                                 Commands
-                                                                                                                                                                                                                                     .hasPermission(
-                                                                                                                                                                                                                                         new PermissionCheck
-                                                                                                                                                                                                                                             .Require(
-                                                                                                                                                                                                                                                 Permissions
-                                                                                                                                                                                                                                                     .COMMANDS_GAMEMASTER))))
-                                                                                                                                                                                            .then(
-                                                                                                                                                                                                Commands
-                                                                                                                                                                                                    .literal(
-                                                                                                                                                                                                        "mk")
-                                                                                                                                                                                                    .executes(
-                                                                                                                                                                                                        ctx
-                                                                                                                                                                                                        -> upgradeMk(
-                                                                                                                                                                                                            (CommandSourceStack) ctx
-                                                                                                                                                                                                                .getSource()))))
-                                                                                                                                                               .then(
-                                                                                                                                                                   Commands
-                                                                                                                                                                       .literal(
-                                                                                                                                                                           "heatcap")
-                                                                                                                                                                       .executes(
-                                                                                                                                                                           ctx
-                                                                                                                                                                           -> upgradeTrack(
-                                                                                                                                                                               (CommandSourceStack)
-                                                                                                                                                                                   ctx.getSource(),
-                                                                                                                                                                               0))))
-                                                                                                                                     .then(
-                                                                                                                                         Commands
-                                                                                                                                             .literal(
-                                                                                                                                                 "cool")
-                                                                                                                                             .executes(
-                                                                                                                                                 ctx
-                                                                                                                                                 -> upgradeTrack(
-                                                                                                                                                     (CommandSourceStack)
-                                                                                                                                                         ctx.getSource(),
-                                                                                                                                                     1))))
-                                                                                                           .then(
-                                                                                                               Commands.literal("fuel").executes(
-                                                                                                                   ctx
-                                                                                                                   -> upgradeTrack(
-                                                                                                                       (CommandSourceStack)
-                                                                                                                           ctx.getSource(),
-                                                                                                                       2))))
-                                                                              .then(Commands.literal("regeneration")
-                                                                                      .executes(ctx
-                                                                                          -> upgradeTrack(
-                                                                                              (CommandSourceStack) ctx.getSource(), 3))))
-                                                                           .then(Commands.literal("regen").executes(ctx
-                                                                               -> upgradeTrack((CommandSourceStack) ctx.getSource(), 3)))))
-                                         .then(Commands.literal("skip").then(Commands.argument("dim", StringArgument.word())
-                                                 .then(Commands.argument("state", BooleanArgument.bool())
-                                                         .executes(ctx
-                                                             -> setSkip((CommandSourceStack) ctx.getSource(),
-                                                                 StringArgument.getString(ctx, "dim"),
-                                                                 BooleanArgument.getBool(ctx, "state")))))))
-                .then(((
-                           LiteralArgumentBuilder) ((
-                                                        LiteralArgumentBuilder) ((
-                                                                                     LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder) ((LiteralArgumentBuilder)
-                                                                                                                                                                                                                                                                              Commands
-                                                                                                                                                                                                                                                                                  .literal(
-                                                                                                                                                                                                                                                                                      "set")
-                                                                                                                                                                                                                                                                                  .requires(
-                                                                                                                                                                                                                                                                                      Commands
-                                                                                                                                                                                                                                                                                          .hasPermission(
-                                                                                                                                                                                                                                                                                              new PermissionCheck
-                                                                                                                                                                                                                                                                                                  .Require(
-                                                                                                                                                                                                                                                                                                      Permissions
-                                                                                                                                                                                                                                                                                                          .COMMANDS_GAMEMASTER))))
-                                                                                                                                                                                                                                                    .then(
-                                                                                                                                                                                                                                                        Commands
-                                                                                                                                                                                                                                                            .literal(
-                                                                                                                                                                                                                                                                "mk")
-                                                                                                                                                                                                                                                            .then(
-                                                                                                                                                                                                                                                                Commands
-                                                                                                                                                                                                                                                                    .argument(
-                                                                                                                                                                                                                                                                        "value",
-                                                                                                                                                                                                                                                                        IntegerArgument
-                                                                                                                                                                                                                                                                            .integer(
-                                                                                                                                                                                                                                                                                1,
-                                                                                                                                                                                                                                                                                6))
-                                                                                                                                                                                                                                                                    .executes(
-                                                                                                                                                                                                                                                                        ctx
-                                                                                                                                                                                                                                                                        -> setMk(
-                                                                                                                                                                                                                                                                            (CommandSourceStack)
-                                                                                                                                                                                                                                                                                ctx.getSource(),
-                                                                                                                                                                                                                                                                            IntegerArgument
-                                                                                                                                                                                                                                                                                .getInteger(
-                                                                                                                                                                                                                                                                                    ctx,
-                                                                                                                                                                                                                                                                                    "value"))))))
-                                                                                                                                                                                                                          .then(
-                                                                                                                                                                                                                              Commands
-                                                                                                                                                                                                                                  .literal(
-                                                                                                                                                                                                                                      "heatcap")
-                                                                                                                                                                                                                                  .then(
-                                                                                                                                                                                                                                      Commands
-                                                                                                                                                                                                                                          .argument(
-                                                                                                                                                                                                                                              "value",
-                                                                                                                                                                                                                                              IntegerArgument
-                                                                                                                                                                                                                                                  .integer(
-                                                                                                                                                                                                                                                      0,
-                                                                                                                                                                                                                                                      10))
-                                                                                                                                                                                                                                          .executes(
-                                                                                                                                                                                                                                              ctx
-                                                                                                                                                                                                                                              -> setTrack(
-                                                                                                                                                                                                                                                  (CommandSourceStack)
-                                                                                                                                                                                                                                                      ctx.getSource(),
-                                                                                                                                                                                                                                                  0,
-                                                                                                                                                                                                                                                  IntegerArgument
-                                                                                                                                                                                                                                                      .getInteger(
-                                                                                                                                                                                                                                                          ctx,
-                                                                                                                                                                                                                                                          "value"))))))
-                                                                                                                                                                                                .then(
-                                                                                                                                                                                                    Commands
-                                                                                                                                                                                                        .literal(
-                                                                                                                                                                                                            "cool")
-                                                                                                                                                                                                        .then(
-                                                                                                                                                                                                            Commands
-                                                                                                                                                                                                                .argument(
-                                                                                                                                                                                                                    "value",
-                                                                                                                                                                                                                    IntegerArgument
-                                                                                                                                                                                                                        .integer(
-                                                                                                                                                                                                                            0,
-                                                                                                                                                                                                                            10))
-                                                                                                                                                                                                                .executes(
-                                                                                                                                                                                                                    ctx
-                                                                                                                                                                                                                    -> setTrack(
-                                                                                                                                                                                                                        (CommandSourceStack)
-                                                                                                                                                                                                                            ctx.getSource(),
-                                                                                                                                                                                                                        1,
-                                                                                                                                                                                                                        IntegerArgument
-                                                                                                                                                                                                                            .getInteger(
-                                                                                                                                                                                                                                ctx,
-                                                                                                                                                                                                                                "value"))))))
-                                                                                                                                                                      .then(
-                                                                                                                                                                          Commands
-                                                                                                                                                                              .literal(
-                                                                                                                                                                                  "fuel")
-                                                                                                                                                                              .then(
-                                                                                                                                                                                  Commands
-                                                                                                                                                                                      .argument(
-                                                                                                                                                                                          "value",
-                                                                                                                                                                                          IntegerArgument
-                                                                                                                                                                                              .integer(
-                                                                                                                                                                                                  0,
-                                                                                                                                                                                                  10))
-                                                                                                                                                                                      .executes(
-                                                                                                                                                                                          ctx
-                                                                                                                                                                                          -> setTrack(
-                                                                                                                                                                                              (CommandSourceStack)
-                                                                                                                                                                                                  ctx.getSource(),
-                                                                                                                                                                                              2,
-                                                                                                                                                                                              IntegerArgument
-                                                                                                                                                                                                  .getInteger(
-                                                                                                                                                                                                      ctx,
-                                                                                                                                                                                                      "value"))))))
-                                                                                                                                            .then(
-                                                                                                                                                Commands
-                                                                                                                                                    .literal(
-                                                                                                                                                        "regeneration")
-                                                                                                                                                    .then(
-                                                                                                                                                        Commands
-                                                                                                                                                            .argument(
-                                                                                                                                                                "value",
-                                                                                                                                                                IntegerArgument
-                                                                                                                                                                    .integer(
-                                                                                                                                                                        0,
-                                                                                                                                                                        10))
-                                                                                                                                                            .executes(
-                                                                                                                                                                ctx
-                                                                                                                                                                -> setTrack(
-                                                                                                                                                                    (CommandSourceStack)
-                                                                                                                                                                        ctx.getSource(),
-                                                                                                                                                                    3,
-                                                                                                                                                                    IntegerArgument
-                                                                                                                                                                        .getInteger(
-                                                                                                                                                                            ctx,
-                                                                                                                                                                            "value"))))))
-                                                                                                                  .then(Commands
-                                                                                                                          .literal("regen")
-                                                                                                                          .then(Commands
-                                                                                                                                  .argument(
-                                                                                                                                      "valu"
-                                                                                                                                      + "e",
-                                                                                                                                      IntegerArgument
-                                                                                                                                          .integer(
-                                                                                                                                              0,
-                                                                                                                                              10))
-                                                                                                                                  .executes(
-                                                                                                                                      ctx
-                                                                                                                                      -> setTrack(
-                                                                                                                                          (CommandSourceStack)
-                                                                                                                                              ctx.getSource(),
-                                                                                                                                          3,
-                                                                                                                                          IntegerArgument
-                                                                                                                                              .getInteger(
-                                                                                                                                                  ctx,
-                                                                                                                                                  "value"))))))
-                                                                                     .then(Commands.literal("all").then(Commands
-                                                                                             .argument(
-                                                                                                 "level", IntegerArgument.integer(0, 10))
-                                                                                             .executes(ctx
-                                                                                                 -> setAllTracks(
-                                                                                                     (CommandSourceStack) ctx.getSource(),
-                                                                                                     IntegerArgument.getInteger(
-                                                                                                         ctx, "level"))))))
-                                                        .then(Commands.literal("mileage").then(
-                                                            Commands.argument("km", DoubleArgument.doubleArg(0.0, 1000000.0))
-                                                                .executes(ctx
-                                                                    -> setMileage((CommandSourceStack) ctx.getSource(),
-                                                                        DoubleArgument.getDouble(ctx, "km"))))))
-                           .then(Commands.literal("heat").then(Commands.argument("percent", IntegerArgument.integer(0, 100))
-                                   .executes(ctx
-                                       -> setHeatPercent(
-                                           (CommandSourceStack) ctx.getSource(), IntegerArgument.getInteger(ctx, "percent"))))))
-                        .then(Commands.literal("fuelpct").then(Commands.argument("percent", IntegerArgument.integer(0, 100))
-                                .executes(ctx
-                                    -> setFuelPercent(
-                                        (CommandSourceStack) ctx.getSource(), IntegerArgument.getInteger(ctx, "percent")))))));
+        LiteralCommandNode<CommandSourceStack> root = dispatcher.register(Commands.literal("superflight")
+            .then(action("status", SurvivalStatus::show))
+            .then(action("charge", SurvivalCommand::charge))
+            .then(skipTree())
+            .then(operator(action("fill", SurvivalCommand::fill)))
+            .then(operator(upgradeTree()))
+            .then(operator(setTree())));
+        dispatcher.register(Commands.literal("sf").redirect(root));
     }
 
-    private static int setSkip(CommandSourceStack source, String dim, boolean enabled) {
+    private static LiteralArgumentBuilder<CommandSourceStack> skipTree() {
+        LiteralArgumentBuilder<CommandSourceStack> skip = Commands.literal("skip");
+        for (String dimension : DIMENSIONS) {
+            skip.then(Commands.literal(dimension).then(Commands.argument("state", BooleanArgument.bool())
+                .executes(ctx -> setSkip(ctx.getSource(), dimension, BooleanArgument.getBool(ctx, "state")))));
+        }
+        return skip;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> upgradeTree() {
+        LiteralArgumentBuilder<CommandSourceStack> upgrade = Commands.literal("upgrade")
+            .then(action("max", SurvivalCommand::upgradeMax))
+            .then(action("mk", (source, player) -> upgrade(source, player, SurvivalGrants.mk(player))));
+        for (Track track : TRACKS) {
+            upgrade.then(
+                action(track.name(), (source, player) -> upgrade(source, player, SurvivalGrants.track(player, track.index()))));
+        }
+        return upgrade;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> setTree() {
+        LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set")
+            .then(number("mk", 1, 6, SurvivalCommand::setMk))
+            .then(number("all", 0, 10, SurvivalCommand::setAllTracks))
+            .then(number("heat", 0, 100, SurvivalCommand::setHeatPercent))
+            .then(number("fuelpct", 0, 100, SurvivalCommand::setFuelPercent))
+            .then(Commands.literal("mileage").then(Commands.argument("km", DoubleArgument.doubleArg(0.0, 1000000.0))
+                .executes(ctx -> asPlayer(ctx.getSource(),
+                    (source, player) -> setMileage(source, player, DoubleArgument.getDouble(ctx, "km"))))));
+        for (Track track : TRACKS) {
+            set.then(number(track.name(), 0, 10, (source, player, level) -> setTrack(source, player, track.index(), level)));
+        }
+        return set;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> action(String name, PlayerAction action) {
+        return Commands.literal(name).executes(ctx -> asPlayer(ctx.getSource(), action));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> number(String name, int min, int max, NumberAction action) {
+        return Commands.literal(name).then(Commands.argument("value", IntegerArgument.integer(min, max))
+            .executes(ctx -> asPlayer(ctx.getSource(),
+                (source, player) -> action.run(source, player, IntegerArgument.getInteger(ctx, "value")))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> operator(LiteralArgumentBuilder<CommandSourceStack> node) {
+        return node.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)));
+    }
+
+    // Chunk Skip is a client setting, so the command only applies where the server shares the player's config.
+    private static boolean isHost(CommandSourceStack source) {
+        ServerPlayer player = source.getPlayer();
+        return player != null && source.getServer().isSingleplayerOwner(player.nameAndId());
+    }
+
+    private static int asPlayer(CommandSourceStack source, PlayerAction action) {
+        ServerPlayer player = source.getPlayer();
+        if (player == null) {
+            return SurvivalMessages.fail(source, "Only players can use this command");
+        }
+        return action.run(source, player);
+    }
+
+    private static int setSkip(CommandSourceStack source, String dimension, boolean enabled) {
+        // Checked here because requires() only accepts permission checks.
+        if (!isHost(source)) {
+            return SurvivalMessages.fail(source, "Chunk Skip is a personal setting here, change it in the Control Panel");
+        }
+
         if (!FxConfig.SPEC.isLoaded()) {
-            source.sendFailure(Component.literal("config not loaded"));
-            return 0;
+            return SurvivalMessages.fail(source, "Settings are still loading, try again in a moment");
         }
 
-        switch (dim.toLowerCase(Locale.ROOT)) {
-            case "overworld":
-                FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
-                break;
-            case "nether":
-                FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_NETHER, enabled);
-                break;
-            case "end":
-                FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_END, enabled);
-                break;
-            case "all":
-                FxConfig.setChunkSkipForAll(enabled);
-                break;
-            default:
-                source.sendFailure(Component.literal("dimension must be overworld / nether / end / all"));
-                return 0;
+        switch (dimension) {
+            case "overworld" -> FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
+            case "nether" -> FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_NETHER, enabled);
+            case "end" -> FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_END, enabled);
+            default -> FxConfig.setChunkSkipForAll(enabled);
         }
 
-        FxConfig.saveClient();
-        reply(source, "chunk skip " + dim + " = " + (enabled ? "ON" : "OFF"));
-        return 1;
+        if (!FxConfig.saveClient()) {
+            return SurvivalMessages.fail(source, "Chunk Skip changed for now, but the settings file could not be saved");
+        }
+        String place = dimension.equals("all") ? "all dimensions" : "the " + dimension;
+        return SurvivalMessages.changed(source, "Chunk Skip in " + place, enabled ? "on" : "off");
     }
 
-    private static int setHeatPercent(CommandSourceStack source, int percent) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        } else {
-            ItemStack core = MachCoreData.wornCore(player);
-            if (core.isEmpty()) {
-                source.sendFailure(SurvivalEngine.message("Wear a Mach core first"));
-                return 0;
-            } else {
-                double cap = SurvivalRules.heatCap(MachPlayerData.track(player, 0));
-                MachCoreData.setHeat(core, cap * percent / 100.0);
-                MachCoreData.setOffline(core, false);
-                SurvivalNetwork.send(player);
-                reply(source, "Heat set to " + percent + " % (" + String.format("%.1f / %.0f", MachCoreData.heat(core), cap) + ")");
-                return 1;
-            }
-        }
+    private static int charge(CommandSourceStack source, ServerPlayer player) {
+        return SurvivalMessages.feedback(source, SurvivalEngine.chargeFromInventory(player));
     }
 
-    private static int setFuelPercent(CommandSourceStack source, int percent) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        } else {
-            ItemStack core = MachCoreData.wornCore(player);
-            if (core.isEmpty()) {
-                source.sendFailure(SurvivalEngine.message("Wear a Mach core first"));
-                return 0;
-            } else {
-                double tank = SurvivalRules.tankMax(MachPlayerData.track(player, 2));
-                MachCoreData.setFuel(core, tank * percent / 100.0);
-                SurvivalNetwork.send(player);
-                reply(source, "Fuel set to " + percent + " % (" + String.format("%.1f / %.0f", MachCoreData.fuel(core), tank) + ")");
-                return 1;
-            }
+    private static int fill(CommandSourceStack source, ServerPlayer player) {
+        ItemStack core = MachCoreData.wornCore(player);
+        if (core.isEmpty()) {
+            return SurvivalMessages.fail(source, NO_CORE);
         }
+
+        MachCoreData.setFuel(core, SurvivalRules.tankMax(MachPlayerData.track(player, 2)));
+        MachCoreData.setHeat(core, 0.0);
+        MachCoreData.setOffline(core, false);
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.ok(source, "Core refueled and cooled down");
     }
 
-    private static int setAllTracks(CommandSourceStack source, int level) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
+    private static int upgrade(CommandSourceStack source, ServerPlayer player, SurvivalFeedback result) {
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.feedback(source, result);
+    }
+
+    private static int upgradeMax(CommandSourceStack source, ServerPlayer player) {
+        if (!SurvivalGrants.max(player)) {
+            return SurvivalMessages.fail(source, "Everything is already maxed out");
         }
 
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.ok(source, "Everything maxed out: MK-" + MachPlayerData.mk(player) + " and all upgrades at level 10");
+    }
+
+    private static int setMk(CommandSourceStack source, ServerPlayer player, int tier) {
+        MachPlayerData.setMk(player, tier);
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.changed(source, "Core tier", "MK-" + tier);
+    }
+
+    private static int setTrack(CommandSourceStack source, ServerPlayer player, int track, int level) {
+        MachPlayerData.setTrack(player, track, level);
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.changed(source, SurvivalFeedback.trackTitle(track), "level " + level);
+    }
+
+    private static int setAllTracks(CommandSourceStack source, ServerPlayer player, int level) {
         for (int track = 0; track < 4; track++) {
             MachPlayerData.setTrack(player, track, level);
         }
-
-        reply(source, "All 4 lines set to " + level);
-        return 1;
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.changed(source, "All upgrades", "level " + level);
     }
 
-    private static int status(CommandSourceStack source) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        }
-
-        reply(source, "MK " + MachPlayerData.mk(player) + " / 6 | XP " + player.experienceLevel);
-        reply(source,
-            "Mode " + (player.isCreative() ? "CREATIVE (free rules, model paused)" : "SURVIVAL") + " | enabled "
-                + SurvivalConfig.survivalEnabled() + " | core " + (MachCoreData.hasCore(player) ? "worn" : "none") + " | fallFlying "
-                + player.isFallFlying());
-        reply(source,
-            "Lines: heat cap " + MachPlayerData.track(player, 0) + ", cooling " + MachPlayerData.track(player, 1) + ", fuel tank "
-                + MachPlayerData.track(player, 2) + ", fuel regeneration " + MachPlayerData.track(player, 3));
-        reply(source,
-            "Mileage " + String.format("%.2f", MachPlayerData.mileageKm(player)) + " km | logged " + MachPlayerData.flightTicks(player)
-                + " ticks");
-        SurvivalReports.Report report = SurvivalReports.get(player);
-        reply(source,
-            "Report "
-                + (report == null ? "none"
-                                  : "stage " + report.stage() + (report.flying() ? " flying" : "") + (report.hover() ? " hover" : "")));
+    private static int setHeatPercent(CommandSourceStack source, ServerPlayer player, int percent) {
         ItemStack core = MachCoreData.wornCore(player);
         if (core.isEmpty()) {
-            reply(source, "Core: not worn");
-        } else {
-            double tank = SurvivalRules.tankMax(MachPlayerData.track(player, 2));
-            double cap = SurvivalRules.heatCap(MachPlayerData.track(player, 0));
-            reply(source,
-                "Core: fuel " + String.format("%.1f", MachCoreData.fuel(core)) + " / " + String.format("%.0f", tank) + ", heat "
-                    + String.format("%.1f", MachCoreData.heat(core)) + " / " + String.format("%.0f", cap)
-                    + (MachCoreData.offline(core) ? ", OFFLINE" : ""));
+            return SurvivalMessages.fail(source, NO_CORE);
         }
 
-        return 1;
+        MachCoreData.setHeat(core, SurvivalRules.heatCap(MachPlayerData.track(player, 0)) * percent / 100.0);
+        MachCoreData.setOffline(core, false);
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.changed(source, "Heat", percent + "%");
     }
 
-    private static int charge(CommandSourceStack source) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        } else {
-            SurvivalFeedback result = SurvivalEngine.chargeFromInventory(player);
-            if (!result.success()) {
-                source.sendFailure(SurvivalEngine.message(result.english()));
-                return 0;
-            } else {
-                reply(source, result.english());
-                return 1;
-            }
-        }
-    }
-
-    private static int fill(CommandSourceStack source) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        } else {
-            ItemStack core = MachCoreData.wornCore(player);
-            if (core.isEmpty()) {
-                source.sendFailure(SurvivalEngine.message("Wear a Mach core first"));
-                return 0;
-            } else {
-                MachCoreData.setFuel(core, SurvivalRules.tankMax(MachPlayerData.track(player, 2)));
-                MachCoreData.setHeat(core, 0.0);
-                MachCoreData.setOffline(core, false);
-                reply(source, "Core force-refilled and cooled");
-                return 1;
-            }
-        }
-    }
-
-    private static int upgradeMk(CommandSourceStack source) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        } else {
-            SurvivalEngine.UpgradeResult result = SurvivalEngine.upgradeMk(player);
-            if (result.success()) {
-                reply(source, result.feedback().english());
-                return 1;
-            } else {
-                source.sendFailure(SurvivalEngine.message(result.feedback().english()));
-                return 0;
-            }
-        }
-    }
-
-    private static int upgradeTrack(CommandSourceStack source, int track) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        } else {
-            SurvivalEngine.UpgradeResult result = SurvivalEngine.upgradeTrack(player, track);
-            if (result.success()) {
-                reply(source, result.feedback().english());
-                return 1;
-            } else {
-                source.sendFailure(SurvivalEngine.message(result.feedback().english()));
-                return 0;
-            }
-        }
-    }
-
-    private static int setMk(CommandSourceStack source, int value) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
+    private static int setFuelPercent(CommandSourceStack source, ServerPlayer player, int percent) {
+        ItemStack core = MachCoreData.wornCore(player);
+        if (core.isEmpty()) {
+            return SurvivalMessages.fail(source, NO_CORE);
         }
 
-        MachPlayerData.setMk(player, value);
-        reply(source, "MK set to " + value);
-        return 1;
+        MachCoreData.setFuel(core, SurvivalRules.tankMax(MachPlayerData.track(player, 2)) * percent / 100.0);
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.changed(source, "Fuel", percent + "%");
     }
 
-    private static int setTrack(CommandSourceStack source, int track, int value) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        }
-
-        MachPlayerData.setTrack(player, track, value);
-        reply(source, SurvivalEngine.trackName(track) + " set to " + value);
-        return 1;
+    private static int setMileage(CommandSourceStack source, ServerPlayer player, double km) {
+        MachPlayerData.setMileageKm(player, km);
+        SurvivalNetwork.send(player);
+        return SurvivalMessages.changed(source, "Mileage", String.format(Locale.ROOT, "%.1f km", km));
     }
 
-    private static int setMileage(CommandSourceStack source, double km) {
-        ServerPlayer player = player(source);
-        if (player == null) {
-            return 0;
-        }
+    private record Track(String name, int index) {}
 
-        double current = MachPlayerData.mileageKm(player);
-        MachPlayerData.addMileageKm(player, Math.max(0.0, km - current));
-        reply(source, String.format("Mileage set to %.1f km", km));
-        return 1;
+    @FunctionalInterface
+    private interface PlayerAction {
+        int run(CommandSourceStack source, ServerPlayer player);
     }
 
-    private static ServerPlayer player(CommandSourceStack source) {
-        try {
-            return source.getPlayerOrException();
-        } catch (Exception e) {
-            source.sendFailure(Component.literal("Superflight: run this as a player"));
-            return null;
-        }
-    }
-
-    private static void reply(CommandSourceStack source, String text) {
-        source.sendSuccess(() -> SurvivalEngine.message(text), false);
+    @FunctionalInterface
+    private interface NumberAction {
+        int run(CommandSourceStack source, ServerPlayer player, int value);
     }
 }
