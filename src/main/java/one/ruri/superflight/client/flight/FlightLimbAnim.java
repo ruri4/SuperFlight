@@ -22,7 +22,7 @@ public final class FlightLimbAnim {
 
             Vec3 motion = player.getDeltaMovement();
             float horizontal = (float) Math.sqrt(motion.x * motion.x + motion.z * motion.z);
-            float target = Math.min(1.0F, horizontal * 4.0F) * 0.65F;
+            float target = ElytraPhysics.isHovering(player) ? 0.0F : Math.min(1.0F, horizontal * 4.0F) * 0.65F;
             current = Mth.approach(current, target, 0.06F);
             player.walkAnimation.update(current, 1.0F, 1.0F);
         } else {

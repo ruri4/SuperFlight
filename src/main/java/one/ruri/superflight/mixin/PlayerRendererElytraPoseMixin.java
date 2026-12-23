@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.render.ContrailRenderer;
+import one.ruri.superflight.client.render.HoverPose;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +30,14 @@ public abstract class PlayerRendererElytraPoseMixin {
             ci.cancel();
         } else if (RealisticFlight.isRealisticFlying(player) || SelfModelFallback.isPoseBlending()) {
             ci.cancel();
+        }
+    }
+
+    @Inject(method = "setupRotations", at = @At("TAIL"))
+    private void superflight$hoverLean(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getEntity(state.id) instanceof AbstractClientPlayer player) {
+            poseStack.rotateAround(HoverPose.lean(player, bodyRot), 0.0F, HoverPose.pivotHeight(player), 0.0F);
         }
     }
 }

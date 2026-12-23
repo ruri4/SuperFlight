@@ -475,6 +475,14 @@ public final class ContrailRenderer {
         }
     }
 
+    /** Smoothed velocity of a synced player in blocks per tick. */
+    public static Vec3 remoteVelocity(Entity entity) {
+        ContrailRenderer.Driven driven = DRIVEN.get(entity.getId());
+        return driven != null && driven.entity == entity
+            ? new Vec3(driven.fxVelX, driven.fxVelY, driven.fxVelZ).scale(0.05)
+            : Vec3.ZERO;
+    }
+
     public static boolean isRemoteUnitWorn(Entity entity) {
         if (entity != null && !DRIVEN.isEmpty()) {
             ContrailRenderer.Driven driven = DRIVEN.get(entity.getId());
@@ -497,7 +505,11 @@ public final class ContrailRenderer {
                 boolean hovering = (driven.flags & 4) != 0;
                 double horizontal = Math.sqrt((double) driven.fxVelX * driven.fxVelX + (double) driven.fxVelZ * driven.fxVelZ) / 20.0;
                 float swing = (float) Math.min(1.0, horizontal * 4.0);
-                return hovering ? swing * 0.65F : swing;
+                if (!hovering) {
+                    return swing;
+                }
+
+                return RealisticFlight.isYsmModelHandled() ? swing * 0.65F : 0.0F;
             } else {
                 return -1.0F;
             }
@@ -1762,7 +1774,8 @@ public final class ContrailRenderer {
 
                                 if (replacePose) {
                                     frame.poseStack().translate(dx, dy, dz);
-                                    frame.poseStack().rotate(poseQuat);
+                                    float pivot = driven.customPosePath ? 0.0F : HoverPose.pivotHeight(entity) * (1.0F - driven.poseRamp);
+                                    frame.poseStack().rotateAround(poseQuat, 0.0F, pivot, 0.0F);
                                     frame.poseStack().translate(-dx, -dy, -dz);
                                     if (livingModel != null) {
                                         float headLimit =
@@ -2302,7 +2315,7 @@ public final class ContrailRenderer {
             }
 
             float yawRad = (float) Math.toRadians(180.0 - bodyYaw);
-            Quaternionf hover = this.customPosePath ? new Quaternionf() : new Quaternionf().rotationY(yawRad);
+            Quaternionf hover = this.customPosePath ? new Quaternionf() : new Quaternionf().rotationY(yawRad).mul(HoverPose.lean(this.entity, bodyYaw));
             Quaternionf flight = new Quaternionf();
             if (this.hasAttitude) {
                 double t;

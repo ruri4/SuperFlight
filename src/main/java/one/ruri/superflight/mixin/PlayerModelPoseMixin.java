@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.render.HoverPose;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -59,6 +60,8 @@ public abstract class PlayerModelPoseMixin {
                 leftLeg.xRot = Mth.cos(limbSwing * 0.6662F + 3.1415927F) * 1.4F * swing;
             }
         }
+
+        HoverPose.poseLimbs(entity, state, (HumanoidModel<?>) (Object) this);
     }
 
     private static void flatten(ModelPart part) {

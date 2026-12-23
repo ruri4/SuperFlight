@@ -43,6 +43,7 @@ import one.ruri.superflight.client.render.RawShockwaveRenderer;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.render.RemoteFxRenderer;
 import one.ruri.superflight.client.flight.SafeLanding;
+import one.ruri.superflight.client.render.HoverPose;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import one.ruri.superflight.client.audio.SoundPreviews;
 import one.ruri.superflight.client.flight.SpeedLock;
@@ -116,6 +117,7 @@ public final class FabricClientBridge {
             VoiceCallout.onClientTick();
             SpeedLock.onClientTick();
             FlightLimbAnim.onClientTick();
+            HoverPose.onClientTick();
             BorderDash.onClientTick();
             Milestones.onClientTick();
         });
@@ -148,6 +150,7 @@ public final class FabricClientBridge {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             lastFrame = null;
             RadarTracker.reset();
+            HoverPose.clear();
             if (client.level != null) {
                 ContrailRenderer.onLevelUnload(client.level);
                 ChunkSkip.onLevelUnload(client.level);

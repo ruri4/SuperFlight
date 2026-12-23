@@ -247,6 +247,7 @@ public class SelfModelFallback {
                                 Quaternionf hoverQuat = RealisticFlight.isYsmModelHandled()
                                     ? new Quaternionf()
                                     : new Quaternionf().rotationY((float) Math.toRadians(180.0F - bodyYawSmooth));
+                                hoverQuat.mul(HoverPose.lean(player, bodyYawSmooth));
                                 boolean proneTip = !RealisticFlight.isYsmModelHandled() || RealisticFlight.isYsmPronePose();
                                 Quaternionf endQuat = flightQuat;
                                 if (flightQuat != null && proneTip) {
@@ -258,7 +259,7 @@ public class SelfModelFallback {
                                 poseStack.pushPose();
                                 if (poseQuat != null) {
                                     poseStack.translate(dx, dy, dz);
-                                    poseStack.rotate(poseQuat);
+                                    poseStack.rotateAround(poseQuat, 0.0F, HoverPose.pivotHeight(player) * (1.0F - flightPoseRamp), 0.0F);
                                     poseStack.translate(-dx, -dy, -dz);
                                 }
 
