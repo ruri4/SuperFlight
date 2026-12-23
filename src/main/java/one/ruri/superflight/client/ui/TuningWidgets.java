@@ -57,8 +57,8 @@ final class TuningWidgets {
         float trackH = VISIBLE_BOTTOM - 2.0F - TRACK_TOP;
         float thumbH = Math.max(MIN_THUMB_H, trackH * (trackH / (trackH + maxScroll)));
         float thumbTop = TRACK_TOP + (trackH - thumbH) * (scrollY / maxScroll);
-        int track = PanelDraw.vanilla() ? -14013910 : 436939326;
-        int thumb = PanelDraw.vanilla() ? -7566196 : -10842177;
+        int track = PanelDraw.tone().scrollTrack();
+        int thumb = PanelDraw.tone().scrollThumb();
         PanelDraw.fill(SCROLLBAR_X, TRACK_TOP, SCROLLBAR_W, trackH, track);
         PanelDraw.fill(SCROLLBAR_X, thumbTop, SCROLLBAR_W, thumbH, thumb);
         hits.add(new PanelHit(SCROLLBAR_X - 4.0F, TRACK_TOP, SCROLLBAR_W + 8.0F, trackH, () -> scrollDragging = true));

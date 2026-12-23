@@ -1281,10 +1281,11 @@ public final class FxConfig {
         HUD_X = b.comment("Readout X offset in pixels.").defineInRange("hudX", 6, 0, 4000);
         HUD_Y = b.comment("Readout Y offset in pixels (positive = lower).").defineInRange("hudY", 0, -400, 4000);
         HUD_BLINK = b.comment("Blink the readout when the speed approaches the stage ceiling.").define("blinkNearTopSpeed", true);
-        UI_STYLE = b.comment("Skin of the in-game interfaces: MACH is the authored white panel and HUD design; VANILLA is a Minecraft "
-                             + "style skin (flat grey container, square beveled frames, no glow, shorter fades) with exactly the same "
-                             + "pages, buttons, values and HUD readouts. The control panel also carries a style switch in its top right "
-                             + "corner and the first run setup asks once, so this value can be changed in game.")
+        UI_STYLE = b.comment("Skin of the in-game interfaces: MACH is the authored white panel and HUD design; MACH_DARK is the same "
+                             + "design with dark panels; VANILLA is a Minecraft style skin (flat grey container, square beveled frames, "
+                             + "no glow, shorter fades) with exactly the same pages, buttons, values and HUD readouts. The control panel "
+                             + "also carries a style switch in its top right corner and the first run setup asks once, so this value can "
+                             + "be changed in game.")
                        .defineEnum("uiStyle", FxConfig.UiStyle.MACH);
         VANILLA_ACCENT_COLOR = b.comment("Vanilla skin accent colour as a packed 0xRRGGBB integer: gauge fills, the stick dot, active "
                                          + "states and the panel accents. Edited by the control panel colour row while the vanilla skin is "
@@ -1392,8 +1393,19 @@ public final class FxConfig {
     }
 
     public enum UiStyle {
-        MACH,
-        VANILLA;
+        MACH("MACH"),
+        MACH_DARK("DARK"),
+        VANILLA("VANILLA");
+
+        private final String label;
+
+        UiStyle(String label) {
+            this.label = label;
+        }
+
+        public String label() {
+            return this.label;
+        }
     }
 
     public enum RadarCorner {

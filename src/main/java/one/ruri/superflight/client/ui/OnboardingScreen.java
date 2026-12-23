@@ -7,6 +7,7 @@ import one.ruri.superflight.client.audio.WindLoopSound;
 import one.ruri.superflight.client.flight.OnboardingHandler;
 import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.UiSkin;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
@@ -59,7 +60,7 @@ public class OnboardingScreen extends Screen {
     private long choiceAt = -1L;
     private int setupPage;
     private long pageAt = -1L;
-    private Boolean styleChoice;
+    private FxConfig.UiStyle styleChoice;
     private long bootStart = -1L;
     private long openedAt = -1L;
     private long closingAt = -1L;
@@ -77,7 +78,7 @@ public class OnboardingScreen extends Screen {
     private int cardH;
     private int cardY;
     private int gap;
-    private final float[] hover = new float[2];
+    private final float[] hover = new float[3];
     private static final String[] BOOT_LINES =
         new String[] {"FLY-BY-WIRE ONLINE", "PROPULSION UNIT CALIBRATED", "CHUNK STREAMER SELF-TEST", "COCKPIT HUD ONLINE"};
 
@@ -390,7 +391,7 @@ public class OnboardingScreen extends Screen {
             float cardAlphaBase = 1.0F - close;
             int indexHover = this.cardAt(mouseX, mouseY);
 
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < this.cardCount(); i++) {
                 float stagger = smooth((openPage - i * 0.12F) / 0.55F);
                 if (!(stagger <= 0.0F)) {
                     int x = this.cardX(i);
@@ -414,7 +415,8 @@ public class OnboardingScreen extends Screen {
     }
 
     private void drawStyleCard(GuiGraphicsExtractor g, int index, int x, int y, float alpha, float hoverAmount, long now) {
-        boolean selected = this.styleChoice != null && this.styleChoice == (index == 1);
+        FxConfig.UiStyle style = FxConfig.UiStyle.values()[index];
+        boolean selected = this.styleChoice == style;
         float lift = hoverAmount * 3.0F;
         y -= (int) lift;
         int panelColor = selected ? -233691873 : -234154976;
@@ -437,16 +439,25 @@ public class OnboardingScreen extends Screen {
         g.fill(x + this.cardW - bl, y + this.cardH - 1, x + this.cardW, y + this.cardH, bc);
         g.fill(x + this.cardW - 1, y + this.cardH - bl, x + this.cardW, y + this.cardH, bc);
         int previewH = (int) (this.cardH * 0.4F);
-        this.drawStylePreview(g, x + 14, y + 14, this.cardW - 28, previewH, alpha, index == 1);
+        this.drawStylePreview(g, x + 14, y + 14, this.cardW - 28, previewH, alpha, style);
         int textY = y + 14 + previewH + 16;
-        String title = index == 0 ? "MACH STYLE" : "VANILLA STYLE";
-        String subtitle = index == 0 ? "ORIGINAL UI" : "MINECRAFT UI";
+        String title = switch (style) {
+            case MACH -> "MACH STYLE";
+            case MACH_DARK -> "MACH DARK STYLE";
+            case VANILLA -> "VANILLA STYLE";
+        };
+        String subtitle = switch (style) {
+            case MACH -> "ORIGINAL UI";
+            case MACH_DARK -> "ORIGINAL UI, DARK";
+            case VANILLA -> "MINECRAFT UI";
+        };
         this.textCenteredTracked(g, title, x + this.cardW / 2, textY, 10.0F, withAlpha(selected ? -11020636 : -1510657, alpha), 0.06F);
         this.textCentered(g, subtitle, x + this.cardW / 2, textY + 12.0F, 6.0F, withAlpha(-7362876, alpha * 0.8F));
-        String[] lines = index == 0 ? new String[] {"White panel · Blue accents", "Glow and slide-in animations",
-            "Original panel & HUD design"}
-                                    : new String[] {"Dark menu backing · Bevelled gray", "Vanilla pixel font · No glow",
-                                        "Compact layout, crisp readouts"};
+        String[] lines = switch (style) {
+            case MACH -> new String[] {"White panel · Blue accents", "Glow and slide-in animations", "Original panel & HUD design"};
+            case MACH_DARK -> new String[] {"Navy panel · Bright blue accents", "Glow and slide-in animations", "Same layout and HUD as MACH"};
+            case VANILLA -> new String[] {"Dark menu backing · Bevelled gray", "Vanilla pixel font · No glow", "Compact layout, crisp readouts"};
+        };
         int lineY = textY + 28;
 
         for (String line : lines) {
@@ -465,20 +476,23 @@ public class OnboardingScreen extends Screen {
         }
     }
 
-    private void drawStylePreview(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, boolean vanilla) {
+    private void drawStylePreview(GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, FxConfig.UiStyle style) {
         g.fill(x, y, x + w, y + h, (int) (alpha * 70.0F) << 24 | 329741);
         g.outline(x, y, w, h, withAlpha(-13877412, alpha * 0.9F));
         int px = x + (int) (w * 0.16F);
         int py = y + (int) (h * 0.18F);
         int pw = (int) (w * 0.68F);
         int ph = (int) (h * 0.64F);
-        if (!vanilla) {
-            g.fill(px, py, px + pw, py + ph, (int) (alpha * 235.0F) << 24 | 16251902);
-            g.outline(px, py, pw, ph, withAlpha(2781096, alpha * 0.55F));
-            g.fill(px + 6, py + 6, px + pw - 6, py + 8, withAlpha(2781096, alpha * 0.85F));
-            g.fill(px + 6, py + 12, px + 6 + (int) (pw * 0.42F), py + 14, withAlpha(2781096, alpha * 0.55F));
-            g.fill(px + 6, py + 17, px + 6 + (int) (pw * 0.58F), py + 19, withAlpha(2781096, alpha * 0.35F));
-            g.fill(px + 6, py + 23, px + 6 + (int) (pw * 0.3F), py + 27, withAlpha(2781096, alpha * 0.75F));
+        if (style != FxConfig.UiStyle.VANILLA) {
+            boolean dark = style == FxConfig.UiStyle.MACH_DARK;
+            int panel = dark ? 0x0F1924 : 16251902;
+            int accent = dark ? 0x5BA8E5 : 2781096;
+            g.fill(px, py, px + pw, py + ph, (int) (alpha * 235.0F) << 24 | panel);
+            g.outline(px, py, pw, ph, withAlpha(accent, alpha * 0.55F));
+            g.fill(px + 6, py + 6, px + pw - 6, py + 8, withAlpha(accent, alpha * 0.85F));
+            g.fill(px + 6, py + 12, px + 6 + (int) (pw * 0.42F), py + 14, withAlpha(accent, alpha * 0.55F));
+            g.fill(px + 6, py + 17, px + 6 + (int) (pw * 0.58F), py + 19, withAlpha(accent, alpha * 0.35F));
+            g.fill(px + 6, py + 23, px + 6 + (int) (pw * 0.3F), py + 27, withAlpha(accent, alpha * 0.75F));
         } else {
             g.fill(px, py, px + pw, py + ph, (int) (alpha * 235.0F) << 24 | 1052688);
             g.outline(px, py, pw, ph, withAlpha(10132122, alpha * 0.6F));
@@ -550,8 +564,12 @@ public class OnboardingScreen extends Screen {
         return (float) Math.sin(Util.getMillis() / 620.0);
     }
 
+    private int cardCount() {
+        return this.setupPage == 0 ? 2 : FxConfig.UiStyle.values().length;
+    }
+
     private int cardX(int index) {
-        int total = this.cardW * 2 + this.gap;
+        int total = this.cardW * this.cardCount() + this.gap * (this.cardCount() - 1);
         int x0 = 480 - total / 2;
         return x0 + index * (this.cardW + this.gap);
     }
@@ -715,8 +733,7 @@ public class OnboardingScreen extends Screen {
                 this.choiceAt = Util.getMillis();
                 this.setupPage = 1;
                 this.pageAt = Util.getMillis();
-                this.hover[0] = 0.0F;
-                this.hover[1] = 0.0F;
+                Arrays.fill(this.hover, 0.0F);
                 return true;
             }
 
@@ -725,7 +742,7 @@ public class OnboardingScreen extends Screen {
             }
 
             this.playClick();
-            this.styleChoice = index == 1;
+            this.styleChoice = FxConfig.UiStyle.values()[index];
             this.choiceAt = Util.getMillis();
             this.beginClose();
             return true;
@@ -755,7 +772,7 @@ public class OnboardingScreen extends Screen {
     }
 
     private int cardAt(double mouseX, double mouseY) {
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < this.cardCount(); i++) {
             int x = this.cardX(i);
             if (mouseX >= x && mouseX < x + this.cardW && mouseY >= this.cardY - 4 && mouseY < this.cardY + this.cardH + 4) {
                 return i;
@@ -782,8 +799,7 @@ public class OnboardingScreen extends Screen {
                 if (this.setupPage > 0) {
                     this.setupPage = 0;
                     this.pageAt = Util.getMillis();
-                    this.hover[0] = 0.0F;
-                    this.hover[1] = 0.0F;
+                    Arrays.fill(this.hover, 0.0F);
                     this.playClick();
                 } else {
                     this.beginClose();

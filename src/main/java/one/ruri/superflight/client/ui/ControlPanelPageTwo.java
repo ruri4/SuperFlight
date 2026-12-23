@@ -103,8 +103,8 @@ public final class ControlPanelPageTwo {
         float trackH = 364.0F - trackTop;
         float thumbH = Math.max(30.0F, trackH * (trackH / (trackH + maxScroll)));
         float thumbTop = trackTop + (trackH - thumbH) * (scrollY / maxScroll);
-        int track = PanelDraw.vanilla() ? -14013910 : 436939326;
-        int thumb = PanelDraw.vanilla() ? -7566196 : -10842177;
+        int track = PanelDraw.tone().scrollTrack();
+        int thumb = PanelDraw.tone().scrollThumb();
         PanelDraw.fill(710.0F, trackTop, 4.0F, trackH, track);
         PanelDraw.fill(710.0F, thumbTop, 4.0F, thumbH, thumb);
         hits.add(new PanelHit(706.0F, trackTop, 12.0F, trackH, () -> scrollDragging = true));
@@ -580,7 +580,7 @@ public final class ControlPanelPageTwo {
                 PanelDraw.fill(x, top, widths[i], 16.0F, PanelDraw.BLUE);
             }
 
-            PanelDraw.textCenter(labels[i], x + widths[i] * 0.5F, top + 10.5F, 5.8F, i == active ? -1 : PanelDraw.MUTED, 0.08F);
+            PanelDraw.textCenter(labels[i], x + widths[i] * 0.5F, top + 10.5F, 5.8F, i == active ? PanelDraw.tone().onAccent() : PanelDraw.MUTED, 0.08F);
             if (i != active) {
                 hits.add(new PanelHit(x, top, widths[i], 16.0F, () -> {
                     PanelSounds.switchValue();
@@ -816,8 +816,8 @@ public final class ControlPanelPageTwo {
         float height = 16.0F;
         PanelDraw.box(x, y, width, height, 0.0F, active ? PanelDraw.BLUE : PanelDraw.SURFACE, PanelDraw.LINE_BLUE, 1.0F);
         PanelDraw.box(x + 5.0F, y + 3.0F, 18.0F, 10.0F, 2.0F, 0xFF000000 | rgb & 16777215, active ? -1 : PanelDraw.LINE, 1.0F);
-        PanelDraw.text(label, x + 29.0F, y + 10.5F, 6.2F, active ? -1 : PanelDraw.BLUE, 0.1F);
-        PanelDraw.textRight(String.format("%06X", rgb & 16777215), x + width - 5.0F, y + 10.5F, 5.2F, active ? -1 : PanelDraw.FAINT, 0.03F);
+        PanelDraw.text(label, x + 29.0F, y + 10.5F, 6.2F, active ? PanelDraw.tone().onAccent() : PanelDraw.BLUE, 0.1F);
+        PanelDraw.textRight(String.format("%06X", rgb & 16777215), x + width - 5.0F, y + 10.5F, 5.2F, active ? PanelDraw.tone().onAccent() : PanelDraw.FAINT, 0.03F);
         hits.add(new PanelHit(x, y, width, height, () -> {
             PanelSounds.switchValue();
             action.run();

@@ -65,6 +65,14 @@ public final class KeyBindScreen extends Screen {
         return UiSkin.vanilla();
     }
 
+    private static int pick(int mach, int dark, int vanilla) {
+        return switch (UiSkin.style()) {
+            case MACH -> mach;
+            case MACH_DARK -> dark;
+            case VANILLA -> vanilla;
+        };
+    }
+
     private float textWidth(String text, float size) {
         return this.vanilla() ? this.font.width(text) * size / 8.0F : MsdfFont.width(text, size);
     }
@@ -104,14 +112,17 @@ public final class KeyBindScreen extends Screen {
             float textWidth = this.textWidth(label, 6.0F);
             this.drawText(graphics, label, x + w / 2.0F - textWidth / 2.0F, y + h / 2.0F + 5.0F, 6.0F, -1);
         } else {
-            int fill = !primary && !hover ? -1 : -1379329;
+            boolean lit = primary || hover;
+            int fill = UiSkin.dark() ? (lit ? 0xFF1B3044 : 0xFF172636) : (lit ? -1379329 : -1);
+            int border = UiSkin.dark() ? 0xFF35587A : -6307616;
+            int labelColor = lit ? this.accentColor() : (UiSkin.dark() ? 0xFFC3D3E0 : -14732473);
             graphics.fill((int) x, (int) y, (int) (x + w), (int) (y + h), fill);
-            graphics.fill((int) x, (int) y, (int) (x + w), (int) y + 1, -6307616);
-            graphics.fill((int) x, (int) (y + h) - 1, (int) (x + w), (int) (y + h), -6307616);
-            graphics.fill((int) x, (int) y, (int) x + 1, (int) (y + h), -6307616);
-            graphics.fill((int) (x + w) - 1, (int) y, (int) (x + w), (int) (y + h), -6307616);
+            graphics.fill((int) x, (int) y, (int) (x + w), (int) y + 1, border);
+            graphics.fill((int) x, (int) (y + h) - 1, (int) (x + w), (int) (y + h), border);
+            graphics.fill((int) x, (int) y, (int) x + 1, (int) (y + h), border);
+            graphics.fill((int) (x + w) - 1, (int) y, (int) (x + w), (int) (y + h), border);
             this.drawText(graphics, label, x + w / 2.0F - this.textWidth(label, 6.0F) / 2.0F, y + h / 2.0F + 5.0F, 6.0F,
-                !hover && !primary ? -14732473 : this.accentColor());
+                labelColor);
         }
     }
 
@@ -123,31 +134,31 @@ public final class KeyBindScreen extends Screen {
     }
 
     private int cardBackground() {
-        return this.vanilla() ? -535818224 : -525314;
+        return pick(-525314, 0xFF111C28, -535818224);
     }
 
     private int cardBorder() {
-        return this.vanilla() ? -16777216 : -8476984;
+        return pick(-8476984, 0xFF35587A, -16777216);
     }
 
     private int titleColor() {
-        return this.vanilla() ? -1513240 : -15322550;
+        return pick(-15322550, 0xFFEAF2F9, -1513240);
     }
 
     private int subColor() {
-        return this.vanilla() ? -5197648 : -10848880;
+        return pick(-10848880, 0xFF8CA3B7, -5197648);
     }
 
     private int accentColor() {
-        return this.vanilla() ? 0xFF000000 | UiSkin.mainRgb() & 16777215 : -14395720;
+        return pick(-14395720, 0xFF5BA8E5, 0xFF000000 | UiSkin.mainRgb() & 16777215);
     }
 
     private int hintColor() {
-        return this.vanilla() ? -7434610 : -8744022;
+        return pick(-8744022, 0xFF6F879D, -7434610);
     }
 
     private int scrimColor() {
-        return this.vanilla() ? -1341124592 : 1711276032;
+        return pick(1711276032, 0x8C000000, -1341124592);
     }
 
     @Override

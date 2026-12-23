@@ -9,20 +9,20 @@ public final class UiSkin {
 
     private UiSkin() {}
 
+    public static FxConfig.UiStyle style() {
+        return FxConfig.uiStyle();
+    }
+
+    public static boolean dark() {
+        return style() == FxConfig.UiStyle.MACH_DARK;
+    }
+
     public static boolean vanilla() {
         return FxConfig.vanillaUi();
     }
 
-    public static String label() {
-        return vanilla() ? "VANILLA" : "MACH";
-    }
-
-    public static void toggle() {
-        FxConfig.setUiStyle(vanilla() ? FxConfig.UiStyle.MACH : FxConfig.UiStyle.VANILLA);
-    }
-
-    public static void set(boolean vanilla) {
-        FxConfig.setUiStyle(vanilla ? FxConfig.UiStyle.VANILLA : FxConfig.UiStyle.MACH);
+    public static void set(FxConfig.UiStyle style) {
+        FxConfig.setUiStyle(style);
     }
 
     public static int mainRgb() {

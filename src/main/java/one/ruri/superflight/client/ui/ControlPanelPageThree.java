@@ -99,8 +99,8 @@ public final class ControlPanelPageThree {
         float trackH = 364.0F - trackTop;
         float thumbH = Math.max(30.0F, trackH * (trackH / (trackH + maxScroll)));
         float thumbTop = trackTop + (trackH - thumbH) * (scrollY / maxScroll);
-        int track = PanelDraw.vanilla() ? -14013910 : 436939326;
-        int thumb = PanelDraw.vanilla() ? -7566196 : -10842177;
+        int track = PanelDraw.tone().scrollTrack();
+        int thumb = PanelDraw.tone().scrollThumb();
         PanelDraw.fill(710.0F, trackTop, 4.0F, trackH, track);
         PanelDraw.fill(710.0F, thumbTop, 4.0F, thumbH, thumb);
         hits.add(new PanelHit(706.0F, trackTop, 12.0F, trackH, () -> scrollDragging = true));
@@ -241,7 +241,7 @@ public final class ControlPanelPageThree {
                 float toggleY = rowTop + 3.0F;
                 PanelDraw.fill(toggleX, toggleY, toggleW, toggleH, shown ? PanelDraw.BLUE : PanelDraw.PALE);
                 PanelDraw.textCenter(shown ? "ON" : "OFF", toggleX + toggleW * 0.5F,
-                    toggleY + toggleH * 0.5F + 2.0F, 5.2F, shown ? -1 : PanelDraw.INK2, 0.05F);
+                    toggleY + toggleH * 0.5F + 2.0F, 5.2F, shown ? PanelDraw.tone().onAccent() : PanelDraw.INK2, 0.05F);
                 hits.add(new PanelHit(toggleX, toggleY, toggleW, toggleH, () -> {
                     PanelSounds.click();
                     EffectOffsets.toggleVisible(id);

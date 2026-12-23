@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.ui;
 
+import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.hud.HudFx;
 import one.ruri.superflight.client.hud.HudShape;
 import one.ruri.superflight.client.hud.MsdfFont;
@@ -62,6 +63,8 @@ public final class PanelDraw {
     private static final int V_SURFACE = -7631989;
     private static final int V_TRACK_SOFT = -11908534;
     private static boolean vanilla;
+    private static boolean dark;
+    private static PanelTone tone = PanelTone.MACH;
     public static final float PANEL_W = 720.0F;
     public static final float PANEL_H = 393.0F;
     public static final float STAGE_W = 960.0F;
@@ -79,6 +82,7 @@ public final class PanelDraw {
     private static final ArrayDeque<Float> ALPHA_STACK = new ArrayDeque<>();
     private static long pageBaseMillis;
     public static final Identifier LOGO = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_logo.png");
+    private static final Identifier LOGO_DARK = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_logo_dark.png");
     public static final Identifier WATERMARK = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_watermark.png");
     public static final Identifier SHADOW = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_shadow.png");
     public static final int LOGO_TEX_W = 512;
@@ -104,8 +108,7 @@ public final class PanelDraw {
         pageBaseMillis = openedAt;
         alphaMul = 1.0F;
         font = Minecraft.getInstance().font;
-        vanilla = UiSkin.vanilla();
-        applyPalette();
+        applyStyle(UiSkin.style());
         scale = UiScale.panel(screenWidth, screenHeight);
         originX = (screenWidth - 720.0F * scale) * 0.5F;
         originY = (screenHeight - 393.0F * scale) * 0.5F;
@@ -129,60 +132,102 @@ public final class PanelDraw {
         return vanilla;
     }
 
-    private static void applyPalette() {
-        if (vanilla) {
-            int text = UiSkin.textRgb() & 16777215;
-            int accent = UiSkin.mainRgb() & 16777215;
-            INK = 0xFF000000 | text;
-            INK2 = 0xFF000000 | liftRgb(text, 0.1F);
-            MUTED = 0xFF000000 | scaleRgb(text, 0.62F);
-            FAINT = 0xFF000000 | scaleRgb(text, 0.45F);
-            BLUE = 0xFF000000 | accent;
-            BLUE_STRONG = 0xFF000000 | scaleRgb(accent, 0.78F);
-            BLUE_BRIGHT = 0xFF000000 | liftRgb(accent, 0.22F);
-            PALE = -12698050;
-            PALE2 = -14013910;
-            LINE = 1090519039;
-            LINE_BLUE = -2130706433;
-            PAPER = -535818224;
-            PAPER_BOTTOM = -535818224;
-            CARD = -2147483648;
-            BAR_TRACK = -12961222;
-            HEAT = -34235;
-            HEAT_SOFT = -19846;
-            HEAT_TRACK = -11908534;
-            OK = -9449617;
-            WARN = -16310;
-            BAD = -38037;
-            RED = -43691;
-            SURFACE = -7631989;
-            TRACK_SOFT = -11908534;
-        } else {
-            INK = -16049623;
-            INK2 = -12822933;
-            MUTED = -9336934;
-            FAINT = -6311231;
-            BLUE = -13996120;
-            BLUE_STRONG = -14721904;
-            BLUE_BRIGHT = -11625512;
-            PALE = -1182213;
-            PALE2 = -656642;
-            LINE = 520821289;
-            LINE_BLUE = 1110077352;
-            PAPER = -1;
-            PAPER_BOTTOM = -525314;
-            CARD = -525314;
-            BAR_TRACK = -1839627;
-            HEAT = -2531536;
-            HEAT_SOFT = -1002646;
-            HEAT_TRACK = -924198;
-            OK = -13730462;
-            WARN = -4954069;
-            BAD = -4950161;
-            RED = -6079942;
-            SURFACE = -1;
-            TRACK_SOFT = -2234127;
+    static PanelTone tone() {
+        return tone;
+    }
+
+    private static void applyStyle(FxConfig.UiStyle style) {
+        vanilla = style == FxConfig.UiStyle.VANILLA;
+        dark = style == FxConfig.UiStyle.MACH_DARK;
+        tone = PanelTone.of(style);
+        switch (style) {
+            case MACH -> machPalette();
+            case MACH_DARK -> darkPalette();
+            case VANILLA -> vanillaPalette();
         }
+    }
+
+    private static void vanillaPalette() {
+        int text = UiSkin.textRgb() & 16777215;
+        int accent = UiSkin.mainRgb() & 16777215;
+        INK = 0xFF000000 | text;
+        INK2 = 0xFF000000 | liftRgb(text, 0.1F);
+        MUTED = 0xFF000000 | scaleRgb(text, 0.62F);
+        FAINT = 0xFF000000 | scaleRgb(text, 0.45F);
+        BLUE = 0xFF000000 | accent;
+        BLUE_STRONG = 0xFF000000 | scaleRgb(accent, 0.78F);
+        BLUE_BRIGHT = 0xFF000000 | liftRgb(accent, 0.22F);
+        PALE = -12698050;
+        PALE2 = -14013910;
+        LINE = 1090519039;
+        LINE_BLUE = -2130706433;
+        PAPER = -535818224;
+        PAPER_BOTTOM = -535818224;
+        CARD = -2147483648;
+        BAR_TRACK = -12961222;
+        HEAT = -34235;
+        HEAT_SOFT = -19846;
+        HEAT_TRACK = -11908534;
+        OK = -9449617;
+        WARN = -16310;
+        BAD = -38037;
+        RED = -43691;
+        SURFACE = -7631989;
+        TRACK_SOFT = -11908534;
+    }
+
+    private static void machPalette() {
+        INK = -16049623;
+        INK2 = -12822933;
+        MUTED = -9336934;
+        FAINT = -6311231;
+        BLUE = -13996120;
+        BLUE_STRONG = -14721904;
+        BLUE_BRIGHT = -11625512;
+        PALE = -1182213;
+        PALE2 = -656642;
+        LINE = 520821289;
+        LINE_BLUE = 1110077352;
+        PAPER = -1;
+        PAPER_BOTTOM = -525314;
+        CARD = -525314;
+        BAR_TRACK = -1839627;
+        HEAT = -2531536;
+        HEAT_SOFT = -1002646;
+        HEAT_TRACK = -924198;
+        OK = -13730462;
+        WARN = -4954069;
+        BAD = -4950161;
+        RED = -6079942;
+        SURFACE = -1;
+        TRACK_SOFT = -2234127;
+    }
+
+    private static void darkPalette() {
+        INK = 0xFFEAF2F9;
+        INK2 = 0xFFC3D3E0;
+        MUTED = 0xFF8CA3B7;
+        FAINT = 0xFF6F879D;
+        BLUE = 0xFF5BA8E5;
+        BLUE_STRONG = 0xFF3F8CCB;
+        BLUE_BRIGHT = 0xFF8CCBFA;
+        PALE = 0xFF1B3044;
+        PALE2 = 0xFF111C27;
+        LINE = 0x24A9CBE8;
+        LINE_BLUE = 0x595BA8E5;
+        PAPER = 0xFF0F1924;
+        PAPER_BOTTOM = 0xFF0B131C;
+        CARD = 0xFF13202D;
+        BAR_TRACK = 0xFF22364A;
+        HEAT = 0xFFF0784A;
+        HEAT_SOFT = 0xFFF5BE7C;
+        HEAT_TRACK = 0xFF3A2A20;
+        OK = 0xFF5CC79C;
+        WARN = 0xFFF2A65A;
+        BAD = 0xFFEE8F86;
+        RED = 0xFFFF7A74;
+        SURFACE = 0xFF172636;
+        TRACK_SOFT = 0xFF26394C;
     }
 
     public static float scale() {
@@ -485,7 +530,7 @@ public final class PanelDraw {
 
     public static void logo() {
         if (!vanilla) {
-            blit(LOGO, 12.0F, 3.0F, 69.3F, 40.0F, 277, 160, 512, 256);
+            blit(dark ? LOGO_DARK : LOGO, 12.0F, 3.0F, 69.3F, 40.0F, 277, 160, 512, 256);
         }
     }
 
