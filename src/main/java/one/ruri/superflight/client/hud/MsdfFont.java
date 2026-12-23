@@ -502,12 +502,14 @@ public final class MsdfFont {
         float expandY = Math.max(1.0F, (float) Math.ceil(Math.abs(slideY)));
         ScreenRectangle rawBounds = new ScreenRectangle((int) Math.floor(minX - expandX), (int) Math.floor(minY - expandY),
             Math.max(1, (int) Math.ceil(maxX - minX + expandX * 2.0F)), Math.max(1, (int) Math.ceil(maxY - minY + expandY * 2.0F)));
+        // Read now, because the vertices are built later in the frame.
+        int vertexColor = HudFx.fade(-1);
         MachRender.submitHudMesh(graphics, PIPELINE, setup, rawBounds, uniformBytes, consumer -> {
             for (float[] quad : quads) {
-                consumer.addVertexWith2DPose(pose, quad[0], quad[1]).setUv(quad[4], quad[5]).setColor(-1);
-                consumer.addVertexWith2DPose(pose, quad[0], quad[3]).setUv(quad[4], quad[7]).setColor(-1);
-                consumer.addVertexWith2DPose(pose, quad[2], quad[3]).setUv(quad[6], quad[7]).setColor(-1);
-                consumer.addVertexWith2DPose(pose, quad[2], quad[1]).setUv(quad[6], quad[5]).setColor(-1);
+                consumer.addVertexWith2DPose(pose, quad[0], quad[1]).setUv(quad[4], quad[5]).setColor(vertexColor);
+                consumer.addVertexWith2DPose(pose, quad[0], quad[3]).setUv(quad[4], quad[7]).setColor(vertexColor);
+                consumer.addVertexWith2DPose(pose, quad[2], quad[3]).setUv(quad[6], quad[7]).setColor(vertexColor);
+                consumer.addVertexWith2DPose(pose, quad[2], quad[1]).setUv(quad[6], quad[5]).setColor(vertexColor);
             }
         });
         return true;

@@ -15,7 +15,6 @@ import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Mth;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.render.MachRender;
 import org.joml.Matrix3x2f;
 
@@ -30,7 +29,6 @@ public final class RadarHudRenderer {
     private static final float PAD_X = 14.0F;
     private static final float PAD_TOP = 14.0F;
     private static final float PAD_BOTTOM = 26.0F;
-    private static final float FADE_SECONDS = 0.2F;
     private static final float MIN_HEIGHT_Y = -64.0F;
     private static final float HEIGHT_SPAN = 384.0F;
     private static final float CONTOUR_STEP_BLOCKS = 16.0F;
@@ -55,8 +53,6 @@ public final class RadarHudRenderer {
     private static final RadarTracker.CellSample SAMPLE = new RadarTracker.CellSample();
 
     private static final long START_NANOS = System.nanoTime();
-    private static float visibility;
-    private static long lastFrameNanos;
 
     private RadarHudRenderer() {}
 
@@ -65,21 +61,15 @@ public final class RadarHudRenderer {
     public static void onRenderGuiPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         if (!FxConfig.radarEnabled() || mc.level == null || mc.player == null || mc.player.isSpectator() || mc.gui.hud.isHidden()) {
-            lastFrameNanos = 0L;
             return;
         }
 
-        long nowNanos = System.nanoTime();
-        float dt = lastFrameNanos == 0L ? 0.0F : (nowNanos - lastFrameNanos) * 1.0E-9F;
-        lastFrameNanos = nowNanos;
-        dt = Math.max(0.0F, Math.min(0.05F, dt));
+        float presence = FxConfig.radarAlwaysShow() ? 1.0F : HudPresence.now();
+        if (presence <= 0.0F) {
+            return;
+        }
 
         LocalPlayer player = mc.player;
-        boolean active = FxConfig.radarAlwaysShow() || player.isFallFlying() || ElytraPhysics.isHoverActive() || DabrBoost.getStage() > 0;
-        visibility = active ? Math.min(1.0F, visibility + dt / FADE_SECONDS) : Math.max(0.0F, visibility - dt / FADE_SECONDS);
-        if (visibility <= 0.005F) {
-            return;
-        }
 
         float guiWidth = graphics.guiWidth();
         float guiHeight = graphics.guiHeight();
@@ -109,13 +99,15 @@ public final class RadarHudRenderer {
         float baseR = ((themeRgb >>> 16) & 0xFF) / 255.0F;
         float baseG = ((themeRgb >>> 8) & 0xFF) / 255.0F;
         float baseB = (themeRgb & 0xFF) / 255.0F;
-        float opacity = (float) FxConfig.radarOpacity() * visibility;
+        float opacity = (float) FxConfig.radarOpacity() * HudPop.fade(presence);
         if (opacity <= 0.003F) {
             return;
         }
         float redness = DabrBoost.getStage() >= 3 ? 0.65F : 0.0F;
         float offline = HudFx.offline();
-        float time = (float) ((nowNanos - START_NANOS) * 1.0E-9);
+        float time = (float) ((System.nanoTime() - START_NANOS) * 1.0E-9);
+        graphics.pose().pushMatrix();
+        HudPop.pull(graphics, presence, cx, cy);
         float poseScale = UiScale.poseScale(graphics);
         float pcx = UiScale.poseX(graphics, cx, cy);
         float pcy = UiScale.poseY(graphics, cx, cy);
@@ -148,6 +140,7 @@ public final class RadarHudRenderer {
                 opacity, themeRgb, offline);
         }
         renderLabels(graphics, cx, cy, radius, headingRad, range, opacity);
+        graphics.pose().popMatrix();
     }
 
     private static void renderTerrain(GuiGraphicsExtractor graphics, float cx, float cy, float radius, float diameter, float pcx,

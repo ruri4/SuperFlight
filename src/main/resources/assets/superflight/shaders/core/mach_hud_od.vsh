@@ -19,8 +19,10 @@ layout(location = 1) in vec2 UV0;
 layout(location = 2) in vec4 Color;
 
 layout(location = 0) out vec2 local;
+layout(location = 1) out float vFade;
 
 void main() {
     local = Position.xy - P0.xy;
+    vFade = Color.a;
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 }

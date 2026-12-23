@@ -414,7 +414,7 @@ public class HudRenderer {
         graphics.pose().translate((float) (x), (float) (y));
         graphics.pose().pushMatrix();
         graphics.pose().scale(runScale, runScale);
-        graphics.text(font, component, 0, 0, color, false);
+        graphics.text(font, component, 0, 0, HudFx.fade(color), false);
         graphics.pose().popMatrix();
         graphics.pose().popMatrix();
         return Math.round(font.width(component) * runScale);

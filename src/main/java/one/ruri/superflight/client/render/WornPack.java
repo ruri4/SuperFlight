@@ -32,8 +32,6 @@ public final class WornPack {
     private static final float IDLE_GLOW = 0.4F;
     private static final float FAST_REVEAL_STEP = 0.2F;
     private static final long DRAWN_NANOS = 250_000_000L;
-    private static final int HIDE_DELAY_TICKS = 40;
-    private static final float BUILD_STEP = 0.1F;
     private static final Identifier DISSOLVE_MASK =
         Identifier.fromNamespaceAndPath("superflight", "textures/effect/jetpack_dissolve.png");
     private static final Map<Integer, Motion> MOTIONS = new HashMap<>();
@@ -59,10 +57,11 @@ public final class WornPack {
                 MOTIONS.put(player.getId(), motion);
             }
 
-            boolean wasBuilding = motion.building;
+            boolean wasBuilding = motion.presence.building();
             motion.tick(signal);
             // The boost deploy plays its own servo sound, and replaced player models never show this pack.
-            if (player == mc.player && motion.building && !wasBuilding && signal.reveal <= 0.02F && !RealisticFlight.isYsmModelHandled()) {
+            if (player == mc.player && motion.presence.building() && !wasBuilding && signal.reveal <= 0.02F
+                && !RealisticFlight.isYsmModelHandled()) {
                 AfterburnerFx.playBuildSound();
             }
         }
@@ -77,7 +76,7 @@ public final class WornPack {
     /** True while any part of the pack is on the player's back, including while it builds or fades. */
     public static boolean visible(Entity entity) {
         Motion motion = motionOf(entity);
-        return motion != null && (motion.presence > 0.0F || motion.presenceBefore > 0.0F);
+        return motion != null && motion.presence.visible();
     }
 
     /** False for bodies whose renderer skips vanilla layers, which still need the free-floating pack. */
@@ -107,7 +106,7 @@ public final class WornPack {
         }
 
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        float presence = motion.presenceAt(partial);
+        float presence = motion.presence.at(partial);
         if (presence <= 0.0F) {
             return;
         }
@@ -137,6 +136,11 @@ public final class WornPack {
         }
 
         return mesh;
+    }
+
+    /** True while the local player hovers, flies under power or has the engines out. Needs a player in the world. */
+    public static boolean localActive() {
+        return localSignal(Minecraft.getInstance().player).active;
     }
 
     private static Signal localSignal(AbstractClientPlayer player) {
@@ -195,11 +199,8 @@ public final class WornPack {
         private final WornPackSpring deploy = new WornPackSpring();
         private final WornPackJet jet = new WornPackJet();
         private final WornPackRings rings = new WornPackRings();
+        private final PresenceTimer presence = new PresenceTimer();
         private float lastReveal;
-        private float presence;
-        private float presenceBefore;
-        private int groundedTicks = HIDE_DELAY_TICKS;
-        private boolean building;
         private boolean spread;
         private boolean fast;
         private boolean drawn;
@@ -210,7 +211,7 @@ public final class WornPack {
         }
 
         private void tick(Signal signal) {
-            this.tickPresence(signal.active);
+            this.presence.tick(this.entity, signal.active);
             float step = signal.reveal - this.lastReveal;
             this.lastReveal = signal.reveal;
             // The reveal ramp only tells which way to swing, the springs do the moving.
@@ -226,24 +227,6 @@ public final class WornPack {
             this.deploy.tick(this.spread, this.fast);
             this.jet.tick(signal.hovering, signal.drive);
             this.rings.tick(signal.drive.overdrive());
-        }
-
-        /** Airborne without power keeps whatever is there, so a normal jump shows nothing and a cut engine does not vanish mid-air. */
-        private void tickPresence(boolean active) {
-            if (active) {
-                this.groundedTicks = 0;
-            } else if (this.entity.onGround() || this.entity.isInWater() || this.entity.isPassenger()) {
-                this.groundedTicks = Math.min(this.groundedTicks + 1, HIDE_DELAY_TICKS);
-            }
-
-            this.building = this.groundedTicks < HIDE_DELAY_TICKS;
-            float step = this.building ? BUILD_STEP : -BUILD_STEP;
-            this.presenceBefore = this.presence;
-            this.presence = Math.clamp(this.presence + step, 0.0F, 1.0F);
-        }
-
-        private float presenceAt(float partial) {
-            return Mth.lerp(partial, this.presenceBefore, this.presence);
         }
 
         private WornPackMesh.Look look(float partial, float presence, float bodyYaw, float age) {

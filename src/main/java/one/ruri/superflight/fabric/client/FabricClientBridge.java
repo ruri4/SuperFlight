@@ -24,6 +24,7 @@ import one.ruri.superflight.client.hud.HudAttitude;
 import one.ruri.superflight.client.hud.HudFpm;
 import one.ruri.superflight.client.hud.HudFuel;
 import one.ruri.superflight.client.hud.HudOd;
+import one.ruri.superflight.client.hud.HudPresence;
 import one.ruri.superflight.client.hud.HudRenderer;
 import one.ruri.superflight.client.hud.HudRing;
 import one.ruri.superflight.client.hud.HudShape;
@@ -121,6 +122,7 @@ public final class FabricClientBridge {
             FlightLimbAnim.onClientTick();
             HoverPose.onClientTick();
             WornPack.onClientTick();
+            HudPresence.onClientTick();
             BorderDash.onClientTick();
             Milestones.onClientTick();
         });

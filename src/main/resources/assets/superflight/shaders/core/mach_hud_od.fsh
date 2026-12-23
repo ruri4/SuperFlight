@@ -29,6 +29,7 @@ layout(std140) uniform HudParams {
 #define Offline (P6.x)
 
 layout(location = 0) in vec2 local;
+layout(location = 1) in float vFade;
 layout(location = 0) out vec4 fragColor;
 
 
@@ -141,5 +142,5 @@ void main() {
     float offOn = step(0.001, off);
     col = mix(col, vec3(1.0, 0.03, 0.02), offOn);
     alpha *= mix(1.0, off, offOn);
-    fragColor = vec4(col, alpha);
+    fragColor = vec4(col, alpha * vFade);
 }

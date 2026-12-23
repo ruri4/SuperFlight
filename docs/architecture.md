@@ -47,7 +47,7 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/hud/` | MSDF text renderer, HUD widgets/layout, `UiSpec` editable layer, HSD radar renderer & terrain tracker |
 | `client/ui/` | 5-page Control Panel (`ControlPanelScreen` + `ControlPanelPageTwo..Five`), `KeyBindScreen`, `EffectWheelScreen`, `EffectEditScreen`, `OnboardingScreen` |
 | `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
-| `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, worn drive unit (`WornPack` motion, `WornPackMesh` parts, `WornPackWire` build-in outline, `WornPackRings` overdrive opening, `WornPackSpring` part swing, `WornPackJet` exhaust length and strength; the solid parts are drawn from the armor layer, `WornPackGlow` draws flames, ring light and outline after the level so shader packs cannot restyle them; bodies without vanilla layers fall back to `AfterburnerFx`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
+| `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, worn drive unit (`WornPack` motion, `PresenceTimer` build and fade timing, `WornPackMesh` parts, `WornPackWire` build-in outline, `WornPackRings` overdrive opening, `WornPackSpring` part swing, `WornPackJet` exhaust length and strength; the solid parts are drawn from the armor layer, `WornPackGlow` draws flames, ring light and outline after the level so shader packs cannot restyle them; bodies without vanilla layers fall back to `AfterburnerFx`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
 | `client/audio/` | `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
 | `client/world/` | `ChunkSkip`, `ChunkHoleRepair`, `ServerBridge`, `PeerServerBridge`, `PilotViewDistanceServer`, `PilotChunkRadius`, `DhCompat`, `DhTuning`, `DhPresence`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
 
@@ -138,6 +138,7 @@ Flight tuning keys are registered in `FxConfig.lockFlightTuning()`. While `Opera
 - `HudRenderer` hooks post-hotbar rendering; `HudLayout` manages anchors/scale/visibility.
 - `UiSpec`/`UiSpecRenderer` render the editable JSON HUD layer; `UiSkin` switches `MACH`/`VANILLA`.
 - `MsdfFont` draws MSDF text (`core/mach_msdf_text`).
+- `HudPresence` (0..1) hides the HUD and radar on the ground. It uses the same `PresenceTimer` rules as `WornPack`: half a second each way, fading 40 ticks after landing. In the `MACH` skin `HudGather` draws the readouts in behind the fuel ring, clipped at its edge, then shrinks and fades the ring. The `VANILLA` block and the radar have no centre circle to tuck behind, so `HudPop` shrinks them into their own centre. The fade is `HudFx.fade`, carried by the vertex colour alpha that every HUD shader multiplies in as `vFade`. `radarAlwaysShow` keeps the radar out regardless.
 
 ### Radar
 

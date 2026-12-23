@@ -43,6 +43,7 @@ layout(std140) uniform HudParams {
 
 layout(location = 0) in vec2 uv;
 layout(location = 1) in vec2 pos;
+layout(location = 2) in float vFade;
 layout(location = 0) out vec4 fragColor;
 
 
@@ -419,7 +420,7 @@ void main() {
         float offStageOn = step(0.001, offStage);
         stageRgb = mix(stageRgb, vec3(1.0, 0.03, 0.02), offStageOn);
         stageAlpha *= mix(1.0, offStage, offStageOn);
-        fragColor = vec4(stageRgb, stageAlpha);
+        fragColor = vec4(stageRgb, stageAlpha * vFade);
         return;
     }
 
@@ -522,5 +523,5 @@ void main() {
     float offOn = step(0.001, offText);
     color = mix(color, vec3(1.0, 0.03, 0.02), offOn);
     alpha *= mix(1.0, offText, offOn);
-    fragColor = vec4(color, alpha);
+    fragColor = vec4(color, alpha * vFade);
 }

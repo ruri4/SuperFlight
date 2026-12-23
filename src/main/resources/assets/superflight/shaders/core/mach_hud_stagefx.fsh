@@ -15,6 +15,7 @@ layout(std140) uniform HudParams {
 #define Time (P2.z)
 
 layout(location = 0) in vec2 local;
+layout(location = 1) in float vFade;
 layout(location = 0) out vec4 fragColor;
 
 
@@ -89,7 +90,7 @@ void main() {
             discard;
         }
         vec3 rgb = sum / max(acc, 0.0001);
-        fragColor = vec4(rgb, clamp(alpha, 0.0, 0.98));
+        fragColor = vec4(rgb, clamp(alpha, 0.0, 0.98) * vFade);
     } else {
         
         
@@ -147,6 +148,6 @@ void main() {
         if (a < 0.004) {
             discard;
         }
-        fragColor = vec4(col, clamp(a, 0.0, 1.0));
+        fragColor = vec4(col, clamp(a, 0.0, 1.0) * vFade);
     }
 }

@@ -148,6 +148,7 @@ public class UiSpecRenderer {
     private static final Map<UiSpec.Element, float[]> EDIT_BOXES = new IdentityHashMap<>();
     private static final double VERTICAL_DEADZONE = 5.0;
     private static final double VERTICAL_STEP = 5.0;
+    private static final float IDLE_RING_HALF = 21.6F;
     private static long lastPullUpVoiceMs;
     private static final long PULL_UP_VOICE_COOLDOWN_MS = 2500L;
 
@@ -160,8 +161,9 @@ public class UiSpecRenderer {
                         LocalPlayer player = mc.player;
                         if (player != null && !mc.gui.hud.isHidden() && !player.isSpectator()) {
                             updateHudPower(player);
+                            float hudPresence = HudPresence.now();
                             boolean idleAllowed = idleInstrumentShown(player);
-                            if (!(hudPower <= 0.002F) || idleAllowed) {
+                            if (hudPresence > 0.0F && (!(hudPower <= 0.002F) || idleAllowed)) {
                                 UiSpec.tickReload();
                                 beginEditFrame();
                                 applyFrameFx();
@@ -172,9 +174,11 @@ public class UiSpecRenderer {
                                 UiScale.pushHud(graphics, guiWidth, guiHeight);
                                 int w = 854;
                                 int h = 480;
+                                frameGather(hudPresence, w, h);
 
                                 for (UiSpec.Element element : UiSpec.elements()) {
                                     if (element.visible) {
+                                        HudGather.begin(graphics, gatherSide(element));
                                         if (element.type.equals("stick")) {
                                             renderStick(graphics, element, w, h);
                                         } else if (element.type.equals("od")) {
@@ -447,10 +451,14 @@ public class UiSpecRenderer {
                                                 }
                                             }
                                         }
+
+                                        HudGather.end(graphics);
                                     }
                                 }
 
+                                HudGather.begin(graphics, HudGather.Side.OPEN);
                                 drawDenyTag(graphics, w, h);
+                                HudGather.end(graphics);
                                 if (hudBootFade() < 0.999F) {
                                     drawIdleChrome(graphics, player, w, h);
                                 }
@@ -585,37 +593,69 @@ public class UiSpecRenderer {
         }
     }
 
+    /** Picks which readouts tuck in behind the fuel ring from which side. Only the compact layout puts them around it. */
+    private static HudGather.Side gatherSide(UiSpec.Element element) {
+        if (element.type.equals("fuel") || "fuel_pct".equals(element.name)) {
+            return HudGather.Side.CIRCLE;
+        }
+
+        if (hudPower > 0.002F) {
+            return HudGather.Side.OPEN;
+        }
+
+        return switch (element.name) {
+            case "speed" -> HudGather.Side.LEFT;
+            case "altitude_real" -> HudGather.Side.RIGHT;
+            case "chunk" -> HudGather.Side.BELOW;
+            default -> HudGather.Side.OPEN;
+        };
+    }
+
+    private static void frameGather(float presence, int w, int h) {
+        for (UiSpec.Element element : UiSpec.elements()) {
+            if (element.visible && element.type.equals("fuel")) {
+                UiSpecRenderer.FuelRing ring = fuelRing(element, w, h);
+                HudGather.frame(presence, ring.x(), ring.y(), Math.min(ring.halfW(), ring.halfH()));
+                return;
+            }
+        }
+
+        HudGather.frame(presence, w / 2.0F, idleCenterY(h), 0.0F);
+    }
+
+    private static UiSpecRenderer.FuelRing fuelRing(UiSpec.Element element, int w, int h) {
+        int anchorX = switch (element.anchor) {
+            case "TOP_LEFT", "LEFT_CENTER", "BOTTOM_LEFT" -> 0;
+            case "TOP_RIGHT", "RIGHT_CENTER", "BOTTOM_RIGHT" -> w;
+            default -> w / 2;
+        };
+
+        int anchorY = switch (element.anchor) {
+            case "TOP_LEFT", "TOP_CENTER", "TOP_RIGHT" -> 0;
+            case "BOTTOM_LEFT", "BOTTOM_CENTER", "BOTTOM_RIGHT" -> h;
+            default -> h / 2;
+        };
+        float travel = hudTravel();
+        float flightScale = 0.5F * hudDolly() * (0.55F + 0.45F * Math.min(1.0F, instrumentEntrance()));
+        float flightHalfW = Math.max(4.0F, (element.width > 0.0F ? element.width : 40.0F) * flightScale);
+        float flightHalfH = Math.max(4.0F, (element.size > 0.0F ? element.size : 40.0F) * flightScale);
+        float flightX = dollyPos(anchorX + element.marginX, w / 2.0F);
+        float flightY = dollyPos(anchorY + element.marginY, h / 2.0F);
+        float idleY = idleCenterY(h);
+        return new UiSpecRenderer.FuelRing(w / 2.0F + (flightX - w / 2.0F) * travel, idleY + (flightY - idleY) * travel,
+            IDLE_RING_HALF + (flightHalfW - IDLE_RING_HALF) * travel, IDLE_RING_HALF + (flightHalfH - IDLE_RING_HALF) * travel);
+    }
+
     private static void renderFuel(GuiGraphicsExtractor graphics, UiSpec.Element element, int w, int h) {
         if (HudFuel.available()) {
             float formM = hudBootFade();
-            float travel = hudTravel();
-            float entrance = instrumentEntrance();
-            float entranceScale = 0.55F + 0.45F * Math.min(1.0F, entrance);
-            float fade = instrumentFade();
-            float alpha = 1.0F - (1.0F - fade) * formM;
-
-            int anchorX = switch (element.anchor) {
-                case "TOP_LEFT", "LEFT_CENTER", "BOTTOM_LEFT" -> 0;
-                case "TOP_RIGHT", "RIGHT_CENTER", "BOTTOM_RIGHT" -> w;
-                default -> w / 2;
-            };
-
-            int anchorY = switch (element.anchor) {
-                case "TOP_LEFT", "TOP_CENTER", "TOP_RIGHT" -> 0;
-                case "BOTTOM_LEFT", "BOTTOM_CENTER", "BOTTOM_RIGHT" -> h;
-                default -> h / 2;
-            };
+            float alpha = 1.0F - (1.0F - instrumentFade()) * formM;
             float dolly = hudDolly();
-            float flightHalfW = Math.max(4.0F, (element.width > 0.0F ? element.width : 40.0F) * 0.5F * dolly * entranceScale);
-            float flightHalfH = Math.max(4.0F, (element.size > 0.0F ? element.size : 40.0F) * 0.5F * dolly * entranceScale);
-            float flightX = dollyPos(anchorX + element.marginX, w / 2.0F);
-            float flightY = dollyPos(anchorY + element.marginY, h / 2.0F);
-            float idleHalf = 21.6F;
-            float idleY = idleCenterY(h);
-            float centerX = w / 2.0F + (flightX - w / 2.0F) * travel;
-            float centerY = idleY + (flightY - idleY) * travel;
-            float halfW = idleHalf + (flightHalfW - idleHalf) * travel;
-            float halfH = idleHalf + (flightHalfH - idleHalf) * travel;
+            UiSpecRenderer.FuelRing ring = fuelRing(element, w, h);
+            float centerX = ring.x();
+            float centerY = ring.y();
+            float halfW = ring.halfW();
+            float halfH = ring.halfH();
             float fill = (float) Math.max(0.0, Math.min(1.0, FuelGauge.percent() / 100.0));
             int level = fuelLevelRgb();
             boolean low = FuelGauge.percent() < 10.0;
@@ -637,7 +677,7 @@ public class UiSpecRenderer {
                 heatColor, frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat, frameHeatAlpha, seconds());
             if (formM < 0.5F && idlePulseT > 0.0F) {
                 float p = Math.min(1.0F, idlePulseT / 1.1F);
-                float ghost = idleHalf * (1.0F + 0.75F * p);
+                float ghost = IDLE_RING_HALF * (1.0F + 0.75F * p);
                 int ghostAlpha = Math.round(255.0F * (1.0F - p) * 0.65F);
                 HudFuel.draw(graphics, centerX, centerY, ghost, ghost, ghostAlpha << 24 | arcRgb & 16777215, 0, thickness, arcThickness,
                     0.0F, 0.0F, 0, frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat, frameHeatAlpha,
@@ -1239,13 +1279,12 @@ public class UiSpecRenderer {
     private static UiSpecRenderer.IdleSlot idleSlot(UiSpec.Element element, int w, int h) {
         float cx = w / 2.0F;
         float cy = idleCenterY(h);
-        float ringHalf = 21.6F;
 
         return switch (element.name) {
             case "chunk" -> new UiSpecRenderer.IdleSlot(cx, cy + 36.0F, 6.75F, "center", -1.0F);
             case "fuel_pct" -> new UiSpecRenderer.IdleSlot(cx, cy + 3.98F, 11.7F, "center", -1.0F);
-            case "speed" -> new UiSpecRenderer.IdleSlot(cx - ringHalf - 10.8F, cy + 6.732F, 19.8F, "right", 8.55F);
-            case "altitude_real" -> new UiSpecRenderer.IdleSlot(cx + ringHalf + 10.8F, cy + 6.732F, 19.8F, "left", 8.55F);
+            case "speed" -> new UiSpecRenderer.IdleSlot(cx - IDLE_RING_HALF - 10.8F, cy + 6.732F, 19.8F, "right", 8.55F);
+            case "altitude_real" -> new UiSpecRenderer.IdleSlot(cx + IDLE_RING_HALF + 10.8F, cy + 6.732F, 19.8F, "left", 8.55F);
             default -> null;
         };
     }
@@ -1273,6 +1312,7 @@ public class UiSpecRenderer {
                     float baseline = cy - 36.0F;
                     int rgb = FxTheme.remap(stageElement.color != 0 ? stageElement.color : -1378561) & 16777215;
                     int argb = withAlphaFraction(0xFF000000 | rgb, alpha);
+                    HudGather.begin(graphics, HudGather.Side.ABOVE);
                     drawChip(graphics, cx, baseline - size * 0.34F, width * 0.5F + 5.0F, size * 0.5F + 2.2F, 0xFF000000 | rgb, 1.0F, false,
                         false, true, alpha);
                     if (!MsdfFont.drawTintFree(graphics, word, cx - width / 2.0F, baseline, size, argb)) {
@@ -1280,6 +1320,8 @@ public class UiSpecRenderer {
                         HudRenderer.drawScaledFont(graphics, font, word, Math.round(cx - width / 2.0F), Math.round(baseline - size * 0.84F),
                             size / 8.0F, argb, stageElement.font);
                     }
+
+                    HudGather.end(graphics);
                 }
             }
 
@@ -1289,6 +1331,7 @@ public class UiSpecRenderer {
                 float width = Math.max(1.0F, MsdfFont.width(refuel, size));
                 int refuelRgb = FxTheme.remap(-1378561) & 16777215;
                 int argb = withAlphaFraction(0xFF000000 | refuelRgb, alpha);
+                HudGather.begin(graphics, HudGather.Side.BELOW);
                 drawChip(graphics, cx, cy + 36.0F - size * 0.34F, width * 0.5F + 5.0F, size * 0.5F + 2.2F, 0xFF000000 | refuelRgb, 1.0F,
                     false, false, true, alpha);
                 if (!MsdfFont.drawTintFree(graphics, refuel, cx - width / 2.0F, cy + 36.0F, size, argb)) {
@@ -1296,6 +1339,8 @@ public class UiSpecRenderer {
                     HudRenderer.drawScaledFont(graphics, font, refuel, Math.round(cx - width / 2.0F), Math.round(cy + 36.0F - size * 0.84F),
                         size / 8.0F, argb, "michroma");
                 }
+
+                HudGather.end(graphics);
             }
         }
     }
@@ -2241,4 +2286,6 @@ public class UiSpecRenderer {
     }
 
     private record IdleSlot(float x, float baseline, float size, String align, float suffix) {}
+
+    private record FuelRing(float x, float y, float halfW, float halfH) {}
 }

@@ -38,6 +38,7 @@ public final class VanillaHudRenderer {
     private static final int IDLE_W = 330;
     private static final int IDLE_H = 34;
     private static final int BLOCK_MARGIN_BOTTOM = 52;
+    private static final float POP_CENTRE_Y = 400.0F;
 
     public static void onRenderHotbarPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (UiSkin.vanilla()) {
@@ -50,7 +51,9 @@ public final class VanillaHudRenderer {
                             if (player != null && !mc.gui.hud.isHidden() && !player.isSpectator()) {
                                 if (ElytraPhysics.wearingUnit(player)) {
                                     int stage = DabrBoost.getStage();
-                                    if (stage != 0 || !FxConfig.SPEC.isLoaded() || !FxConfig.HUD_ONLY_IN_OVERDRIVE.get()) {
+                                    float hudPresence = HudPresence.now();
+                                    if (hudPresence > 0.0F
+                                        && (stage != 0 || !FxConfig.SPEC.isLoaded() || !FxConfig.HUD_ONLY_IN_OVERDRIVE.get())) {
                                         UiSpec.ensureLoaded();
                                         UiSpec.tickReload();
                                         refreshPalette();
@@ -70,6 +73,7 @@ public final class VanillaHudRenderer {
                                         UiScale.pushHud(graphics, guiWidth, guiHeight);
                                         int width = 854;
                                         int height = 480;
+                                        HudPop.begin(graphics, hudPresence, width / 2.0F, POP_CENTRE_Y);
 
                                         try {
                                             if (flying) {
@@ -79,6 +83,7 @@ public final class VanillaHudRenderer {
                                                 renderIdle(graphics, mc.font, player, width, height, time, spec);
                                             }
                                         } finally {
+                                            HudPop.end(graphics);
                                             UiScale.popHud(graphics);
                                         }
                                     }
@@ -215,12 +220,16 @@ public final class VanillaHudRenderer {
         return Math.min(255, r) << 16 | Math.min(255, g) << 8 | Math.min(255, b);
     }
 
+    private static void fill(GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int colour) {
+        graphics.fill(left, top, right, bottom, HudFx.fade(colour));
+    }
+
     private static void backdrop(GuiGraphicsExtractor graphics, int left, int top, int width, int height) {
-        graphics.fill(left, top, left + width, top + height, -1879048192);
-        graphics.fill(left, top, left + width, top + 1, 1358954495);
-        graphics.fill(left, top + height - 1, left + width, top + height, 1342177280);
-        graphics.fill(left, top, left + 1, top + height, 1358954495);
-        graphics.fill(left + width - 1, top, left + width, top + height, 1342177280);
+        fill(graphics, left, top, left + width, top + height, -1879048192);
+        fill(graphics, left, top, left + width, top + 1, 1358954495);
+        fill(graphics, left, top + height - 1, left + width, top + height, 1342177280);
+        fill(graphics, left, top, left + 1, top + height, 1358954495);
+        fill(graphics, left + width - 1, top, left + width, top + height, 1342177280);
     }
 
     private static String value(Map<String, UiSpec.Element> spec, String name, LocalPlayer player, String fallback) {
@@ -392,11 +401,11 @@ public final class VanillaHudRenderer {
                         int ix = Math.round(cx);
                         int iy = Math.round(cy);
                         int arm = 4;
-                        graphics.fill(ix - 2 - arm, iy, ix - 2, iy + 1, WHITE);
-                        graphics.fill(ix + 3, iy, ix + 3 + arm, iy + 1, WHITE);
-                        graphics.fill(ix, iy - 2 - arm, ix + 1, iy - 2, WHITE);
-                        graphics.fill(ix, iy + 3, ix + 1, iy + 3 + arm, WHITE);
-                        graphics.fill(ix - 1, iy - 1, ix + 2, iy + 2, GREEN);
+                        fill(graphics, ix - 2 - arm, iy, ix - 2, iy + 1, WHITE);
+                        fill(graphics, ix + 3, iy, ix + 3 + arm, iy + 1, WHITE);
+                        fill(graphics, ix, iy - 2 - arm, ix + 1, iy - 2, WHITE);
+                        fill(graphics, ix, iy + 3, ix + 1, iy + 3 + arm, WHITE);
+                        fill(graphics, ix - 1, iy - 1, ix + 2, iy + 2, GREEN);
                     }
                 }
             }
@@ -408,7 +417,7 @@ public final class VanillaHudRenderer {
             graphics.pose().pushMatrix();
             graphics.pose().translate(x, rowTop - (scale - 1.0F) * 8.0F);
             graphics.pose().scale(scale, scale);
-            graphics.text(font, text, 0, 0, colour, true);
+            graphics.text(font, text, 0, 0, HudFx.fade(colour), true);
             graphics.pose().popMatrix();
             return x + font.width(text) * scale;
         } else {
@@ -422,13 +431,13 @@ public final class VanillaHudRenderer {
         int right = Math.round(x + width);
         int bottom = Math.round(y + height);
         if (right > left && bottom > top) {
-            graphics.fill(left - 1, top - 1, right + 1, bottom + 1, -16777216);
-            graphics.fill(left, top, right, bottom, -12961222);
+            fill(graphics, left - 1, top - 1, right + 1, bottom + 1, -16777216);
+            fill(graphics, left, top, right, bottom, -12961222);
             float clamped = Math.max(0.0F, Math.min(1.0F, progress));
             int filled = Math.round((right - left) * clamped);
             if (filled > 0) {
-                graphics.fill(left, top, left + filled, bottom, colour);
-                graphics.fill(left, top, left + filled, top + 1, 1442840575);
+                fill(graphics, left, top, left + filled, bottom, colour);
+                fill(graphics, left, top, left + filled, top + 1, 1442840575);
             }
         }
     }

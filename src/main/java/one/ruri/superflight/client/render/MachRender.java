@@ -37,6 +37,7 @@ import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.resources.Identifier;
+import one.ruri.superflight.client.hud.HudFx;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Matrix3x2f;
@@ -422,7 +423,8 @@ public final class MachRender {
                                   .transformMaxBounds(pose);
         ScreenRectangle bounds = scissor != null ? scissor.intersection(raw) : raw;
         graphics.guiRenderState.addGuiElement(
-            new UniformGuiQuadState(pipeline, textureSetup, pose, x0, y0, x1, y1, u0, v0, u1, v1, color, uniformBytes, scissor, bounds));
+            new UniformGuiQuadState(pipeline, textureSetup, pose, x0, y0, x1, y1, u0, v0, u1, v1, HudFx.fade(color), uniformBytes,
+                scissor, bounds));
     }
 
     public static void submitHudQuad(
