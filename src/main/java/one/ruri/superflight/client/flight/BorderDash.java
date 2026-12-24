@@ -7,12 +7,12 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.audio.VoiceCallout;
+import one.ruri.superflight.engine.flight.BorderRun;
+import one.ruri.superflight.engine.flight.Vector;
 import org.slf4j.Logger;
 
 public final class BorderDash {
     private static final Logger LOG = ModLog.forClass(BorderDash.class);
-    private static final double BORDER_MARGIN = 2000.0;
-    private static final double ACCEL_MARGIN = 1.45;
     private static final double BORDER_HIT_RANGE = 64.0;
     private static boolean active;
     private static boolean armed;
@@ -89,7 +89,7 @@ public final class BorderDash {
         if (enabled() && SurvivalGate.jumpAllowed() && player != null && player.isFallFlying()) {
             float yaw = player.getYRot();
             double distance = distanceToBorder(player, yaw);
-            if (Double.isFinite(distance) && !(distance < 4000.0)) {
+            if (BorderRun.longEnough(distance)) {
                 lockedYaw = yaw;
                 lockedY = player.getY();
                 armed = true;
@@ -112,17 +112,12 @@ public final class BorderDash {
     }
 
     private static double distanceToBorder(LocalPlayer player, float yaw) {
-        double yawRad = Math.toRadians(yaw);
-        double dx = -Math.sin(yawRad);
-        double dz = Math.cos(yawRad);
         WorldBorder border = player.level().getWorldBorder();
-        double toX = dx > 1.0E-6
-                ? (border.getMaxX() - player.getX()) / dx
-                : (dx < -1.0E-6 ? (border.getMinX() - player.getX()) / dx : 1.7976931348623157E308);
-        double toZ = dz > 1.0E-6
-                ? (border.getMaxZ() - player.getZ()) / dz
-                : (dz < -1.0E-6 ? (border.getMinZ() - player.getZ()) / dz : 1.7976931348623157E308);
-        return Math.min(toX, toZ);
+        return BorderRun.distance(
+                player.getX(),
+                player.getZ(),
+                yaw,
+                new BorderRun.Bounds(border.getMinX(), border.getMaxX(), border.getMinZ(), border.getMaxZ()));
     }
 
     public static void begin(LocalPlayer player, int burnTicksLeft) {
@@ -135,16 +130,15 @@ public final class BorderDash {
             lockedY = player.getY();
             startX = player.getX();
             startZ = player.getZ();
-            double yawRad = Math.toRadians(lockedYaw);
-            dirX = -Math.sin(yawRad);
-            dirZ = Math.cos(yawRad);
+            Vector heading = Vector.heading(lockedYaw);
+            dirX = heading.x();
+            dirZ = heading.z();
             double distance = distanceToBorder(player, lockedYaw);
-            if (Double.isFinite(distance) && !(distance < 4000.0)) {
-                runLength = distance - 2000.0;
+            if (BorderRun.longEnough(distance)) {
+                runLength = distance - BorderRun.STOP_MARGIN;
                 double seconds = burnTicksLeft / 20.0;
                 double v0 = player.getDeltaMovement().length() * 20.0;
-                double solveLength = runLength * 1.45;
-                double accelPerSecond = 2.0 * (solveLength - v0 * seconds) / (seconds * seconds);
+                double accelPerSecond = BorderRun.acceleration(runLength, v0, seconds);
                 if (!(accelPerSecond > 0.0)) {
                     LOG.debug("[borderdash] not started: the burn is already long enough");
                 } else {
@@ -160,7 +154,7 @@ public final class BorderDash {
                                 String.format("%.1f", lockedY),
                                 String.format("%.0f", runLength),
                                 String.format("%.1f", seconds),
-                                String.format("%.2f", 1.45),
+                                String.format("%.2f", BorderRun.LENGTH_MARGIN),
                                 String.format("%.0f", accelPerSecond * 3.6),
                                 String.format("%.0f", finalSpeed / 20.0)
                             });

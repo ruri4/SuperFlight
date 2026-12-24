@@ -42,10 +42,11 @@ Root: `src/main/java/one/ruri/superflight/`
 | `fabric/`, `fabric/client/` | Fabric loader entrypoints and event bridges |
 | `item/` | `ModItems` (`superflight:mach_drive`, creative tab `superflight:main`), `MachDriveItem` (chest `Equippable`, armor 10 / toughness 5 / enchantability 12, elytra flight gated on core online state unless creative/spectator) |
 | `network/` | `ContrailNetwork` (7 C2S/S2C payload pairs), `PeerBridgeServer` (opcodes 0..16) |
+| `engine/flight/` | flight rules as plain Java: thrust, drag and stage limits (`Airframe`, `AirDrag`, `DownshiftEnvelope`), one tick of powered flight (`StickFlight`) and hover (`HoverFlight`), stick shaping (`StickResponse`), throttle, speed and course hold (`FlightHold`), border dash distance and acceleration (`BorderRun`) |
 | `engine/survival/` | fuel, heat, cooling, refuel and upgrade rules as plain Java (`SurvivalRules`, `SurvivalTick`), no Minecraft, Fabric or config access |
 | `survival/` | progression, the bridge from the player to the fuel/heat rules, commands, networking, NBT persistence, protection guards |
 | `mixin/` | 9 common/server + 40 client mixins (`superflight.mixins.json`) |
-| `client/flight/` | flight stages, physics, realistic stick model, hover, boost, throttle, autopilot, speed lock, border dash, keybinds, milestones, onboarding |
+| `client/flight/` | the bridge from the player and settings to the flight rules (`FlightTuning` reads the settings), stage state, stick attitude, hover, boost, throttle, autopilot, speed lock, border dash, keybinds, milestones, onboarding |
 | `client/hud/` | MSDF text renderer, HUD widgets/layout, `UiSpec` editable layer, HSD radar renderer & terrain tracker |
 | `client/ui/` | 5-page Control Panel (`ControlPanelScreen` + `ControlPanelPageTwo..Five`), `KeyBindScreen`, `EffectWheelScreen`, `EffectEditScreen`, `OnboardingScreen` |
 | `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
@@ -74,7 +75,7 @@ All under `config/`:
 
 - Default ceilings/floors: `stage1Min=5.0`, `stage1Max=17.5` b/t (clamped to `16.9785` b/t in survival when supersonic is locked), `stage2Min=10.0`, `stage2Max=0` (derived from thrust/drag equilibrium), `stage3Min=30.0`, `stage3MaxBlocksPerTick=857.5` (Mach 50, 0 = uncapped).
 - Default thrusts: 508 N (Stage 1), 972 N (Stage 2), 3974 N (Stage 3); drag `0.6125 * DRAG_AREA_M2 / MASS_KG`, capped during thrust so stages settle at their ceiling; 40-tick coast delay.
-- Stage minimums are not speed floors. Below `stage2Min`, Stage 2 thrust scales by `(speed / stage2Min)⁴`, bounded below at 70% of Stage 1 thrust (`DabrBoost.gearFade`), and the gear label dims below the selected stage's minimum. Wind loops follow speed: Stage 1 loop from `startSpeed`, Stage 2 loop from Mach 1 (released below 15.5 b/t), vanilla elytra wind below `startSpeed`.
+- Stage minimums are not speed floors. Below `stage2Min`, Stage 2 thrust scales by `(speed / stage2Min)⁴`, bounded below at 70% of Stage 1 thrust (`Airframe.gearFade`), and the gear label dims below the selected stage's minimum. Wind loops follow speed: Stage 1 loop from `startSpeed`, Stage 2 loop from Mach 1 (released below 15.5 b/t), vanilla elytra wind below `startSpeed`.
 - Stage 3 Overdrive arms at `STAGE3_ARM_MACH = 4.75`, runs countdown + burn (`Stage3Sequence`), accelerates at `stage3AccelKmhPerSec` (default 500 km/h/s) or `BorderDash.accelOverride()`, and supports mid-burn cancel (throttle down at idle).
 - Above the normal top speed (`CoastDrag.normalTopSpeed`, the Stage 2 ceiling) only drag, gravity and the air brake change speed, in both flight modes and in any gear. Drag scales with air density: `exp(-(height - airThinningStartBlocks) / airThinningBlocks)` above sea level, floored at `airMinDensity` and multiplied by `coastDragMultiplier`. `absoluteSpeedLimitBlocksPerTick` (0 = off, the default) is the one hard cap: it holds every gear, the Stage 3 burn (`DabrBoost.stage3Cap`), border dash and the coast after it. `stage3MaxBlocksPerTick` only holds the normal Stage 3 burn: an active `BorderDash` ignores it, and `BorderDash.finish` drops the speed to it when the dash is cut short.
 - Below that speed, downshifts follow the smooth envelope (`downshiftCeiling`, `downshiftDecelKmhPerSec`) and drag uses sea level air at every height.

@@ -1,6 +1,7 @@
 package one.ruri.superflight.client.flight;
 
 import java.util.Locale;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
@@ -15,6 +16,7 @@ import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.ServerBridge;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.engine.flight.HoverFlight;
 import one.ruri.superflight.item.MachDriveItem;
 import org.slf4j.Logger;
 
@@ -26,13 +28,6 @@ public final class ElytraPhysics {
     public static volatile double probeIntendedMove;
     public static volatile double probeActualMove;
     private static boolean hoverActive;
-    private static final double WATER_HOVER_SPEED = 0.5555555555555556;
-    private static final double LAVA_HOVER_SPEED = 0.4166666666666667;
-    private static final double HOVER_SPEED_DEFAULT = 1.04;
-    private static final double HOVER_SPRINT_MULTIPLIER = 1.6;
-    private static final double HOVER_INERTIA = 0.18;
-    private static final double HOVER_VERTICAL_BRAKE = 0.35;
-    private static final double HOVER_VERTICAL_REST = 0.005;
     private static boolean landingSneakHeld;
     private static boolean wasWearingUnit;
     private static boolean wasInWater;
@@ -523,47 +518,18 @@ public final class ElytraPhysics {
 
     private static void travelHover(LocalPlayer player) {
         Minecraft mc = Minecraft.getInstance();
-        double speed = cfg(FxConfig.HOVER_SPEED, 1.04);
-        if (!player.isInWater() && !player.isInLava() && mc.options != null && mc.options.keySprint.isDown()) {
-            speed *= cfg(FxConfig.HOVER_SPRINT_MULT, 1.6);
-        }
-
-        if (player.isInWater()) {
-            speed = Math.min(speed, 0.5555555555555556);
-        }
-
-        if (player.isInLava()) {
-            speed = Math.min(speed, 0.4166666666666667);
-        }
-
-        double forward = (mc.options.keyUp.isDown() ? 1.0 : 0.0) - (mc.options.keyDown.isDown() ? 1.0 : 0.0);
-        double strafe = (mc.options.keyLeft.isDown() ? 1.0 : 0.0) - (mc.options.keyRight.isDown() ? 1.0 : 0.0);
-        boolean jumpDown = mc.options.keyJump.isDown();
-        boolean sneakDown = mc.options.keyShift.isDown();
-        double vertical = (jumpDown ? 1.0 : 0.0) - (sneakDown ? 1.0 : 0.0);
-        double yaw = Math.toRadians(player.getYRot());
-        double sin = Math.sin(yaw);
-        double cos = Math.cos(yaw);
-        Vec3 target = new Vec3(
-                (strafe * cos - forward * sin) * speed, vertical * speed, (forward * cos + strafe * sin) * speed);
-        if (target.lengthSqr() > speed * speed) {
-            target = target.normalize().scale(speed);
-        }
-
-        Vec3 current = player.getDeltaMovement();
-        Vec3 velocity = current.lerp(target, 0.18);
-        if (vertical == 0.0) {
-            velocity = new Vec3(velocity.x, coastVertical(current.y, speed), velocity.z);
-        }
-
-        if (current.length() <= speed && velocity.lengthSqr() > speed * speed) {
-            velocity = velocity.normalize().scale(speed);
-        }
-
-        if (velocity.lengthSqr() < 1.0E-6) {
-            velocity = Vec3.ZERO;
-        }
-
+        double speed = HoverFlight.speed(
+                cfg(FxConfig.HOVER_SPEED, 1.04),
+                cfg(FxConfig.HOVER_SPRINT_MULT, 1.6),
+                mc.options.keySprint.isDown(),
+                player.isInWater(),
+                player.isInLava());
+        HoverFlight.Keys keys = new HoverFlight.Keys(
+                axis(mc.options.keyUp, mc.options.keyDown),
+                axis(mc.options.keyLeft, mc.options.keyRight),
+                axis(mc.options.keyJump, mc.options.keyShift));
+        Vec3 velocity = FlightTuning.vec3(
+                HoverFlight.advance(FlightTuning.vector(player.getDeltaMovement()), keys, player.getYRot(), speed));
         player.setDeltaMovement(velocity);
 
         try {
@@ -587,10 +553,8 @@ public final class ElytraPhysics {
         probeActualMove = player.getDeltaMovement().length();
     }
 
-    /** Capped at hover speed so entering hover from a steep dive still stops short. */
-    private static double coastVertical(double current, double speed) {
-        double next = Math.clamp(current, -speed, speed) * (1.0 - HOVER_VERTICAL_BRAKE);
-        return Math.abs(next) < HOVER_VERTICAL_REST ? 0.0 : next;
+    private static double axis(KeyMapping positive, KeyMapping negative) {
+        return (positive.isDown() ? 1.0 : 0.0) - (negative.isDown() ? 1.0 : 0.0);
     }
 
     private static void probe(LocalPlayer player, int stage, double speed, Vec3 heading, Vec3 look, double angle) {

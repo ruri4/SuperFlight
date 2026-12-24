@@ -23,6 +23,8 @@ import one.ruri.superflight.client.audio.WindLoopSound;
 import one.ruri.superflight.client.render.AfterburnerFx;
 import one.ruri.superflight.client.render.ClientFxHandler;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.engine.flight.Airframe;
+import one.ruri.superflight.engine.flight.DownshiftEnvelope;
 import one.ruri.superflight.survival.SurvivalClientState;
 import org.slf4j.Logger;
 
@@ -41,8 +43,7 @@ public class DabrBoost {
     private static int stage3TicksLeft;
     private static final int BURNOUT_FADE_TICKS = 100;
     private static int burnoutFadeTicks;
-    private static double downshiftCeiling = -1.0;
-    private static final double FADE_FLOOR_OF_PUSH = 0.7;
+    private static double downshiftCeiling = DownshiftEnvelope.NONE;
     private static int cooldownTicks;
     private static boolean brakeWasDown;
     private static boolean supersonicBoostPending;
@@ -54,20 +55,17 @@ public class DabrBoost {
     private static volatile int denyReason;
     private static int readyFlashTicks;
     private static final int COOLDOWN_TICKS = 400;
-    private static final double MACH1_SPEED = 17.15;
     private static final double STAGE2_FALLBACK_SPEED = 16.292499999999997;
     private static final int CANCEL_COOLDOWN_TICKS = 100;
     private static final int DEFAULT_COOLDOWN_TICKS = 1200;
     private static final double STAGE3_ARM_MACH = 4.75;
-    private static final double SUBSONIC_CEILING = 16.9785;
-    private static final double AIR_DENSITY = 1.225;
 
     private static Path telemetryPath() {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("logs").resolve("elytra-telemetry.csv");
     }
 
     public static double mach1Speed() {
-        return 17.15;
+        return Airframe.MACH_ONE;
     }
 
     public static double overdriveArmSpeed() {
@@ -347,68 +345,43 @@ public class DabrBoost {
     }
 
     private static void beginDownshiftEnvelope(double fromSpeed, double targetCeiling) {
-        if (fromSpeed > targetCeiling + 1.0E-4) {
-            downshiftCeiling = fromSpeed;
-        } else {
-            downshiftCeiling = -1.0;
-        }
+        downshiftCeiling = DownshiftEnvelope.start(fromSpeed, targetCeiling);
     }
 
     public static void clearDownshiftEnvelope() {
-        downshiftCeiling = -1.0;
+        downshiftCeiling = DownshiftEnvelope.NONE;
     }
 
-    public static boolean isDownshifting() {
-        return downshiftCeiling > 0.0;
-    }
-
-    public static double downshiftDecelPerTick() {
-        double kmhPerSecond = FxConfig.SPEC.isLoaded() ? FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC.get() : 900.0;
-        return kmhPerSecond / 20.0 / 72.0;
+    static double downshiftEnvelope() {
+        return downshiftCeiling;
     }
 
     /** Speed nothing may exceed, OVERDRIVE included. Infinite when the limit is off. */
     public static double absoluteSpeedLimit() {
-        double limit = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 0.0;
-        return limit > 0.0 ? limit : Double.POSITIVE_INFINITY;
+        return FlightTuning.airframe().absoluteLimit();
     }
 
     public static double effectiveStageLimit(int currentStage) {
-        double base = currentStage == 0 ? cruiseMax() : getStageCeiling(currentStage);
-        return Math.min(absoluteSpeedLimit(), base);
+        return FlightTuning.airframe().limit(currentStage);
     }
 
     public static double activeEnvelopeCeiling(int currentStage) {
-        double base = currentStage == 0 ? cruiseMax() : getStageCeiling(currentStage);
-        return Math.max(downshiftCeiling, base);
+        return Math.max(downshiftCeiling, FlightTuning.airframe().ceiling(currentStage));
     }
 
     private static void tickDownshiftEnvelope(LocalPlayer player) {
         if (player == null || !player.isFallFlying() || stage == 3) {
-            downshiftCeiling = -1.0;
+            downshiftCeiling = DownshiftEnvelope.NONE;
             return;
         }
         double speed = player.getDeltaMovement().length();
         // Above the normal top speed only drag slows the flight.
         if (CoastDrag.isActive(speed)) {
-            downshiftCeiling = -1.0;
+            downshiftCeiling = DownshiftEnvelope.NONE;
             return;
         }
-        double targetCeiling = effectiveStageLimit(stage);
-        if (downshiftCeiling <= 0.0) {
-            if (speed > targetCeiling + 1.0E-4) {
-                downshiftCeiling = speed;
-            } else {
-                return;
-            }
-        }
-        downshiftCeiling = Math.max(targetCeiling, downshiftCeiling - downshiftDecelPerTick());
-        if (speed < downshiftCeiling) {
-            downshiftCeiling = Math.max(targetCeiling, speed);
-        }
-        if (downshiftCeiling <= targetCeiling + 1.0E-4) {
-            downshiftCeiling = -1.0;
-        }
+        double deceleration = Airframe.perTick(FlightTuning.read(FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC, 900.0));
+        downshiftCeiling = DownshiftEnvelope.next(downshiftCeiling, speed, effectiveStageLimit(stage), deceleration);
     }
 
     public static double effectiveHardLimit(double stageCap) {
@@ -437,17 +410,12 @@ public class DabrBoost {
         }
     }
 
-    public static double accelMultiplier() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.ACCEL_MULTIPLIER.get() : 1.0;
-    }
-
     public static double cruiseAccel() {
-        double base = FxConfig.SPEC.isLoaded() ? FxConfig.CRUISE_ACCEL.get() : 0.0175;
-        return base * accelMultiplier();
+        return FlightTuning.airframe().cruiseAcceleration();
     }
 
     public static double cruiseMax() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.CRUISE_MAX.get() : 4.4444;
+        return FlightTuning.airframe().ceiling(OFF);
     }
 
     public static boolean isThrustHeld() {
@@ -586,13 +554,12 @@ public class DabrBoost {
             } else if (newStage == 3) {
                 stageTarget = speed;
             } else if (newStage == 2) {
-                double kick = Math.min(max, 18.865);
-                stageTarget = Math.max(speed, kick);
+                stageTarget = FlightTuning.airframe().kickSpeed(newStage, speed);
                 if (stageTarget > speed) {
                     push(player, stageTarget - speed);
                 }
             } else if (newStage == 1) {
-                stageTarget = Math.max(speed, Math.min(max, 6.9444));
+                stageTarget = FlightTuning.airframe().kickSpeed(newStage, speed);
                 if (stageTarget > speed) {
                     push(player, stageTarget - speed);
                 }
@@ -646,11 +613,8 @@ public class DabrBoost {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player != null && stage == 3) {
-            double min = stageMin(3);
-            double max = stageMax(3);
             double speed = player.getDeltaMovement().length();
-            double ignition = Math.min(max, 35.15749999999999);
-            stageTarget = Math.max(speed, ignition);
+            stageTarget = FlightTuning.airframe().kickSpeed(STAGE3, speed);
             if (stageTarget > speed) {
                 push(player, stageTarget - speed);
             }
@@ -800,25 +764,11 @@ public class DabrBoost {
     }
 
     private static double stageMin(int s) {
-        boolean loaded = FxConfig.SPEC.isLoaded();
-        if (s == 3) {
-            return loaded ? FxConfig.STAGE3_MIN.get() : 18.0;
-        } else if (s == 2) {
-            return loaded ? FxConfig.STAGE2_MIN.get() : 10.0;
-        } else {
-            return loaded ? FxConfig.STAGE1_MIN.get() : 5.0;
-        }
+        return FlightTuning.airframe().minimumSpeed(s);
     }
 
     public static double gearFade(int s, double speed) {
-        double minimum = stageMin(2);
-        if (s != 2 || minimum <= 0.0 || speed >= minimum) {
-            return 1.0;
-        }
-
-        // The floor is relative to PUSH thrust so PUSH always accelerates harder at low speed.
-        double floor = Math.min(1.0, FADE_FLOOR_OF_PUSH * thrustForStage(1) / thrustForStage(2));
-        return Math.max(floor, Math.pow(speed / minimum, 4.0));
+        return FlightTuning.airframe().gearFade(s, speed);
     }
 
     public static boolean belowGearMinimum(double speed) {
@@ -826,79 +776,24 @@ public class DabrBoost {
     }
 
     public static double getStageCeiling(int s) {
-        double ceiling = stageMax(s);
-        if (s == 1 && !SurvivalGate.supersonicAllowed()) {
-            ceiling = Math.min(ceiling, 16.9785);
-        }
-
-        return ceiling;
-    }
-
-    private static double mass() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.MASS_KG.get() : 45.0;
-    }
-
-    public static double dragCoefficient() {
-        double cda = FxConfig.SPEC.isLoaded() ? FxConfig.DRAG_AREA_M2.get() : 0.006;
-        return 0.6125 * cda / mass();
-    }
-
-    public static double thrustForStage(int s) {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return s == 3 ? 3974.0 : (s == 2 ? 972.0 : 508.0);
-        } else if (s == 3) {
-            return FxConfig.THRUST_OVERDRIVE_N.get();
-        } else {
-            return s == 2 ? FxConfig.THRUST_MAX_N.get() : FxConfig.THRUST_PUSH_N.get();
-        }
-    }
-
-    private static double rawThrustAccelPerTickSq(int s) {
-        return thrustForStage(s) / mass() * 0.0025;
+        return FlightTuning.airframe().stageCeiling(s);
     }
 
     public static double thrustAccelPerTickSq(int s) {
-        return rawThrustAccelPerTickSq(s) * accelMultiplier();
+        return FlightTuning.airframe().acceleration(s);
     }
 
     public static double effectiveDragCoefficient(int currentStage, boolean thrusting) {
-        double base = dragCoefficient();
-        if (!thrusting || currentStage == 0 || currentStage == 3) {
-            return base;
-        }
-
-        double ceiling = getStageCeiling(currentStage);
-        if (ceiling <= 0.1) {
-            return base;
-        }
-
-        double targetDrag = thrustAccelPerTickSq(currentStage) / (ceiling * ceiling);
-        return Math.min(base, targetDrag);
+        return FlightTuning.airframe().stageDrag(currentStage, thrusting);
     }
 
     /** OVERDRIVE speed cap with the absolute limit applied, 0 when neither is set. A border dash only has the absolute limit. */
     public static double stage3Cap() {
-        double configured = FxConfig.SPEC.isLoaded() && !BorderDash.isActive() ? FxConfig.STAGE3_MAX.get() : 0.0;
-        double cap = Math.min(configured > 0.0 ? configured : Double.POSITIVE_INFINITY, absoluteSpeedLimit());
-        return Double.isFinite(cap) ? cap : 0.0;
+        return FlightTuning.airframe().overdriveCap(BorderDash.isActive());
     }
 
     private static double stageMax(int s) {
-        double k = dragCoefficient();
-        double derived = k < 1.0E-9 ? 60.0 : Math.sqrt(rawThrustAccelPerTickSq(s) / k);
-        if (s == 1) {
-            double configured = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE1_MAX.get() : 17.5;
-            return configured > 0.0 ? configured : Math.min(derived, 17.5);
-        } else if (s == 2) {
-            double configured = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE2_MAX.get() : 0.0;
-            return configured > 0.0 ? configured : derived;
-        } else if (s == 3) {
-            double configured = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_MAX.get() : 0.0;
-            // Effects scale to this value, so a high cap must not weaken them.
-            return configured > 0.0 ? Math.min(configured, derived) : derived;
-        }
-
-        return derived;
+        return FlightTuning.airframe().topSpeed(s);
     }
 
     public static void noteThrottleHeld() {
@@ -928,8 +823,8 @@ public class DabrBoost {
             return dash;
         }
 
-        double kmhPerSecond = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_ACCEL_KMH_PER_SEC.get() : 500.0;
-        return kmhPerSecond / 20.0 / 72.0 * accelMultiplier();
+        return Airframe.perTick(FlightTuning.read(FxConfig.STAGE3_ACCEL_KMH_PER_SEC, 500.0))
+                * FlightTuning.airframe().accelMultiplier();
     }
 
     public static boolean isOverdriveBurning() {

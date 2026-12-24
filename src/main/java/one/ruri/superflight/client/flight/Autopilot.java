@@ -4,11 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.audio.VoiceCallout;
+import one.ruri.superflight.engine.flight.FlightHold;
 
 public final class Autopilot {
-    private static final double ALT_KP = 0.14;
-    private static final double ALT_KD = 0.5;
-    private static final double ALT_MAX_RATE = 1.4;
     private static boolean active;
     private static double targetY;
     private static float targetYaw;
@@ -115,13 +113,8 @@ public final class Autopilot {
 
     public static Vec3 apply(LocalPlayer player, Vec3 velocity) {
         if (active && player != null && !BorderDash.isLocked()) {
-            double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
-            double yawRad = Math.toRadians(targetYaw);
-            double dirX = -Math.sin(yawRad);
-            double dirZ = Math.cos(yawRad);
-            double error = targetY - player.getY();
-            double vertical = Math.max(-1.4, Math.min(1.4, 0.14 * error - 0.5 * velocity.y));
-            return new Vec3(dirX * horizontal, vertical, dirZ * horizontal);
+            return FlightTuning.vec3(
+                    FlightHold.course(FlightTuning.vector(velocity), targetYaw, targetY - player.getY()));
         } else {
             return velocity;
         }

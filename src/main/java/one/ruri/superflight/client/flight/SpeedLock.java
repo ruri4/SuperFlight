@@ -4,13 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.engine.flight.FlightHold;
 import org.slf4j.Logger;
 
 public final class SpeedLock {
     private static final Logger LOG = ModLog.forClass(SpeedLock.class);
     private static final long DOUBLE_TAP_MS = 280L;
-    private static final double ACCEL_PER_TICK = 0.05;
-    private static final double OVERSHOOT_DECAY = 0.25;
     private static boolean locked;
     private static double targetSpeed;
     private static boolean forwardWasDown;
@@ -109,11 +108,8 @@ public final class SpeedLock {
             Vec3 motion = player.getDeltaMovement();
             double speed = motion.length();
             if (!(speed < 0.05) && !(targetSpeed < 0.05)) {
-                double accel = maxAccelPerTick();
-                double gain = accel * DabrBoost.gearFade(DabrBoost.getStage(), speed);
-                double wanted = speed < targetSpeed
-                        ? Math.min(targetSpeed, speed + gain)
-                        : Math.max(targetSpeed, speed - accel * 0.25);
+                double fade = DabrBoost.gearFade(DabrBoost.getStage(), speed);
+                double wanted = FlightHold.speed(speed, targetSpeed, maxAccelPerTick(), fade);
                 player.setDeltaMovement(motion.scale(wanted / speed));
             }
         }

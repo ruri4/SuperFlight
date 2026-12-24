@@ -15,32 +15,13 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.YsmCompat;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.engine.flight.StickFlight;
+import one.ruri.superflight.engine.flight.StickResponse;
+import one.ruri.superflight.engine.flight.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class RealisticFlight {
-    private static final float MAX_PITCH_RATE = 0.09F;
-    private static final float MAX_YAW_RATE = 0.032F;
-    private static final float MAX_ROLL_RATE = 0.15F;
-    private static final float STICK_SENSITIVITY = 0.22F;
-    private static final float STICK_CENTER_RATE = 0.012F;
-    private static final float RATE_RESPONSE = 0.32F;
-    private static final float RATE_DAMPING = 0.96F;
-    private static final float ROLL_DEADZONE = 0.45F;
-    private static final float PITCH_DEADZONE = 0.4F;
-    private static final float ROLL_SENSITIVITY = 1.0F;
-    private static final float CROSS_DEADZONE_BAND = 0.1F;
-    private static final float CROSS_DEADZONE_MUTE = 0.96F;
-    private static final float STICK_CURVE = 1.35F;
-    private static final float STICK_ATTACK = 0.5F;
-    private static final float STICK_RELEASE = 0.22F;
-    private static final double VELOCITY_ALIGN = 0.2;
-    private static final double BRAKE_STEER_SCALE = 0.7;
-    private static final double BRAKE_DECAY = 0.95;
-    private static final double BRAKE_LINEAR = 0.05;
-    private static final float PITCH_SIGN = 1.0F;
-    private static final float YAW_SIGN = 1.0F;
-    private static final float ROLL_SIGN = 1.0F;
     private static final Quaternionf ATTITUDE = new Quaternionf();
     private static final Quaternionf PREV_ATTITUDE = new Quaternionf();
     private static final Vector3f OMEGA = new Vector3f();
@@ -262,8 +243,6 @@ public final class RealisticFlight {
     }
 
     private static void tickAttitude(LocalPlayer player) {
-        float fade = 0.0F;
-        Minecraft mc = Minecraft.getInstance();
         float yawInput = FlightBinds.takeYaw();
         float dx = FlightBinds.takeRoll();
         float dy = FlightBinds.takePitch();
@@ -280,48 +259,11 @@ public final class RealisticFlight {
             }
         }
 
-        float rollDeadzone = cfgFloat(FxConfig.MANEUVER_ROLL_DEADZONE, 0.45F);
-        float pitchDeadzone = cfgFloat(FxConfig.MANEUVER_PITCH_DEADZONE, 0.4F);
-        dx = deadzone(dx, rollDeadzone);
-        dy = deadzone(dy, pitchDeadzone);
-        float stickSensitivity = cfgFloat(FxConfig.MANEUVER_STICK_SENSITIVITY, 0.22F);
-        float rollSensitivity = cfgFloat(FxConfig.MANEUVER_ROLL_SENSITIVITY, 1.0F);
-        float curveExponent = cfgFloat(FxConfig.MANEUVER_STICK_CURVE, 1.35F);
-        float targetStickRoll = clamp(curve(dx * stickSensitivity * rollSensitivity, curveExponent), -1.0F, 1.0F);
-        float targetStickPitch = clamp(curve(dy * stickSensitivity, curveExponent), -1.0F, 1.0F);
-        float absRoll = Math.abs(targetStickRoll);
-        float sum = absRoll + Math.abs(targetStickPitch);
-        float crossBand = cfgFloat(FxConfig.MANEUVER_CROSS_BAND, 0.1F);
-        float crossMute = cfgFloat(FxConfig.MANEUVER_CROSS_MUTE, 0.96F);
-        if (sum > 1.0E-4F && crossBand > 1.0E-4F) {
-            float rollShare = absRoll / sum;
-            float high = 0.5F + crossBand;
-            float low = 0.5F - crossBand;
-            if (rollShare > high) {
-                fade = (rollShare - high) / crossBand;
-                targetStickPitch *= 1.0F - Math.min(1.0F, fade) * crossMute;
-            } else if (rollShare < low) {
-                fade = (low - rollShare) / crossBand;
-                targetStickRoll *= 1.0F - Math.min(1.0F, fade) * crossMute;
-            }
-        }
-
-        if (cfgBool(FxConfig.MANEUVER_AXIS_EXCLUSIVE, false)) {
-            if (Math.abs(targetStickRoll) >= Math.abs(targetStickPitch)) {
-                targetStickPitch = 0.0F;
-            } else {
-                targetStickRoll = 0.0F;
-            }
-        }
-
+        StickResponse.Deflection target = StickResponse.target(dx, dy, FlightTuning.stickShape());
         float stickAttack = cfgFloat(FxConfig.MANEUVER_STICK_ATTACK, 0.5F);
         float stickRelease = cfgFloat(FxConfig.MANEUVER_STICK_RELEASE, 0.22F);
-        stickRoll = stickRoll
-                + (targetStickRoll - stickRoll)
-                        * (Math.abs(targetStickRoll) > Math.abs(stickRoll) ? stickAttack : stickRelease);
-        stickPitch = stickPitch
-                + (targetStickPitch - stickPitch)
-                        * (Math.abs(targetStickPitch) > Math.abs(stickPitch) ? stickAttack : stickRelease);
+        stickRoll = StickResponse.follow(stickRoll, target.roll(), stickAttack, stickRelease);
+        stickPitch = StickResponse.follow(stickPitch, target.pitch(), stickAttack, stickRelease);
         probeYawInput = yawInput;
         float maxPitchRate = cfgFloat(FxConfig.MANEUVER_PITCH_RATE, 0.09F);
         float maxYawRate = cfgFloat(FxConfig.MANEUVER_YAW_RATE, 0.032F);
@@ -331,21 +273,9 @@ public final class RealisticFlight {
         float targetRoll = stickRoll * maxRollRate;
         float rateResponse = cfgFloat(FxConfig.MANEUVER_RATE_RESPONSE, 0.32F);
         float rateDamping = cfgFloat(FxConfig.MANEUVER_RATE_DAMPING, 0.96F);
-        OMEGA.x = OMEGA.x + (targetPitch - OMEGA.x) * rateResponse;
-        OMEGA.y = OMEGA.y + (targetYaw - OMEGA.y) * rateResponse;
-        OMEGA.z = OMEGA.z + (targetRoll - OMEGA.z) * rateResponse;
-        if (targetPitch == 0.0F) {
-            OMEGA.x *= rateDamping;
-        }
-
-        if (targetYaw == 0.0F) {
-            OMEGA.y *= rateDamping;
-        }
-
-        if (targetRoll == 0.0F) {
-            OMEGA.z *= rateDamping;
-        }
-
+        OMEGA.x = StickResponse.rate(OMEGA.x, targetPitch, rateResponse, rateDamping);
+        OMEGA.y = StickResponse.rate(OMEGA.y, targetYaw, rateResponse, rateDamping);
+        OMEGA.z = StickResponse.rate(OMEGA.z, targetRoll, rateResponse, rateDamping);
         Quaternionf delta = new Quaternionf().rotationXYZ(OMEGA.x, OMEGA.y, OMEGA.z);
         ATTITUDE.mul(delta).normalize();
         if (warpLock) {
@@ -381,98 +311,46 @@ public final class RealisticFlight {
 
     private static void applyThrust(LocalPlayer player) {
         Vector3f forward = ATTITUDE.transform(new Vector3f(0.0F, 0.0F, 1.0F)).normalize();
-        Vec3 bodyForward = new Vec3(forward.x, forward.y, forward.z);
+        Vec3 motion = player.getDeltaMovement();
+        StickFlight.Step step = StickFlight.advance(
+                FlightTuning.vector(motion),
+                new Vector(forward.x, forward.y, forward.z),
+                FlightTuning.airframe(),
+                engine(),
+                new StickFlight.Controls(
+                        CoastDrag.isBraking(), DabrBoost.coastDelayActive(), DabrBoost.downshiftEnvelope()),
+                FlightTuning.handling(),
+                FlightTuning.surroundings(player));
+        probeVIn = motion.length();
+        probeThrust = step.thrust();
+        if (step.stopped()) {
+            ElytraPhysics.stopGlideBilateral(player);
+            ElytraPhysics.requestHover();
+            player.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+
+        if (step.powered()) {
+            DabrBoost.noteThrottleHeld();
+        }
+
+        move(player, FlightTuning.vec3(step.velocity()));
+    }
+
+    private static StickFlight.Engine engine() {
         int stage = DabrBoost.getStage();
-        boolean countingDown = stage == 3 && Stage3Sequence.getState() == 1;
-        double throttle = Throttle.value();
-        double currentSpeed = player.getDeltaMovement().length();
-        double thrust = 0.0;
-        boolean engineLive = !FuelGauge.empty() && throttle > 0.005;
-        if (engineLive && stage != 0 && !countingDown) {
-            thrust = DabrBoost.thrustAccelPerTickSq(stage) * DabrBoost.gearFade(stage, currentSpeed) * throttle;
-        } else if (engineLive) {
-            thrust = DabrBoost.cruiseAccel() * throttle;
-        }
+        return new StickFlight.Engine(
+                stage,
+                Throttle.value(),
+                !FuelGauge.empty() && Throttle.engaged(),
+                stage == 3 && Stage3Sequence.getState() == 1,
+                DabrBoost.isOverdriveBurning(),
+                DabrBoost.overdriveAccelPerTick(),
+                DabrBoost.stage3Cap());
+    }
 
-        double baseCeiling = stage == 0 ? DabrBoost.cruiseMax() : DabrBoost.getStageCeiling(stage);
-        boolean aboveGearCeiling = stage != 3 && currentSpeed > baseCeiling + 1.0E-4;
-        boolean coasting = CoastDrag.isActive(currentSpeed);
-        if (aboveGearCeiling || coasting) {
-            thrust = 0.0;
-        }
-
-        double gravity = (FxConfig.SPEC.isLoaded() ? FxConfig.GRAVITY_MS.get() : 9.81) * 0.0025;
-        Vec3 velocity = player.getDeltaMovement();
-        probeVIn = velocity.length();
-        probeThrust = thrust;
-        if (CoastDrag.isBraking()) {
-            double brakeSpeed = velocity.length();
-            double braked = CoastDrag.brakedSpeed(brakeSpeed);
-            velocity = brakeSpeed > 1.0E-4 ? velocity.scale(braked / brakeSpeed) : Vec3.ZERO;
-            double steerSpeed = velocity.length();
-            if (steerSpeed > 0.05) {
-                double brakeAlign = (FxConfig.SPEC.isLoaded() ? FxConfig.MANEUVER_VELOCITY_ALIGN.get() : 0.2) * 0.7;
-                Vec3 aligned = bodyForward.scale(steerSpeed);
-                velocity = velocity.add(aligned.subtract(velocity).scale(brakeAlign));
-            }
-
-            if (braked < 0.05) {
-                ElytraPhysics.stopGlideBilateral(player);
-                ElytraPhysics.requestHover();
-                player.setDeltaMovement(Vec3.ZERO);
-                return;
-            }
-        } else {
-            boolean boosting = DabrBoost.isOverdriveBurning();
-            double accel = boosting ? DabrBoost.overdriveAccelPerTick() : thrust;
-            double gravityTerm = boosting ? 0.0 : -gravity;
-            double alignSpeed =
-                    (velocity = velocity.add(bodyForward.scale(accel)).add(0.0, gravityTerm, 0.0)).length();
-            if (alignSpeed > 0.05) {
-                double velocityAlign = FxConfig.SPEC.isLoaded() ? FxConfig.MANEUVER_VELOCITY_ALIGN.get() : 0.2;
-                Vec3 aligned = bodyForward.scale(alignSpeed);
-                velocity = velocity.add(aligned.subtract(velocity).scale(velocityAlign));
-            }
-        }
-
-        double speed;
-        if (DabrBoost.isOverdriveBurning()) {
-            double odCap = DabrBoost.stage3Cap();
-            speed = velocity.length();
-            if (odCap > 0.0 && speed > odCap && speed > 0.05) {
-                velocity = velocity.scale(odCap / speed);
-            }
-        } else if ((speed = velocity.length()) > 1.0E-4) {
-            if (coasting) {
-                velocity = velocity.scale(CoastDrag.slowedSpeed(player, speed) / speed);
-            } else if (DabrBoost.isDownshifting() && speed > baseCeiling) {
-                double envelope = DabrBoost.activeEnvelopeCeiling(stage);
-                if (speed > envelope) {
-                    velocity = velocity.scale(envelope / speed);
-                }
-            } else {
-                double drag = DabrBoost.effectiveDragCoefficient(stage, thrust > 0.0) * speed;
-                double keep = Math.max(0.0, 1.0 - drag);
-
-                if (thrust > 0.0) {
-                    DabrBoost.noteThrottleHeld();
-                } else if (!aboveGearCeiling && DabrBoost.coastDelayActive()) {
-                    keep = 1.0;
-                }
-
-                velocity = velocity.scale(keep);
-            }
-        }
-
-        speed = velocity.length();
-        if (stage != 3 && !coasting) {
-            double limit = DabrBoost.effectiveHardLimit(DabrBoost.activeEnvelopeCeiling(stage));
-            if (speed > limit && speed > 0.05) {
-                velocity = velocity.scale(limit / speed);
-            }
-        }
-
-        velocity = ChunkSkip.guardLowSpeedTerrain(player, velocity);
+    private static void move(LocalPlayer player, Vec3 steered) {
+        Vec3 velocity = ChunkSkip.guardLowSpeedTerrain(player, steered);
         boolean skipCollision;
         if (!(skipCollision =
                 ChunkSkip.shouldSkipCollision(player, Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z)))) {
@@ -777,11 +655,6 @@ public final class RealisticFlight {
         return angle;
     }
 
-    private static float deadzone(float value, float threshold) {
-        float magnitude = Math.abs(value);
-        return magnitude <= threshold ? 0.0F : Math.signum(value) * (magnitude - threshold);
-    }
-
     private static float cfgFloat(ConfigSpec.DoubleValue value, float fallback) {
         return FxConfig.SPEC.isLoaded() ? value.get().floatValue() : fallback;
     }
@@ -796,15 +669,6 @@ public final class RealisticFlight {
 
     public static float cameraRollGain() {
         return cfgFloat(FxConfig.MANEUVER_CAMERA_ROLL_GAIN, 1.0F);
-    }
-
-    private static float curve(float value, float exponent) {
-        float magnitude = Math.min(1.0F, Math.abs(value));
-        return Math.signum(value) * (float) Math.pow(magnitude, exponent);
-    }
-
-    private static float clamp(float value, float min, float max) {
-        return Math.max(min, Math.min(max, value));
     }
 
     private static void reset() {
