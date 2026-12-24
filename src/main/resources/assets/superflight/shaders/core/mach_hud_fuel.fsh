@@ -21,6 +21,7 @@ layout(std140) uniform HudParams {
 #define ArcThickness (P4.y)
 #define Fill (P4.z)
 #define ArcFill (P4.w)
+#define OutlineScale (P7.z)
 #define Slide (P5.xy)
 #define SuperFlow (P5.z)
 #define Redness (P5.w)
@@ -107,11 +108,11 @@ void main() {
     float ringAlpha = ring * Color.a;
     float arcAlpha = max(arc, notch * 0.9) * ArcColor.a;
     float alpha = max(max(ringAlpha, arcAlpha), liquidAlpha);
-    float inkGrow = thick * 0.4;
+    float inkGrow = thick * 0.4 * OutlineScale;
     float ringInk = 1.0 - smoothstep(thick * 0.5 + inkGrow - aa, thick * 0.5 + inkGrow + aa, abs(d));
     float arcInk = (1.0 - smoothstep(arcThick * 0.5 + inkGrow - aa, arcThick * 0.5 + inkGrow + aa, abs(d)))
                  * step(fromTop, clamp(ArcFill, 0.0, 1.0));
-    float ink = max(ringInk * Color.a, arcInk * ArcColor.a) * INK_ALPHA;
+    float ink = max(ringInk * Color.a, arcInk * ArcColor.a) * INK_ALPHA * step(0.001, OutlineScale);
     if (max(alpha, ink) < 0.002) {
         discard;
     }

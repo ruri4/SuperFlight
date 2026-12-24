@@ -592,7 +592,7 @@ public class UiSpecRenderer {
                 float pxPerDeg = 0.42F * (size / 40.0F) * dolly;
                 HudAttitude.draw(graphics, centerX, centerY, halfW, halfH, withDepthAlpha(FxTheme.remap(element.color), fade),
                     withDepthAlpha(FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561), fade),
-                    withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade),
+                    FxConfig.attitudeFill() ? withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade) : 0,
                     Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly, roll, pitch, pxPerDeg,
                     playerHeading(), playerSlip(), frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat,
                     frameHeatAlpha, seconds());

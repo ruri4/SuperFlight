@@ -23,7 +23,8 @@ public final class ControlPanelPageFive {
     private static final int CAMERA_ROWS = 6;
     private static final int SURVIVAL_ROWS = 8;
     private static final int CHUNK_SKIP_ROWS = 2;
-    private static final int RADAR_ROWS = 8;
+    private static final int RADAR_ROWS = 10;
+    private static final int HORIZON_ROWS = 9;
     private static final int CHEAT_ROWS = OperatorCheat.values().length;
     private static final String LOCKED = "OP ONLY";
 
@@ -38,7 +39,7 @@ public final class ControlPanelPageFive {
             ? columnBottom(CHEAT_ROWS, SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS, CHUNK_SKIP_ROWS, RADAR_ROWS)
             : columnBottom(SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS, CHUNK_SKIP_ROWS, RADAR_ROWS);
         float contentBottom =
-            Math.max(leftBottom, columnBottom(OVERDRIVE_ROWS, HANDLING_ROWS, CAMERA_ROWS, SURVIVAL_ROWS)) + 6.0F;
+            Math.max(leftBottom, columnBottom(OVERDRIVE_ROWS, HANDLING_ROWS, CAMERA_ROWS, HORIZON_ROWS, SURVIVAL_ROWS)) + 6.0F;
         TuningWidgets.updateMaxScroll(contentBottom);
         int hitStart = hits.size();
         float sy = TuningWidgets.scrollY();
@@ -90,6 +91,7 @@ public final class ControlPanelPageFive {
         top = overdrive(hits, top) + TuningWidgets.SECTION_GAP;
         top = handlingBrakes(hits, top) + TuningWidgets.SECTION_GAP;
         top = cameraFov(hits, top) + TuningWidgets.SECTION_GAP;
+        top = horizon(hits, top) + TuningWidgets.SECTION_GAP;
         survival(hits, top);
     }
 
@@ -243,7 +245,7 @@ public final class ControlPanelPageFive {
         float row = TuningWidgets.box(x, top, w, height, "RADAR HSD", null,
             () -> resetAll(FxConfig.ENABLE_RADAR, FxConfig.RADAR_ALWAYS_SHOW, FxConfig.RADAR_CORNER,
                 FxConfig.RADAR_SIZE, FxConfig.RADAR_OPACITY, FxConfig.RADAR_RANGE_SCALE, FxConfig.RADAR_TERRAIN,
-                FxConfig.RADAR_BLIPS), hits);
+                FxConfig.RADAR_BLIPS, FxConfig.RADAR_COORDINATES, FxConfig.RADAR_RANGE_LABEL), hits);
         TuningWidgets.toggleRow(x, w, row, "RADAR", FxConfig.ENABLE_RADAR, hits, true);
         TuningWidgets.toggleRow(x, w, row + step, "ON GROUND", FxConfig.RADAR_ALWAYS_SHOW, hits, true);
         TuningWidgets.enumRow(x, w, row + 2 * step, "CORNER", FxConfig.RADAR_CORNER, corner -> switch (corner) {
@@ -259,6 +261,8 @@ public final class ControlPanelPageFive {
             v -> String.format(Locale.ROOT, "%.2fx", v), hits, true);
         TuningWidgets.toggleRow(x, w, row + 6 * step, "TERRAIN TAWS", FxConfig.RADAR_TERRAIN, hits, true);
         TuningWidgets.toggleRow(x, w, row + 7 * step, "PILOT BLIPS", FxConfig.RADAR_BLIPS, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 8 * step, "COORDINATES", FxConfig.RADAR_COORDINATES, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 9 * step, "RANGE LABEL", FxConfig.RADAR_RANGE_LABEL, hits, true);
         PanelDraw.popBlock();
         return top + height;
     }
@@ -358,6 +362,35 @@ public final class ControlPanelPageFive {
         TuningWidgets.doubleSlider(x, w, row + 4 * step, "CAM ROLL GAIN", FxConfig.MANEUVER_CAMERA_ROLL_GAIN, 1.0,
             SliderFormat.PERCENT, hits, true);
         TuningWidgets.toggleRow(x, w, row + 5 * step, "CAMERA SHAKE", FxConfig.ENABLE_SHAKE, hits, true);
+        PanelDraw.popBlock();
+        return top + height;
+    }
+
+    private static float horizon(List<PanelHit> hits, float top) {
+        float height = TuningWidgets.boxHeight(HORIZON_ROWS);
+        if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.105F, 0.18F), 8.0F)) {
+            return top + height;
+        }
+
+        float x = TuningWidgets.COL_B_X;
+        float w = TuningWidgets.COL_W;
+        float step = TuningWidgets.ROW_H;
+        float row = TuningWidgets.box(x, top, w, height, "HORIZON & READABILITY", null,
+            () -> resetAll(FxConfig.HORIZON_GUIDE, FxConfig.HORIZON_COMPASS, FxConfig.HORIZON_AXES, FxConfig.HORIZON_PITCH_LINES,
+                FxConfig.HORIZON_ARROW, FxConfig.HORIZON_LINE_WIDTH, FxConfig.HORIZON_LABEL_SIZE, FxConfig.HUD_OUTLINE,
+                FxConfig.ATTITUDE_FILL), hits);
+        TuningWidgets.enumRow(x, w, row, "HORIZON GUIDE", FxConfig.HORIZON_GUIDE, guide -> guide.name(), hits, true);
+        TuningWidgets.toggleRow(x, w, row + step, "COMPASS MARKS", FxConfig.HORIZON_COMPASS, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 2 * step, "X/Z DIRECTIONS", FxConfig.HORIZON_AXES, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 3 * step, "PITCH LINES", FxConfig.HORIZON_PITCH_LINES, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 4 * step, "HORIZON ARROW", FxConfig.HORIZON_ARROW, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 5 * step, "LINE THICKNESS", FxConfig.HORIZON_LINE_WIDTH, 1.0,
+            TuningWidgets::fmtMult, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 6 * step, "LABEL SIZE", FxConfig.HORIZON_LABEL_SIZE, 1.0,
+            TuningWidgets::fmtMult, hits, true);
+        TuningWidgets.doubleSlider(x, w, row + 7 * step, "HUD OUTLINE", FxConfig.HUD_OUTLINE, 1.0,
+            v -> v <= 0.001 ? "OFF" : TuningWidgets.fmtMult(v), hits, true);
+        TuningWidgets.toggleRow(x, w, row + 8 * step, "FILLED ATTITUDE BALL", FxConfig.ATTITUDE_FILL, hits, true);
         PanelDraw.popBlock();
         return top + height;
     }

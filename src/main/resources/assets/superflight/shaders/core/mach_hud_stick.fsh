@@ -20,6 +20,7 @@ layout(std140) uniform HudParams {
 #define Phase (P3.y)
 #define Round (P3.z)
 #define DotSize (P3.w)
+#define OutlineScale (P7.y)
 #define Stick (P4.xy)
 #define Slide (P4.zw)
 #define Progress (P5.x)
@@ -236,10 +237,10 @@ void main() {
     alpha = max(alpha, dotAlpha);
     alpha = max(alpha, restRing * outline * 0.35 * working);
 
-    float inkHalf = thickness * 0.9;
+    float inkHalf = thickness * (0.5 + 0.4 * OutlineScale);
     float ringInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(d))) * Color.a;
-    float dotInk = (1.0 - smoothstep(dotRadius * 1.1, dotRadius * 1.28 + thickness * 0.4, length(shaken - dotPos))) * working;
-    float ink = max(ringInk, dotInk * Color.a) * INK_ALPHA;
+    float dotInk = (1.0 - smoothstep(dotRadius * 1.1, dotRadius * 1.28 + thickness * 0.4 * OutlineScale, length(shaken - dotPos))) * working;
+    float ink = max(ringInk, dotInk * Color.a) * INK_ALPHA * step(0.001, OutlineScale);
 
     float shown = clamp(progress * 1.25, 0.0, 1.0) * sliceOn;
     alpha *= shown;

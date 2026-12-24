@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.hud;
 
+import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.render.MachRender;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -33,7 +34,7 @@ public final class HudFuel {
             Math.max(0.0F, Math.min(1.0F, fill)), Math.max(0.0F, Math.min(1.0F, arcFill)), slideX * poseScale, slideY * poseScale,
             Math.max(0.0F, Math.min(1.0F, superFlow)), Math.max(0.0F, Math.min(1.0F, redness)), Math.max(0.0F, Math.min(1.0F, overGlitch)),
             Math.max(0.0F, Math.min(1.0F, warp)), Math.max(0.0F, Math.min(1.0F, heat)), Math.max(0.0F, Math.min(1.0F, heatAlpha)), time,
-            HudFx.offline(), 0.0F, 0.0F);
+            HudFx.offline(), FxConfig.hudOutline(), 0.0F);
         float pad = 7.0F + Math.max(Math.abs(slideX), Math.abs(slideY));
         MachRender.submitHudQuad(
             graphics, PIPELINE, centerX - halfW - pad, centerY - halfH - pad, centerX + halfW + pad, centerY + halfH + pad, -1, ubo);

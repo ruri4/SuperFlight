@@ -13,7 +13,8 @@ import net.minecraft.util.Mth;
 /** Faint horizon, compass and pitch lines aligned with the rendered world. Lengths are in HUD stage units from the screen centre. */
 final class HudHorizon {
     private static final GuiPipeline PIPELINE = MachRender.createHudPipeline("mach_hud_horizon", "core/mach_hud_horizon", false, false);
-    private static final String[] COMPASS = {"N -Z", "NE", "E +X", "SE", "S +Z", "SW", "W -X", "NW"};
+    private static final String[] COMPASS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+    private static final String[] AXES = {" -Z", "", " +X", "", " +Z", "", " -X", ""};
     private static final int LINE_COLOR = 0xFF7FC9FF;
     private static final float MAX_PITCH = 89.5F * Mth.DEG_TO_RAD;
     private static final float OFF_SCREEN = 100000.0F;
@@ -103,13 +104,15 @@ final class HudHorizon {
         placeMarker(OFF_SCREEN, OFF_SCREEN);
         float tilt = view.tilt();
         float strength = Math.min(1.0F, (0.36F + 0.28F * ease(15.0F, 55.0F, tilt)) * guide.strength()) * opacity;
-        float ladder = strength * ease(18.0F, 36.0F, tilt);
+        float ladder = FxConfig.horizonPitchLines() ? strength * ease(18.0F, 36.0F, tilt) : 0.0F;
         drawLines(graphics, view, strength, ladder);
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(view.centreX(), view.centreY());
         graphics.pose().rotate(-view.roll());
-        drawCompass(graphics, view, strength);
+        if (FxConfig.horizonCompass()) {
+            drawCompass(graphics, view, strength);
+        }
         drawPitchNumbers(graphics, view, ladder);
         graphics.pose().popMatrix();
     }
@@ -156,17 +159,19 @@ final class HudHorizon {
         params[4] = (color >>> 16 & 0xFF) / 255.0F;
         params[5] = (color >>> 8 & 0xFF) / 255.0F;
         params[6] = (color & 0xFF) / 255.0F;
-        params[7] = 1.0F;
+        params[7] = FxConfig.horizonCompass() ? strength : 0.0F;
         params[8] = Mth.cos(view.roll());
         params[9] = Mth.sin(view.roll());
         params[10] = view.pitch();
         params[11] = view.heading();
         params[12] = strength;
         params[13] = ladder;
-        params[14] = view.arrow() * strength;
+        params[14] = FxConfig.horizonArrow() ? view.arrow() * strength : 0.0F;
         params[15] = HudFx.offline();
         params[36] = view.markerX();
         params[37] = view.markerY();
+        params[38] = FxConfig.horizonLineWidth();
+        params[39] = FxConfig.hudOutline();
         for (int i = 0; i < areas.length; i++) {
             params[16 + i * 4] = areas[i].x();
             params[17 + i * 4] = areas[i].y();
@@ -181,6 +186,8 @@ final class HudHorizon {
 
     private static void drawCompass(GuiGraphicsExtractor graphics, View view, float alpha) {
         float y = view.horizonY();
+        float scale = FxConfig.horizonLabelSize();
+        boolean axes = FxConfig.horizonAxes();
         long now = System.nanoTime();
         float step = (now - lastFrameNanos) * 1.0E-9F / HOP_SECONDS;
         lastFrameNanos = now;
@@ -191,24 +198,29 @@ final class HudHorizon {
             }
 
             float x = view.focal() * (float) Math.tan(offset * Mth.DEG_TO_RAD) / Mth.cos(view.pitch());
-            float centre = y - 10.5F;
-            centre -= hop(view, i, x, centre, step);
-            drawLabel(graphics, COMPASS[i], x, centre + 2.5F, i % 2 == 0 ? 7.0F : 5.5F, alpha * view.visibility(x, centre));
+            float centre = y - 8.0F - 2.5F * scale;
+            centre -= hop(view, i, x, centre, step, scale);
+            String text = axes ? COMPASS[i] + AXES[i] : COMPASS[i];
+            float size = (i % 2 == 0 ? 7.0F : 5.5F) * scale;
+            drawLabel(graphics, text, x, centre + 2.5F * scale, size, alpha * view.visibility(x, centre));
         }
     }
 
     /** Distance to raise a label so it sits above the flight marker instead of on it. */
-    private static float hop(View view, int label, float x, float centre, float step) {
-        float clearance = view.markerClearance();
+    private static float hop(View view, int label, float x, float centre, float step, float scale) {
+        float clearance = view.markerClearance() + 2.5F * (scale - 1.0F);
+        float reach = MARKER_CLEAR + 8.0F * (scale - 1.0F);
         float overlap = centre - (view.markerDown() - clearance);
         // A raised label needs to move further away before it drops, so it does not flicker at the edge.
         float slack = HOPS[label] > 0.0F ? HOP_SLACK : 0.0F;
-        boolean blocked = Math.abs(x - view.markerAlong()) < MARKER_CLEAR + slack && overlap > 0.0F && overlap < clearance * 2.0F + slack;
+        boolean blocked = Math.abs(x - view.markerAlong()) < reach + slack && overlap > 0.0F && overlap < clearance * 2.0F + slack;
         HOPS[label] = Math.clamp(HOPS[label] + (blocked ? step : -step), 0.0F, 1.0F);
         return ease(0.0F, 1.0F, HOPS[label]) * Math.clamp(overlap, 0.0F, clearance * 2.0F + HOP_SLACK);
     }
 
     private static void drawPitchNumbers(GuiGraphicsExtractor graphics, View view, float alpha) {
+        float scale = FxConfig.horizonLabelSize();
+        float x = 76.0F + 4.0F * scale;
         for (int angle = -80; angle <= 80; angle += 10) {
             float offset = angle - view.pitch() * Mth.RAD_TO_DEG;
             if (angle == 0 || Math.abs(offset) > 17.0F) {
@@ -216,8 +228,8 @@ final class HudHorizon {
             }
 
             float y = -view.focal() * (float) Math.tan(offset * Mth.DEG_TO_RAD);
-            float shown = alpha * (1.0F - ease(8.0F, 17.0F, Math.abs(offset))) * view.visibility(80.0F, y);
-            drawLabel(graphics, Integer.toString(Math.abs(angle)), 80.0F, y + 2.0F, 5.5F, shown);
+            float shown = alpha * (1.0F - ease(8.0F, 17.0F, Math.abs(offset))) * view.visibility(x, y);
+            drawLabel(graphics, Integer.toString(Math.abs(angle)), x, y + 2.0F * scale, 5.5F * scale, shown);
         }
     }
 

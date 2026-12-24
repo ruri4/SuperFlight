@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.hud;
 
+import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.render.MachRender;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -34,7 +35,8 @@ public final class HudStick {
                 Math.max(-1.0F, Math.min(1.0F, stickX)), Math.max(-1.0F, Math.min(1.0F, stickY)), slideX * poseScale, slideY * poseScale,
                 Math.max(0.0F, Math.min(1.0F, progress)), Math.max(0.0F, Math.min(1.0F, superFlow)),
                 Math.max(0.0F, Math.min(1.0F, redness)), Math.max(0.0F, Math.min(1.0F, overGlitch)), Math.max(0.0F, Math.min(1.0F, warp)),
-                Math.max(0.0F, Math.min(1.0F, heat)), Math.max(0.0F, Math.min(1.0F, heatAlpha)), time, HudFx.offline(), 0.0F, 0.0F, 0.0F);
+                Math.max(0.0F, Math.min(1.0F, heat)), Math.max(0.0F, Math.min(1.0F, heatAlpha)), time, HudFx.offline(),
+                FxConfig.hudOutline(), 0.0F, 0.0F);
             MachRender.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
         }
     }

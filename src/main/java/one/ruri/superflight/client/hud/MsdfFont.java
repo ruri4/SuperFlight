@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.hud;
 
+import one.ruri.superflight.FxConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -263,7 +264,7 @@ public final class MsdfFont {
     }
 
     private static float outlineWidth(float size, float poseScale) {
-        return outlined ? Math.max(0.3F, size * 0.04F) * poseScale : 0.0F;
+        return outlined ? Math.max(0.3F, size * 0.04F) * poseScale * FxConfig.hudOutline() : 0.0F;
     }
 
     public static void setHeat(float heat, float alpha) {

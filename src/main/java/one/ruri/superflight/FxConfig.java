@@ -151,6 +151,16 @@ public final class FxConfig {
     public static final ConfigSpec.BooleanValue MILESTONE_BORDER_LEAP;
     public static final ConfigSpec.BooleanValue ENABLE_HUD;
     public static final ConfigSpec.EnumValue<FxConfig.HorizonGuide> HORIZON_GUIDE;
+    public static final ConfigSpec.BooleanValue HORIZON_COMPASS;
+    public static final ConfigSpec.BooleanValue HORIZON_AXES;
+    public static final ConfigSpec.BooleanValue HORIZON_PITCH_LINES;
+    public static final ConfigSpec.BooleanValue HORIZON_ARROW;
+    public static final ConfigSpec.DoubleValue HORIZON_LINE_WIDTH;
+    public static final ConfigSpec.DoubleValue HORIZON_LABEL_SIZE;
+    public static final ConfigSpec.DoubleValue HUD_OUTLINE;
+    public static final ConfigSpec.BooleanValue ATTITUDE_FILL;
+    public static final ConfigSpec.BooleanValue RADAR_COORDINATES;
+    public static final ConfigSpec.BooleanValue RADAR_RANGE_LABEL;
     public static final ConfigSpec.EnumValue<FxConfig.SpeedUnit> SPEED_UNIT;
     public static final ConfigSpec.BooleanValue HUD_ONLY_IN_OVERDRIVE;
     public static final ConfigSpec.IntValue HUD_X;
@@ -366,6 +376,46 @@ public final class FxConfig {
 
     public static HorizonGuide horizonGuide() {
         return SPEC.isLoaded() ? HORIZON_GUIDE.get() : HorizonGuide.SUBTLE;
+    }
+
+    public static boolean horizonCompass() {
+        return SPEC.isLoaded() ? HORIZON_COMPASS.get() : true;
+    }
+
+    public static boolean horizonAxes() {
+        return SPEC.isLoaded() ? HORIZON_AXES.get() : true;
+    }
+
+    public static boolean horizonPitchLines() {
+        return SPEC.isLoaded() ? HORIZON_PITCH_LINES.get() : true;
+    }
+
+    public static boolean horizonArrow() {
+        return SPEC.isLoaded() ? HORIZON_ARROW.get() : true;
+    }
+
+    public static float horizonLineWidth() {
+        return SPEC.isLoaded() ? HORIZON_LINE_WIDTH.get().floatValue() : 1.0F;
+    }
+
+    public static float horizonLabelSize() {
+        return SPEC.isLoaded() ? HORIZON_LABEL_SIZE.get().floatValue() : 1.0F;
+    }
+
+    public static float hudOutline() {
+        return SPEC.isLoaded() ? HUD_OUTLINE.get().floatValue() : 1.0F;
+    }
+
+    public static boolean attitudeFill() {
+        return SPEC.isLoaded() ? ATTITUDE_FILL.get() : true;
+    }
+
+    public static boolean radarCoordinates() {
+        return SPEC.isLoaded() ? RADAR_COORDINATES.get() : true;
+    }
+
+    public static boolean radarRangeLabel() {
+        return SPEC.isLoaded() ? RADAR_RANGE_LABEL.get() : true;
     }
 
     public static boolean radarEnabled() {
@@ -1316,6 +1366,15 @@ public final class FxConfig {
         HORIZON_GUIDE = b.comment("Horizon line, compass marks and pitch lines shown while flying: OFF, FAINT, SUBTLE or STRONG. They "
                                   + "get stronger in steep climbs, dives and banks.")
                             .defineEnum("horizonGuide", FxConfig.HorizonGuide.SUBTLE);
+        HORIZON_COMPASS = b.comment("Show compass marks and names on the horizon line.").define("horizonCompass", true);
+        HORIZON_AXES = b.comment("Show the X/Z direction next to N, E, S and W on the horizon line.").define("horizonAxes", true);
+        HORIZON_PITCH_LINES = b.comment("Show pitch lines while climbing, diving or banking steeply.").define("horizonPitchLines", true);
+        HORIZON_ARROW = b.comment("Show an arrow towards the horizon while it is off screen.").define("horizonArrow", true);
+        HORIZON_LINE_WIDTH = b.comment("Thickness of the horizon guide lines.").defineInRange("horizonLineWidth", 1.0, 0.5, 3.0);
+        HORIZON_LABEL_SIZE = b.comment("Size of the horizon guide labels.").defineInRange("horizonLabelSize", 1.0, 0.5, 2.0);
+        HUD_OUTLINE = b.comment("Width of the dark edge around the Mach HUD text and gauges and the horizon lines. 0 turns it off.")
+                          .defineInRange("hudOutline", 1.0, 0.0, 2.0);
+        ATTITUDE_FILL = b.comment("Fill the attitude ball with sky and ground.").define("attitudeFill", true);
         HUD_OFFSET_X = b.comment("Whole HUD horizontal offset in GUI pixels (positive moves it right).")
                            .defineInRange("hudOffsetX", 0.0, -300.0, 300.0);
         HUD_OFFSET_Y =
@@ -1355,6 +1414,8 @@ public final class FxConfig {
         RADAR_RANGE_SCALE = b.comment("Radar range scale multiplier.").defineInRange("radarRangeScale", 1.0, 0.4, 2.5);
         RADAR_TERRAIN = b.comment("Render terrain and contours inside the radar.").define("radarTerrain", true);
         RADAR_BLIPS = b.comment("Render pilot blips on the radar.").define("radarBlips", true);
+        RADAR_COORDINATES = b.comment("Show the player coordinates under the radar.").define("radarCoordinates", true);
+        RADAR_RANGE_LABEL = b.comment("Show the radar range under the radar.").define("radarRangeLabel", true);
         b.pop();
         b.comment("Per effect switches. Turn one off to isolate what the others are doing.").push("effects");
         ENABLE_FIRE = b.comment("OVERDRIVE fire trail: the big flame of the overload.").define("enableFire", true);

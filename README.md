@@ -33,7 +33,7 @@ Optional compatibility:
 - **Flight controls**: Pitch, roll, and yaw stick flight, with optional **Speed Lock** and **Autopilot**.
 - **Survival progression**: Upgrade your core from **MK 1** to **MK 6** and level four subsystem tracks (Heat Capacity, Cooling, Fuel Tank, and Fuel Regeneration) using materials and XP. Creative mode unlocks all tiers without fuel or heat limits.
 - **Cockpit HUD & Radar**: Displays speed, altitude, flight stage, fuel/heat telemetry, and an HSD terrain/pilot radar with your coordinates and its range underneath, in Mach and Vanilla visual styles.
-- **Horizon guide**: A faint horizon line with compass marks and their X/Z directions shows which way is up when there is nothing else to see, and gets stronger in steep climbs, dives, and banks. Set it to Off, Faint, Subtle, or Strong on page 2 of the Control Panel.
+- **Horizon guide**: A faint horizon line with compass marks and their X/Z directions shows which way is up when there is nothing else to see, and gets stronger in steep climbs, dives, and banks. Set it to Off, Faint, Subtle, or Strong on page 2 of the Control Panel, and choose what it shows and how thick it is on page 5.
 - **Dynamic camera & audio**: Cycle Shoulder, Chase, and Flyby camera views, adjust zoom, customize VFX positions, and tune thruster, wind, sonic boom, and voice callout volumes.
 - **High-speed world streaming**: Automatic Chunk Skip (configurable per dimension and speed threshold) and landing safety rescue keep high-speed travel smooth.
 

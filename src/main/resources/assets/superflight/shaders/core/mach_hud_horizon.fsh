@@ -17,7 +17,8 @@ layout(std140) uniform HudParams {
 // Lengths are in HUD stage units, angles in radians.
 #define Unit (P0.z)
 #define Focal (P0.w)
-#define Color (P1)
+#define Color (P1.rgb)
+#define CompassAlpha (P1.w)
 #define CosRoll (P2.x)
 #define SinRoll (P2.y)
 #define Pitch (P2.z)
@@ -28,6 +29,8 @@ layout(std140) uniform HudParams {
 #define Offline (P3.w)
 #define KeepRadii (P8)
 #define Marker (P9.xy)
+#define LineScale (P9.z)
+#define OutlineScale (P9.w)
 
 layout(location = 0) in vec2 local;
 layout(location = 1) in float vFade;
@@ -54,8 +57,9 @@ float between(float value, float low, float high) {
 
 // x collects the line coverage, y the dark edge around it.
 void stroke(inout vec2 marks, float across, float halfWidth, float alpha) {
+    halfWidth *= LineScale;
     marks.x = max(marks.x, below(across, halfWidth) * alpha);
-    marks.y = max(marks.y, below(across, halfWidth + INK_GROW) * alpha);
+    marks.y = max(marks.y, below(across, halfWidth + INK_GROW * OutlineScale) * alpha);
 }
 
 void drawHorizon(inout vec2 marks, vec2 q, float horizonY) {
@@ -65,7 +69,7 @@ void drawHorizon(inout vec2 marks, vec2 q, float horizonY) {
     float index = round((Heading + atan(q.x * cosPitch, Focal)) / COMPASS_STEP);
     float tickX = Focal * tan(index * COMPASS_STEP - Heading) / cosPitch;
     float height = mod(index + 0.5, 3.0) < 1.0 ? 5.0 : 3.0;
-    stroke(marks, abs(q.x - tickX), LINE_HALF, between(q.y, horizonY - height, horizonY) * HorizonAlpha);
+    stroke(marks, abs(q.x - tickX), LINE_HALF, between(q.y, horizonY - height, horizonY) * CompassAlpha);
 }
 
 void drawLadder(inout vec2 marks, vec2 q) {
@@ -115,7 +119,7 @@ void main() {
     // The flight marker is wider than it is tall.
     marks *= smoothstep(11.0, 20.0, length((p - Marker) * vec2(1.0, 1.6)));
 
-    float ink = marks.y * INK_ALPHA;
+    float ink = marks.y * INK_ALPHA * step(0.001, OutlineScale);
     float alpha = marks.x + ink * (1.0 - marks.x);
     if (alpha < 0.002) {
         discard;
@@ -123,7 +127,7 @@ void main() {
 
     float off = clamp(Offline, 0.0, 1.0);
     float offOn = step(0.001, off);
-    vec3 line = mix(Color.rgb, vec3(1.0, 0.03, 0.02), offOn);
+    vec3 line = mix(Color, vec3(1.0, 0.03, 0.02), offOn);
     vec3 rgb = mix(INK, line, marks.x / alpha);
-    fragColor = vec4(rgb, alpha * Color.a * mix(1.0, off, offOn) * vFade);
+    fragColor = vec4(rgb, alpha * mix(1.0, off, offOn) * vFade);
 }

@@ -10,6 +10,7 @@ layout(std140) uniform HudParams {
 };
 
 #define Center (P0.xy)
+#define OutlineScale (P0.w)
 #define BaseColor (P1)
 #define DotColor (P2)
 #define Radius (P3.x)
@@ -64,14 +65,14 @@ void main() {
     float dotCov = max(wing, dot0);
     float coverage = clamp(max(arcs, dotCov), 0.0, 1.0);
 
-    float grow = halfT * 0.9;
+    float grow = halfT * 0.9 * OutlineScale;
     float inkHalf = halfT + grow;
     float arcInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(r - radius))) * arcMask;
     float wingInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(p.y)))
             * smoothstep(wingStart - aa, wingStart + aa, ax)
             * (1.0 - smoothstep(wingEnd + grow - aa, wingEnd + grow + aa, ax));
     float dotInk = 1.0 - smoothstep(dotRadius + grow - aa, dotRadius + grow + aa, r);
-    float ink = max(arcInk, max(wingInk, dotInk)) * INK_ALPHA;
+    float ink = max(arcInk, max(wingInk, dotInk)) * INK_ALPHA * step(0.001, OutlineScale);
     if (max(coverage, ink) <= 0.002) {
         discard;
     }

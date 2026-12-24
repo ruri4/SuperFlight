@@ -135,7 +135,9 @@ public final class RadarHudRenderer {
                 opacity, themeRgb, offline);
         }
         renderLabels(graphics, cx, cy, radius, headingRad, range, opacity);
-        renderCoords(graphics, px, py, pz, cx, cy + radius + 10.5F, withAlpha(UiSkin.textRgb(), opacity));
+        if (FxConfig.radarCoordinates()) {
+            renderCoords(graphics, px, py, pz, cx, cy + radius + 10.5F, withAlpha(UiSkin.textRgb(), opacity));
+        }
         graphics.pose().popMatrix();
     }
 
@@ -348,6 +350,10 @@ public final class RadarHudRenderer {
         float ny = cy + (float) Math.cos(headingRad) * (radius - 11.0F);
         drawCenteredText(graphics, "N", nx, ny, NORTH_LABEL_SIZE, withAlpha(textRgb, opacity));
 
+        if (!FxConfig.radarRangeLabel()) {
+            return;
+        }
+
         String rangeText;
         if (range >= 1000.0F) {
             rangeText = String.format(Locale.ROOT, "%.1fKM", (double) range / 1000.0D);
@@ -355,7 +361,8 @@ public final class RadarHudRenderer {
             rangeText = (int) Math.round(range / 10.0F) * 10 + "M";
         }
         MsdfFont.setOutlined(true);
-        drawCenteredText(graphics, "RANGE " + rangeText, cx, cy + radius + 20.0F, NORTH_LABEL_SIZE,
+        float rangeY = cy + radius + (FxConfig.radarCoordinates() ? 20.0F : 10.5F);
+        drawCenteredText(graphics, "RANGE " + rangeText, cx, rangeY, NORTH_LABEL_SIZE,
             withAlpha(textRgb, opacity * RANGE_LABEL_ALPHA));
         MsdfFont.setOutlined(false);
     }

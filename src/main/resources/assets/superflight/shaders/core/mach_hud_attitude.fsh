@@ -10,6 +10,7 @@ layout(std140) uniform HudParams {
     vec4 P5;
     vec4 P6;
     vec4 P7;
+    vec4 P8;
 };
 
 #define Center (P0.xy)
@@ -32,6 +33,7 @@ layout(std140) uniform HudParams {
 #define Time (P6.z)
 #define Offline (P6.w)
 #define SkyColor (P7)
+#define OutlineScale (P8.x)
 
 layout(location = 0) in vec2 local;
 layout(location = 1) in float vFade;
@@ -101,12 +103,12 @@ void main() {
     vec3 fillRgb = mix(GROUND, SkyColor.rgb * 0.88, sky);
     float fillAlpha = inner * 0.9 * SkyColor.a;
 
-    float inkHalf = thick * 0.9;
+    float inkHalf = thick * (0.5 + 0.4 * OutlineScale);
     float ringInk = 1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(ringDist));
     float horizonInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(slope))) * smoothstep(3.0, 6.5, abs(dot(p, dir))) * inner;
     float wingInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(p.y)))
                   * smoothstep(3.0, 4.5, abs(p.x)) * (1.0 - smoothstep(8.0, 11.0, abs(p.x)));
-    float ink = max(ringInk * Color.a, max(horizonInk, wingInk) * RingColor.a) * INK_ALPHA;
+    float ink = max(ringInk * Color.a, max(horizonInk, wingInk) * RingColor.a) * INK_ALPHA * step(0.001, OutlineScale);
     
     horizon *= smoothstep(3.0, 6.5, abs(dot(p, dir)));
 

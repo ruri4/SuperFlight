@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.hud;
 
+import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.render.MachRender;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -26,7 +27,7 @@ public final class HudFpm {
         float margin = Math.max(6.0F, radius * 0.6F + wingLength + thickness * 4.0F);
         float poseScale = UiScale.poseScale(graphics);
         byte[] ubo = MachRender.packFloats(UiScale.poseX(graphics, centerX, centerY), UiScale.poseY(graphics, centerX, centerY),
-            HudFx.offline(), 0.0F, (color >>> 16 & 0xFF) / 255.0F, (color >>> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F,
+            HudFx.offline(), FxConfig.hudOutline(), (color >>> 16 & 0xFF) / 255.0F, (color >>> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F,
             (color >>> 24 & 0xFF) / 255.0F, (dotColor >>> 16 & 0xFF) / 255.0F, (dotColor >>> 8 & 0xFF) / 255.0F, (dotColor & 0xFF) / 255.0F,
             (dotColor >>> 24 & 0xFF) / 255.0F, radius * poseScale, Math.max(0.5F, thickness) * poseScale, GAP_SIN,
             Math.max(1.0F, wingLength) * poseScale, Math.max(0.8F, dotRadius) * poseScale, Math.max(0.0F, Math.min(1.0F, warp)),
