@@ -8,7 +8,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.camera.FreeLook;
 import one.ruri.superflight.client.flight.ElytraPhysics;
@@ -17,6 +16,7 @@ import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.config.client.HudSettings;
 import org.joml.Vector3f;
 
 public final class VanillaHudRenderer {
@@ -41,7 +41,7 @@ public final class VanillaHudRenderer {
                     if (!ControlPanelScreen.isOpen()
                             && !EffectEditMode.isActive()
                             && !CountdownOverlay.impactActive()) {
-                        if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_HUD.get()) {
+                        if (HudSettings.ENABLE_HUD.get()) {
                             Minecraft mc = Minecraft.getInstance();
                             LocalPlayer player = mc.player;
                             if (player != null && !mc.gui.hud.isHidden() && !player.isSpectator()) {
@@ -49,9 +49,7 @@ public final class VanillaHudRenderer {
                                     int stage = FlightState.current().stage();
                                     float hudPresence = HudPresence.now();
                                     if (hudPresence > 0.0F
-                                            && (stage != 0
-                                                    || !FxConfig.SPEC.isLoaded()
-                                                    || !FxConfig.HUD_ONLY_IN_OVERDRIVE.get())) {
+                                            && (stage != 0 || !HudSettings.HUD_ONLY_IN_OVERDRIVE.get())) {
                                         UiSpec.ensureLoaded();
                                         UiSpec.tickReload();
                                         refreshPalette();

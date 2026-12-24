@@ -2,17 +2,17 @@ package one.ruri.superflight.client.render;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightAxes;
 import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.config.client.TrailSettings;
 import org.joml.Vector3f;
 
 public final class EffectAnchor {
     public static Vec3 offset() {
-        return !FxConfig.SPEC.isLoaded()
-                ? Vec3.ZERO
-                : new Vec3(
-                        FxConfig.EFFECT_OFFSET_X.get(), FxConfig.EFFECT_OFFSET_Y.get(), FxConfig.EFFECT_OFFSET_Z.get());
+        return new Vec3(
+                TrailSettings.EFFECT_OFFSET_X.get(),
+                TrailSettings.EFFECT_OFFSET_Y.get(),
+                TrailSettings.EFFECT_OFFSET_Z.get());
     }
 
     public static boolean bodyFrame(LocalPlayer player) {

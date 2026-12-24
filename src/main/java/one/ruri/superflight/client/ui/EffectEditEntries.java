@@ -2,8 +2,8 @@ package one.ruri.superflight.client.ui;
 
 import java.util.ArrayList;
 import java.util.List;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.config.client.EffectSettings;
 
 /** Looks up editable effect entries, lock state, and component labels. */
 final class EffectEditEntries {
@@ -20,9 +20,7 @@ final class EffectEditEntries {
     }
 
     static boolean locked(String id) {
-        return !"afterburner".equals(id) && !"thruster".equals(id)
-                ? false
-                : FxConfig.SPEC.isLoaded() && !FxConfig.JETPACK_ENABLED.get();
+        return !"afterburner".equals(id) && !"thruster".equals(id) ? false : !EffectSettings.JETPACK_ENABLED.get();
     }
 
     static String name(String id) {

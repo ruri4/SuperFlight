@@ -9,12 +9,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.ServerBridge;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.CompatSettings;
+import one.ruri.superflight.config.client.ManeuverSettings;
+import one.ruri.superflight.config.client.PhysicsSettings;
 import one.ruri.superflight.engine.flight.HoverFlight;
 import one.ruri.superflight.item.MachDriveItem;
 import org.slf4j.Logger;
@@ -48,7 +49,7 @@ public final class ElytraPhysics {
             return false;
         }
 
-        boolean unitRequired = !FxConfig.SPEC.isLoaded() || FxConfig.REQUIRE_DRIVE_UNIT.get();
+        boolean unitRequired = CompatSettings.REQUIRE_DRIVE_UNIT.get();
         return !unitRequired ? true : MachDriveItem.isWorn(player);
     }
 
@@ -178,7 +179,7 @@ public final class ElytraPhysics {
                         if (ClientKeys.pressed(mc.options.keyJump)) {
                             if (!BorderDash.isLocked()) {
                                 int tick = player.tickCount;
-                                int window = cfgInt(FxConfig.MANEUVER_HOVER_DOUBLE_TAP_TICKS, 6);
+                                int window = ManeuverSettings.MANEUVER_HOVER_DOUBLE_TAP_TICKS.get();
                                 if (lastJumpPressTick >= 0 && tick - lastJumpPressTick <= window) {
                                     lastJumpPressTick = -1;
                                     if (player.isFallFlying()) {
@@ -391,7 +392,7 @@ public final class ElytraPhysics {
     }
 
     public static void travel(LocalPlayer player) {
-        if (FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_FLIGHT_PHYSICS.get()) {
+        if (!CompatSettings.ENABLE_FLIGHT_PHYSICS.get()) {
             return;
         }
 
@@ -405,8 +406,8 @@ public final class ElytraPhysics {
     private static void travelHover(LocalPlayer player) {
         Minecraft mc = Minecraft.getInstance();
         double speed = HoverFlight.speed(
-                cfg(FxConfig.HOVER_SPEED, 1.04),
-                cfg(FxConfig.HOVER_SPRINT_MULT, 1.6),
+                PhysicsSettings.HOVER_SPEED.get(),
+                PhysicsSettings.HOVER_SPRINT_MULT.get(),
                 mc.options.keySprint.isDown(),
                 player.isInWater(),
                 player.isInLava());
@@ -445,14 +446,6 @@ public final class ElytraPhysics {
 
     private static boolean thrustHeld() {
         return Throttle.engaged();
-    }
-
-    private static double cfg(ConfigSpec.DoubleValue value, double fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
-    }
-
-    private static int cfgInt(ConfigSpec.IntValue value, int fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
     }
 
     private ElytraPhysics() {}

@@ -6,13 +6,13 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.HeatAlarm;
 import one.ruri.superflight.client.audio.VoiceCallout;
 import one.ruri.superflight.client.flight.FlightProbes;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.config.client.HudSettings;
 
 /** HUD text resolution, numeric binding lookup, layout sizing, and editor bounding boxes. */
 public final class HudReadouts {
@@ -58,10 +58,10 @@ public final class HudReadouts {
     static String unitSuffix(String suffix) {
         if (suffix == null || suffix.isEmpty()) {
             return suffix == null ? "" : suffix;
-        } else if (FxConfig.usingMps() && suffix.contains("km/h")) {
+        } else if (HudSettings.usingMps() && suffix.contains("km/h")) {
             return suffix.replace("km/h", "m/s");
         } else {
-            return FxConfig.usingMph() && suffix.contains("km/h") ? suffix.replace("km/h", "mph") : suffix;
+            return HudSettings.usingMph() && suffix.contains("km/h") ? suffix.replace("km/h", "mph") : suffix;
         }
     }
 
@@ -170,7 +170,7 @@ public final class HudReadouts {
     public static String resolve(UiSpec.Element element, LocalPlayer player) {
         FlightState flight = FlightState.current();
         return switch (element.bind) {
-            case "speed.kmh" -> String.format("%.0f", FxConfig.displaySpeed(FlightSpeed.measuredKmh()));
+            case "speed.kmh" -> String.format("%.0f", HudSettings.displaySpeed(FlightSpeed.measuredKmh()));
             case "speed.mach" -> String.format("M %.2f", FlightSpeed.measuredMach());
             case "speed.mach.value" -> String.format("%.2f", FlightSpeed.measuredMach());
             case "altitude" -> String.format("%.0f", player.getY());
@@ -234,7 +234,7 @@ public final class HudReadouts {
                 flight.speedHold().locked()
                         ? String.format(
                                 "LOCK %.0f",
-                                FxConfig.displaySpeed(flight.speedHold().kmh()))
+                                HudSettings.displaySpeed(flight.speedHold().kmh()))
                         : "";
             case "speed.lock.label" -> flight.speedHold().locked() ? "S-LOCK" : "";
             case "od.state" -> {
@@ -257,7 +257,7 @@ public final class HudReadouts {
                 flight.speedHold().locked()
                         ? String.format(
                                 "(%.0f %s)",
-                                FxConfig.displaySpeed(flight.speedHold().kmh()), FxConfig.speedUnitChip())
+                                HudSettings.displaySpeed(flight.speedHold().kmh()), HudSettings.speedUnitChip())
                         : "";
             default -> element.text;
         };

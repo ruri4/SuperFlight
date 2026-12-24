@@ -3,10 +3,11 @@ package one.ruri.superflight.client.hud;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.HeatAlarm;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.config.client.CountdownSettings;
+import one.ruri.superflight.config.client.HudSettings;
 
 /**
  * Formats readouts, warnings, overdrive labels, and blink colors for the vanilla HUD.
@@ -28,11 +29,11 @@ final class VanillaHudText {
         UiSpec.Element element = spec.get("speed");
         String suffix =
                 element != null && element.suffix != null && !element.suffix.isEmpty() ? element.suffix.trim() : "km/h";
-        if (FxConfig.usingMps() && suffix.contains("km/h")) {
+        if (HudSettings.usingMps() && suffix.contains("km/h")) {
             suffix = suffix.replace("km/h", "m/s");
         }
 
-        if (FxConfig.usingMph() && suffix.contains("km/h")) {
+        if (HudSettings.usingMph() && suffix.contains("km/h")) {
             suffix = suffix.replace("km/h", "mph");
         }
 
@@ -136,7 +137,8 @@ final class VanillaHudText {
         StringBuilder out = new StringBuilder();
         if (flight.speedHold().locked()) {
             out.append("S-LOCK ")
-                    .append(Math.round(FxConfig.displaySpeed(flight.speedHold().kmh())));
+                    .append(Math.round(
+                            HudSettings.displaySpeed(flight.speedHold().kmh())));
         }
 
         if (flight.autopilot().active()) {
@@ -180,7 +182,7 @@ final class VanillaHudText {
         } else if (overdriveBurning()) {
             return 1.0F;
         } else if (flight.overdrive().cooldownTicks() > 0) {
-            int total = FxConfig.SPEC.isLoaded() ? Math.max(1, FxConfig.STAGE3_COOLDOWN.get()) : 600;
+            int total = Math.max(1, CountdownSettings.STAGE3_COOLDOWN.get());
             return Math.min(1.0F, (float) flight.overdrive().cooldownTicks() / total);
         } else {
             return 0.0F;

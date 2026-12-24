@@ -3,10 +3,10 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.render.GpuUploads;
 import one.ruri.superflight.client.render.HudQuads;
 import one.ruri.superflight.client.render.MachPipelines;
+import one.ruri.superflight.config.client.HudSettings;
 
 public final class HudStick {
     private static final GuiPipeline PIPELINE =
@@ -84,7 +84,7 @@ public final class HudStick {
                     Math.max(0.0F, Math.min(1.0F, heatAlpha)),
                     time,
                     HudFx.offline(),
-                    FxConfig.hudOutline(),
+                    HudSettings.HUD_OUTLINE.get().floatValue(),
                     0.0F,
                     0.0F);
             HudQuads.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);

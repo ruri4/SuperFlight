@@ -1,11 +1,11 @@
 package one.ruri.superflight.client.hud;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.flight.FlightProbes;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.config.client.HudSettings;
 
 /** Stick, attitude, and fuel ring instrument rendering and layout gathering. */
 final class HudInstruments {
@@ -111,7 +111,9 @@ final class HudInstruments {
                         HudDepth.withDepthAlpha(FxTheme.remap(element.color), fade),
                         HudDepth.withDepthAlpha(
                                 FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561), fade),
-                        FxConfig.attitudeFill() ? HudDepth.withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade) : 0,
+                        HudSettings.ATTITUDE_FILL.get()
+                                ? HudDepth.withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade)
+                                : 0,
                         Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly,
                         roll,
                         pitch,

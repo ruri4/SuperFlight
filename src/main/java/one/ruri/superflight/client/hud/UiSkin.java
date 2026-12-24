@@ -2,6 +2,8 @@ package one.ruri.superflight.client.hud;
 
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
+import one.ruri.superflight.config.client.HudSettings;
+import one.ruri.superflight.config.client.TrailSettings;
 
 public final class UiSkin {
     public static final int DEFAULT_VANILLA_ACCENT = 8191100;
@@ -9,63 +11,57 @@ public final class UiSkin {
 
     private UiSkin() {}
 
-    public static FxConfig.UiStyle style() {
-        return FxConfig.uiStyle();
+    public static HudSettings.UiStyle style() {
+        return HudSettings.UI_STYLE.get();
     }
 
     public static boolean dark() {
-        return style() == FxConfig.UiStyle.MACH_DARK;
+        return style() == HudSettings.UiStyle.MACH_DARK;
     }
 
     public static boolean vanilla() {
-        return FxConfig.vanillaUi();
+        return HudSettings.vanillaUi();
     }
 
-    public static void set(FxConfig.UiStyle style) {
-        FxConfig.setUiStyle(style);
+    public static void set(HudSettings.UiStyle style) {
+        HudSettings.setUiStyle(style);
     }
 
     public static int mainRgb() {
         if (!vanilla()) {
             return FxTheme.rgb();
         } else {
-            return FxConfig.SPEC.isLoaded() && FxConfig.VANILLA_ACCENT_COLOR.get() != 0
-                    ? FxConfig.VANILLA_ACCENT_COLOR.get()
-                    : 8191100;
+            return HudSettings.VANILLA_ACCENT_COLOR.get() != 0 ? HudSettings.VANILLA_ACCENT_COLOR.get() : 8191100;
         }
     }
 
     public static int textRgb() {
         if (vanilla()) {
-            return FxConfig.SPEC.isLoaded() ? FxConfig.VANILLA_TEXT_COLOR.get() : 16777215;
+            return HudSettings.VANILLA_TEXT_COLOR.get();
         } else {
             return FxTheme.textRgb();
         }
     }
 
     public static void setHsv(boolean textTarget, float hueDegrees, float saturation, float value) {
-        if (FxConfig.SPEC.isLoaded()) {
-            int rgb = FxTheme.hsvRgb(hueDegrees, saturation, value);
-            if (vanilla()) {
-                FxConfig.setValue(textTarget ? FxConfig.VANILLA_TEXT_COLOR : FxConfig.VANILLA_ACCENT_COLOR, rgb);
-            } else {
-                FxTheme.setHsv(textTarget, hueDegrees, saturation, value);
-            }
+        int rgb = FxTheme.hsvRgb(hueDegrees, saturation, value);
+        if (vanilla()) {
+            FxConfig.setValue(textTarget ? HudSettings.VANILLA_TEXT_COLOR : HudSettings.VANILLA_ACCENT_COLOR, rgb);
+        } else {
+            FxTheme.setHsv(textTarget, hueDegrees, saturation, value);
         }
     }
 
     public static void resetColors() {
-        if (FxConfig.SPEC.isLoaded()) {
-            if (vanilla()) {
-                FxConfig.setValue(FxConfig.VANILLA_ACCENT_COLOR, 8191100);
-                FxConfig.setValue(FxConfig.VANILLA_TEXT_COLOR, 16777215);
-            } else {
-                FxConfig.setValue(FxConfig.THEME_COLOR, 5939455);
-                FxConfig.setValue(FxConfig.THEME_TEXT_COLOR, 16777215);
-            }
-
-            save();
+        if (vanilla()) {
+            FxConfig.setValue(HudSettings.VANILLA_ACCENT_COLOR, 8191100);
+            FxConfig.setValue(HudSettings.VANILLA_TEXT_COLOR, 16777215);
+        } else {
+            FxConfig.setValue(TrailSettings.THEME_COLOR, 5939455);
+            FxConfig.setValue(TrailSettings.THEME_TEXT_COLOR, 16777215);
         }
+
+        save();
     }
 
     public static void save() {

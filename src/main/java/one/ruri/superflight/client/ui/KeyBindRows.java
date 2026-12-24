@@ -6,6 +6,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.flight.BindLabels;
 import one.ruri.superflight.client.flight.MachBinds;
+import one.ruri.superflight.config.client.HotkeySettings;
 
 /** Key binding and flight axis rows for the settings page. */
 final class KeyBindRows {
@@ -171,35 +172,29 @@ final class KeyBindRows {
     }
 
     private static String mouseAxis(int axis) {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return axis == 0 ? "Y" : (axis == 1 ? "X" : "");
-        }
-
         return switch (axis) {
-            case 0 -> (String) FxConfig.BIND_PITCH_MOUSE.get();
-            case 1 -> (String) FxConfig.BIND_ROLL_MOUSE.get();
-            case 2 -> (String) FxConfig.BIND_YAW_MOUSE.get();
-            default -> (String) FxConfig.BIND_THROTTLE_MOUSE.get();
+            case 0 -> (String) HotkeySettings.BIND_PITCH_MOUSE.get();
+            case 1 -> (String) HotkeySettings.BIND_ROLL_MOUSE.get();
+            case 2 -> (String) HotkeySettings.BIND_YAW_MOUSE.get();
+            default -> (String) HotkeySettings.BIND_THROTTLE_MOUSE.get();
         };
     }
 
     private static void setMouseAxis(int axis, String spec) {
-        if (FxConfig.SPEC.isLoaded()) {
-            switch (axis) {
-                case 0:
-                    FxConfig.setValue(FxConfig.BIND_PITCH_MOUSE, spec);
-                    break;
-                case 1:
-                    FxConfig.setValue(FxConfig.BIND_ROLL_MOUSE, spec);
-                    break;
-                case 2:
-                    FxConfig.setValue(FxConfig.BIND_YAW_MOUSE, spec);
-                    break;
-                default:
-                    FxConfig.setValue(FxConfig.BIND_THROTTLE_MOUSE, spec);
-            }
-
-            FxConfig.saveClient();
+        switch (axis) {
+            case 0:
+                FxConfig.setValue(HotkeySettings.BIND_PITCH_MOUSE, spec);
+                break;
+            case 1:
+                FxConfig.setValue(HotkeySettings.BIND_ROLL_MOUSE, spec);
+                break;
+            case 2:
+                FxConfig.setValue(HotkeySettings.BIND_YAW_MOUSE, spec);
+                break;
+            default:
+                FxConfig.setValue(HotkeySettings.BIND_THROTTLE_MOUSE, spec);
         }
+
+        FxConfig.saveClient();
     }
 }

@@ -8,13 +8,14 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightListener;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.FlightWind;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
+import one.ruri.superflight.config.client.Stage3Settings;
 import org.slf4j.Logger;
 
 /** Countdown, ignition boom and wind of OVERDRIVE. */
@@ -39,14 +40,16 @@ public final class OverdriveSounds implements FlightListener {
 
     @Override
     public void overdriveIgnited() {
-        double volume = setting(FxConfig.STAGE3_BOOM_VOLUME, 12.0) * setting(FxConfig.OD_IGNITION_VOLUME, 1.0);
+        double volume = Stage3Settings.STAGE3_BOOM_VOLUME.get() * SoundSettings.OD_IGNITION_VOLUME.get();
         play(ModSounds.BOOM_STAGE3, (float) volume);
     }
 
     @Override
     public void overdriveBurning(int burnTicks, int ticksLeft) {
         if (!windStarted && burnTicks >= WIND_DELAY_TICKS) {
-            wind = play(ModSounds.WIND_STAGE3, (float) setting(FxConfig.STAGE3_WIND_VOLUME, 1.6));
+            wind = play(
+                    ModSounds.WIND_STAGE3,
+                    Stage3Settings.STAGE3_WIND_VOLUME.get().floatValue());
             windStarted = true;
         }
 
@@ -94,7 +97,7 @@ public final class OverdriveSounds implements FlightListener {
 
         stage2Wind = new WindLoopSound(ModSounds.WIND_STAGE2);
         EffectEditMode.playSound(mc.getSoundManager(), stage2Wind);
-        float gain = (float) (setting(FxConfig.MASTER_VOLUME, 1.0) * setting(FxConfig.WIND_MAX_VOLUME_MULT, 1.0));
+        float gain = (float) (SoundSettings.MASTER_VOLUME.get() * SoundSettings.WIND_MAX_VOLUME_MULT.get());
         stage2Wind.setTarget(0.85F * gain, 1.0F);
         LOG.debug("stage 2 wind layered over the stage 3 tail");
     }
@@ -125,7 +128,7 @@ public final class OverdriveSounds implements FlightListener {
         SoundInstance instance = new SimpleSoundInstance(
                 event.location(),
                 SoundSource.PLAYERS,
-                volume * (float) setting(FxConfig.MASTER_VOLUME, 1.0),
+                volume * SoundSettings.MASTER_VOLUME.get().floatValue(),
                 1.0F,
                 RandomSource.create(),
                 false,
@@ -140,10 +143,6 @@ public final class OverdriveSounds implements FlightListener {
     }
 
     private static boolean soundEnabled() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get();
-    }
-
-    private static double setting(ConfigSpec.DoubleValue value, double fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
+        return GeneralSettings.ENABLE_SOUND.get();
     }
 }

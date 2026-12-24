@@ -1,5 +1,6 @@
 package one.ruri.superflight;
 
+import one.ruri.superflight.config.client.TrailSettings;
 import org.joml.Vector3f;
 
 public final class FxTheme {
@@ -9,7 +10,7 @@ public final class FxTheme {
     private FxTheme() {}
 
     public static int rgb() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.THEME_COLOR.get() : 5939455;
+        return TrailSettings.THEME_COLOR.get();
     }
 
     public static float r() {
@@ -29,7 +30,7 @@ public final class FxTheme {
     }
 
     public static int textRgb() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.THEME_TEXT_COLOR.get() : 16777215;
+        return TrailSettings.THEME_TEXT_COLOR.get();
     }
 
     public static float lift(float channel, float amount) {
@@ -153,12 +154,10 @@ public final class FxTheme {
 
     public static void setHsv(boolean textTarget, float hueDegrees, float saturation, float value) {
         int packedRgb = hsvPacked(hueDegrees, saturation, value);
-        if (FxConfig.SPEC.isLoaded()) {
-            if (textTarget) {
-                FxConfig.setValue(FxConfig.THEME_TEXT_COLOR, packedRgb);
-            } else {
-                FxConfig.setValue(FxConfig.THEME_COLOR, packedRgb);
-            }
+        if (textTarget) {
+            FxConfig.setValue(TrailSettings.THEME_TEXT_COLOR, packedRgb);
+        } else {
+            FxConfig.setValue(TrailSettings.THEME_COLOR, packedRgb);
         }
     }
 
@@ -191,10 +190,6 @@ public final class FxTheme {
     }
 
     public static int remap(int argb) {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return argb;
-        }
-
         int alpha = argb >>> 24 & 0xFF;
         if (alpha == 0) {
             return argb;

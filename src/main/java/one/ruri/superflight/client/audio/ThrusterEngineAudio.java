@@ -7,10 +7,11 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 import org.slf4j.Logger;
 
 public final class ThrusterEngineAudio {
@@ -47,7 +48,7 @@ public final class ThrusterEngineAudio {
     }
 
     public static void tick(boolean deployed, double power, boolean rising, boolean braking) {
-        boolean soundOn = FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get();
+        boolean soundOn = GeneralSettings.ENABLE_SOUND.get();
         deployedNow = deployed && soundOn;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
@@ -97,7 +98,7 @@ public final class ThrusterEngineAudio {
     }
 
     public static void boostBurst() {
-        if (running && FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get()) {
+        if (running && GeneralSettings.ENABLE_SOUND.get()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && mc.level != null) {
                 spawnSmooth(mc, true, 0.5F * engineGain(), true);
@@ -106,13 +107,9 @@ public final class ThrusterEngineAudio {
     }
 
     private static float engineGain() {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return 1.0F;
-        } else {
-            return !FxConfig.ENABLE_SOUND.get()
-                    ? 0.0F
-                    : (float) (FxConfig.ENGINE_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
-        }
+        return !GeneralSettings.ENABLE_SOUND.get()
+                ? 0.0F
+                : (float) (SoundSettings.ENGINE_VOLUME.get() * SoundSettings.MASTER_VOLUME.get());
     }
 
     private static void spawnSmooth(Minecraft mc, boolean up, float volume, boolean force) {

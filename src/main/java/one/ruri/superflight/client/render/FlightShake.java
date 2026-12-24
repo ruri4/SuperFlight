@@ -1,9 +1,12 @@
 package one.ruri.superflight.client.render;
 
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.config.client.CameraSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SpeedSettings;
+import one.ruri.superflight.config.client.StageFxSettings;
 
 /** Computes camera shake amplitude, buzz, crossing punch, and overdrive release shake. */
 public final class FlightShake {
@@ -42,7 +45,7 @@ public final class FlightShake {
     }
 
     public static boolean odShakeEnabled() {
-        return FxConfig.SPEC.isLoaded() && FxSettings.cfgBool(FxConfig.OD_SHAKE, false);
+        return CameraSettings.OD_SHAKE.get();
     }
 
     public static float getCrossingPunch() {
@@ -54,53 +57,48 @@ public final class FlightShake {
     }
 
     private static double buzzAtSpeed(double speed) {
-        double start = FxSettings.cfgDouble(FxConfig.START_SPEED, 5.0);
+        double start = SpeedSettings.START_SPEED.get();
         double pushTop = StageSpeeds.getStageCeiling(1);
         double maxTop = Math.max(pushTop + 0.05, StageSpeeds.getStageCeiling(2));
         double overTop = Math.max(maxTop + 0.05, StageSpeeds.getStageCeiling(3));
         if (speed <= start || pushTop <= start + 0.05) {
             return 0.0;
         } else if (speed < pushTop) {
-            return FxSettings.lerp(
-                    0.0, FxSettings.cfgDouble(FxConfig.PUSH_BUZZ_DEG, 0.5), (speed - start) / (pushTop - start));
+            return FxSettings.lerp(0.0, StageFxSettings.PUSH_BUZZ_DEG.get(), (speed - start) / (pushTop - start));
         } else if (speed < maxTop) {
             return FxSettings.lerp(
-                    FxSettings.cfgDouble(FxConfig.PUSH_BUZZ_DEG, 0.5),
-                    FxSettings.cfgDouble(FxConfig.MAX_BUZZ_DEG, 0.83),
+                    StageFxSettings.PUSH_BUZZ_DEG.get(),
+                    StageFxSettings.MAX_BUZZ_DEG.get(),
                     (speed - pushTop) / (maxTop - pushTop));
         } else {
             return speed < overTop
                     ? FxSettings.lerp(
-                            FxSettings.cfgDouble(FxConfig.MAX_BUZZ_DEG, 0.83),
-                            FxSettings.cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, 1.6),
+                            StageFxSettings.MAX_BUZZ_DEG.get(),
+                            StageFxSettings.OVERDRIVE_BUZZ_DEG.get(),
                             (speed - maxTop) / (overTop - maxTop))
-                    : FxSettings.cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, 1.6);
+                    : StageFxSettings.OVERDRIVE_BUZZ_DEG.get();
         }
     }
 
     private static double stageBuzzDegrees(int stage) {
         if (stage >= 3) {
-            return FxSettings.cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, 1.6);
+            return StageFxSettings.OVERDRIVE_BUZZ_DEG.get();
         } else {
-            return stage >= 2
-                    ? FxSettings.cfgDouble(FxConfig.MAX_BUZZ_DEG, 0.83)
-                    : FxSettings.cfgDouble(FxConfig.PUSH_BUZZ_DEG, 0.5);
+            return stage >= 2 ? StageFxSettings.MAX_BUZZ_DEG.get() : StageFxSettings.PUSH_BUZZ_DEG.get();
         }
     }
 
     private static double stageBuzzFrequency(int stage) {
         if (stage >= 3) {
-            return FxSettings.cfgDouble(FxConfig.OVERDRIVE_BUZZ_FREQ, 2.22);
+            return StageFxSettings.OVERDRIVE_BUZZ_FREQ.get();
         } else {
-            return stage >= 2
-                    ? FxSettings.cfgDouble(FxConfig.MAX_BUZZ_FREQ, 1.7)
-                    : FxSettings.cfgDouble(FxConfig.PUSH_BUZZ_FREQ, 1.7);
+            return stage >= 2 ? StageFxSettings.MAX_BUZZ_FREQ.get() : StageFxSettings.PUSH_BUZZ_FREQ.get();
         }
     }
 
     static void updateShake(boolean active, boolean overStart, float intensity, int stage, double speed) {
         float target = 0.0F;
-        if (active && overStart && FxSettings.cfgBool(FxConfig.ENABLE_SHAKE, true)) {
+        if (active && overStart && GeneralSettings.ENABLE_SHAKE.get()) {
             target = (float) buzzAtSpeed(speed);
             if (stage >= 3) {
                 target = odShakeEnabled() ? target * 2.2F : 0.0F;

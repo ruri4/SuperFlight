@@ -5,11 +5,12 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.hud.HudFrame;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 import org.slf4j.Logger;
 
 public final class CruiseEdgeAudio {
@@ -61,9 +62,9 @@ public final class CruiseEdgeAudio {
 
     private static void play(boolean enter) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getSoundManager() != null && FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get()) {
-            float gain = (float) FxConfig.MASTER_VOLUME.get().doubleValue()
-                    * (float) FxConfig.CRUISE_EDGE_VOLUME.get().doubleValue();
+        if (mc.getSoundManager() != null && GeneralSettings.ENABLE_SOUND.get()) {
+            float gain = (float) SoundSettings.MASTER_VOLUME.get().doubleValue()
+                    * (float) SoundSettings.CRUISE_EDGE_VOLUME.get().doubleValue();
             EffectEditMode.playSound(
                     mc.getSoundManager(),
                     new SimpleSoundInstance(

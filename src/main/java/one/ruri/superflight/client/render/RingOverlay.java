@@ -6,8 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.OverdriveSettings;
 
 public class RingOverlay {
     private static final Identifier TEXTURE =
@@ -24,7 +23,7 @@ public class RingOverlay {
     }
 
     public static void onRenderGuiPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        if (startTick >= 0L && cfgBool(FxConfig.ENABLE_BOOM_RING, true)) {
+        if (startTick >= 0L && OverdriveSettings.ENABLE_BOOM_RING.get()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && !mc.gui.hud.isHidden()) {
                 long now = mc.level.getGameTime();
@@ -51,9 +50,5 @@ public class RingOverlay {
                 }
             }
         }
-    }
-
-    private static boolean cfgBool(ConfigSpec.BooleanValue value, boolean fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
     }
 }

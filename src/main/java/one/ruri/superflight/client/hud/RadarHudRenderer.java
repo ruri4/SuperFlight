@@ -9,11 +9,11 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Mth;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.GpuUploads;
 import one.ruri.superflight.client.render.HudQuads;
 import one.ruri.superflight.client.render.MachPipelines;
+import one.ruri.superflight.config.client.RadarSettings;
 
 public final class RadarHudRenderer {
     private static final GuiPipeline OVERLAY_PIPELINE =
@@ -38,7 +38,7 @@ public final class RadarHudRenderer {
 
     public static void onRenderGuiPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
-        if (!FxConfig.radarEnabled()
+        if (!RadarSettings.ENABLE_RADAR.get()
                 || mc.level == null
                 || mc.player == null
                 || mc.player.isSpectator()
@@ -46,7 +46,7 @@ public final class RadarHudRenderer {
             return;
         }
 
-        float presence = FxConfig.radarAlwaysShow() ? 1.0F : HudPresence.now();
+        float presence = RadarSettings.RADAR_ALWAYS_SHOW.get() ? 1.0F : HudPresence.now();
         if (presence <= 0.0F) {
             return;
         }
@@ -55,7 +55,7 @@ public final class RadarHudRenderer {
 
         float guiWidth = graphics.guiWidth();
         float guiHeight = graphics.guiHeight();
-        float diameter = FxConfig.radarSize();
+        float diameter = RadarSettings.RADAR_SIZE.get();
         float radius = diameter * 0.5F;
         float cx = centreX(guiWidth, radius);
         float cy = centreY(guiHeight, radius);
@@ -74,7 +74,7 @@ public final class RadarHudRenderer {
         float baseR = ((themeRgb >>> 16) & 0xFF) / 255.0F;
         float baseG = ((themeRgb >>> 8) & 0xFF) / 255.0F;
         float baseB = (themeRgb & 0xFF) / 255.0F;
-        float opacity = (float) FxConfig.radarOpacity() * HudPop.fade(presence);
+        float opacity = RadarSettings.RADAR_OPACITY.get().floatValue() * HudPop.fade(presence);
         if (opacity <= 0.003F) {
             return;
         }
@@ -88,7 +88,7 @@ public final class RadarHudRenderer {
         float pcy = UiScale.poseY(graphics, cx, cy);
         float range = RadarTracker.displayRange();
         int step = RadarTracker.cellStep();
-        boolean terrainOn = FxConfig.radarTerrain() && RadarTracker.terrainSupported();
+        boolean terrainOn = RadarSettings.RADAR_TERRAIN.get() && RadarTracker.terrainSupported();
 
         int glassArgb = (Math.round(255.0F * BACKDROP_ALPHA * opacity) << 24) | 0x05080D;
         HudShape.roundedBox(
@@ -145,27 +145,27 @@ public final class RadarHudRenderer {
                 -1,
                 overlayUbo);
 
-        if (FxConfig.radarBlips() && range > 0.0F) {
+        if (RadarSettings.RADAR_BLIPS.get() && range > 0.0F) {
             RadarBlips.renderBlips(
                     graphics, cx, cy, radius, diameter, pcx, pcy, poseScale, range, px, py, pz, fwdX, fwdZ, rightX,
                     rightZ, opacity, themeRgb, offline);
         }
         renderLabels(graphics, cx, cy, radius, headingRad, range, opacity);
-        if (FxConfig.radarCoordinates()) {
+        if (RadarSettings.RADAR_COORDINATES.get()) {
             renderCoords(graphics, px, py, pz, cx, cy + radius + 10.5F, withAlpha(UiSkin.textRgb(), opacity));
         }
         graphics.pose().popMatrix();
     }
 
     static float centreX(float guiWidth, float radius) {
-        return switch (FxConfig.radarCorner()) {
+        return switch (RadarSettings.RADAR_CORNER.get()) {
             case TOP_RIGHT, BOTTOM_RIGHT -> guiWidth - PAD_X - radius;
             case TOP_LEFT, BOTTOM_LEFT -> PAD_X + radius;
         };
     }
 
     static float centreY(float guiHeight, float radius) {
-        return switch (FxConfig.radarCorner()) {
+        return switch (RadarSettings.RADAR_CORNER.get()) {
             case TOP_RIGHT, TOP_LEFT -> PAD_TOP + radius;
             case BOTTOM_RIGHT, BOTTOM_LEFT -> guiHeight - PAD_BOTTOM - radius;
         };
@@ -188,7 +188,7 @@ public final class RadarHudRenderer {
         float ny = cy + (float) Math.cos(headingRad) * (radius - 11.0F);
         drawCenteredText(graphics, "N", nx, ny, NORTH_LABEL_SIZE, withAlpha(textRgb, opacity));
 
-        if (!FxConfig.radarRangeLabel()) {
+        if (!RadarSettings.RADAR_RANGE_LABEL.get()) {
             return;
         }
 
@@ -199,7 +199,7 @@ public final class RadarHudRenderer {
             rangeText = (int) Math.round(range / 10.0F) * 10 + "M";
         }
         MsdfEffects.setOutlined(true);
-        float rangeY = cy + radius + (FxConfig.radarCoordinates() ? 20.0F : 10.5F);
+        float rangeY = cy + radius + (RadarSettings.RADAR_COORDINATES.get() ? 20.0F : 10.5F);
         drawCenteredText(
                 graphics,
                 "RANGE " + rangeText,

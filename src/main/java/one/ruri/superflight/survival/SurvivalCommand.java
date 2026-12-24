@@ -15,6 +15,7 @@ import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 
 public final class SurvivalCommand {
@@ -133,15 +134,11 @@ public final class SurvivalCommand {
                     source, "Chunk Skip is a personal setting here, change it in the Control Panel");
         }
 
-        if (!FxConfig.SPEC.isLoaded()) {
-            return SurvivalMessages.fail(source, "Settings are still loading, try again in a moment");
-        }
-
         switch (dimension) {
-            case "overworld" -> FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
-            case "nether" -> FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_NETHER, enabled);
-            case "end" -> FxConfig.setValue(FxConfig.ENABLE_CHUNK_SKIP_END, enabled);
-            default -> FxConfig.setChunkSkipForAll(enabled);
+            case "overworld" -> FxConfig.setValue(ChunkSkipSettings.ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
+            case "nether" -> FxConfig.setValue(ChunkSkipSettings.ENABLE_CHUNK_SKIP_NETHER, enabled);
+            case "end" -> FxConfig.setValue(ChunkSkipSettings.ENABLE_CHUNK_SKIP_END, enabled);
+            default -> ChunkSkipSettings.setChunkSkipForAll(enabled);
         }
 
         if (!FxConfig.saveClient()) {

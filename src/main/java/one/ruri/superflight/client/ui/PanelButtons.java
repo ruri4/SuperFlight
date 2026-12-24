@@ -1,10 +1,10 @@
 package one.ruri.superflight.client.ui;
 
 import java.util.List;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.hud.UiSkin;
 import one.ruri.superflight.client.world.ClientNetwork;
+import one.ruri.superflight.config.client.HudSettings;
 import one.ruri.superflight.survival.SurvivalNetwork;
 
 /** Button rendering and hit registration for the control panel. */
@@ -43,11 +43,11 @@ final class PanelButtons {
         }
     }
 
-    static float styleCellWidth(FxConfig.UiStyle style) {
+    static float styleCellWidth(HudSettings.UiStyle style) {
         return PanelDraw.textWidth(style.label(), 6.2F, 0.08F) + 12.0F;
     }
 
-    void styleCell(float x, float y, float width, float height, FxConfig.UiStyle style) {
+    void styleCell(float x, float y, float width, float height, HudSettings.UiStyle style) {
         String label = style.label();
         boolean on = UiSkin.style() == style;
         if (PanelPalette.vanilla()) {

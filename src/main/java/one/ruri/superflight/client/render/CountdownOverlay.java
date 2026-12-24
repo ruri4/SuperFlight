@@ -13,13 +13,15 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.CountdownSettings;
+import one.ruri.superflight.config.client.EffectSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -88,7 +90,7 @@ public class CountdownOverlay {
             int burn = FlightState.current().overdrive().burnTicks();
             if (burn >= 0 && burn <= 4 && flashTicks == 0) {
                 flashTicks = 6;
-                int configured = FxConfig.SPEC.isLoaded() ? FxConfig.IMPACT_TICKS.get() : 14;
+                int configured = CountdownSettings.IMPACT_TICKS.get();
                 impactTicks = Math.max(1, Math.round(configured * 0.5F));
                 impactFrames = 0;
             }
@@ -116,21 +118,15 @@ public class CountdownOverlay {
                 float remaining = 1.0F - progress;
                 int gap = Math.max(1, Math.round(14.0F * remaining * remaining * remaining + 1.0F));
                 float duration = 0.1F + 0.42F * remaining;
-                float baseRadius = FxConfig.SPEC.isLoaded()
-                        ? FxConfig.CHARGE_ORB_RADIUS.get().floatValue()
-                        : 9.0F;
-                float variance = FxConfig.SPEC.isLoaded()
-                        ? FxConfig.CHARGE_ORB_VARIANCE.get().floatValue()
-                        : 4.5F;
+                float baseRadius = CountdownSettings.CHARGE_ORB_RADIUS.get().floatValue();
+                float variance = CountdownSettings.CHARGE_ORB_VARIANCE.get().floatValue();
                 float radius = baseRadius + ORB_RANDOM.nextFloat() * variance;
                 ChargeOrbRenderer.spawn(Vec3.ZERO, duration, radius, 0.55F + 0.35F * progress);
                 chargeOrbCooldown = gap;
                 chargePulse = Math.max(chargePulse, 0.65F + 0.35F * progress);
                 if (ORB_RANDOM.nextFloat() < 0.3F) {
-                    boolean audible = !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get();
-                    float master = FxConfig.SPEC.isLoaded()
-                            ? (float) FxConfig.MASTER_VOLUME.get().doubleValue()
-                            : 1.0F;
+                    boolean audible = GeneralSettings.ENABLE_SOUND.get();
+                    float master = (float) SoundSettings.MASTER_VOLUME.get().doubleValue();
                     if (audible) {
                         EffectEditMode.playSound(
                                 Minecraft.getInstance().getSoundManager(),
@@ -169,8 +165,8 @@ public class CountdownOverlay {
                     }
 
                     float ramp = charge * charge;
-                    boolean firstPerson = mc.options.getCameraType().isFirstPerson()
-                            && (!FxConfig.SPEC.isLoaded() || FxConfig.FIRST_PERSON_CLEAN.get());
+                    boolean firstPerson =
+                            mc.options.getCameraType().isFirstPerson() && EffectSettings.FIRST_PERSON_CLEAN.get();
                     float closeUp = firstPerson ? 0.0F : ramp;
                     float vignette = focusVignette() * closeUp + flash * 0.85F;
                     int width = Math.max(mc.getWindow().getWidth(), 1);
@@ -341,8 +337,7 @@ public class CountdownOverlay {
 
         double base = ((Integer) mc.options.fov().get()).intValue();
         float multiplier = FlightFov.getFovMultiplier();
-        if ((!FxConfig.SPEC.isLoaded()
-                        || FxConfig.FOV_IN_FIRST_PERSON.get()
+        if ((GeneralSettings.FOV_IN_FIRST_PERSON.get()
                         || !mc.options.getCameraType().isFirstPerson())
                 && !CameraController.isFlybyActive()) {
             multiplier = Math.max(1.0F, multiplier);
@@ -354,41 +349,37 @@ public class CountdownOverlay {
     }
 
     private static float arcIntensity() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.ARC_INTENSITY.get().floatValue() : 1.0F;
+        return CountdownSettings.ARC_INTENSITY.get().floatValue();
     }
 
     private static float focusVignette() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_VIGNETTE.get().floatValue() : 0.62F;
+        return CountdownSettings.FOCUS_VIGNETTE.get().floatValue();
     }
 
     private static boolean arcsEnabled() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_ARCS.get();
+        return EffectSettings.ENABLE_ARCS.get();
     }
 
     private static boolean invertEnabled() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.IMPACT_INVERT.get();
-    }
-
-    private static float cfgFloat(ConfigSpec.DoubleValue value, float fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get().floatValue() : fallback;
+        return CountdownSettings.IMPACT_INVERT.get();
     }
 
     private static float focusHalo() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_HALO.get().floatValue() : 0.55F;
+        return CountdownSettings.FOCUS_HALO.get().floatValue();
     }
 
     private static float starSize() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_STAR_SIZE.get().floatValue() : 1.15F;
+        return CountdownSettings.FOCUS_STAR_SIZE.get().floatValue();
     }
 
     private static boolean starEnabled() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.FOCUS_STAR_ENABLED.get();
+        return CountdownSettings.FOCUS_STAR_ENABLED.get();
     }
 
     private static Vec3 starAnchor(LocalPlayer player, Vec3 renderPos) {
-        double dx = FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_STAR_X.get() : 0.0;
-        double dy = (FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_STAR_Y.get() : 0.9) - 0.9;
-        double dz = FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_STAR_Z.get() : 0.0;
+        double dx = CountdownSettings.FOCUS_STAR_X.get();
+        double dy = CountdownSettings.FOCUS_STAR_Y.get() - 0.9;
+        double dz = CountdownSettings.FOCUS_STAR_Z.get();
         Vec3 anchor = renderPos
                 .add(EffectAnchor.modelLocal(player, 0.0, 1.0, 0.0))
                 .add(EffectOffsets.worldOffset(player, "orb"));

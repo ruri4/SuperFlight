@@ -1,7 +1,7 @@
 package one.ruri.superflight.client.ui;
 
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.config.client.HudSettings;
 
 /** Header bar, page navigation, and skin selector for the control panel. */
 final class PanelHeader {
@@ -90,14 +90,14 @@ final class PanelHeader {
                 () -> this.screen.changePage(this.screen.page - 1));
         float segH = 20.0F;
         float stylesW = 0.0F;
-        for (FxConfig.UiStyle style : FxConfig.UiStyle.values()) {
+        for (HudSettings.UiStyle style : HudSettings.UiStyle.values()) {
             stylesW += PanelButtons.styleCellWidth(style);
         }
 
         float styleX = prevX - 8.0F - stylesW;
         PanelShapes.box(styleX, buttonY, stylesW, segH, 0.0F, PanelPalette.SURFACE, PanelPalette.LINE_BLUE, 1.0F);
         float cellX = styleX;
-        for (FxConfig.UiStyle style : FxConfig.UiStyle.values()) {
+        for (HudSettings.UiStyle style : HudSettings.UiStyle.values()) {
             float cellW = PanelButtons.styleCellWidth(style);
             this.buttons.styleCell(cellX, buttonY, cellW, segH, style);
             cellX += cellW;

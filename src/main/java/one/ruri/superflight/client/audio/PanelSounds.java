@@ -4,8 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 
 public final class PanelSounds {
     private static final float VOLUME = 0.55F;
@@ -44,13 +45,9 @@ public final class PanelSounds {
     private static void play(SoundEvent sound, float volume) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && minecraft.getSoundManager() != null) {
-            if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get()) {
-                float master = FxConfig.SPEC.isLoaded()
-                        ? (float) FxConfig.MASTER_VOLUME.get().doubleValue()
-                        : 1.0F;
-                float panel = FxConfig.SPEC.isLoaded()
-                        ? (float) FxConfig.PANEL_VOLUME.get().doubleValue()
-                        : 1.0F;
+            if (GeneralSettings.ENABLE_SOUND.get()) {
+                float master = (float) SoundSettings.MASTER_VOLUME.get().doubleValue();
+                float panel = (float) SoundSettings.PANEL_VOLUME.get().doubleValue();
                 master *= panel;
                 minecraft
                         .getSoundManager()

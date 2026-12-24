@@ -6,6 +6,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.audio.SoundPreviews;
 import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.config.client.SoundSettings;
 
 public final class EffectsPage {
     private static final float LEFT_X = 14.0F;
@@ -138,9 +139,9 @@ public final class EffectsPage {
                     rowTop,
                     hits,
                     "volRemoteMaster",
-                    FxConfig.REMOTE_MASTER_VOLUME.get(),
+                    SoundSettings.REMOTE_MASTER_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(FxConfig.REMOTE_MASTER_VOLUME, v),
+                    v -> FxConfig.setValue(SoundSettings.REMOTE_MASTER_VOLUME, v),
                     SoundPreviews::remoteMaster);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -148,9 +149,9 @@ public final class EffectsPage {
                     rowTop + rowH,
                     hits,
                     "volRemoteBoom",
-                    FxConfig.REMOTE_BOOM_VOLUME.get(),
+                    SoundSettings.REMOTE_BOOM_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(FxConfig.REMOTE_BOOM_VOLUME, v),
+                    v -> FxConfig.setValue(SoundSettings.REMOTE_BOOM_VOLUME, v),
                     SoundPreviews::remoteBoomPass);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -158,9 +159,9 @@ public final class EffectsPage {
                     rowTop + 2.0F * rowH,
                     hits,
                     "volRemoteAir",
-                    FxConfig.REMOTE_AIR_VOLUME.get(),
+                    SoundSettings.REMOTE_AIR_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(FxConfig.REMOTE_AIR_VOLUME, v),
+                    v -> FxConfig.setValue(SoundSettings.REMOTE_AIR_VOLUME, v),
                     SoundPreviews::remoteAir);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -168,9 +169,9 @@ public final class EffectsPage {
                     rowTop + 3.0F * rowH,
                     hits,
                     "volRemoteSuper",
-                    FxConfig.REMOTE_SUPER_VOLUME.get(),
+                    SoundSettings.REMOTE_SUPER_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(FxConfig.REMOTE_SUPER_VOLUME, v),
+                    v -> FxConfig.setValue(SoundSettings.REMOTE_SUPER_VOLUME, v),
                     SoundPreviews::remoteSuper);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -178,9 +179,9 @@ public final class EffectsPage {
                     rowTop + 4.0F * rowH,
                     hits,
                     "volRemoteOd",
-                    FxConfig.REMOTE_OD_VOLUME.get(),
+                    SoundSettings.REMOTE_OD_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(FxConfig.REMOTE_OD_VOLUME, v),
+                    v -> FxConfig.setValue(SoundSettings.REMOTE_OD_VOLUME, v),
                     SoundPreviews::remoteOdPass);
             PanelDraw.popBlock();
         }
@@ -249,9 +250,7 @@ public final class EffectsPage {
 
         if (ContrailRows.draggingContrail) {
             ContrailRows.draggingContrail = false;
-            if (FxConfig.SPEC.isLoaded()) {
-                FxConfig.saveClient();
-            }
+            FxConfig.saveClient();
         }
     }
 

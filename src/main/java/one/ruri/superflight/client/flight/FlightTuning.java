@@ -2,8 +2,12 @@ package one.ruri.superflight.client.flight;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.CruiseSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.ManeuverSettings;
+import one.ruri.superflight.config.client.OverdriveSettings;
+import one.ruri.superflight.config.client.PhysicsSettings;
+import one.ruri.superflight.config.client.Stage3Settings;
 import one.ruri.superflight.engine.flight.AirDrag;
 import one.ruri.superflight.engine.flight.Airframe;
 import one.ruri.superflight.engine.flight.StickFlight;
@@ -16,70 +20,62 @@ final class FlightTuning {
 
     static Airframe airframe() {
         Airframe.Thrust thrust = new Airframe.Thrust(
-                read(FxConfig.CRUISE_ACCEL, 0.0175),
-                read(FxConfig.THRUST_PUSH_N, 508.0),
-                read(FxConfig.THRUST_MAX_N, 972.0),
-                read(FxConfig.THRUST_OVERDRIVE_N, 3974.0));
+                CruiseSettings.CRUISE_ACCEL.get(),
+                PhysicsSettings.THRUST_PUSH_N.get(),
+                PhysicsSettings.THRUST_MAX_N.get(),
+                PhysicsSettings.THRUST_OVERDRIVE_N.get());
         Airframe.Gears gears = new Airframe.Gears(
-                read(FxConfig.CRUISE_MAX, 4.4444),
-                read(FxConfig.STAGE1_MIN, 5.0),
-                read(FxConfig.STAGE2_MIN, 10.0),
-                read(FxConfig.STAGE3_MIN, 18.0),
-                read(FxConfig.STAGE1_MAX, 17.5),
-                read(FxConfig.STAGE2_MAX, 0.0),
-                read(FxConfig.STAGE3_MAX, 0.0));
+                CruiseSettings.CRUISE_MAX.get(),
+                OverdriveSettings.STAGE1_MIN.get(),
+                OverdriveSettings.STAGE2_MIN.get(),
+                Stage3Settings.STAGE3_MIN.get(),
+                OverdriveSettings.STAGE1_MAX.get(),
+                OverdriveSettings.STAGE2_MAX.get(),
+                Stage3Settings.STAGE3_MAX.get());
         return new Airframe(
-                read(FxConfig.MASS_KG, 45.0),
-                read(FxConfig.DRAG_AREA_M2, 0.006),
-                read(FxConfig.ACCEL_MULTIPLIER, 1.0),
+                PhysicsSettings.MASS_KG.get(),
+                PhysicsSettings.DRAG_AREA_M2.get(),
+                PhysicsSettings.ACCEL_MULTIPLIER.get(),
                 thrust,
                 gears,
-                read(FxConfig.ABSOLUTE_SPEED_LIMIT, 0.0),
+                GeneralSettings.ABSOLUTE_SPEED_LIMIT.get(),
                 SurvivalGate.supersonicAllowed());
     }
 
     static StickFlight.Handling handling() {
         return new StickFlight.Handling(
-                read(FxConfig.MANEUVER_VELOCITY_ALIGN, 0.2),
-                read(FxConfig.MANEUVER_BRAKE_DECAY, 0.985),
-                read(FxConfig.MANEUVER_BRAKE_LINEAR, 0.01),
+                ManeuverSettings.MANEUVER_VELOCITY_ALIGN.get(),
+                ManeuverSettings.MANEUVER_BRAKE_DECAY.get(),
+                ManeuverSettings.MANEUVER_BRAKE_LINEAR.get(),
                 coastMultiplier());
     }
 
     static StickFlight.Surroundings surroundings(LocalPlayer player) {
-        return new StickFlight.Surroundings(read(FxConfig.GRAVITY_MS, 9.81), airDensity(player));
+        return new StickFlight.Surroundings(PhysicsSettings.GRAVITY_MS.get(), airDensity(player));
     }
 
     static StickResponse.Shape stickShape() {
         return new StickResponse.Shape(
-                readFloat(FxConfig.MANEUVER_ROLL_DEADZONE, 0.45F),
-                readFloat(FxConfig.MANEUVER_PITCH_DEADZONE, 0.4F),
-                readFloat(FxConfig.MANEUVER_STICK_SENSITIVITY, 0.22F),
-                readFloat(FxConfig.MANEUVER_ROLL_SENSITIVITY, 1.0F),
-                readFloat(FxConfig.MANEUVER_STICK_CURVE, 1.35F),
-                readFloat(FxConfig.MANEUVER_CROSS_BAND, 0.1F),
-                readFloat(FxConfig.MANEUVER_CROSS_MUTE, 0.96F),
-                FxConfig.SPEC.isLoaded() && FxConfig.MANEUVER_AXIS_EXCLUSIVE.get());
+                ManeuverSettings.MANEUVER_ROLL_DEADZONE.get().floatValue(),
+                ManeuverSettings.MANEUVER_PITCH_DEADZONE.get().floatValue(),
+                ManeuverSettings.MANEUVER_STICK_SENSITIVITY.get().floatValue(),
+                ManeuverSettings.MANEUVER_ROLL_SENSITIVITY.get().floatValue(),
+                ManeuverSettings.MANEUVER_STICK_CURVE.get().floatValue(),
+                ManeuverSettings.MANEUVER_CROSS_BAND.get().floatValue(),
+                ManeuverSettings.MANEUVER_CROSS_MUTE.get().floatValue(),
+                ManeuverSettings.MANEUVER_AXIS_EXCLUSIVE.get());
     }
 
     static double coastMultiplier() {
-        return read(FxConfig.COAST_DRAG_MULTIPLIER, 1.0);
+        return PhysicsSettings.COAST_DRAG_MULTIPLIER.get();
     }
 
     static double airDensity(LocalPlayer player) {
         return AirDrag.density(
                 player.getY() - player.level().getSeaLevel(),
-                read(FxConfig.AIR_THINNING_START, 0.0),
-                read(FxConfig.AIR_THINNING_BLOCKS, 0.0),
-                read(FxConfig.AIR_MIN_DENSITY, 0.0));
-    }
-
-    static double read(ConfigSpec.DoubleValue value, double fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
-    }
-
-    static float readFloat(ConfigSpec.DoubleValue value, float fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get().floatValue() : fallback;
+                PhysicsSettings.AIR_THINNING_START.get(),
+                PhysicsSettings.AIR_THINNING_BLOCKS.get(),
+                PhysicsSettings.AIR_MIN_DENSITY.get());
     }
 
     static Vector vector(Vec3 value) {

@@ -4,8 +4,8 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.config.client.CameraSettings;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -46,8 +46,7 @@ public final class RemoteMeteorFx {
             Quaternionf attitude,
             float rayScale) {
         if (OdMeteorFx.ensureInitialized() && mc != null && mc.level != null) {
-            float shakeAmp = (float)
-                    (FxConfig.SPEC.isLoaded() && FlightShake.odShakeEnabled() ? FxConfig.OD_METEOR_SHAKE.get() : 0.0);
+            float shakeAmp = (float) (FlightShake.odShakeEnabled() ? CameraSettings.OD_METEOR_SHAKE.get() : 0.0);
             shakeAmp *= Math.min(1.0F, ramp) * Math.max(0.0F, shakeScale);
             if (shakeAmp > 0.001F) {
                 double st = time * 41.0;

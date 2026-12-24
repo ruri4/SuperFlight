@@ -2,7 +2,7 @@
 
 Reference for modpack authors and addon developers. Covers compat switches in `config/superflight/config.yml`, server-side survival knobs, and the `SuperflightApi` Java integration hooks.
 
-## Client Compat Switches (`FxConfig`)
+## Client Compat Switches (`CompatSettings`)
 
 All under `client.compat` in `config/superflight/config.yml`, all default `true`.
 
@@ -66,7 +66,7 @@ public static boolean visualOnlyMode()
 public static void clearListeners()
 ```
 
-- `visualOnlyMode()` returns `FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_FLIGHT_PHYSICS.get()`.
+- `visualOnlyMode()` returns `!CompatSettings.ENABLE_FLIGHT_PHYSICS.get()`.
 - `clearListeners()` clears gates, tier providers, start/stop, and stage listeners.
 
 ### Concurrency & Error Semantics

@@ -7,10 +7,11 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.CountdownSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.StageFxSettings;
 import org.slf4j.Logger;
 
 public class PostFxHandler {
@@ -23,7 +24,7 @@ public class PostFxHandler {
     public static void onRenderAfterLevel(LevelRenderFrame frame) {
         if (!ControlPanelScreen.isOpen()) {
             {
-                if (failed || !cfgBool(FxConfig.ENABLE_POST_FX, true)) {
+                if (failed || !GeneralSettings.ENABLE_POST_FX.get()) {
                     return;
                 }
 
@@ -45,27 +46,30 @@ public class PostFxHandler {
                     float throttle = active ? 0.6F + 0.4F * intensity : 0.0F;
                     float ripple = secondsSinceBoom < 0.0F ? 2.0F : Math.min(2.0F, secondsSinceBoom);
                     float charge = ClientFxHandler.getChargeProgress();
-                    float chargeShake = charge * charge * 0.85F * (float) cfgDouble(FxConfig.CHARGE_SHAKE, 1.0);
+                    float chargeShake = charge
+                            * charge
+                            * 0.85F
+                            * CountdownSettings.CHARGE_SHAKE.get().floatValue();
                     float boomShake = secondsSinceBoom < 0.0F ? 0.0F : Math.max(0.0F, 1.0F - secondsSinceBoom * 3.0F);
                     float takeoff = Math.max(chargeShake, boomShake);
                     float time = (float) mc.level.getGameTime() * 0.05F;
                     int stage = FlightState.current().stage();
                     float shakeScale = 1.0F;
-                    if (cfgBool(FxConfig.ENABLE_SHAKE, true)) {
+                    if (GeneralSettings.ENABLE_SHAKE.get()) {
                         double defaultTop;
                         double configuredTop;
                         float stageBias;
                         if (stage == 1) {
                             defaultTop = 0.5;
-                            configuredTop = cfgDouble(FxConfig.PUSH_BUZZ_DEG, defaultTop);
+                            configuredTop = StageFxSettings.PUSH_BUZZ_DEG.get();
                             stageBias = 0.85F;
                         } else if (stage == 2) {
                             defaultTop = 0.83;
-                            configuredTop = cfgDouble(FxConfig.MAX_BUZZ_DEG, defaultTop);
+                            configuredTop = StageFxSettings.MAX_BUZZ_DEG.get();
                             stageBias = 1.0F;
                         } else {
                             defaultTop = 1.6;
-                            configuredTop = cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, defaultTop);
+                            configuredTop = StageFxSettings.OVERDRIVE_BUZZ_DEG.get();
                             stageBias = 1.0F;
                         }
 
@@ -98,13 +102,5 @@ public class PostFxHandler {
                 }
             }
         }
-    }
-
-    private static boolean cfgBool(ConfigSpec.BooleanValue value, boolean fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
-    }
-
-    private static double cfgDouble(ConfigSpec.DoubleValue value, double fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
     }
 }

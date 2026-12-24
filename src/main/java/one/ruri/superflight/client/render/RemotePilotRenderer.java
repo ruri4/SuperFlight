@@ -12,8 +12,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.EntitySharedFlags;
+import one.ruri.superflight.config.client.ManeuverSettings;
 import org.joml.Quaternionf;
 
 /** Renders synced remote pilot models with interpolated attitudes and pose state. */
@@ -186,11 +186,9 @@ public final class RemotePilotRenderer {
                                     frame.poseStack().rotateAround(poseQuat, 0.0F, pivot, 0.0F);
                                     frame.poseStack().translate(-dx, -dy, -dz);
                                     if (livingModel != null) {
-                                        float headLimit = FxConfig.SPEC.isLoaded()
-                                                ? FxConfig.MANEUVER_HEAD_PITCH_LIMIT
-                                                        .get()
-                                                        .floatValue()
-                                                : 25.0F;
+                                        float headLimit = ManeuverSettings.MANEUVER_HEAD_PITCH_LIMIT
+                                                .get()
+                                                .floatValue();
                                         if (headLimit < 89.0F) {
                                             livingModel.setXRot(
                                                     Math.clamp(livingModel.getXRot(), -headLimit, headLimit));

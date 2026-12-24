@@ -2,7 +2,7 @@ package one.ruri.superflight.client.flight;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.Stage3Settings;
 import one.ruri.superflight.engine.flight.Airframe;
 
 /** Computes per-stage speed limits, ceilings, accelerations, and hard speed clamping. */
@@ -14,7 +14,7 @@ public final class StageSpeeds {
     }
 
     public static double overdriveArmSpeed() {
-        double ratio = FxConfig.SPEC.isLoaded() ? FxConfig.OVERDRIVE_ARM_RATIO.get() : 0.95;
+        double ratio = Stage3Settings.OVERDRIVE_ARM_RATIO.get();
         return getStageCeiling(2) * ratio;
     }
 
@@ -96,7 +96,7 @@ public final class StageSpeeds {
             return dash;
         }
 
-        return Airframe.perTick(FlightTuning.read(FxConfig.STAGE3_ACCEL_KMH_PER_SEC, 500.0))
+        return Airframe.perTick(Stage3Settings.STAGE3_ACCEL_KMH_PER_SEC.get())
                 * FlightTuning.airframe().accelMultiplier();
     }
 }

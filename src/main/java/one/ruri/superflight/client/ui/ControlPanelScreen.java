@@ -12,6 +12,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.survival.ClientFeedback;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.survival.SurvivalFeedback;
 
 public final class ControlPanelScreen extends Screen {
@@ -64,6 +65,7 @@ public final class ControlPanelScreen extends Screen {
 
     public void removed() {
         SliderInput.cancel();
+        ConfigStore.resumeSaves();
         open = false;
         super.removed();
     }
@@ -258,6 +260,7 @@ public final class ControlPanelScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         if (event.isLeftMouse()) {
+            ConfigStore.holdSaves();
             SliderInput.commit();
             float logicalX = PanelDraw.logicalX(mouseX);
             float logicalY = PanelDraw.logicalY(mouseY);
@@ -329,6 +332,7 @@ public final class ControlPanelScreen extends Screen {
         EffectsPage.release();
         TuningPage.releaseScroll();
         TuningPage.release();
+        ConfigStore.resumeSaves();
         return super.mouseReleased(event);
     }
 

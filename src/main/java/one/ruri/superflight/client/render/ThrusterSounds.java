@@ -6,21 +6,18 @@ import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 
 /** Computes gain and plays thruster deploy and stow sounds. */
 final class ThrusterSounds {
     private ThrusterSounds() {}
 
     static float thrusterGain() {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return 1.0F;
-        } else {
-            return !FxConfig.ENABLE_SOUND.get()
-                    ? 0.0F
-                    : (float) (FxConfig.JETPACK_BUILD_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
-        }
+        return !GeneralSettings.ENABLE_SOUND.get()
+                ? 0.0F
+                : (float) (SoundSettings.JETPACK_BUILD_VOLUME.get() * SoundSettings.MASTER_VOLUME.get());
     }
 
     static void playBuildSound() {
@@ -30,7 +27,7 @@ final class ThrusterSounds {
     static void playThrusterSound(SoundEvent event, float volume, float pitch) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && event != null) {
-            if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get()) {
+            if (GeneralSettings.ENABLE_SOUND.get()) {
                 EffectEditMode.playSound(
                         mc.getSoundManager(),
                         new SimpleSoundInstance(

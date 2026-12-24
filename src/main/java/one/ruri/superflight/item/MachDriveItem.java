@@ -24,7 +24,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.Equippable;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.PhysicsSettings;
 import one.ruri.superflight.survival.MachCoreData;
 
 public class MachDriveItem extends Item {
@@ -112,7 +112,7 @@ public class MachDriveItem extends Item {
             TooltipFlag flag) {
         tooltip.accept(
                 Component.translatable("item.superflight.mach_drive.desc").withStyle(ChatFormatting.GRAY));
-        if (FxConfig.SPEC.isLoaded() && FxConfig.BLOCK_ELYTRA_ACCESSORIES.get()) {
+        if (PhysicsSettings.BLOCK_ELYTRA_ACCESSORIES.get()) {
             tooltip.accept(Component.translatable("item.superflight.mach_drive.accessory_warning")
                     .withStyle(ChatFormatting.DARK_RED));
         }

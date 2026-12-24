@@ -2,7 +2,7 @@ package one.ruri.superflight.client.flight;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.ManeuverSettings;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -37,7 +37,7 @@ public final class RenderAttitude {
         float dt = lastCameraFrameNanos == 0L ? 0.016F : (float) (now - lastCameraFrameNanos) / 1.0E9F;
         lastCameraFrameNanos = now;
         dt = Math.max(0.001F, Math.min(0.1F, dt));
-        float smoothing = RealisticFlight.cfgFloat(FxConfig.MANEUVER_CAMERA_SMOOTHING, 16.0F);
+        float smoothing = ManeuverSettings.MANEUVER_CAMERA_SMOOTHING.get().floatValue();
         float alpha = 1.0F - (float) Math.exp(-smoothing * dt);
         float partial = Math.max(
                 0.0F, Math.min(1.0F, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
@@ -118,6 +118,6 @@ public final class RenderAttitude {
     }
 
     public static float cameraRollGain() {
-        return RealisticFlight.cfgFloat(FxConfig.MANEUVER_CAMERA_ROLL_GAIN, 1.0F);
+        return ManeuverSettings.MANEUVER_CAMERA_ROLL_GAIN.get().floatValue();
     }
 }

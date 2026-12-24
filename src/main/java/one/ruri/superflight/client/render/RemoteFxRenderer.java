@@ -13,9 +13,9 @@ import java.util.Set;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.RemoteAudioCue;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.config.client.CountdownSettings;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -346,11 +346,9 @@ public final class RemoteFxRenderer {
                                                 float screenScale = starGain
                                                         * (float) reference
                                                         / (float) Math.max(starDistance, 0.001);
-                                                float starConfigSize = FxConfig.SPEC.isLoaded()
-                                                        ? FxConfig.FOCUS_STAR_SIZE
-                                                                .get()
-                                                                .floatValue()
-                                                        : 1.15F;
+                                                float starConfigSize = CountdownSettings.FOCUS_STAR_SIZE
+                                                        .get()
+                                                        .floatValue();
                                                 STAR_POS[starCount * 2] = u;
                                                 STAR_POS[starCount * 2 + 1] = v;
                                                 STAR_SIZES[starCount] = starConfigSize / Math.max(screenScale, 0.001F);

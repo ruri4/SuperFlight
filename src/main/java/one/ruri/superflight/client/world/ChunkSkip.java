@@ -33,10 +33,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.VoidLimits;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
+import one.ruri.superflight.config.client.PhysicsSettings;
 import one.ruri.superflight.survival.PathHeights;
 import one.ruri.superflight.survival.SurfaceRescue;
 import org.slf4j.Logger;
@@ -306,19 +307,19 @@ public class ChunkSkip {
     private static int surfaceTpPreRetick = -2147483648;
 
     private static boolean testShrinkClientRd() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.TEST_SHRINK_CLIENT_RENDER_DISTANCE.get();
+        return ChunkSkipSettings.TEST_SHRINK_CLIENT_RENDER_DISTANCE.get();
     }
 
     private static boolean testShrinkServerViewDistance() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.TEST_SHRINK_SERVER_VIEW_DISTANCE.get();
+        return ChunkSkipSettings.TEST_SHRINK_SERVER_VIEW_DISTANCE.get();
     }
 
     private static boolean testWriteDhOverdraw() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.TEST_WRITE_DH_OVERDRAW.get();
+        return ChunkSkipSettings.TEST_WRITE_DH_OVERDRAW.get();
     }
 
     private static boolean testBypassRenderDistanceRebuild() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.TEST_BYPASS_RENDER_DISTANCE_REBUILD.get();
+        return ChunkSkipSettings.TEST_BYPASS_RENDER_DISTANCE_REBUILD.get();
     }
 
     private static boolean setRenderDistanceDirect(Minecraft mc, int value) {
@@ -393,8 +394,7 @@ public class ChunkSkip {
     public static boolean shouldSkipCollision(LocalPlayer player, double horizontalSpeed) {
         if (player == null
                 || player.isSpectator()
-                || !FxConfig.SPEC.isLoaded()
-                || !FxConfig.chunkSkipEnabled(Minecraft.getInstance().level)) {
+                || !ChunkSkipSettings.chunkSkipEnabled(Minecraft.getInstance().level)) {
             skipWanted = false;
             skipThisTick = false;
             serverSkipHold = 0;
@@ -481,7 +481,7 @@ public class ChunkSkip {
             if (mc.level != null && bridge != null && bridge.canReanchor()) {
                 Vec3 motion = player.getDeltaMovement();
                 double speed = motion.length();
-                double exitSpeed = FxConfig.chunkSkipExitSpeed();
+                double exitSpeed = ChunkSkipSettings.CHUNK_SKIP_EXIT_SPEED.get();
                 double clampedExit =
                         exitSpeed > 0.0 ? Math.min(exitSpeed, SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN) : 0.0;
                 boolean postExitRestoring = reengageCooldown > 0
@@ -549,11 +549,11 @@ public class ChunkSkip {
             }
         } else {
             pressureTicks = 0;
-            double exitSpeed = FxConfig.chunkSkipExitSpeed();
+            double exitSpeed = ChunkSkipSettings.CHUNK_SKIP_EXIT_SPEED.get();
             if (exitSpeed > 0.0 && player.isFallFlying() && !surfaceTpPending && !rescuePending && !landingHoldActive) {
                 double clampedExit = Math.min(exitSpeed, SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN);
                 double speed = player.getDeltaMovement().length();
-                int holdTicks = Math.max(0, FxConfig.chunkSkipExitHoldTicks());
+                int holdTicks = Math.max(0, ChunkSkipSettings.CHUNK_SKIP_EXIT_HOLD_TICKS.get());
                 if (speed <= clampedExit) {
                     exitBelowThresholdTicks++;
                     if (exitBelowThresholdTicks >= Math.max(1, holdTicks)) {
@@ -1160,7 +1160,7 @@ public class ChunkSkip {
     }
 
     private static boolean lodCollisionEnabled() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.SKIP_SMART_LOD_PROBE.get() ? LodTerrain.isInstalled() : false;
+        return ChunkSkipSettings.SKIP_SMART_LOD_PROBE.get() ? LodTerrain.isInstalled() : false;
     }
 
     private static void maybeLoadForTerrainContact(LocalPlayer player, Minecraft mc, ServerBridge bridge) {
@@ -1516,14 +1516,12 @@ public class ChunkSkip {
     }
 
     private static boolean smartLodProbeEnabled() {
-        return !FxConfig.SPEC.isLoaded() ? false : FxConfig.SKIP_SMART_LOD_PROBE.get() && LodTerrain.isInstalled();
+        return ChunkSkipSettings.SKIP_SMART_LOD_PROBE.get() && LodTerrain.isInstalled();
     }
 
     private static boolean skipLodProbeMuted() {
         if (!skipWanted) {
             skipProbePaused = false;
-            return false;
-        } else if (!FxConfig.SPEC.isLoaded()) {
             return false;
         } else if (!smartLodProbeEnabled()) {
             return true;
@@ -1661,7 +1659,7 @@ public class ChunkSkip {
     }
 
     private static boolean ritualEnabled() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_LANDING_RITUAL.get();
+        return ChunkSkipSettings.ENABLE_LANDING_RITUAL.get();
     }
 
     public static boolean probeInhibit() {
@@ -1861,11 +1859,11 @@ public class ChunkSkip {
     }
 
     private static boolean catchUpEnabled() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.CATCH_UP_WHEN_SLOW.get();
+        return ChunkSkipSettings.CATCH_UP_WHEN_SLOW.get();
     }
 
     private static boolean prelandEnabled() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.PRELOAD_BEFORE_LANDING.get();
+        return ChunkSkipSettings.PRELOAD_BEFORE_LANDING.get();
     }
 
     private static void preloadOneLandingChunk(LocalPlayer player, Minecraft mc, ServerBridge bridge, BlockPos feet) {
@@ -1942,7 +1940,7 @@ public class ChunkSkip {
 
     private static void finishAim(
             LocalPlayer player, ServerBridge bridge, double px, double py, double pz, String source) {
-        int radius = FxConfig.SPEC.isLoaded() ? FxConfig.PRELOAD_PATCH_RADIUS.get() : 2;
+        int radius = ChunkSkipSettings.PRELOAD_PATCH_RADIUS.get();
         cancelTargeting(player);
         preloadRadius = radius;
         keyPreloadChunkX = Mth.floor(px) >> 4;
@@ -2278,9 +2276,7 @@ public class ChunkSkip {
             resetState();
         } else if (!player.isPassenger() && player.getVehicle() == null) {
             ChunkHoleRepair.tick(mc, player, bridge);
-            if (!FxConfig.SPEC.isLoaded()
-                    || !FxConfig.chunkSkipEnabled(mc.level)
-                    || !ElytraPhysics.wearingUnit(player)) {
+            if (!ChunkSkipSettings.chunkSkipEnabled(mc.level) || !ElytraPhysics.wearingUnit(player)) {
                 resetState();
             } else if (!mc.isPaused()) {
                 lodHeightBudget = skipWanted ? 28 : 8;
@@ -2536,7 +2532,7 @@ public class ChunkSkip {
                         && shrinkSettleTicks >= 40
                         && appliedViewDistance != 2
                         && !flightShrinkAbandoned) {
-                    int desiredFlightRd = FxConfig.SPEC.isLoaded() ? FxConfig.FLIGHT_RENDER_DISTANCE.get() : 2;
+                    int desiredFlightRd = ChunkSkipSettings.FLIGHT_RENDER_DISTANCE.get();
                     if (flightShrinkTooLate()
                             && (Integer) mc.options.renderDistance().get() != desiredFlightRd) {
                         abandonFlightShrink("server");
@@ -2672,7 +2668,7 @@ public class ChunkSkip {
                     boolean ritualLanded = landingHoldActive || landedForLoad(player);
                     if (ritualEnabled()) {
                         if (ritualLanded) {
-                            int seconds = FxConfig.SPEC.isLoaded() ? FxConfig.LANDING_RITUAL_SECONDS.get() : 0;
+                            int seconds = ChunkSkipSettings.LANDING_RITUAL_SECONDS.get();
                             if (postLandingCountdown == 0 && seconds > 0) {
                                 postLandingCountdown = seconds * 20;
                             }
@@ -2687,8 +2683,7 @@ public class ChunkSkip {
                                     landingAnchorTicks = 0;
                                     double knownGround = surfaceEstimate(player, mc, bridge, feet);
                                     if (!Double.isNaN(knownGround) && player.getY() < knownGround - 2.0) {
-                                        double liftMargin =
-                                                FxConfig.SPEC.isLoaded() ? FxConfig.SAFE_LANDING_MARGIN.get() : 1.0;
+                                        double liftMargin = PhysicsSettings.SAFE_LANDING_MARGIN.get();
                                         player.setPos(player.getX(), knownGround + liftMargin, player.getZ());
                                         player.setDeltaMovement(Vec3.ZERO);
                                         player.fallDistance = 0.0F;
@@ -3001,7 +2996,7 @@ public class ChunkSkip {
             return 12;
         }
 
-        int configured = FxConfig.SPEC.isLoaded() ? FxConfig.SERVER_VIEW_DISTANCE.get() : 6;
+        int configured = ChunkSkipSettings.SERVER_VIEW_DISTANCE.get();
         return Math.max(2, configured);
     }
 
@@ -3192,7 +3187,7 @@ public class ChunkSkip {
         bridge.alignPlayer(player);
         int landing = isNether(mc) ? -2147483648 : bridge.landingSurface();
         if (landing != -2147483648 && mc.level != null && landing > mc.level.getMinY()) {
-            double margin = FxConfig.SPEC.isLoaded() ? FxConfig.SAFE_LANDING_MARGIN.get() : 1.0;
+            double margin = PhysicsSettings.SAFE_LANDING_MARGIN.get();
             double target = landing + margin;
             if (player.getY() < target) {
                 player.setPos(player.getX(), target, player.getZ());
@@ -3283,7 +3278,7 @@ public class ChunkSkip {
             }
 
             if (!Double.isNaN(ground) && (stuck || airborne) && player.getY() < ground + 2.5) {
-                double margin = FxConfig.SPEC.isLoaded() ? FxConfig.SAFE_LANDING_MARGIN.get() : 1.0;
+                double margin = PhysicsSettings.SAFE_LANDING_MARGIN.get();
                 double to = ground + Math.max(1.0, margin) + 1.0;
                 player.setPos(player.getX(), Math.max(player.getY(), to), player.getZ());
                 player.setDeltaMovement(Vec3.ZERO);
@@ -3581,7 +3576,7 @@ public class ChunkSkip {
                                     }
                                 } else {
                                     double surface = estimate;
-                                    double margin = FxConfig.SPEC.isLoaded() ? FxConfig.SAFE_LANDING_MARGIN.get() : 1.0;
+                                    double margin = PhysicsSettings.SAFE_LANDING_MARGIN.get();
                                     double target = Math.max(surface + margin, mc.level.getMinY() + 1.0);
                                     boolean safeTarget = safeTeleportSpot(mc, player.getX(), target, player.getZ());
                                     boolean lifted = false;
@@ -3634,8 +3629,8 @@ public class ChunkSkip {
     }
 
     private static void syncRenderDistanceBackup(Minecraft mc) {
-        if (FxConfig.SPEC.isLoaded() && mc.options != null) {
-            int flightRd = FxConfig.FLIGHT_RENDER_DISTANCE.get();
+        if (mc.options != null) {
+            int flightRd = ChunkSkipSettings.FLIGHT_RENDER_DISTANCE.get();
             int current = playerRenderDistance > 0
                     ? playerRenderDistance
                     : (Integer) mc.options.renderDistance().get();
@@ -3681,7 +3676,7 @@ public class ChunkSkip {
     }
 
     private static void enforceFlightRenderDistance(Minecraft mc) {
-        if (FxConfig.SPEC.isLoaded() && mc.options != null) {
+        if (mc.options != null) {
             ServerBridge viewBridge = ServerBridge.current(mc);
             if (anchorViewGraceActive && !viewBridge.syncPending()) {
                 anchorViewGraceActive = false;
@@ -3751,7 +3746,7 @@ public class ChunkSkip {
                         persistFlightRenderDistance(restored);
                     }
                 } else {
-                    int flightRd = FxConfig.FLIGHT_RENDER_DISTANCE.get();
+                    int flightRd = ChunkSkipSettings.FLIGHT_RENDER_DISTANCE.get();
                     if (inhibitPackets && !surfaceTpPending) {
                         if (savedRenderDistance < 0) {
                             int playerRd = (Integer) mc.options.renderDistance().get();
@@ -3842,7 +3837,7 @@ public class ChunkSkip {
 
                 int value =
                         Integer.parseInt(Files.readString(RENDER_DISTANCE_FILE).trim());
-                int flightRd = FxConfig.SPEC.isLoaded() ? FxConfig.FLIGHT_RENDER_DISTANCE.get() : 2;
+                int flightRd = ChunkSkipSettings.FLIGHT_RENDER_DISTANCE.get();
                 if (value <= flightRd) {
                     Files.deleteIfExists(RENDER_DISTANCE_FILE);
                     return;

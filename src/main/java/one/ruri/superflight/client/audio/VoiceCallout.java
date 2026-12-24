@@ -4,12 +4,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.StageSpeeds;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.config.client.CompatSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 import org.slf4j.Logger;
 
 public final class VoiceCallout {
@@ -124,13 +126,13 @@ public final class VoiceCallout {
     }
 
     private static float voiceVolume() {
-        return !FxConfig.SPEC.isLoaded() ? 1.0F : (float) (FxConfig.VOICE_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
+        return (float) (SoundSettings.VOICE_VOLUME.get() * SoundSettings.MASTER_VOLUME.get());
     }
 
     private static void call(SoundEvent sound) {
         if (sound != null) {
-            if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_VOICE_CALLOUTS.get()) {
-                if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get()) {
+            if (CompatSettings.ENABLE_VOICE_CALLOUTS.get()) {
+                if (GeneralSettings.ENABLE_SOUND.get()) {
                     try {
                         Minecraft mc = Minecraft.getInstance();
                         if (mc.getSoundManager() != null) {

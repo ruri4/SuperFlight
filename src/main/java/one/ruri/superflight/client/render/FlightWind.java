@@ -2,11 +2,13 @@ package one.ruri.superflight.client.render;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.audio.WindLoopSound;
 import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.OverdriveSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 import org.slf4j.Logger;
 
 /** Manages looping wind and flame roar flight audio. */
@@ -28,7 +30,7 @@ public final class FlightWind {
 
     static void updateFlameRoar(Minecraft mc) {
         float ramp = RawMeteorRenderer.getStage3Ramp();
-        boolean want = ramp > 0.02F && FxSettings.cfgBool(FxConfig.ENABLE_SOUND, true);
+        boolean want = ramp > 0.02F && GeneralSettings.ENABLE_SOUND.get();
         if (!want) {
             if (flameRoar != null) {
                 flameRoar.fadeOut();
@@ -43,8 +45,7 @@ public final class FlightWind {
                 LOG.debug("flame roar started");
             }
 
-            float roarGain = (float) (FxSettings.cfgDouble(FxConfig.MASTER_VOLUME, 1.0)
-                    * FxSettings.cfgDouble(FxConfig.WIND_OD_VOLUME_MULT, 1.0));
+            float roarGain = (float) (SoundSettings.MASTER_VOLUME.get() * SoundSettings.WIND_OD_VOLUME_MULT.get());
             flameRoar.setTarget(0.3F * ramp * roarGain, 1.0F);
         }
     }
@@ -63,26 +64,26 @@ public final class FlightWind {
                 windSound = null;
             }
         } else {
-            if (windy && FxSettings.cfgBool(FxConfig.ENABLE_SOUND, true)) {
+            if (windy && GeneralSettings.ENABLE_SOUND.get()) {
                 int tier = windTier(speed);
                 float intensity = (float) FxSettings.stageFraction(tier, speed);
-                float minVolume = (float) FxSettings.cfgDouble(FxConfig.WIND_MIN_VOLUME, 0.75);
-                float maxVolume = (float) FxSettings.cfgDouble(FxConfig.WIND_MAX_VOLUME, 1.8);
+                float minVolume = SoundSettings.WIND_MIN_VOLUME.get().floatValue();
+                float maxVolume = SoundSettings.WIND_MAX_VOLUME.get().floatValue();
                 float volume = minVolume + (maxVolume - minVolume) * intensity;
-                volume *= (float) FxSettings.cfgDouble(FxConfig.MASTER_VOLUME, 1.0);
+                volume *= SoundSettings.MASTER_VOLUME.get().floatValue();
                 float pitch = 0.95F + 0.25F * intensity;
                 if (tier >= 2) {
                     volume *= 0.7F
-                            * (float) FxSettings.cfgDouble(FxConfig.STAGE2_WIND_VOLUME, 0.75)
-                            * (float) FxSettings.cfgDouble(FxConfig.WIND_MAX_VOLUME_MULT, 1.0);
-                    pitch += (float) FxSettings.cfgDouble(FxConfig.STAGE2_WIND_PITCH, 0.35);
+                            * OverdriveSettings.STAGE2_WIND_VOLUME.get().floatValue()
+                            * SoundSettings.WIND_MAX_VOLUME_MULT.get().floatValue();
+                    pitch += OverdriveSettings.STAGE2_WIND_PITCH.get().floatValue();
                     double mach = speed / StageSpeeds.mach1Speed();
                     double topMach = Math.max(1.05, StageSpeeds.getStageCeiling(2) / StageSpeeds.mach1Speed());
                     double ramp = FxSettings.clamp01((mach - 1.0) / (topMach - 1.0));
                     ramp = ramp * ramp * (3.0 - 2.0 * ramp);
-                    volume *= (float) (1.0 + FxSettings.cfgDouble(FxConfig.STAGE2_WIND_CURVE, 1.0) * ramp);
+                    volume *= (float) (1.0 + OverdriveSettings.STAGE2_WIND_CURVE.get() * ramp);
                 } else {
-                    volume *= (float) FxSettings.cfgDouble(FxConfig.WIND_PUSH_VOLUME, 1.0);
+                    volume *= SoundSettings.WIND_PUSH_VOLUME.get().floatValue();
                 }
 
                 SoundEvent desired = tier >= 2 ? ModSounds.WIND_STAGE2 : ModSounds.WIND_STAGE1;

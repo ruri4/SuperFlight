@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
 
 public final class Milestones {
@@ -17,21 +18,19 @@ public final class Milestones {
     private static final String TRANSCEND_TIME = "transcend_time";
 
     public static void onClientTick() {
-        if (FxConfig.SPEC.isLoaded()) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null && mc.level != null && !mc.player.isSpectator()) {
-                int stage = DabrBoost.getStage();
-                if (stage >= 2 && !FxConfig.MILESTONE_SONIC_BARRIER.get()) {
-                    grant(mc, "break_sound_barrier", FxConfig.MILESTONE_SONIC_BARRIER);
-                }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.level != null && !mc.player.isSpectator()) {
+            int stage = DabrBoost.getStage();
+            if (stage >= 2 && !HudSettings.MILESTONE_SONIC_BARRIER.get()) {
+                grant(mc, "break_sound_barrier", HudSettings.MILESTONE_SONIC_BARRIER);
+            }
 
-                if (stage >= 3 && !FxConfig.MILESTONE_OVERDRIVE.get()) {
-                    grant(mc, "become_a_meteor", FxConfig.MILESTONE_OVERDRIVE);
-                }
+            if (stage >= 3 && !HudSettings.MILESTONE_OVERDRIVE.get()) {
+                grant(mc, "become_a_meteor", HudSettings.MILESTONE_OVERDRIVE);
+            }
 
-                if (BorderDash.leapStarts() > 0 && !FxConfig.MILESTONE_BORDER_LEAP.get()) {
-                    grant(mc, "transcend_time", FxConfig.MILESTONE_BORDER_LEAP);
-                }
+            if (BorderDash.leapStarts() > 0 && !HudSettings.MILESTONE_BORDER_LEAP.get()) {
+                grant(mc, "transcend_time", HudSettings.MILESTONE_BORDER_LEAP);
             }
         }
     }

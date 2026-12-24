@@ -6,9 +6,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
+import one.ruri.superflight.config.client.CountdownSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.Stage3Settings;
 import org.slf4j.Logger;
 
 public final class HudTuning {
@@ -51,10 +54,10 @@ public final class HudTuning {
         double ceiling1 = StageSpeeds.getStageCeiling(1);
         double ceiling2 = StageSpeeds.getStageCeiling(2);
         double ceiling3 = StageSpeeds.getStageCeiling(3);
-        double absolute = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 0.0;
+        double absolute = GeneralSettings.ABSOLUTE_SPEED_LIMIT.get();
         double redBandStart = 0.93;
         double accelKmhPerSec = StageSpeeds.overdriveAccelPerTick() * 20.0 * kmhPerTick;
-        int durationTicks = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_DURATION.get() : 360;
+        int durationTicks = Stage3Settings.STAGE3_DURATION.get();
         double burnSeconds = Math.max(0.0, (durationTicks - 60) / 20.0);
         double stage3FinalKmh = 2.05 * mach1Kmh + accelKmhPerSec * burnSeconds;
         double odCap = StageSpeeds.stage3Cap();
@@ -86,10 +89,10 @@ public final class HudTuning {
         o.addProperty("stage3MaxFinalKmh", round(stage3MaxFinalKmh));
         o.addProperty("stage3AccelMinKmhPerSec", 50.0);
         o.addProperty("stage3AccelMaxKmhPerSec", 25000.0);
-        o.addProperty("borderDash", FxConfig.SPEC.isLoaded() && FxConfig.BORDER_DASH.get());
+        o.addProperty("borderDash", ChunkSkipSettings.BORDER_DASH.get());
         o.addProperty("stage3AccelKmhPerSec", round(accelKmhPerSec));
         o.addProperty("stage3BurnSeconds", round(burnSeconds));
-        int cooldownTicks = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_COOLDOWN.get() : 600;
+        int cooldownTicks = CountdownSettings.STAGE3_COOLDOWN.get();
         o.addProperty("stage3CooldownSeconds", round(cooldownTicks / 20.0));
         o.addProperty("stage3FinalKmh", round(stage3FinalKmh));
         o.addProperty("brakeConstantKmh", 100.0);

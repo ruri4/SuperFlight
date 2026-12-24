@@ -3,11 +3,11 @@ package one.ruri.superflight.client.render;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.RemoteFlightLoop;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.ClientNetwork;
+import one.ruri.superflight.config.client.EffectSettings;
 import one.ruri.superflight.network.SamplePackets;
 
 /** Manages the local player's contrail point ring buffer and outbound sample batches. */
@@ -65,7 +65,8 @@ public final class LocalTrail {
             }
 
             double altitude = radarAltitude(player);
-            return altitude >= FxConfig.CONTRAIL_MIN_ALTITUDE.get() && altitude <= FxConfig.CONTRAIL_MAX_ALTITUDE.get();
+            return altitude >= EffectSettings.CONTRAIL_MIN_ALTITUDE.get()
+                    && altitude <= EffectSettings.CONTRAIL_MAX_ALTITUDE.get();
         } else {
             return false;
         }
@@ -185,7 +186,7 @@ public final class LocalTrail {
     }
 
     static double lifetimeSeconds() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.CONTRAIL_LIFETIME_SECONDS.get() : 180.0;
+        return EffectSettings.CONTRAIL_LIFETIME_SECONDS.get();
     }
 
     static void prune(double nowTicks) {

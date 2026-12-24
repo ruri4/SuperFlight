@@ -5,11 +5,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
 
 public class UiSpecRenderer {
@@ -25,7 +25,7 @@ public class UiSpecRenderer {
     public static void onRenderHotbarPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (!UiSkin.vanilla()) {
             if (!ControlPanelScreen.isOpen() && !EffectEditMode.isActive()) {
-                if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_HUD.get()) {
+                if (HudSettings.ENABLE_HUD.get()) {
                     if (enabled && !suspended) {
                         Minecraft mc = Minecraft.getInstance();
                         LocalPlayer player = mc.player;

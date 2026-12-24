@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.ui;
 
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.HudSettings;
 
 /** Surface colors that sit beside the PanelDraw palette, one set per interface style. */
 record PanelTone(
@@ -60,7 +60,7 @@ record PanelTone(
             0xFFFBEDEA,
             0xFFFDF4EA);
 
-    static PanelTone of(FxConfig.UiStyle style) {
+    static PanelTone of(HudSettings.UiStyle style) {
         return switch (style) {
             case MACH -> MACH;
             case MACH_DARK -> MACH_DARK;

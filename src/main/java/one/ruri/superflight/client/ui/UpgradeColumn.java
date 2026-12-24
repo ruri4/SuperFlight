@@ -10,6 +10,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 import one.ruri.superflight.survival.MachCosts;
 import one.ruri.superflight.survival.OperatorControls;
@@ -147,7 +148,7 @@ final class UpgradeColumn {
         float labelWidth = PanelDraw.textWidth("WARP", labelSize, 0.12F);
         PanelDraw.textRight(
                 "WARP", boxX - 5.0F, boxY + 9.0F, labelSize, unlocked ? PanelPalette.BLUE : PanelPalette.FAINT, 0.12F);
-        boolean on = FxConfig.SPEC.isLoaded() && FxConfig.BORDER_DASH.get();
+        boolean on = ChunkSkipSettings.BORDER_DASH.get();
         PanelShapes.box(
                 boxX,
                 boxY,
@@ -170,7 +171,7 @@ final class UpgradeColumn {
             this.hits.add(new PanelHit(
                     boxX - labelWidth - 10.0F, boxY - 3.0F, labelWidth + boxSize + 16.0F, boxSize + 6.0F, () -> {
                         PanelSounds.switchValue();
-                        FxConfig.setValue(FxConfig.BORDER_DASH, !FxConfig.BORDER_DASH.get());
+                        FxConfig.setValue(ChunkSkipSettings.BORDER_DASH, !ChunkSkipSettings.BORDER_DASH.get());
                         FxConfig.saveClient();
                     }));
         }

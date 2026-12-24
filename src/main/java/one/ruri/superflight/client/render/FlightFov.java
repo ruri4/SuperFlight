@@ -1,10 +1,14 @@
 package one.ruri.superflight.client.render;
 
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.config.client.CameraSettings;
+import one.ruri.superflight.config.client.CountdownSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SpeedSettings;
+import one.ruri.superflight.config.client.StageFxSettings;
 import org.slf4j.Logger;
 
 /** Tracks flight FOV multiplier, overdrive release, and burnout fade state. */
@@ -55,37 +59,34 @@ public final class FlightFov {
     }
 
     private static double fovAtSpeed(double speed) {
-        double start = FxSettings.cfgDouble(FxConfig.START_SPEED, 5.0);
+        double start = SpeedSettings.START_SPEED.get();
         double pushTop = StageSpeeds.getStageCeiling(1);
         double maxTop = Math.max(pushTop + 0.05, StageSpeeds.getStageCeiling(2));
         double overTop = Math.max(maxTop + 0.05, StageSpeeds.getStageCeiling(3));
         if (speed <= start || pushTop <= start + 0.05) {
             return 1.0;
         } else if (speed < pushTop) {
-            return FxSettings.lerp(
-                    1.0, FxSettings.cfgDouble(FxConfig.PUSH_FOV, 1.45), (speed - start) / (pushTop - start));
+            return FxSettings.lerp(1.0, StageFxSettings.PUSH_FOV.get(), (speed - start) / (pushTop - start));
         } else if (speed < maxTop) {
             return FxSettings.lerp(
-                    FxSettings.cfgDouble(FxConfig.PUSH_FOV, 1.45),
-                    FxSettings.cfgDouble(FxConfig.MAX_FOV, 1.75),
+                    StageFxSettings.PUSH_FOV.get(),
+                    StageFxSettings.MAX_FOV.get(),
                     (speed - pushTop) / (maxTop - pushTop));
         } else {
             return speed < overTop
                     ? FxSettings.lerp(
-                            FxSettings.cfgDouble(FxConfig.MAX_FOV, 1.75),
-                            FxSettings.cfgDouble(FxConfig.OVERDRIVE_FOV, 2.42),
+                            StageFxSettings.MAX_FOV.get(),
+                            StageFxSettings.OVERDRIVE_FOV.get(),
                             (speed - maxTop) / (overTop - maxTop))
-                    : FxSettings.cfgDouble(FxConfig.OVERDRIVE_FOV, 2.42);
+                    : StageFxSettings.OVERDRIVE_FOV.get();
         }
     }
 
     private static double stageFov(int stage) {
         if (stage >= 3) {
-            return FxSettings.cfgDouble(FxConfig.OVERDRIVE_FOV, 2.42);
+            return StageFxSettings.OVERDRIVE_FOV.get();
         } else {
-            return stage >= 2
-                    ? FxSettings.cfgDouble(FxConfig.MAX_FOV, 1.75)
-                    : FxSettings.cfgDouble(FxConfig.PUSH_FOV, 1.45);
+            return stage >= 2 ? StageFxSettings.MAX_FOV.get() : StageFxSettings.PUSH_FOV.get();
         }
     }
 
@@ -100,14 +101,14 @@ public final class FlightFov {
 
         double fovSpeedValue = fovSpeed;
         float target = 1.0F;
-        if (active && FxSettings.cfgBool(FxConfig.ENABLE_FOV, true)) {
+        if (active && GeneralSettings.ENABLE_FOV.get()) {
             target = (float) fovAtSpeed(fovSpeedValue);
         }
 
         if (flight.overdrive().charging()) {
             int totalTicks = FlightState.Overdrive.COUNTDOWN_TICKS;
             float charge = 1.0F - Math.min(1.0F, (float) flight.overdrive().countdownTicksLeft() / totalTicks);
-            target *= 1.0F - (float) FxSettings.cfgDouble(FxConfig.CHARGE_FOV_PULL, 0.45) * charge;
+            target *= 1.0F - CountdownSettings.CHARGE_FOV_PULL.get().floatValue() * charge;
         }
 
         if (flight.overdrive().burning()) {
@@ -119,7 +120,7 @@ public final class FlightFov {
 
             float progress = Math.min(1.0F, burn / 100.0F);
             float curve = progress;
-            float peak = (float) Math.min(2.1, FxSettings.cfgDouble(FxConfig.OVERDRIVE_FOV, 2.1));
+            float peak = (float) Math.min(2.1, StageFxSettings.OVERDRIVE_FOV.get());
             target = odFovFrom + (peak - odFovFrom) * curve;
             fovMultiplierPrev = fovMultiplier;
             fovMultiplier = target;
@@ -127,8 +128,8 @@ public final class FlightFov {
         } else if (tickBurnoutFade()) {
             wasBurningFov = false;
             float p = burnoutFadeProgress();
-            float peak = (float) Math.min(2.1, FxSettings.cfgDouble(FxConfig.OVERDRIVE_FOV, 2.1));
-            float bonus = (float) FxSettings.cfgDouble(FxConfig.BURNOUT_FOV_BONUS, 0.06);
+            float peak = (float) Math.min(2.1, StageFxSettings.OVERDRIVE_FOV.get());
+            float bonus = CameraSettings.BURNOUT_FOV_BONUS.get().floatValue();
             target = peak + (target - peak) * (p * p) + bonus * (float) Math.sin(3.141592653589793 * p);
             fovMultiplierPrev = fovMultiplier;
             fovMultiplier = target;
@@ -138,7 +139,7 @@ public final class FlightFov {
                 wasBurningFov = false;
             }
 
-            int releaseTicks = FxSettings.cfgInt(FxConfig.FOV_RELEASE_TICKS, 24);
+            int releaseTicks = StageFxSettings.FOV_RELEASE_TICKS.get();
             if (fovReleaseTick >= 0) {
                 if (releaseTicks <= 0) {
                     fovMultiplier = target;
@@ -154,7 +155,7 @@ public final class FlightFov {
                 }
             } else {
                 fovMultiplier = fovMultiplier + (target - fovMultiplier) * 0.22F;
-                if (FxSettings.cfgBool(FxConfig.ENABLE_DEBUG, false)
+                if (GeneralSettings.ENABLE_DEBUG.get()
                         && Minecraft.getInstance().level != null
                         && Minecraft.getInstance().level.getGameTime() % 20L == 0L) {
                     LOG.debug("fov: active={} stage={} speed={} target={} mult={}", new Object[] {

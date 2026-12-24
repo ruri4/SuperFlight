@@ -3,10 +3,10 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.render.GpuUploads;
 import one.ruri.superflight.client.render.HudQuads;
 import one.ruri.superflight.client.render.MachPipelines;
+import one.ruri.superflight.config.client.HudSettings;
 
 public final class HudFpm {
     private static final GuiPipeline PIPELINE =
@@ -44,7 +44,7 @@ public final class HudFpm {
                 UiScale.poseX(graphics, centerX, centerY),
                 UiScale.poseY(graphics, centerX, centerY),
                 HudFx.offline(),
-                FxConfig.hudOutline(),
+                HudSettings.HUD_OUTLINE.get().floatValue(),
                 (color >>> 16 & 0xFF) / 255.0F,
                 (color >>> 8 & 0xFF) / 255.0F,
                 (color & 0xFF) / 255.0F,

@@ -7,10 +7,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
+import one.ruri.superflight.config.client.SpeedSettings;
 import org.slf4j.Logger;
 
 public class ElytraSoundMute {
@@ -30,7 +32,7 @@ public class ElytraSoundMute {
             return null;
         }
 
-        if (FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_SOUND.get()) {
+        if (!GeneralSettings.ENABLE_SOUND.get()) {
             return null;
         }
 
@@ -40,7 +42,7 @@ public class ElytraSoundMute {
     }
 
     static float windGain() {
-        return !FxConfig.SPEC.isLoaded() ? 1.0F : (float) Math.max(0.0, Math.min(2.0, FxConfig.MASTER_VOLUME.get()));
+        return (float) Math.max(0.0, Math.min(2.0, SoundSettings.MASTER_VOLUME.get()));
     }
 
     public static void onClientTick() {
@@ -78,7 +80,7 @@ public class ElytraSoundMute {
             return false;
         }
 
-        double start = FxConfig.SPEC.isLoaded() ? FxConfig.START_SPEED.get() : 5.0;
+        double start = SpeedSettings.START_SPEED.get();
         double limit = slowInGear ? start + RESUME_MARGIN : start;
         return player.getDeltaMovement().length() < limit;
     }

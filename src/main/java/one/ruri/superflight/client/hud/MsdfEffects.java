@@ -1,8 +1,8 @@
 package one.ruri.superflight.client.hud;
 
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
 
 /** Holds MSDF text shader effect state and builds HUD uniforms. */
@@ -42,7 +42,11 @@ public final class MsdfEffects {
     }
 
     static float outlineWidth(float size, float poseScale) {
-        return outlined ? Math.max(0.3F, size * 0.04F) * poseScale * FxConfig.hudOutline() : 0.0F;
+        return outlined
+                ? Math.max(0.3F, size * 0.04F)
+                        * poseScale
+                        * HudSettings.HUD_OUTLINE.get().floatValue()
+                : 0.0F;
     }
 
     public static void setHeat(float heat, float alpha) {

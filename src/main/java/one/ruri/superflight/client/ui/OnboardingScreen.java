@@ -12,6 +12,9 @@ import net.minecraft.util.Util;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.OnboardingHandler;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.HudSettings;
 
 public class OnboardingScreen extends Screen {
     private static final int LOGO_W = 1024;
@@ -39,7 +42,7 @@ public class OnboardingScreen extends Screen {
     long choiceAt = -1L;
     private int setupPage;
     private long pageAt = -1L;
-    FxConfig.UiStyle styleChoice;
+    HudSettings.UiStyle styleChoice;
     private long bootStart = -1L;
     private long openedAt = -1L;
     private long closingAt = -1L;
@@ -231,7 +234,7 @@ public class OnboardingScreen extends Screen {
     }
 
     private int cardCount() {
-        return this.setupPage == 0 ? 2 : FxConfig.UiStyle.values().length;
+        return this.setupPage == 0 ? 2 : HudSettings.UiStyle.values().length;
     }
 
     private int cardX(int index) {
@@ -296,7 +299,7 @@ public class OnboardingScreen extends Screen {
             }
 
             this.sounds.playClick();
-            this.styleChoice = FxConfig.UiStyle.values()[index];
+            this.styleChoice = HudSettings.UiStyle.values()[index];
             this.choiceAt = Util.getMillis();
             this.beginClose();
             return true;
@@ -406,17 +409,15 @@ public class OnboardingScreen extends Screen {
     }
 
     private void applyChoices() {
-        if (FxConfig.SPEC.isLoaded()) {
-            if (this.skipChoice != null) {
-                FxConfig.setChunkSkipForAll(this.skipChoice);
-            }
-
-            if (this.styleChoice != null) {
-                UiSkin.set(this.styleChoice);
-            }
-
-            FxConfig.setValue(FxConfig.FLIGHT_CONTROL_MODE, FxConfig.FlightControlMode.REALISTIC);
-            FxConfig.saveClient();
+        if (this.skipChoice != null) {
+            ChunkSkipSettings.setChunkSkipForAll(this.skipChoice);
         }
+
+        if (this.styleChoice != null) {
+            UiSkin.set(this.styleChoice);
+        }
+
+        FxConfig.setValue(GeneralSettings.FLIGHT_CONTROL_MODE, GeneralSettings.FlightControlMode.REALISTIC);
+        FxConfig.saveClient();
     }
 }

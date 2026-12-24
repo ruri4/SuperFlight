@@ -10,10 +10,11 @@ import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.RemoteFlightLoop;
 import one.ruri.superflight.client.audio.RemotePassSound;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.CountdownSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 
 /** Drives spatial flight loops, sonic passes, and charge orbs for remote pilots. */
 public final class RemotePilotSounds {
@@ -46,11 +47,12 @@ public final class RemotePilotSounds {
         } else {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                double globalVolume =
-                        cfgVolume(FxConfig.REMOTE_FLIGHT_VOLUME) * cfgVolume(FxConfig.REMOTE_MASTER_VOLUME) * 0.5;
-                double airVolume = cfgVolume(FxConfig.REMOTE_AIR_VOLUME);
-                double superVolume = cfgVolume(FxConfig.REMOTE_SUPER_VOLUME);
-                double odVolume = cfgVolume(FxConfig.REMOTE_OD_VOLUME);
+                double globalVolume = cfgVolume(SoundSettings.REMOTE_FLIGHT_VOLUME)
+                        * cfgVolume(SoundSettings.REMOTE_MASTER_VOLUME)
+                        * 0.5;
+                double airVolume = cfgVolume(SoundSettings.REMOTE_AIR_VOLUME);
+                double superVolume = cfgVolume(SoundSettings.REMOTE_SUPER_VOLUME);
+                double odVolume = cfgVolume(SoundSettings.REMOTE_OD_VOLUME);
                 long nowMs = System.currentTimeMillis();
                 Set<Integer> live = new HashSet<>();
                 StringBuilder probe = new StringBuilder();
@@ -154,7 +156,7 @@ public final class RemotePilotSounds {
                 }
 
                 RemoteFlightLoop.prune(live);
-                if (FxConfig.SPEC.isLoaded() && FxConfig.SOUND_PROBE.get() && LocalTrail.tick % 20L == 0L) {
+                if (SoundSettings.SOUND_PROBE.get() && LocalTrail.tick % 20L == 0L) {
                     RemoteSyncLog.syncLog("sound_probe driven=" + RemotePilots.DRIVEN.size() + " "
                             + RemoteFlightLoop.debugSummary() + probe);
                 }
@@ -163,7 +165,7 @@ public final class RemotePilotSounds {
     }
 
     private static double cfgVolume(ConfigSpec.DoubleValue value) {
-        return FxConfig.SPEC.isLoaded() ? Math.max(0.0, Math.min(4.0, value.get())) : 1.0;
+        return Math.max(0.0, Math.min(4.0, value.get()));
     }
 
     private static Map<String, Float> keepLoudest(Map<String, Float> targets, int keep) {
@@ -266,12 +268,10 @@ public final class RemotePilotSounds {
                         float remaining = 1.0F - progress;
                         int gap = Math.max(1, Math.round(14.0F * remaining * remaining * remaining + 1.0F));
                         float duration = 0.1F + 0.42F * remaining;
-                        float baseRadius = FxConfig.SPEC.isLoaded()
-                                ? FxConfig.CHARGE_ORB_RADIUS.get().floatValue()
-                                : 9.0F;
-                        float variance = FxConfig.SPEC.isLoaded()
-                                ? FxConfig.CHARGE_ORB_VARIANCE.get().floatValue()
-                                : 4.5F;
+                        float baseRadius =
+                                CountdownSettings.CHARGE_ORB_RADIUS.get().floatValue();
+                        float variance =
+                                CountdownSettings.CHARGE_ORB_VARIANCE.get().floatValue();
                         float radius = baseRadius + ORB_RANDOM.nextFloat() * variance;
                         ChargeOrbRenderer.spawnRemote(driven.id, duration, radius, 0.55F + 0.35F * progress);
                         driven.chargeOrbCooldown = gap;

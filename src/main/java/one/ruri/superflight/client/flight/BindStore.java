@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.ui.ControlPanelKey;
+import one.ruri.superflight.config.client.HotkeySettings;
 
 /** Loads, parses, persists, and encodes configured flight keybind definitions. */
 public final class BindStore {
@@ -31,85 +32,74 @@ public final class BindStore {
     }
 
     private static String spec(int action) {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return switch (action) {
-                case 0 -> "S:k21";
-                case 1 -> "S:k25";
-                case 13 -> "S:k27";
-                default -> "";
-            };
-        }
-
         return switch (action) {
-            case 0 -> (String) FxConfig.BIND_PANEL.get();
-            case 1 -> (String) FxConfig.BIND_BOOST.get();
-            case 2 -> (String) FxConfig.BIND_AUTOPILOT.get();
-            default -> (String) FxConfig.BIND_SPEED_LOCK.get();
-            case 4 -> (String) FxConfig.BIND_CAM_DISTANCE.get();
-            case 5 -> (String) FxConfig.BIND_PITCH_POS.get();
-            case 6 -> (String) FxConfig.BIND_PITCH_NEG.get();
-            case 7 -> (String) FxConfig.BIND_ROLL_POS.get();
-            case 8 -> (String) FxConfig.BIND_ROLL_NEG.get();
-            case 9 -> (String) FxConfig.BIND_YAW_POS.get();
-            case 10 -> (String) FxConfig.BIND_YAW_NEG.get();
-            case 11 -> (String) FxConfig.BIND_THROTTLE_POS.get();
-            case 12 -> (String) FxConfig.BIND_THROTTLE_NEG.get();
-            case 13 -> (String) FxConfig.BIND_DOWNSHIFT.get();
+            case 0 -> (String) HotkeySettings.BIND_PANEL.get();
+            case 1 -> (String) HotkeySettings.BIND_BOOST.get();
+            case 2 -> (String) HotkeySettings.BIND_AUTOPILOT.get();
+            default -> (String) HotkeySettings.BIND_SPEED_LOCK.get();
+            case 4 -> (String) HotkeySettings.BIND_CAM_DISTANCE.get();
+            case 5 -> (String) HotkeySettings.BIND_PITCH_POS.get();
+            case 6 -> (String) HotkeySettings.BIND_PITCH_NEG.get();
+            case 7 -> (String) HotkeySettings.BIND_ROLL_POS.get();
+            case 8 -> (String) HotkeySettings.BIND_ROLL_NEG.get();
+            case 9 -> (String) HotkeySettings.BIND_YAW_POS.get();
+            case 10 -> (String) HotkeySettings.BIND_YAW_NEG.get();
+            case 11 -> (String) HotkeySettings.BIND_THROTTLE_POS.get();
+            case 12 -> (String) HotkeySettings.BIND_THROTTLE_NEG.get();
+            case 13 -> (String) HotkeySettings.BIND_DOWNSHIFT.get();
         };
     }
 
     static void store(int action, String value) {
-        if (FxConfig.SPEC.isLoaded()) {
-            switch (action) {
-                case 0:
-                    FxConfig.setValue(FxConfig.BIND_PANEL, value);
-                    break;
-                case 1:
-                    FxConfig.setValue(FxConfig.BIND_BOOST, value);
-                    break;
-                case 2:
-                    FxConfig.setValue(FxConfig.BIND_AUTOPILOT, value);
-                    break;
-                case 3:
-                default:
-                    FxConfig.setValue(FxConfig.BIND_SPEED_LOCK, value);
-                    break;
-                case 4:
-                    FxConfig.setValue(FxConfig.BIND_CAM_DISTANCE, value);
-                    break;
-                case 5:
-                    FxConfig.setValue(FxConfig.BIND_PITCH_POS, value);
-                    break;
-                case 6:
-                    FxConfig.setValue(FxConfig.BIND_PITCH_NEG, value);
-                    break;
-                case 7:
-                    FxConfig.setValue(FxConfig.BIND_ROLL_POS, value);
-                    break;
-                case 8:
-                    FxConfig.setValue(FxConfig.BIND_ROLL_NEG, value);
-                    break;
-                case 9:
-                    FxConfig.setValue(FxConfig.BIND_YAW_POS, value);
-                    break;
-                case 10:
-                    FxConfig.setValue(FxConfig.BIND_YAW_NEG, value);
-                    break;
-                case 11:
-                    FxConfig.setValue(FxConfig.BIND_THROTTLE_POS, value);
-                    break;
-                case 12:
-                    FxConfig.setValue(FxConfig.BIND_THROTTLE_NEG, value);
-                    break;
-                case 13:
-                    FxConfig.setValue(FxConfig.BIND_DOWNSHIFT, value);
-            }
+        switch (action) {
+            case 0:
+                FxConfig.setValue(HotkeySettings.BIND_PANEL, value);
+                break;
+            case 1:
+                FxConfig.setValue(HotkeySettings.BIND_BOOST, value);
+                break;
+            case 2:
+                FxConfig.setValue(HotkeySettings.BIND_AUTOPILOT, value);
+                break;
+            case 3:
+            default:
+                FxConfig.setValue(HotkeySettings.BIND_SPEED_LOCK, value);
+                break;
+            case 4:
+                FxConfig.setValue(HotkeySettings.BIND_CAM_DISTANCE, value);
+                break;
+            case 5:
+                FxConfig.setValue(HotkeySettings.BIND_PITCH_POS, value);
+                break;
+            case 6:
+                FxConfig.setValue(HotkeySettings.BIND_PITCH_NEG, value);
+                break;
+            case 7:
+                FxConfig.setValue(HotkeySettings.BIND_ROLL_POS, value);
+                break;
+            case 8:
+                FxConfig.setValue(HotkeySettings.BIND_ROLL_NEG, value);
+                break;
+            case 9:
+                FxConfig.setValue(HotkeySettings.BIND_YAW_POS, value);
+                break;
+            case 10:
+                FxConfig.setValue(HotkeySettings.BIND_YAW_NEG, value);
+                break;
+            case 11:
+                FxConfig.setValue(HotkeySettings.BIND_THROTTLE_POS, value);
+                break;
+            case 12:
+                FxConfig.setValue(HotkeySettings.BIND_THROTTLE_NEG, value);
+                break;
+            case 13:
+                FxConfig.setValue(HotkeySettings.BIND_DOWNSHIFT, value);
+        }
 
-            FxConfig.saveClient();
-            reload();
-            if (action == 0) {
-                ControlPanelKey.applyMachBind();
-            }
+        FxConfig.saveClient();
+        reload();
+        if (action == 0) {
+            ControlPanelKey.applyMachBind();
         }
     }
 

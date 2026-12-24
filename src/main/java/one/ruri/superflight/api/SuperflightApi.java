@@ -7,8 +7,8 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import net.minecraft.world.entity.player.Player;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.config.client.CompatSettings;
 import org.slf4j.Logger;
 
 public final class SuperflightApi {
@@ -111,7 +111,7 @@ public final class SuperflightApi {
 
     public static boolean visualOnlyMode() {
         try {
-            return FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_FLIGHT_PHYSICS.get();
+            return !CompatSettings.ENABLE_FLIGHT_PHYSICS.get();
         } catch (RuntimeException error) {
             LOG.debug("visual only mode check failed: {}", error.toString());
             return false;

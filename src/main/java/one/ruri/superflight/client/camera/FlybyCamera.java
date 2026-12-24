@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.CameraSettings;
 
 /** Manages flyby camera state, follow initialization, lifetime, and terrain clearance. */
 final class FlybyCamera {
@@ -91,7 +91,7 @@ final class FlybyCamera {
             sideAxis = sideAxis.normalize();
         }
 
-        double distance = Math.max(16.0, CameraController.config(FxConfig.CAMERA_FLYBY_DISTANCE, 40.0));
+        double distance = Math.max(16.0, CameraSettings.CAMERA_FLYBY_DISTANCE.get());
         double side = Math.max(6.0, distance * 0.18);
         double height = Math.max(3.0, distance * 0.1);
         flybyAxis = axis;
@@ -103,7 +103,7 @@ final class FlybyCamera {
         flybyPostBoostTicks = 0;
         CameraLens.fovSmooth = 0.0F / 0.0F;
         CameraLens.fovLastNanos = 0L;
-        double slow = Math.max(0.5, Math.min(0.999, CameraController.config(FxConfig.CAMERA_FLYBY_SLOW, 0.97)));
+        double slow = Math.max(0.5, Math.min(0.999, CameraSettings.CAMERA_FLYBY_SLOW.get()));
         computeFlybyLifetime(distance, slow);
     }
 

@@ -2,7 +2,6 @@ package one.ruri.superflight.client.ui;
 
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.survival.OperatorClientState;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.survival.OperatorCheat;
@@ -25,10 +24,6 @@ public final class TuningPage {
     private TuningPage() {}
 
     static void render(GuiGraphicsExtractor graphics, List<PanelHit> hits) {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return;
-        }
-
         float leftBottom = OperatorClientState.operator()
                 ? columnBottom(CHEAT_ROWS, SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS, CHUNK_SKIP_ROWS, RADAR_ROWS)
                 : columnBottom(SPEED_ROWS, PHYSICS_ROWS, HOVER_ROWS, CHUNK_SKIP_ROWS, RADAR_ROWS);

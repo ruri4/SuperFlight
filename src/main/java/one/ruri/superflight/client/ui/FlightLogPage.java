@@ -3,9 +3,9 @@ package one.ruri.superflight.client.ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.config.client.HudSettings;
 
 public final class FlightLogPage {
     private static final float LEFT_X = 14.0F;
@@ -31,8 +31,8 @@ public final class FlightLogPage {
                     statsTop + 46.0F,
                     166.0F,
                     "TOP SPEED",
-                    PanelText.num(FxConfig.displaySpeed(SurvivalClientState.maxSpeedKmh())),
-                    FxConfig.speedUnitLabel());
+                    PanelText.num(HudSettings.displaySpeed(SurvivalClientState.maxSpeedKmh())),
+                    HudSettings.speedUnitLabel());
             bigStat(
                     188.0F,
                     statsTop + 46.0F,
@@ -83,8 +83,8 @@ public final class FlightLogPage {
                 {"LONGEST FLIGHT", duration(SurvivalClientState.maxSessionTicks())},
                 {
                     "AVERAGE SPEED",
-                    PanelText.num(FxConfig.displaySpeed(SurvivalClientState.averageSpeedKmh())) + " "
-                            + FxConfig.speedUnitLabel()
+                    PanelText.num(HudSettings.displaySpeed(SurvivalClientState.averageSpeedKmh())) + " "
+                            + HudSettings.speedUnitLabel()
                 }
             };
             float columnWidth = 170.0F;

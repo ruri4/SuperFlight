@@ -4,8 +4,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.config.client.GeneralSettings;
 
 public final class FlightFeel {
     private static final double ROLL_SIGN = 1.0;
@@ -33,7 +33,7 @@ public final class FlightFeel {
     public static volatile double probePitchRate;
 
     private static boolean maneuverMode() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.FLIGHT_CONTROL_MODE.get() == FxConfig.FlightControlMode.REALISTIC;
+        return GeneralSettings.FLIGHT_CONTROL_MODE.get() == GeneralSettings.FlightControlMode.REALISTIC;
     }
 
     public static String modeName() {
@@ -57,7 +57,7 @@ public final class FlightFeel {
     }
 
     private static boolean feelEnabled(LocalPlayer player) {
-        if (!FxConfig.SPEC.isLoaded() || !FxConfig.ENABLE_FLIGHT_FEEL.get()) {
+        if (!GeneralSettings.ENABLE_FLIGHT_FEEL.get()) {
             return false;
         } else {
             return !ElytraPhysics.wearingUnit(player) ? false : player.isFallFlying();
@@ -139,7 +139,7 @@ public final class FlightFeel {
     }
 
     private static double aimSensitivity() {
-        return !FxConfig.SPEC.isLoaded() ? 1.0 : FxConfig.AIM_TURN_SENSITIVITY.get();
+        return GeneralSettings.AIM_TURN_SENSITIVITY.get();
     }
 
     private static void tickManeuver(LocalPlayer player) {

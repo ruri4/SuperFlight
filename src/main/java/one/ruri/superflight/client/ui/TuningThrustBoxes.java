@@ -2,8 +2,13 @@ package one.ruri.superflight.client.ui;
 
 import java.util.List;
 import java.util.Locale;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.survival.OperatorClientState;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
+import one.ruri.superflight.config.client.CruiseSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.OverdriveSettings;
+import one.ruri.superflight.config.client.PhysicsSettings;
+import one.ruri.superflight.config.client.Stage3Settings;
 
 /** Renders the speed, thrust, and hover sections on the tuning page. */
 final class TuningThrustBoxes {
@@ -29,38 +34,62 @@ final class TuningThrustBoxes {
                 "SPEED & STAGES",
                 editable ? null : LOCKED,
                 TuningPage.tuningReset(
-                        FxConfig.ACCEL_MULTIPLIER,
-                        FxConfig.CRUISE_MAX,
-                        FxConfig.CRUISE_ACCEL,
-                        FxConfig.STAGE1_MAX,
-                        FxConfig.STAGE2_MAX,
-                        FxConfig.STAGE3_MAX,
-                        FxConfig.ABSOLUTE_SPEED_LIMIT,
-                        FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC,
-                        FxConfig.OVERDRIVE_ARM_RATIO),
+                        PhysicsSettings.ACCEL_MULTIPLIER,
+                        CruiseSettings.CRUISE_MAX,
+                        CruiseSettings.CRUISE_ACCEL,
+                        OverdriveSettings.STAGE1_MAX,
+                        OverdriveSettings.STAGE2_MAX,
+                        Stage3Settings.STAGE3_MAX,
+                        GeneralSettings.ABSOLUTE_SPEED_LIMIT,
+                        PhysicsSettings.DOWNSHIFT_DECEL_KMH_PER_SEC,
+                        Stage3Settings.OVERDRIVE_ARM_RATIO),
                 hits);
         TuningWidgets.doubleSlider(
-                x, w, row, "ACCEL MULTIPLIER", FxConfig.ACCEL_MULTIPLIER, 2.0, TuningWidgets::fmtMult, hits, editable);
+                x,
+                w,
+                row,
+                "ACCEL MULTIPLIER",
+                PhysicsSettings.ACCEL_MULTIPLIER,
+                2.0,
+                TuningWidgets::fmtMult,
+                hits,
+                editable);
         TuningWidgets.doubleSlider(
-                x, w, row + step, "CRUISE MAX SPEED", FxConfig.CRUISE_MAX, 2.0, SliderFormat.SPEED, hits, editable);
+                x,
+                w,
+                row + step,
+                "CRUISE MAX SPEED",
+                CruiseSettings.CRUISE_MAX,
+                2.0,
+                SliderFormat.SPEED,
+                hits,
+                editable);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + 2 * step,
                 "CRUISE ACCEL",
-                FxConfig.CRUISE_ACCEL,
+                CruiseSettings.CRUISE_ACCEL,
                 2.5,
                 v -> String.format(Locale.ROOT, "%.3f", v),
                 hits,
                 editable);
         TuningWidgets.doubleSlider(
-                x, w, row + 3 * step, "PUSH MAX (STG 1)", FxConfig.STAGE1_MAX, 2.0, SliderFormat.SPEED, hits, editable);
+                x,
+                w,
+                row + 3 * step,
+                "PUSH MAX (STG 1)",
+                OverdriveSettings.STAGE1_MAX,
+                2.0,
+                SliderFormat.SPEED,
+                hits,
+                editable);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + 4 * step,
                 "MAX CEILING (STG 2)",
-                FxConfig.STAGE2_MAX,
+                OverdriveSettings.STAGE2_MAX,
                 2.2,
                 SliderFormat.speedOr("AUTO"),
                 hits,
@@ -70,7 +99,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 5 * step,
                 "OVERDRIVE CAP",
-                FxConfig.STAGE3_MAX,
+                Stage3Settings.STAGE3_MAX,
                 3.0,
                 SliderFormat.speedOr("UNCAP"),
                 hits,
@@ -80,7 +109,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 6 * step,
                 "ABSOLUTE LIMIT",
-                FxConfig.ABSOLUTE_SPEED_LIMIT,
+                GeneralSettings.ABSOLUTE_SPEED_LIMIT,
                 3.0,
                 SliderFormat.speedOr("OFF"),
                 hits,
@@ -90,7 +119,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 7 * step,
                 "DOWNSHIFT DECEL",
-                FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC,
+                PhysicsSettings.DOWNSHIFT_DECEL_KMH_PER_SEC,
                 2.0,
                 TuningWidgets::fmtKmhS,
                 hits,
@@ -100,7 +129,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 8 * step,
                 "OD ARM RATIO",
-                FxConfig.OVERDRIVE_ARM_RATIO,
+                Stage3Settings.OVERDRIVE_ARM_RATIO,
                 1.0,
                 SliderFormat.PERCENT,
                 hits,
@@ -127,24 +156,32 @@ final class TuningThrustBoxes {
                 "THRUST & PHYSICS",
                 editable ? null : LOCKED,
                 TuningPage.tuningReset(
-                        FxConfig.THRUST_PUSH_N,
-                        FxConfig.THRUST_MAX_N,
-                        FxConfig.THRUST_OVERDRIVE_N,
-                        FxConfig.MASS_KG,
-                        FxConfig.DRAG_AREA_M2,
-                        FxConfig.GRAVITY_MS,
-                        FxConfig.DRAG_DELAY_TICKS),
+                        PhysicsSettings.THRUST_PUSH_N,
+                        PhysicsSettings.THRUST_MAX_N,
+                        PhysicsSettings.THRUST_OVERDRIVE_N,
+                        PhysicsSettings.MASS_KG,
+                        PhysicsSettings.DRAG_AREA_M2,
+                        PhysicsSettings.GRAVITY_MS,
+                        ChunkSkipSettings.DRAG_DELAY_TICKS),
                 hits);
         TuningWidgets.doubleSlider(
-                x, w, row, "PUSH THRUST", FxConfig.THRUST_PUSH_N, 2.5, TuningWidgets::fmtNewton, hits, editable);
+                x, w, row, "PUSH THRUST", PhysicsSettings.THRUST_PUSH_N, 2.5, TuningWidgets::fmtNewton, hits, editable);
         TuningWidgets.doubleSlider(
-                x, w, row + step, "MAX THRUST", FxConfig.THRUST_MAX_N, 2.8, TuningWidgets::fmtNewton, hits, editable);
+                x,
+                w,
+                row + step,
+                "MAX THRUST",
+                PhysicsSettings.THRUST_MAX_N,
+                2.8,
+                TuningWidgets::fmtNewton,
+                hits,
+                editable);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + 2 * step,
                 "OVERDRIVE THRUST",
-                FxConfig.THRUST_OVERDRIVE_N,
+                PhysicsSettings.THRUST_OVERDRIVE_N,
                 2.8,
                 TuningWidgets::fmtNewton,
                 hits,
@@ -154,7 +191,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 3 * step,
                 "PILOT MASS",
-                FxConfig.MASS_KG,
+                PhysicsSettings.MASS_KG,
                 1.5,
                 v -> String.format(Locale.ROOT, "%.0f kg", v),
                 hits,
@@ -164,7 +201,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 4 * step,
                 "DRAG AREA",
-                FxConfig.DRAG_AREA_M2,
+                PhysicsSettings.DRAG_AREA_M2,
                 2.5,
                 v -> String.format(Locale.ROOT, "%.4f", v),
                 hits,
@@ -174,7 +211,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 5 * step,
                 "GRAVITY",
-                FxConfig.GRAVITY_MS,
+                PhysicsSettings.GRAVITY_MS,
                 1.5,
                 v -> String.format(Locale.ROOT, "%.1f m/s2", v),
                 hits,
@@ -184,7 +221,7 @@ final class TuningThrustBoxes {
                 w,
                 row + 6 * step,
                 "COAST DELAY",
-                FxConfig.DRAG_DELAY_TICKS,
+                ChunkSkipSettings.DRAG_DELAY_TICKS,
                 1.5,
                 SliderFormat.SECONDS,
                 hits,
@@ -211,20 +248,20 @@ final class TuningThrustBoxes {
                 "HOVER & LAUNCH",
                 editable ? null : LOCKED,
                 TuningPage.tuningReset(
-                        FxConfig.HOVER_SPEED,
-                        FxConfig.HOVER_SPRINT_MULT,
-                        FxConfig.CRUISE_LAUNCH_SPEED,
-                        FxConfig.ENABLE_SAFE_LANDING,
-                        FxConfig.SAFE_LANDING_MARGIN),
+                        PhysicsSettings.HOVER_SPEED,
+                        PhysicsSettings.HOVER_SPRINT_MULT,
+                        PhysicsSettings.CRUISE_LAUNCH_SPEED,
+                        PhysicsSettings.ENABLE_SAFE_LANDING,
+                        PhysicsSettings.SAFE_LANDING_MARGIN),
                 hits);
         TuningWidgets.doubleSlider(
-                x, w, row, "HOVER SPEED", FxConfig.HOVER_SPEED, 2.0, SliderFormat.SPEED, hits, editable);
+                x, w, row, "HOVER SPEED", PhysicsSettings.HOVER_SPEED, 2.0, SliderFormat.SPEED, hits, editable);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + step,
                 "HOVER SPRINT MULT",
-                FxConfig.HOVER_SPRINT_MULT,
+                PhysicsSettings.HOVER_SPRINT_MULT,
                 1.0,
                 TuningWidgets::fmtMult,
                 hits,
@@ -234,18 +271,18 @@ final class TuningThrustBoxes {
                 w,
                 row + 2 * step,
                 "LAUNCH SPEED",
-                FxConfig.CRUISE_LAUNCH_SPEED,
+                PhysicsSettings.CRUISE_LAUNCH_SPEED,
                 2.0,
                 SliderFormat.SPEED,
                 hits,
                 editable);
-        TuningWidgets.toggleRow(x, w, row + 3 * step, "SAFE LANDING", FxConfig.ENABLE_SAFE_LANDING, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 3 * step, "SAFE LANDING", PhysicsSettings.ENABLE_SAFE_LANDING, hits, true);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + 4 * step,
                 "LANDING MARGIN",
-                FxConfig.SAFE_LANDING_MARGIN,
+                PhysicsSettings.SAFE_LANDING_MARGIN,
                 1.0,
                 v -> String.format(Locale.ROOT, "%.1f blk", v),
                 hits,

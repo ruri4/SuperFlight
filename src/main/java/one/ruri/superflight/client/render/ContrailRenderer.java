@@ -7,9 +7,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.config.client.EffectSettings;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -79,9 +79,9 @@ public final class ContrailRenderer {
                 } else {
                     Minecraft mc = Minecraft.getInstance();
                     LocalPlayer player = mc.player;
-                    if (player == null || mc.level == null || !FxConfig.SPEC.isLoaded()) {
+                    if (player == null || mc.level == null) {
                         LocalTrail.reset();
-                    } else if (!FxConfig.ENABLE_CONTRAIL.get()) {
+                    } else if (!EffectSettings.ENABLE_CONTRAIL.get()) {
                         if (LocalTrail.count > 0) {
                             LocalTrail.reset();
                         }
@@ -140,8 +140,8 @@ public final class ContrailRenderer {
             double nowTicks,
             boolean emitting) {
         double lifetime = Math.max(1.0, LocalTrail.lifetimeSeconds());
-        double widthScale = FxConfig.CONTRAIL_WIDTH_SCALE.get() * EffectOffsets.scale("contrail");
-        double startGap = Math.max(0.0, FxConfig.CONTRAIL_START_GAP.get());
+        double widthScale = EffectSettings.CONTRAIL_WIDTH_SCALE.get() * EffectOffsets.scale("contrail");
+        double startGap = Math.max(0.0, EffectSettings.CONTRAIL_START_GAP.get());
         int oldest = 0;
         int newest = 0;
         double headCum = 0.0;

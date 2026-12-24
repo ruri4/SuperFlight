@@ -2,6 +2,7 @@ package one.ruri.superflight.client.ui;
 
 import java.util.List;
 import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.EffectSettings;
 
 /** Contrail duration slider row and drag state for page three. */
 final class ContrailRows {
@@ -25,7 +26,7 @@ final class ContrailRows {
             PanelShapes.box(230.0F, top, 476.0F, height, 0.0F, PanelPalette.CARD, PanelPalette.LINE, 1.0F);
             EffectParamRows.header(230.0F, top, 476.0F, "CONTRAIL", "LOCAL + OBSERVERS");
             float rowTop = top + 4.0F + 12.0F;
-            double value = FxConfig.SPEC.isLoaded() ? FxConfig.CONTRAIL_LIFETIME_SECONDS.get() : 90.0;
+            double value = EffectSettings.CONTRAIL_LIFETIME_SECONDS.get();
             PanelDraw.text("DURATION", 239.0F, rowTop + 14.0F, 6.9F, PanelPalette.INK2, 0.08F);
             float rightX = 697.0F;
             float ratio = (float) Math.max(0.0, Math.min(1.0, (value - 20.0) / 280.0));
@@ -54,9 +55,7 @@ final class ContrailRows {
                     0.04F);
             EffectParamRows.resetChip(rightX, rowTop, hits, () -> {
                 setContrailLifetime(90.0);
-                if (FxConfig.SPEC.isLoaded()) {
-                    FxConfig.saveClient();
-                }
+                FxConfig.saveClient();
             });
             float fLeft = trackLeft;
             float fWidth = trackWidth;
@@ -72,9 +71,7 @@ final class ContrailRows {
 
     private static void setContrailLifetime(double seconds) {
         double clamped = Math.max(20.0, Math.min(300.0, Math.round(seconds)));
-        if (FxConfig.SPEC.isLoaded()) {
-            FxConfig.setValue(FxConfig.CONTRAIL_LIFETIME_SECONDS, clamped);
-        }
+        FxConfig.setValue(EffectSettings.CONTRAIL_LIFETIME_SECONDS, clamped);
     }
 
     static void dragContrail(float logicalX) {

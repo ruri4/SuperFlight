@@ -3,8 +3,11 @@ package one.ruri.superflight.client.ui;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.survival.OperatorClientState;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.HudSettings;
+import one.ruri.superflight.config.client.ManeuverSettings;
+import one.ruri.superflight.config.client.StageFxSettings;
 import one.ruri.superflight.survival.SurvivalConfig;
 
 /** Renders the handling, camera, horizon, and survival sections on the tuning page. */
@@ -29,23 +32,39 @@ final class TuningHandlingBoxes {
                 "HANDLING & BRAKES",
                 editable ? null : TuningThrustBoxes.LOCKED,
                 TuningPage.tuningReset(
-                        FxConfig.MANEUVER_PITCH_RATE,
-                        FxConfig.MANEUVER_ROLL_RATE,
-                        FxConfig.MANEUVER_YAW_RATE,
-                        FxConfig.MANEUVER_VELOCITY_ALIGN,
-                        FxConfig.MANEUVER_BRAKE_DECAY,
-                        FxConfig.MANEUVER_BRAKE_LINEAR),
+                        ManeuverSettings.MANEUVER_PITCH_RATE,
+                        ManeuverSettings.MANEUVER_ROLL_RATE,
+                        ManeuverSettings.MANEUVER_YAW_RATE,
+                        ManeuverSettings.MANEUVER_VELOCITY_ALIGN,
+                        ManeuverSettings.MANEUVER_BRAKE_DECAY,
+                        ManeuverSettings.MANEUVER_BRAKE_LINEAR),
                 hits);
         TuningWidgets.doubleSlider(
-                x, w, row, "PITCH RATE", FxConfig.MANEUVER_PITCH_RATE, 1.5, SliderFormat.DEGREES, hits, editable);
+                x,
+                w,
+                row,
+                "PITCH RATE",
+                ManeuverSettings.MANEUVER_PITCH_RATE,
+                1.5,
+                SliderFormat.DEGREES,
+                hits,
+                editable);
         TuningWidgets.doubleSlider(
-                x, w, row + step, "ROLL RATE", FxConfig.MANEUVER_ROLL_RATE, 1.5, SliderFormat.DEGREES, hits, editable);
+                x,
+                w,
+                row + step,
+                "ROLL RATE",
+                ManeuverSettings.MANEUVER_ROLL_RATE,
+                1.5,
+                SliderFormat.DEGREES,
+                hits,
+                editable);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + 2 * step,
                 "YAW RATE",
-                FxConfig.MANEUVER_YAW_RATE,
+                ManeuverSettings.MANEUVER_YAW_RATE,
                 1.5,
                 SliderFormat.DEGREES,
                 hits,
@@ -55,7 +74,7 @@ final class TuningHandlingBoxes {
                 w,
                 row + 3 * step,
                 "VELOCITY ALIGN",
-                FxConfig.MANEUVER_VELOCITY_ALIGN,
+                ManeuverSettings.MANEUVER_VELOCITY_ALIGN,
                 1.0,
                 SliderFormat.PERCENT,
                 hits,
@@ -65,7 +84,7 @@ final class TuningHandlingBoxes {
                 w,
                 row + 4 * step,
                 "BRAKE DECAY",
-                FxConfig.MANEUVER_BRAKE_DECAY,
+                ManeuverSettings.MANEUVER_BRAKE_DECAY,
                 1.0,
                 v -> String.format(Locale.ROOT, "%.3f", v),
                 hits,
@@ -75,7 +94,7 @@ final class TuningHandlingBoxes {
                 w,
                 row + 5 * step,
                 "BRAKE LINEAR",
-                FxConfig.MANEUVER_BRAKE_LINEAR,
+                ManeuverSettings.MANEUVER_BRAKE_LINEAR,
                 2.0,
                 v -> String.format(Locale.ROOT, "%.3f", v),
                 hits,
@@ -101,24 +120,33 @@ final class TuningHandlingBoxes {
                 "CAMERA & FOV",
                 null,
                 () -> TuningPage.resetAll(
-                        FxConfig.PUSH_FOV,
-                        FxConfig.MAX_FOV,
-                        FxConfig.OVERDRIVE_FOV,
-                        FxConfig.MANEUVER_CAMERA_SMOOTHING,
-                        FxConfig.MANEUVER_CAMERA_ROLL_GAIN,
-                        FxConfig.ENABLE_SHAKE),
+                        StageFxSettings.PUSH_FOV,
+                        StageFxSettings.MAX_FOV,
+                        StageFxSettings.OVERDRIVE_FOV,
+                        ManeuverSettings.MANEUVER_CAMERA_SMOOTHING,
+                        ManeuverSettings.MANEUVER_CAMERA_ROLL_GAIN,
+                        GeneralSettings.ENABLE_SHAKE),
                 hits);
-        TuningWidgets.doubleSlider(x, w, row, "PUSH FOV", FxConfig.PUSH_FOV, 1.0, TuningWidgets::fmtMult, hits, true);
         TuningWidgets.doubleSlider(
-                x, w, row + step, "MAX FOV", FxConfig.MAX_FOV, 1.0, TuningWidgets::fmtMult, hits, true);
+                x, w, row, "PUSH FOV", StageFxSettings.PUSH_FOV, 1.0, TuningWidgets::fmtMult, hits, true);
         TuningWidgets.doubleSlider(
-                x, w, row + 2 * step, "OVERDRIVE FOV", FxConfig.OVERDRIVE_FOV, 1.0, TuningWidgets::fmtMult, hits, true);
+                x, w, row + step, "MAX FOV", StageFxSettings.MAX_FOV, 1.0, TuningWidgets::fmtMult, hits, true);
+        TuningWidgets.doubleSlider(
+                x,
+                w,
+                row + 2 * step,
+                "OVERDRIVE FOV",
+                StageFxSettings.OVERDRIVE_FOV,
+                1.0,
+                TuningWidgets::fmtMult,
+                hits,
+                true);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + 3 * step,
                 "CAM SMOOTHING",
-                FxConfig.MANEUVER_CAMERA_SMOOTHING,
+                ManeuverSettings.MANEUVER_CAMERA_SMOOTHING,
                 1.5,
                 v -> String.format(Locale.ROOT, "%.0f/s", v),
                 hits,
@@ -128,12 +156,12 @@ final class TuningHandlingBoxes {
                 w,
                 row + 4 * step,
                 "CAM ROLL GAIN",
-                FxConfig.MANEUVER_CAMERA_ROLL_GAIN,
+                ManeuverSettings.MANEUVER_CAMERA_ROLL_GAIN,
                 1.0,
                 SliderFormat.PERCENT,
                 hits,
                 true);
-        TuningWidgets.toggleRow(x, w, row + 5 * step, "CAMERA SHAKE", FxConfig.ENABLE_SHAKE, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 5 * step, "CAMERA SHAKE", GeneralSettings.ENABLE_SHAKE, hits, true);
         PanelDraw.popBlock();
         return top + height;
     }
@@ -155,27 +183,27 @@ final class TuningHandlingBoxes {
                 "HORIZON & READABILITY",
                 null,
                 () -> TuningPage.resetAll(
-                        FxConfig.HORIZON_GUIDE,
-                        FxConfig.HORIZON_COMPASS,
-                        FxConfig.HORIZON_AXES,
-                        FxConfig.HORIZON_PITCH_LINES,
-                        FxConfig.HORIZON_ARROW,
-                        FxConfig.HORIZON_LINE_WIDTH,
-                        FxConfig.HORIZON_LABEL_SIZE,
-                        FxConfig.HUD_OUTLINE,
-                        FxConfig.ATTITUDE_FILL),
+                        HudSettings.HORIZON_GUIDE,
+                        HudSettings.HORIZON_COMPASS,
+                        HudSettings.HORIZON_AXES,
+                        HudSettings.HORIZON_PITCH_LINES,
+                        HudSettings.HORIZON_ARROW,
+                        HudSettings.HORIZON_LINE_WIDTH,
+                        HudSettings.HORIZON_LABEL_SIZE,
+                        HudSettings.HUD_OUTLINE,
+                        HudSettings.ATTITUDE_FILL),
                 hits);
-        TuningWidgets.enumRow(x, w, row, "HORIZON GUIDE", FxConfig.HORIZON_GUIDE, guide -> guide.name(), hits, true);
-        TuningWidgets.toggleRow(x, w, row + step, "COMPASS MARKS", FxConfig.HORIZON_COMPASS, hits, true);
-        TuningWidgets.toggleRow(x, w, row + 2 * step, "X/Z DIRECTIONS", FxConfig.HORIZON_AXES, hits, true);
-        TuningWidgets.toggleRow(x, w, row + 3 * step, "PITCH LINES", FxConfig.HORIZON_PITCH_LINES, hits, true);
-        TuningWidgets.toggleRow(x, w, row + 4 * step, "HORIZON ARROW", FxConfig.HORIZON_ARROW, hits, true);
+        TuningWidgets.enumRow(x, w, row, "HORIZON GUIDE", HudSettings.HORIZON_GUIDE, guide -> guide.name(), hits, true);
+        TuningWidgets.toggleRow(x, w, row + step, "COMPASS MARKS", HudSettings.HORIZON_COMPASS, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 2 * step, "X/Z DIRECTIONS", HudSettings.HORIZON_AXES, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 3 * step, "PITCH LINES", HudSettings.HORIZON_PITCH_LINES, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 4 * step, "HORIZON ARROW", HudSettings.HORIZON_ARROW, hits, true);
         TuningWidgets.doubleSlider(
                 x,
                 w,
                 row + 5 * step,
                 "LINE THICKNESS",
-                FxConfig.HORIZON_LINE_WIDTH,
+                HudSettings.HORIZON_LINE_WIDTH,
                 1.0,
                 TuningWidgets::fmtMult,
                 hits,
@@ -185,7 +213,7 @@ final class TuningHandlingBoxes {
                 w,
                 row + 6 * step,
                 "LABEL SIZE",
-                FxConfig.HORIZON_LABEL_SIZE,
+                HudSettings.HORIZON_LABEL_SIZE,
                 1.0,
                 TuningWidgets::fmtMult,
                 hits,
@@ -195,19 +223,18 @@ final class TuningHandlingBoxes {
                 w,
                 row + 7 * step,
                 "HUD OUTLINE",
-                FxConfig.HUD_OUTLINE,
+                HudSettings.HUD_OUTLINE,
                 1.0,
                 v -> v <= 0.001 ? "OFF" : TuningWidgets.fmtMult(v),
                 hits,
                 true);
-        TuningWidgets.toggleRow(x, w, row + 8 * step, "FILLED ATTITUDE BALL", FxConfig.ATTITUDE_FILL, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 8 * step, "FILLED ATTITUDE BALL", HudSettings.ATTITUDE_FILL, hits, true);
         PanelDraw.popBlock();
         return top + height;
     }
 
     static float survival(List<PanelHit> hits, float top) {
-        boolean canEditServer =
-                SurvivalConfig.SPEC.isLoaded() && Minecraft.getInstance().getSingleplayerServer() != null;
+        boolean canEditServer = Minecraft.getInstance().getSingleplayerServer() != null;
         Runnable reset = canEditServer
                 ? () -> TuningPage.resetAll(
                         SurvivalConfig.SURVIVAL_ENABLED,

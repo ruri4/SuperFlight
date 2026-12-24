@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.flight;
 
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.HotkeySettings;
 
 public final class FlightBinds {
     public static final int PITCH = 0;
@@ -108,15 +108,11 @@ public final class FlightBinds {
     }
 
     private static String mouseSpec(int axis) {
-        if (!FxConfig.SPEC.isLoaded()) {
-            return axis == 0 ? "Y" : (axis == 1 ? "X" : "");
-        }
-
         return switch (axis) {
-            case 0 -> (String) FxConfig.BIND_PITCH_MOUSE.get();
-            case 1 -> (String) FxConfig.BIND_ROLL_MOUSE.get();
-            case 2 -> (String) FxConfig.BIND_YAW_MOUSE.get();
-            default -> (String) FxConfig.BIND_THROTTLE_MOUSE.get();
+            case 0 -> (String) HotkeySettings.BIND_PITCH_MOUSE.get();
+            case 1 -> (String) HotkeySettings.BIND_ROLL_MOUSE.get();
+            case 2 -> (String) HotkeySettings.BIND_YAW_MOUSE.get();
+            default -> (String) HotkeySettings.BIND_THROTTLE_MOUSE.get();
         };
     }
 }

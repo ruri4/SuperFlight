@@ -2,13 +2,13 @@ package one.ruri.superflight.client.render;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.audio.ThrusterEngineAudio;
 import one.ruri.superflight.client.flight.FlightBinds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.config.client.EffectSettings;
 
 public final class AfterburnerFx {
     private static final double CIRCLE_DRAW_UP = 0.09090909090909091;
@@ -161,11 +161,11 @@ public final class AfterburnerFx {
     }
 
     public static boolean jetpackVisualsEnabled() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.JETPACK_ENABLED.get();
+        return EffectSettings.JETPACK_ENABLED.get();
     }
 
     static boolean plumesEnabled() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SHOCKWAVES.get();
+        return EffectSettings.ENABLE_SHOCKWAVES.get();
     }
 
     public static float plumeStrength() {

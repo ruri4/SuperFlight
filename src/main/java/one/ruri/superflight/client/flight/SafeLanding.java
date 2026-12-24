@@ -4,9 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.config.client.PhysicsSettings;
 import org.slf4j.Logger;
 
 public class SafeLanding {
@@ -14,7 +14,7 @@ public class SafeLanding {
     private static int cooldown;
 
     public static void onClientTick() {
-        if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SAFE_LANDING.get()) {
+        if (PhysicsSettings.ENABLE_SAFE_LANDING.get()) {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
             MinecraftServer server = mc.getSingleplayerServer();

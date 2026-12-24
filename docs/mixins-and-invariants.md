@@ -73,6 +73,6 @@ Reference for SuperFlight's mixin configuration, the full mixin registry, and th
 
 6. **Server thread & core gating.** `ServerBridge.Local` must marshal server work via `server.execute(...)`; `PeerBridgeServer` enforces queue caps, per-tick budgets, and `MachCoreData.hasCore(player)` on privileged opcodes.
 
-7. **Config revision migration.** Changing defaults in `FxConfig` requires bumping `CURRENT_CONFIG_REVISION` (currently 26) and adding a targeted migration in `FxConfig.migrateDefaults()` so existing player configs migrate selectively without wiping custom values.
+7. **Config revision migration.** Changing a client default requires bumping `CURRENT_CONFIG_REVISION` (currently 26) and adding a targeted migration in `ConfigMigrations.migrateDefaults()` so existing player configs migrate selectively without wiping custom values.
 
 8. **Distant Horizons backup recovery.** `DhTuning` persists original DH settings to `config/superflight-dh-original.txt` and recovers on next launch if the client crashed mid-flight.

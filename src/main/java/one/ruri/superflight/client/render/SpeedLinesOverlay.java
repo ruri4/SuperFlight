@@ -4,8 +4,8 @@ import java.util.Random;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.config.client.EffectSettings;
 import org.joml.Matrix3x2fStack;
 
 public class SpeedLinesOverlay {
@@ -46,7 +46,7 @@ public class SpeedLinesOverlay {
             }
 
             if (!(gain <= 0.02F)) {
-                if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SPEED_LINES.get()) {
+                if (EffectSettings.ENABLE_SPEED_LINES.get()) {
                     Minecraft mc = Minecraft.getInstance();
                     if (mc.player != null && mc.level != null && !mc.gui.hud.isHidden()) {
                         double speed = mc.player.getDeltaMovement().length();

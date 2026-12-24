@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.EffectSettings;
 
 /** Stores and prunes contrail point ring buffers received from remote players. */
 public final class RemoteTrails {
@@ -19,7 +19,7 @@ public final class RemoteTrails {
             int senderId, float[] points, float[] ages, int count, double senderTime, float senderLifetime) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null && count > 0) {
-            if (senderId != mc.player.getId() && FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_CONTRAIL.get()) {
+            if (senderId != mc.player.getId() && EffectSettings.ENABLE_CONTRAIL.get()) {
                 RemoteTrail trail = REMOTE_TRAILS.get(senderId);
                 if (trail == null) {
                     if (REMOTE_TRAILS.size() >= 8) {

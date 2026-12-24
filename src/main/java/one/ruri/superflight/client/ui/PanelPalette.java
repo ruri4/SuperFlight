@@ -1,7 +1,7 @@
 package one.ruri.superflight.client.ui;
 
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.config.client.HudSettings;
 
 /** Theme palettes and active style flags for panel drawing. */
 public final class PanelPalette {
@@ -67,9 +67,9 @@ public final class PanelPalette {
         return tone;
     }
 
-    static void applyStyle(FxConfig.UiStyle style) {
-        vanilla = style == FxConfig.UiStyle.VANILLA;
-        dark = style == FxConfig.UiStyle.MACH_DARK;
+    static void applyStyle(HudSettings.UiStyle style) {
+        vanilla = style == HudSettings.UiStyle.VANILLA;
+        dark = style == HudSettings.UiStyle.MACH_DARK;
         tone = PanelTone.of(style);
         switch (style) {
             case MACH -> machPalette();

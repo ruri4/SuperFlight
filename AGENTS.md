@@ -15,7 +15,7 @@ Guidelines and invariants for coding agents working in this repository.
 - `docs/architecture.md` - Entrypoints, package layout, flight physics, survival engine, HUD/radar, rendering, audio, and build setup.
 - `docs/world-and-networking.md` - `ChunkSkip`, `ServerBridge`, `PeerBridgeServer` opcodes, network payloads, and optional mod compatibility.
 - `docs/mixins-and-invariants.md` - Mixin catalog (`superflight.mixins.json`) and runtime thread/state invariants.
-- `docs/modpack-api.md` - `FxConfig` `compat` switches and `SuperflightApi` reference.
+- `docs/modpack-api.md` - client `compat` switches and `SuperflightApi` reference.
 
 Keep internal developer docs under `docs/<title>.md`.
 
@@ -41,7 +41,7 @@ Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradl
 
 - **Subsystem layout**: Keep code grouped by subsystem under `src/main/java/one/ruri/superflight/`:
   - `fabric/` (entrypoints and platform bridges)
-  - `config/` (`ConfigStore`, `ConfigSpec`, `YamlIO`)
+  - `config/` (`ConfigStore`, `ConfigSpec`, `YamlIO`), `config/client/` (one class per client config section)
   - `api/` (`SuperflightApi`)
   - `engine/` (game rules as plain Java: numbers in, numbers out. No Minecraft, Fabric, config or other mod packages, enforced by the `engineCheck` task)
   - `item/` (`ModItems`, `MachDriveItem`)
@@ -51,7 +51,7 @@ Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradl
   - `client/{audio,camera,flight,hud,render,survival,ui,world}/`
 - **Formatting**: 4-space indentation for Java source, 2-space indentation for JSON and YAML files.
 - **Logging**: Use `ModLog.forScope(...)` or `ModLog.forClass(...)`. Keep runtime console output quiet; use `debug` for frequent/per-tick diagnostics, `info` for lifecycle events, and `warn`/`error` for failures.
-- **Configuration**: Client keys belong in `FxConfig`, server keys in `SurvivalConfig`. Both serialize atomically to `config/superflight/config.yml`. When changing an existing default value in `FxConfig`, bump `CONFIG_REVISION` and add a migration step in `FxConfig.migrateDefaults()`.
+- **Configuration**: Client keys belong in the `config/client/` class of their section, server keys in `SurvivalConfig`. New sections are listed in `FxConfig.SPEC` in file order. Read settings with `.get()` directly, it returns the default until the config is loaded. Both serialize atomically to `config/superflight/config.yml`. When changing an existing client default, bump `CURRENT_CONFIG_REVISION` and add a migration step in `ConfigMigrations.migrateDefaults()`.
 - **Boundary validation**: Validate untrusted inputs (network packets, command arguments, YAML/JSON files, NBT data) at the boundary and fail cleanly without silent corruption.
 - **Soft compatibility**: Integrations with third-party mods (`DhCompat`, `DhTuning`, `DhPresence`, `YsmCompat`, `XaeroTrackedFeed`) must remain pure reflection / config-file checks with no hard compile-time mod dependencies.
 - **Public API**: Keep `one.ruri.superflight.api.SuperflightApi` static methods backwards-compatible and swallow external listener exceptions to debug logs so modpack hooks cannot crash flight ticks.

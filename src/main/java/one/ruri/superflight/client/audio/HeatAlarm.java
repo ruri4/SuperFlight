@@ -8,12 +8,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 import org.slf4j.Logger;
 
 public final class HeatAlarm {
@@ -127,7 +128,7 @@ public final class HeatAlarm {
     }
 
     private static float alarmGain() {
-        return !FxConfig.SPEC.isLoaded() ? 1.0F : (float) (FxConfig.ALARM_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
+        return (float) (SoundSettings.ALARM_VOLUME.get() * SoundSettings.MASTER_VOLUME.get());
     }
 
     public static void previewAlarm() {
@@ -137,7 +138,7 @@ public final class HeatAlarm {
     private static void playBeep() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
-            if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get()) {
+            if (GeneralSettings.ENABLE_SOUND.get()) {
                 Vec3 position = mc.player == null ? Vec3.ZERO : mc.player.position();
                 Identifier location = ModSounds.OVERHEAT_ALARM.location();
                 beep = new SimpleSoundInstance(

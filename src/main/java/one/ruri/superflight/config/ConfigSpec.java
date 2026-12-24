@@ -13,19 +13,35 @@ public final class ConfigSpec {
     private final List<Node> roots = new ArrayList<>();
     private final List<ConfigValue<?>> values = new ArrayList<>();
     private final Map<String, ConfigValue<?>> valuesByPath = new LinkedHashMap<>();
-    private volatile Runnable saveHandler;
+    private volatile Runnable changeHandler;
     private volatile boolean loaded;
 
-    ConfigSpec() {}
+    private ConfigSpec() {}
 
-    public boolean isLoaded() {
-        return this.loaded;
+    public static Section section(String name, String... comments) {
+        return new Section(Objects.requireNonNull(name, "name"), List.of(comments));
     }
 
-    public void save() {
-        Runnable handler = this.saveHandler;
-        if (handler != null) {
-            handler.run();
+    /** Builds a spec from top-level sections, in the order they are written to the file. */
+    public static ConfigSpec of(Section... sections) {
+        ConfigSpec spec = new ConfigSpec();
+        for (Section section : sections) {
+            spec.roots.add(section);
+            spec.attach(section, section.name + ".");
+        }
+        return spec;
+    }
+
+    private void attach(Section section, String prefix) {
+        for (Node node : section.children) {
+            if (node instanceof Section nested) {
+                this.attach(nested, prefix + nested.name + ".");
+            } else if (node instanceof ConfigValue<?> value) {
+                value.spec = this;
+                value.path = prefix + value.name;
+                this.values.add(value);
+                this.valuesByPath.put(value.path, value);
+            }
         }
     }
 
@@ -37,8 +53,8 @@ public final class ConfigSpec {
         return this.valuesByPath.get(dottedPath);
     }
 
-    void bindSaveHandler(Runnable handler) {
-        this.saveHandler = handler;
+    void onChange(Runnable handler) {
+        this.changeHandler = handler;
     }
 
     List<Node> roots() {
@@ -54,8 +70,8 @@ public final class ConfigSpec {
     }
 
     void onValueChanged() {
-        if (this.loaded) {
-            this.save();
+        if (this.loaded && this.changeHandler != null) {
+            this.changeHandler.run();
         }
     }
 
@@ -66,117 +82,58 @@ public final class ConfigSpec {
 
     interface Node {}
 
-    static final class SectionNode implements Node {
+    /** A named block of settings in the config file. Settings keep the order they are defined in. */
+    public static final class Section implements Node {
         final String name;
         final List<String> comments;
         final List<Node> children = new ArrayList<>();
+        private List<String> pendingComments = new ArrayList<>();
 
-        SectionNode(String name, List<String> comments) {
+        private Section(String name, List<String> comments) {
             this.name = name;
             this.comments = comments;
         }
-    }
 
-    public static final class Builder {
-        private final ConfigSpec spec = new ConfigSpec();
-        private final List<SectionNode> stack = new ArrayList<>();
-        private List<String> pendingComments = new ArrayList<>();
-
-        public Builder comment(String... comments) {
-            if (comments != null) {
-                for (String comment : comments) {
-                    if (comment != null) {
-                        this.pendingComments.add(comment);
-                    }
-                }
-            }
-            return this;
-        }
-
-        public Builder push(String name) {
-            Objects.requireNonNull(name, "name");
-            SectionNode section = new SectionNode(name, this.takeComments());
-            this.currentChildren().add(section);
-            this.stack.add(section);
-            return this;
-        }
-
-        public Builder pop() {
-            if (this.stack.isEmpty()) {
-                throw new IllegalStateException("config section stack underflow (pop without push)");
-            }
-            this.stack.remove(this.stack.size() - 1);
+        /** Adds a comment to the next setting defined in this section. */
+        public Section comment(String comment) {
+            this.pendingComments.add(Objects.requireNonNull(comment, "comment"));
             return this;
         }
 
         public BooleanValue define(String key, boolean defaultValue) {
-            return this.add(new BooleanValue(this.spec, key, this.pathOf(key), defaultValue, this.takeComments()));
+            return this.add(new BooleanValue(key, defaultValue, this.takeComments()));
         }
 
         public ConfigValue<String> define(String key, String defaultValue) {
-            String actual = defaultValue == null ? "" : defaultValue;
-            return this.add(new ConfigValue<>(this.spec, key, this.pathOf(key), actual, this.takeComments()));
+            Objects.requireNonNull(defaultValue, "defaultValue");
+            return this.add(new ConfigValue<>(key, defaultValue, this.takeComments()));
         }
 
         public IntValue defineInRange(String key, int defaultValue, int min, int max) {
-            return this.add(
-                    new IntValue(this.spec, key, this.pathOf(key), defaultValue, this.takeComments(), min, max));
+            return this.add(new IntValue(key, defaultValue, this.takeComments(), min, max));
         }
 
         public DoubleValue defineInRange(String key, double defaultValue, double min, double max) {
-            return this.add(
-                    new DoubleValue(this.spec, key, this.pathOf(key), defaultValue, this.takeComments(), min, max));
+            return this.add(new DoubleValue(key, defaultValue, this.takeComments(), min, max));
         }
 
         public <E extends Enum<E>> EnumValue<E> defineEnum(String key, E defaultValue) {
             Objects.requireNonNull(defaultValue, "defaultValue");
-            return this.add(new EnumValue<>(
-                    this.spec,
-                    key,
-                    this.pathOf(key),
-                    defaultValue,
-                    this.takeComments(),
-                    defaultValue.getDeclaringClass()));
+            return this.add(new EnumValue<>(key, defaultValue, this.takeComments(), defaultValue.getDeclaringClass()));
         }
 
-        public ConfigSpec build() {
-            if (!this.stack.isEmpty()) {
-                throw new IllegalStateException("unbalanced push/pop: " + this.stack.size() + " section(s) still open");
-            }
-            return this.spec;
+        /** Places sections inside this one, after its own settings. */
+        public Section with(Section... nested) {
+            this.children.addAll(List.of(nested));
+            return this;
         }
 
         private <V extends ConfigValue<?>> V add(V value) {
-            this.currentChildren().add(value);
-            this.spec.values.add(value);
-            this.spec.valuesByPath.put(value.getPath(), value);
+            this.children.add(value);
             return value;
         }
 
-        private List<Node> currentChildren() {
-            return this.stack.isEmpty() ? this.spec.roots : this.stack.get(this.stack.size() - 1).children;
-        }
-
-        private String pathOf(String key) {
-            Objects.requireNonNull(key, "key");
-            if (this.stack.isEmpty()) {
-                return key;
-            }
-            StringBuilder path = new StringBuilder();
-            for (SectionNode section : this.stack) {
-                if (!path.isEmpty()) {
-                    path.append('.');
-                }
-                path.append(section.name);
-            }
-            path.append('.').append(key);
-            return path.toString();
-        }
-
         private List<String> takeComments() {
-            if (this.pendingComments.isEmpty()) {
-                return List.of();
-            }
             List<String> comments = List.copyOf(this.pendingComments);
             this.pendingComments = new ArrayList<>();
             return comments;
@@ -184,18 +141,16 @@ public final class ConfigSpec {
     }
 
     public static class ConfigValue<T> implements Node {
-        final ConfigSpec spec;
         final String name;
-        final String path;
         final T defaultValue;
         final List<String> comments;
         T value;
+        private ConfigSpec spec;
+        private String path;
         private BooleanSupplier lock = () -> false;
 
-        ConfigValue(ConfigSpec spec, String name, String path, T defaultValue, List<String> comments) {
-            this.spec = spec;
+        ConfigValue(String name, T defaultValue, List<String> comments) {
             this.name = name;
-            this.path = path;
             this.defaultValue = defaultValue;
             this.comments = comments;
             this.value = defaultValue;
@@ -260,8 +215,8 @@ public final class ConfigSpec {
     }
 
     public static final class BooleanValue extends ConfigValue<Boolean> {
-        BooleanValue(ConfigSpec spec, String name, String path, boolean defaultValue, List<String> comments) {
-            super(spec, name, path, defaultValue, comments);
+        BooleanValue(String name, boolean defaultValue, List<String> comments) {
+            super(name, defaultValue, comments);
         }
 
         @Override
@@ -288,8 +243,8 @@ public final class ConfigSpec {
         private final int min;
         private final int max;
 
-        IntValue(ConfigSpec spec, String name, String path, int defaultValue, List<String> comments, int min, int max) {
-            super(spec, name, path, defaultValue, comments);
+        IntValue(String name, int defaultValue, List<String> comments, int min, int max) {
+            super(name, defaultValue, comments);
             this.min = min;
             this.max = max;
         }
@@ -325,15 +280,8 @@ public final class ConfigSpec {
         private final double min;
         private final double max;
 
-        DoubleValue(
-                ConfigSpec spec,
-                String name,
-                String path,
-                double defaultValue,
-                List<String> comments,
-                double min,
-                double max) {
-            super(spec, name, path, defaultValue, comments);
+        DoubleValue(String name, double defaultValue, List<String> comments, double min, double max) {
+            super(name, defaultValue, comments);
             this.min = min;
             this.max = max;
         }
@@ -371,8 +319,8 @@ public final class ConfigSpec {
     public static final class EnumValue<E extends Enum<E>> extends ConfigValue<E> {
         private final Class<E> enumType;
 
-        EnumValue(ConfigSpec spec, String name, String path, E defaultValue, List<String> comments, Class<E> enumType) {
-            super(spec, name, path, defaultValue, comments);
+        EnumValue(String name, E defaultValue, List<String> comments, Class<E> enumType) {
+            super(name, defaultValue, comments);
             this.enumType = enumType;
         }
 

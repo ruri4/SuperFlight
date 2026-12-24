@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.HudSettings;
 
 /** Renders the chunk skip and interface style choice cards for onboarding. */
 final class OnboardingCards {
@@ -19,7 +19,7 @@ final class OnboardingCards {
     }
 
     void drawStyleCard(GuiGraphicsExtractor g, int index, int x, int y, float alpha, float hoverAmount, long now) {
-        FxConfig.UiStyle style = FxConfig.UiStyle.values()[index];
+        HudSettings.UiStyle style = HudSettings.UiStyle.values()[index];
         boolean selected = this.screen.styleChoice == style;
         float lift = hoverAmount * 3.0F;
         y -= (int) lift;
@@ -111,15 +111,15 @@ final class OnboardingCards {
     }
 
     private static void drawStylePreview(
-            GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, FxConfig.UiStyle style) {
+            GuiGraphicsExtractor g, int x, int y, int w, int h, float alpha, HudSettings.UiStyle style) {
         g.fill(x, y, x + w, y + h, (int) (alpha * 70.0F) << 24 | 329741);
         g.outline(x, y, w, h, OnboardingEase.withAlpha(-13877412, alpha * 0.9F));
         int px = x + (int) (w * 0.16F);
         int py = y + (int) (h * 0.18F);
         int pw = (int) (w * 0.68F);
         int ph = (int) (h * 0.64F);
-        if (style != FxConfig.UiStyle.VANILLA) {
-            boolean dark = style == FxConfig.UiStyle.MACH_DARK;
+        if (style != HudSettings.UiStyle.VANILLA) {
+            boolean dark = style == HudSettings.UiStyle.MACH_DARK;
             int panel = dark ? 0x0F1924 : 16251902;
             int accent = dark ? 0x5BA8E5 : 2781096;
             g.fill(px, py, px + pw, py + ph, (int) (alpha * 235.0F) << 24 | panel);

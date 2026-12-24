@@ -7,8 +7,8 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.config.client.EffectSettings;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -49,7 +49,7 @@ public final class AfterburnerPass {
                     LocalPlayer player = mc.player;
                     if (player != null && mc.level != null) {
                         if (mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
-                            if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SHOCKWAVES.get()) {
+                            if (EffectSettings.ENABLE_SHOCKWAVES.get()) {
                                 RenderSystem.assertOnRenderThread();
                                 if (ThrusterMesh.ensureInitialized()) {
                                     float partial = frame.partialTick().getGameTimeDeltaPartialTick(false);

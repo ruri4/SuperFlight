@@ -15,11 +15,11 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.RemotePilots;
 import one.ruri.superflight.client.world.DhCompat;
 import one.ruri.superflight.client.world.LodTerrain;
+import one.ruri.superflight.config.client.RadarSettings;
 
 public final class RadarTracker {
     public static final int GRID_RADIUS = 13;
@@ -65,7 +65,7 @@ public final class RadarTracker {
 
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
-        if (!FxConfig.radarEnabled() || mc.level == null || mc.player == null) {
+        if (!RadarSettings.ENABLE_RADAR.get() || mc.level == null || mc.player == null) {
             if (mc.level == null || mc.player == null) reset();
             return;
         }
@@ -78,7 +78,7 @@ public final class RadarTracker {
         }
         terrainSupported = !mc.level.dimensionType().hasCeiling();
         updateRange(mc);
-        if (FxConfig.radarTerrain() && terrainSupported) {
+        if (RadarSettings.RADAR_TERRAIN.get() && terrainSupported) {
             sampleTerrain(mc);
         }
         updateBlips(mc);
@@ -141,7 +141,7 @@ public final class RadarTracker {
         } else {
             base = 280.0;
         }
-        double target = Math.max(120.0, Math.min(6000.0, base * FxConfig.radarRangeScale()));
+        double target = Math.max(120.0, Math.min(6000.0, base * RadarSettings.RADAR_RANGE_SCALE.get()));
         if (!rangeInitialized) {
             displayRange = (float) target;
             rangeInitialized = true;
@@ -247,7 +247,7 @@ public final class RadarTracker {
     private static void updateBlips(Minecraft mc) {
         BLIPS.clear();
         SEEN_IDS.clear();
-        if (!FxConfig.radarBlips()) return;
+        if (!RadarSettings.RADAR_BLIPS.get()) return;
         RemotePilots.collectRemoteFx(REMOTE_FX, 0.05F);
         for (int i = 0; i < REMOTE_FX.size(); i++) {
             RemotePilots.RemoteFxState state = REMOTE_FX.get(i);

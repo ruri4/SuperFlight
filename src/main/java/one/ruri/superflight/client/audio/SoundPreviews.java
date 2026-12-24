@@ -6,10 +6,10 @@ import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.render.FlightBooms;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 
 public final class SoundPreviews {
     private static final int LOOP_PREVIEW_TICKS = 34;
@@ -43,19 +43,27 @@ public final class SoundPreviews {
     }
 
     public static void remoteMaster() {
-        oneShot(ModSounds.FLIGHT_SUPER_NEAR, 0.8F * masterGain() * gain(FxConfig.REMOTE_MASTER_VOLUME, 1.0));
+        oneShot(
+                ModSounds.FLIGHT_SUPER_NEAR,
+                0.8F * masterGain() * SoundSettings.REMOTE_MASTER_VOLUME.get().floatValue());
     }
 
     public static void windPush() {
-        wind(ModSounds.WIND_STAGE1, 0.55F * masterGain() * gain(FxConfig.WIND_PUSH_VOLUME, 1.0));
+        wind(
+                ModSounds.WIND_STAGE1,
+                0.55F * masterGain() * SoundSettings.WIND_PUSH_VOLUME.get().floatValue());
     }
 
     public static void windMax() {
-        wind(ModSounds.WIND_STAGE2, 0.55F * masterGain() * gain(FxConfig.WIND_MAX_VOLUME_MULT, 1.0));
+        wind(
+                ModSounds.WIND_STAGE2,
+                0.55F * masterGain() * SoundSettings.WIND_MAX_VOLUME_MULT.get().floatValue());
     }
 
     public static void windOverdrive() {
-        wind(ModSounds.WIND_STAGE3, 0.55F * masterGain() * gain(FxConfig.WIND_OD_VOLUME_MULT, 1.0));
+        wind(
+                ModSounds.WIND_STAGE3,
+                0.55F * masterGain() * SoundSettings.WIND_OD_VOLUME_MULT.get().floatValue());
     }
 
     public static void remoteBoomPass() {
@@ -63,20 +71,26 @@ public final class SoundPreviews {
                 ModSounds.BOOM_PASS_NEAR,
                 0.9F
                         * masterGain()
-                        * gain(FxConfig.REMOTE_BOOM_VOLUME, 1.0)
-                        * gain(FxConfig.REMOTE_MASTER_VOLUME, 1.0));
+                        * SoundSettings.REMOTE_BOOM_VOLUME.get().floatValue()
+                        * SoundSettings.REMOTE_MASTER_VOLUME.get().floatValue());
     }
 
     public static void remoteOdPass() {
         oneShot(
                 ModSounds.FLIGHT_OD_NEAR,
-                0.9F * masterGain() * gain(FxConfig.REMOTE_OD_VOLUME, 1.0) * gain(FxConfig.REMOTE_MASTER_VOLUME, 1.0));
+                0.9F
+                        * masterGain()
+                        * SoundSettings.REMOTE_OD_VOLUME.get().floatValue()
+                        * SoundSettings.REMOTE_MASTER_VOLUME.get().floatValue());
     }
 
     public static void remoteAir() {
         oneShot(
                 ModSounds.FLIGHT_AIR_NEAR,
-                0.8F * masterGain() * gain(FxConfig.REMOTE_AIR_VOLUME, 1.0) * gain(FxConfig.REMOTE_MASTER_VOLUME, 1.0));
+                0.8F
+                        * masterGain()
+                        * SoundSettings.REMOTE_AIR_VOLUME.get().floatValue()
+                        * SoundSettings.REMOTE_MASTER_VOLUME.get().floatValue());
     }
 
     public static void remoteSuper() {
@@ -84,8 +98,8 @@ public final class SoundPreviews {
                 ModSounds.FLIGHT_SUPER_NEAR,
                 0.8F
                         * masterGain()
-                        * gain(FxConfig.REMOTE_SUPER_VOLUME, 1.0)
-                        * gain(FxConfig.REMOTE_MASTER_VOLUME, 1.0));
+                        * SoundSettings.REMOTE_SUPER_VOLUME.get().floatValue()
+                        * SoundSettings.REMOTE_MASTER_VOLUME.get().floatValue());
     }
 
     public static void flightLoop() {
@@ -93,34 +107,48 @@ public final class SoundPreviews {
                 ModSounds.FLIGHT_SUPER_NEAR,
                 0.8F
                         * masterGain()
-                        * gain(FxConfig.REMOTE_FLIGHT_VOLUME, 1.0)
-                        * gain(FxConfig.REMOTE_MASTER_VOLUME, 1.0));
+                        * SoundSettings.REMOTE_FLIGHT_VOLUME.get().floatValue()
+                        * SoundSettings.REMOTE_MASTER_VOLUME.get().floatValue());
     }
 
     public static void boostBoom() {
-        oneShot(ModSounds.BOOM_STAGE2, 0.45F * masterGain() * gain(FxConfig.BOOST_BOOM_VOLUME, 1.0));
+        oneShot(
+                ModSounds.BOOM_STAGE2,
+                0.45F * masterGain() * SoundSettings.BOOST_BOOM_VOLUME.get().floatValue());
     }
 
     public static void crossingBoom() {
-        oneShot(ModSounds.BOOM_CROSSING, 0.45F * masterGain() * gain(FxConfig.CROSSING_BOOM_VOLUME, 1.0));
+        oneShot(
+                ModSounds.BOOM_CROSSING,
+                0.45F * masterGain() * SoundSettings.CROSSING_BOOM_VOLUME.get().floatValue());
     }
 
     public static void cruiseEdge() {
-        oneShot(ModSounds.CRUISE_ENTER, 0.85F * masterGain() * gain(FxConfig.CRUISE_EDGE_VOLUME, 1.0));
-        staged = () -> oneShot(ModSounds.CRUISE_EXIT, 0.85F * masterGain() * gain(FxConfig.CRUISE_EDGE_VOLUME, 1.0));
+        oneShot(
+                ModSounds.CRUISE_ENTER,
+                0.85F * masterGain() * SoundSettings.CRUISE_EDGE_VOLUME.get().floatValue());
+        staged = () -> oneShot(
+                ModSounds.CRUISE_EXIT,
+                0.85F * masterGain() * SoundSettings.CRUISE_EDGE_VOLUME.get().floatValue());
         stagedLeft = 18;
     }
 
     public static void overdriveBoom() {
-        oneShot(ModSounds.BOOM_STAGE3, 0.45F * masterGain() * gain(FxConfig.OD_IGNITION_VOLUME, 1.0));
+        oneShot(
+                ModSounds.BOOM_STAGE3,
+                0.45F * masterGain() * SoundSettings.OD_IGNITION_VOLUME.get().floatValue());
     }
 
     public static void engine() {
-        wind(ModSounds.THRUSTER_ENGINE_CRUISE, 0.6F * masterGain() * gain(FxConfig.ENGINE_VOLUME, 1.0));
+        wind(
+                ModSounds.THRUSTER_ENGINE_CRUISE,
+                0.6F * masterGain() * SoundSettings.ENGINE_VOLUME.get().floatValue());
     }
 
     public static void jetpackBuild() {
-        oneShot(ModSounds.THRUSTER_DEPLOY, 0.9F * masterGain() * gain(FxConfig.JETPACK_BUILD_VOLUME, 1.0));
+        oneShot(
+                ModSounds.THRUSTER_DEPLOY,
+                0.9F * masterGain() * SoundSettings.JETPACK_BUILD_VOLUME.get().floatValue());
     }
 
     public static void cooldown() {
@@ -175,16 +203,10 @@ public final class SoundPreviews {
     }
 
     private static float masterGain() {
-        return gain(FxConfig.MASTER_VOLUME, 1.0);
-    }
-
-    private static float gain(ConfigSpec.DoubleValue value, double fallback) {
-        return !FxConfig.SPEC.isLoaded()
-                ? (float) fallback
-                : (float) value.get().doubleValue();
+        return SoundSettings.MASTER_VOLUME.get().floatValue();
     }
 
     private static boolean muted() {
-        return FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_SOUND.get();
+        return !GeneralSettings.ENABLE_SOUND.get();
     }
 }

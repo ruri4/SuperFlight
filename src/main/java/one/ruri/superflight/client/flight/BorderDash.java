@@ -6,6 +6,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.engine.flight.BorderRun;
 import one.ruri.superflight.engine.flight.Vector;
 import org.slf4j.Logger;
@@ -26,7 +27,7 @@ public final class BorderDash {
     private static int leapStarts;
 
     public static boolean enabled() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.BORDER_DASH.get();
+        return ChunkSkipSettings.BORDER_DASH.get();
     }
 
     static boolean isActive() {
@@ -185,13 +186,13 @@ public final class BorderDash {
     }
 
     private static void applyFirstCreativeDefault() {
-        if (FxConfig.SPEC.isLoaded() && !FxConfig.WARP_CREATIVE_DEFAULTED.get()) {
+        if (!ChunkSkipSettings.WARP_CREATIVE_DEFAULTED.get()) {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc == null ? null : mc.player;
             if (player != null && mc.level != null && player.isCreative()) {
-                FxConfig.setValue(FxConfig.WARP_CREATIVE_DEFAULTED, true);
-                if (FxConfig.BORDER_DASH.get()) {
-                    FxConfig.setValue(FxConfig.BORDER_DASH, false);
+                FxConfig.setValue(ChunkSkipSettings.WARP_CREATIVE_DEFAULTED, true);
+                if (ChunkSkipSettings.BORDER_DASH.get()) {
+                    FxConfig.setValue(ChunkSkipSettings.BORDER_DASH, false);
                     LOG.debug("[borderdash] first creative session: WARP defaulted off");
                 }
 

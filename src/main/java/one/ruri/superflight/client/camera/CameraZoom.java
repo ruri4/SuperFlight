@@ -7,6 +7,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.UiScale;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.config.client.CameraSettings;
 
 /** Manages camera distance zoom state, smoothing, persistence, and HUD chip. */
 public final class CameraZoom {
@@ -40,11 +41,11 @@ public final class CameraZoom {
     }
 
     private static double zoomStep() {
-        return Math.max(0.1, CameraController.config(FxConfig.CAMERA_ZOOM_STEP, 0.5));
+        return Math.max(0.1, CameraSettings.CAMERA_ZOOM_STEP.get());
     }
 
     private static double zoomMax() {
-        return Math.min(12.0, Math.max(1.0, CameraController.config(FxConfig.CAMERA_ZOOM_MAX, 6.0)));
+        return Math.min(12.0, Math.max(1.0, CameraSettings.CAMERA_ZOOM_MAX.get()));
     }
 
     private static double clampZoom(double value) {
@@ -54,12 +55,12 @@ public final class CameraZoom {
     private static void ensureZoomLevel() {
         if (!zoomLevelLoaded) {
             zoomLevelLoaded = true;
-            if (FxConfig.SPEC.isLoaded() && Math.abs(zoomStep() - 1.12) < 0.001) {
-                FxConfig.setValue(FxConfig.CAMERA_ZOOM_STEP, 0.5);
+            if (Math.abs(zoomStep() - 1.12) < 0.001) {
+                FxConfig.setValue(CameraSettings.CAMERA_ZOOM_STEP, 0.5);
                 FxConfig.saveClient();
             }
 
-            distanceZoomTarget = clampZoom(FxConfig.SPEC.isLoaded() ? FxConfig.camZoomLevel() : 1.0);
+            distanceZoomTarget = clampZoom(CameraSettings.CAMERA_ZOOM_LEVEL.get());
             distanceZoom = distanceZoomTarget;
         }
     }
@@ -95,10 +96,8 @@ public final class CameraZoom {
                 if (zoomLevelIdleTicks >= 20) {
                     zoomLevelDirty = false;
                     zoomLevelIdleTicks = 0;
-                    if (FxConfig.SPEC.isLoaded()) {
-                        FxConfig.setValue(FxConfig.CAMERA_ZOOM_LEVEL, distanceZoomTarget);
-                        FxConfig.saveClient();
-                    }
+                    FxConfig.setValue(CameraSettings.CAMERA_ZOOM_LEVEL, distanceZoomTarget);
+                    FxConfig.saveClient();
                 }
             }
         }
@@ -110,7 +109,7 @@ public final class CameraZoom {
         double dt = zoomSmoothLastNanos == 0L ? 0.016 : (now - zoomSmoothLastNanos) / 1.0E9;
         zoomSmoothLastNanos = now;
         dt = Math.max(0.001, Math.min(0.25, dt));
-        double seconds = CameraController.config(FxConfig.CAMERA_ZOOM_SMOOTH_SECONDS, 0.22);
+        double seconds = CameraSettings.CAMERA_ZOOM_SMOOTH_SECONDS.get();
         if (seconds <= 0.001) {
             distanceZoom = distanceZoomTarget;
         } else {

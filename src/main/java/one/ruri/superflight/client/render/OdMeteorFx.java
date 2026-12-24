@@ -10,11 +10,13 @@ import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.config.client.CameraSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -75,8 +77,7 @@ public final class OdMeteorFx {
             Minecraft mc, LevelRenderFrame frame, Vec3 head, Vec3 axis, float time, float ramp, float exitSec) {
         FlightState flight = FlightState.current();
         if (ensureInitialized() && mc != null && mc.player != null) {
-            float shakeAmp = (float)
-                    (FxConfig.SPEC.isLoaded() && FlightShake.odShakeEnabled() ? FxConfig.OD_METEOR_SHAKE.get() : 0.0);
+            float shakeAmp = (float) (FlightShake.odShakeEnabled() ? CameraSettings.OD_METEOR_SHAKE.get() : 0.0);
             shakeAmp *= Math.min(1.0F, ramp);
             if (shakeAmp > 0.001F) {
                 double st = time * 41.0;
@@ -336,9 +337,9 @@ public final class OdMeteorFx {
     }
 
     private static void playLocalExitBoom(Minecraft mc) {
-        if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get() && mc.getSoundManager() != null) {
-            double master = Math.max(0.0, Math.min(4.0, FxConfig.MASTER_VOLUME.get()));
-            double gain = Math.max(0.0, Math.min(4.0, FxConfig.OD_EXIT_VOLUME.get()));
+        if (GeneralSettings.ENABLE_SOUND.get() && mc.getSoundManager() != null) {
+            double master = Math.max(0.0, Math.min(4.0, SoundSettings.MASTER_VOLUME.get()));
+            double gain = Math.max(0.0, Math.min(4.0, SoundSettings.OD_EXIT_VOLUME.get()));
             EffectEditMode.playSound(
                     mc.getSoundManager(),
                     new SimpleSoundInstance(

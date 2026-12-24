@@ -4,10 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.render.RemoteFxRenderer;
+import one.ruri.superflight.config.client.CompatSettings;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -31,7 +31,7 @@ public class HandBobMixin {
 
     private static boolean modCameraFxActive() {
         FlightState flight = FlightState.current();
-        if (FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_CAMERA_OVERRIDES.get()) {
+        if (!CompatSettings.ENABLE_CAMERA_OVERRIDES.get()) {
             return false;
         } else {
             Minecraft mc = Minecraft.getInstance();

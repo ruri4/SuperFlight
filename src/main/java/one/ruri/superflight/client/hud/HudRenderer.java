@@ -6,13 +6,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.HudSettings;
 
 public class HudRenderer {
     private static final int COLUMN_SPACING = 130;
@@ -45,13 +44,13 @@ public class HudRenderer {
         if (!UiSpecRenderer.enabled && !UiSpecRenderer.suspended) {
             {
                 if (!CountdownOverlay.impactActive()) {
-                    if (cfgBool(FxConfig.ENABLE_HUD, true)) {
+                    if (HudSettings.ENABLE_HUD.get()) {
                         Minecraft mc = Minecraft.getInstance();
                         LocalPlayer player = mc.player;
                         if (player != null && !mc.gui.hud.isHidden() && !player.isSpectator()) {
                             if (ElytraPhysics.wearingUnit(player)) {
                                 int stage = FlightState.current().stage();
-                                if (stage != 0 || !cfgBool(FxConfig.HUD_ONLY_IN_OVERDRIVE, true)) {
+                                if (stage != 0 || !HudSettings.HUD_ONLY_IN_OVERDRIVE.get()) {
                                     Vec3 motion = player.getDeltaMovement();
                                     double blocksPerTick = FlightSpeed.measuredSpeed;
                                     double kmh = blocksPerTick * 72.0;
@@ -71,7 +70,7 @@ public class HudRenderer {
                                     double altitude = player.getY();
                                     double time = (float) (mc.level == null ? 0L : mc.level.getGameTime())
                                             + deltaTracker.getGameTimeDeltaPartialTick(false);
-                                    boolean blink = stage >= 3 && cfgBool(FxConfig.HUD_BLINK, true);
+                                    boolean blink = stage >= 3 && HudSettings.HUD_BLINK.get();
                                     int color = blink
                                             ? (((int) (time / 2.0) & 1) == 0 ? colorBlinkA() : colorBlinkB())
                                             : baseColor(stage);
@@ -83,8 +82,8 @@ public class HudRenderer {
                                             Minecraft.getInstance().getWindow().getGuiScaledHeight();
                                     HudLayout.ensureLoaded(screenWidth, screenHeight);
                                     HudLayout.reloadIfChanged();
-                                    int cx = screenWidth / 2 + cfgInt(FxConfig.HUD_X, 0);
-                                    int baseY = screenHeight - 96 + cfgInt(FxConfig.HUD_Y, 0);
+                                    int cx = screenWidth / 2 + HudSettings.HUD_X.get();
+                                    int baseY = screenHeight - 96 + HudSettings.HUD_Y.get();
                                     int smallY = baseY + 23;
                                     int chargeX = 100;
                                     int chargeY = screenHeight / 2;
@@ -99,8 +98,8 @@ public class HudRenderer {
                                         HudLayout.push(
                                                 graphics, HudLayout.Element.SPEED, cx - 130 - 100, baseY + 10, true);
                                         int leftAnchor = cx - 130;
-                                        String speedText = String.format("%.0f", FxConfig.displaySpeed(kmh));
-                                        String speedUnit = FxConfig.speedUnitLabel();
+                                        String speedText = String.format("%.0f", HudSettings.displaySpeed(kmh));
+                                        String speedUnit = HudSettings.speedUnitLabel();
                                         int speedWidth = HudText.measure(font, speedText, 1.6F);
                                         int unitWidth = HudText.measure(font, speedUnit, 0.8F);
                                         int speedStart = leftAnchor - speedWidth - 3 - unitWidth;
@@ -288,13 +287,5 @@ public class HudRenderer {
 
     private static int baseColor(int stage) {
         return colorBig();
-    }
-
-    private static boolean cfgBool(ConfigSpec.BooleanValue value, boolean fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
-    }
-
-    private static int cfgInt(ConfigSpec.IntValue value, int fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
     }
 }

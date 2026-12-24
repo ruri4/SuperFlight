@@ -6,10 +6,11 @@ import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 
 public final class RemotePassSound {
     private static final double MACH_ONE = 343.0;
@@ -25,14 +26,14 @@ public final class RemotePassSound {
     public static void playPass(double x, double y, double z, double distance) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null) {
-            if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get()) {
+            if (GeneralSettings.ENABLE_SOUND.get()) {
                 double clamped = Math.max(6.0, Math.min(30000.0, distance));
                 double reference = 800.0;
                 double spread = reference / Math.max(reference, clamped);
                 double nearness = Math.max(0.0, Math.min(1.0, 1.0 - clamped / 30000.0));
                 double edge = smoothstep(0.0, 0.1, nearness);
                 float volume = (float) (0.8500000238418579 * Math.sqrt(spread) * edge);
-                volume *= userVolume(FxConfig.REMOTE_BOOM_VOLUME, 1.0);
+                volume *= userVolume(SoundSettings.REMOTE_BOOM_VOLUME);
                 String band = band(distance);
                 SimpleSoundInstance instance = new SimpleSoundInstance(
                         event(band).location(),
@@ -61,9 +62,8 @@ public final class RemotePassSound {
         return distance <= 4000.0 || closing <= 0.0;
     }
 
-    private static float userVolume(ConfigSpec.DoubleValue value, double fallback) {
-        double gain = FxConfig.SPEC.isLoaded() ? value.get() : fallback;
-        return (float) Math.max(0.0, Math.min(4.0, gain));
+    private static float userVolume(ConfigSpec.DoubleValue value) {
+        return (float) Math.max(0.0, Math.min(4.0, value.get()));
     }
 
     private static String band(double distance) {

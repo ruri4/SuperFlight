@@ -3,9 +3,9 @@ package one.ruri.superflight.client.render;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.config.client.EffectSettings;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Vector3f;
@@ -232,8 +232,8 @@ public final class RawMeteorRenderer {
                                     boolean flameOn = airflowEdit
                                             || EffectOffsets.visible("airflow")
                                                     && (stage3Flame
-                                                            ? MeteorShape.effectEnabled(FxConfig.ENABLE_FIRE, true)
-                                                            : MeteorShape.effectEnabled(FxConfig.ENABLE_AURA, true));
+                                                            ? EffectSettings.ENABLE_FIRE.get()
+                                                            : EffectSettings.ENABLE_AURA.get());
                                     if ((fade > 0.01F || burnoutHandover > 0.01F) && flameOn) {
                                         float auraScale = stage3Flame ? 1.0F : MeteorShape.auraSize();
                                         float auraOpacity = stage3Flame ? 1.0F : MeteorShape.auraDensity();
@@ -268,8 +268,7 @@ public final class RawMeteorRenderer {
                                     }
 
                                     boolean vapourOn = EffectEditMode.isEditing("vapour")
-                                            || EffectOffsets.visible("vapour")
-                                                    && MeteorShape.effectEnabled(FxConfig.ENABLE_VAPOUR, true);
+                                            || EffectOffsets.visible("vapour") && EffectSettings.ENABLE_VAPOUR.get();
                                     if (VapourBursts.vapourPeak > 0.0F && vapourOn) {
                                         float t = Math.min(1.0F, VapourBursts.vapourAge / VapourBursts.vapourDuration);
                                         float curveSize = sampleCurve(KEY_SIZE, t);

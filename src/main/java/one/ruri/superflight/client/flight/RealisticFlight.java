@@ -11,7 +11,9 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.EffectSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.ManeuverSettings;
 import one.ruri.superflight.engine.flight.StickFlight;
 import one.ruri.superflight.engine.flight.StickResponse;
 import one.ruri.superflight.engine.flight.Vector;
@@ -80,7 +82,7 @@ public final class RealisticFlight {
             return false;
         }
 
-        boolean configHide = !FxConfig.SPEC.isLoaded() || FxConfig.HIDE_HAND_FIRST_PERSON.get();
+        boolean configHide = EffectSettings.HIDE_HAND_FIRST_PERSON.get();
         return configHide != handHidden;
     }
 
@@ -89,9 +91,7 @@ public final class RealisticFlight {
     }
 
     public static boolean isActive(LocalPlayer player) {
-        return player != null && FxConfig.SPEC.isLoaded()
-                ? ElytraPhysics.wearingUnit(player) && player.isFallFlying()
-                : false;
+        return player != null ? ElytraPhysics.wearingUnit(player) && player.isFallFlying() : false;
     }
 
     public static boolean isRealisticFlying(Entity entity) {
@@ -131,9 +131,8 @@ public final class RealisticFlight {
         if (player == null) {
             reset();
         } else {
-            if (FxConfig.SPEC.isLoaded()
-                    && FxConfig.FLIGHT_CONTROL_MODE.get() != FxConfig.FlightControlMode.REALISTIC) {
-                FxConfig.setValue(FxConfig.FLIGHT_CONTROL_MODE, FxConfig.FlightControlMode.REALISTIC);
+            if (GeneralSettings.FLIGHT_CONTROL_MODE.get() != GeneralSettings.FlightControlMode.REALISTIC) {
+                FxConfig.setValue(GeneralSettings.FLIGHT_CONTROL_MODE, GeneralSettings.FlightControlMode.REALISTIC);
                 FxConfig.saveClient();
             }
 
@@ -238,19 +237,19 @@ public final class RealisticFlight {
         }
 
         StickResponse.Deflection target = StickResponse.target(dx, dy, FlightTuning.stickShape());
-        float stickAttack = cfgFloat(FxConfig.MANEUVER_STICK_ATTACK, 0.5F);
-        float stickRelease = cfgFloat(FxConfig.MANEUVER_STICK_RELEASE, 0.22F);
+        float stickAttack = ManeuverSettings.MANEUVER_STICK_ATTACK.get().floatValue();
+        float stickRelease = ManeuverSettings.MANEUVER_STICK_RELEASE.get().floatValue();
         stickRoll = StickResponse.follow(stickRoll, target.roll(), stickAttack, stickRelease);
         stickPitch = StickResponse.follow(stickPitch, target.pitch(), stickAttack, stickRelease);
         FlightProbes.probeYawInput = yawInput;
-        float maxPitchRate = cfgFloat(FxConfig.MANEUVER_PITCH_RATE, 0.09F);
-        float maxYawRate = cfgFloat(FxConfig.MANEUVER_YAW_RATE, 0.032F);
-        float maxRollRate = cfgFloat(FxConfig.MANEUVER_ROLL_RATE, 0.15F);
+        float maxPitchRate = ManeuverSettings.MANEUVER_PITCH_RATE.get().floatValue();
+        float maxYawRate = ManeuverSettings.MANEUVER_YAW_RATE.get().floatValue();
+        float maxRollRate = ManeuverSettings.MANEUVER_ROLL_RATE.get().floatValue();
         float targetPitch = stickPitch * maxPitchRate;
         float targetYaw = yawInput * maxYawRate;
         float targetRoll = stickRoll * maxRollRate;
-        float rateResponse = cfgFloat(FxConfig.MANEUVER_RATE_RESPONSE, 0.32F);
-        float rateDamping = cfgFloat(FxConfig.MANEUVER_RATE_DAMPING, 0.96F);
+        float rateResponse = ManeuverSettings.MANEUVER_RATE_RESPONSE.get().floatValue();
+        float rateDamping = ManeuverSettings.MANEUVER_RATE_DAMPING.get().floatValue();
         FlightProbes.OMEGA.x = StickResponse.rate(FlightProbes.OMEGA.x, targetPitch, rateResponse, rateDamping);
         FlightProbes.OMEGA.y = StickResponse.rate(FlightProbes.OMEGA.y, targetYaw, rateResponse, rateDamping);
         FlightProbes.OMEGA.z = StickResponse.rate(FlightProbes.OMEGA.z, targetRoll, rateResponse, rateDamping);
@@ -401,18 +400,6 @@ public final class RealisticFlight {
         }
 
         return angle;
-    }
-
-    static float cfgFloat(ConfigSpec.DoubleValue value, float fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get().floatValue() : fallback;
-    }
-
-    private static int cfgInt(ConfigSpec.IntValue value, int fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
-    }
-
-    public static boolean cfgBool(ConfigSpec.BooleanValue value, boolean fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
     }
 
     private static void reset() {

@@ -5,7 +5,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Mth;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.camera.FreeLook;
@@ -13,6 +12,8 @@ import one.ruri.superflight.client.render.GpuUploads;
 import one.ruri.superflight.client.render.HudQuads;
 import one.ruri.superflight.client.render.MachPipelines;
 import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.config.client.HudSettings;
+import one.ruri.superflight.config.client.RadarSettings;
 
 /** Faint horizon, compass and pitch lines aligned with the rendered world. Lengths are in HUD stage units from the screen centre. */
 final class HudHorizon {
@@ -111,8 +112,8 @@ final class HudHorizon {
     }
 
     static void render(GuiGraphicsExtractor graphics, int guiWidth, int guiHeight, float opacity) {
-        FxConfig.HorizonGuide guide = FxConfig.horizonGuide();
-        if (guide == FxConfig.HorizonGuide.OFF
+        HudSettings.HorizonGuide guide = HudSettings.HORIZON_GUIDE.get();
+        if (guide == HudSettings.HorizonGuide.OFF
                 || opacity <= 0.002F
                 || FreeLook.isFreeLooking()
                 || CameraController.isFlybyActive()) {
@@ -123,13 +124,13 @@ final class HudHorizon {
         placeMarker(OFF_SCREEN, OFF_SCREEN);
         float tilt = view.tilt();
         float strength = Math.min(1.0F, (0.36F + 0.28F * ease(15.0F, 55.0F, tilt)) * guide.strength()) * opacity;
-        float ladder = FxConfig.horizonPitchLines() ? strength * ease(18.0F, 36.0F, tilt) : 0.0F;
+        float ladder = HudSettings.HORIZON_PITCH_LINES.get() ? strength * ease(18.0F, 36.0F, tilt) : 0.0F;
         drawLines(graphics, view, strength, ladder);
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(view.centreX(), view.centreY());
         graphics.pose().rotate(-view.roll());
-        if (FxConfig.horizonCompass()) {
+        if (HudSettings.HORIZON_COMPASS.get()) {
             drawCompass(graphics, view, strength);
         }
         drawPitchNumbers(graphics, view, ladder);
@@ -164,12 +165,12 @@ final class HudHorizon {
         float readoutsY = (UiSkin.vanilla() ? 397.0F : 389.0F) - (UiScale.HUD_STAGE_H - guiHeight * 0.5F / scale);
         KeepOut readouts = new KeepOut(4.0F, readoutsY, 176.0F, 31.0F, 18.0F);
         KeepOut hotbar = new KeepOut(0.0F, (guiHeight * 0.5F - 11.0F) / scale, 91.0F / scale, 11.0F / scale, 0.0F);
-        if (!FxConfig.radarEnabled()) {
+        if (!RadarSettings.ENABLE_RADAR.get()) {
             KeepOut none = new KeepOut(OFF_SCREEN, OFF_SCREEN, 0.0F, 0.0F, 0.0F);
             return new KeepOut[] {readouts, hotbar, none, none};
         }
 
-        float radius = FxConfig.radarSize() * 0.5F;
+        float radius = RadarSettings.RADAR_SIZE.get() * 0.5F;
         float x = (RadarHudRenderer.centreX(guiWidth, radius) - guiWidth * 0.5F) / scale;
         float y = RadarHudRenderer.centreY(guiHeight, radius) - guiHeight * 0.5F;
         KeepOut radar = new KeepOut(x, y / scale, radius / scale, radius / scale, radius / scale);
@@ -188,19 +189,19 @@ final class HudHorizon {
         params[4] = (color >>> 16 & 0xFF) / 255.0F;
         params[5] = (color >>> 8 & 0xFF) / 255.0F;
         params[6] = (color & 0xFF) / 255.0F;
-        params[7] = FxConfig.horizonCompass() ? strength : 0.0F;
+        params[7] = HudSettings.HORIZON_COMPASS.get() ? strength : 0.0F;
         params[8] = Mth.cos(view.roll());
         params[9] = Mth.sin(view.roll());
         params[10] = view.pitch();
         params[11] = view.heading();
         params[12] = strength;
         params[13] = ladder;
-        params[14] = FxConfig.horizonArrow() ? view.arrow() * strength : 0.0F;
+        params[14] = HudSettings.HORIZON_ARROW.get() ? view.arrow() * strength : 0.0F;
         params[15] = HudFx.offline();
         params[36] = view.markerX();
         params[37] = view.markerY();
-        params[38] = FxConfig.horizonLineWidth();
-        params[39] = FxConfig.hudOutline();
+        params[38] = HudSettings.HORIZON_LINE_WIDTH.get().floatValue();
+        params[39] = HudSettings.HUD_OUTLINE.get().floatValue();
         for (int i = 0; i < areas.length; i++) {
             params[16 + i * 4] = areas[i].x();
             params[17 + i * 4] = areas[i].y();
@@ -222,8 +223,8 @@ final class HudHorizon {
 
     private static void drawCompass(GuiGraphicsExtractor graphics, View view, float alpha) {
         float y = view.horizonY();
-        float scale = FxConfig.horizonLabelSize();
-        boolean axes = FxConfig.horizonAxes();
+        float scale = HudSettings.HORIZON_LABEL_SIZE.get().floatValue();
+        boolean axes = HudSettings.HORIZON_AXES.get();
         long now = System.nanoTime();
         float step = (now - lastFrameNanos) * 1.0E-9F / HOP_SECONDS;
         lastFrameNanos = now;
@@ -257,7 +258,7 @@ final class HudHorizon {
     }
 
     private static void drawPitchNumbers(GuiGraphicsExtractor graphics, View view, float alpha) {
-        float scale = FxConfig.horizonLabelSize();
+        float scale = HudSettings.HORIZON_LABEL_SIZE.get().floatValue();
         float x = 76.0F + 4.0F * scale;
         for (int angle = -80; angle <= 80; angle += 10) {
             float offset = angle - view.pitch() * Mth.RAD_TO_DEG;

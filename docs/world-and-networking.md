@@ -15,8 +15,8 @@ Engagement requires `bridge.canReanchor()` and a pressure condition held for `PR
 
 ### Auto-disengage
 
-- Exit speed: `FxConfig.chunkSkipExitSpeed()` (default `5.0`, range `0..6.5`), clamped to `SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN = 6.5` blocks/tick max.
-- Disengages automatically when total speed (`getDeltaMovement().length()`) stays `<=` the clamped exit for `FxConfig.chunkSkipExitHoldTicks()` consecutive ticks (default `20` = 1 s, range `0..200`), while fall-flying and outside surface-tp/rescue/landing-hold.
+- Exit speed: `ChunkSkipSettings.CHUNK_SKIP_EXIT_SPEED` (default `5.0`, range `0..6.5`), clamped to `SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN = 6.5` blocks/tick max.
+- Disengages automatically when total speed (`getDeltaMovement().length()`) stays `<=` the clamped exit for `ChunkSkipSettings.CHUNK_SKIP_EXIT_HOLD_TICKS` consecutive ticks (default `20` = 1 s, range `0..200`), while fall-flying and outside surface-tp/rescue/landing-hold.
 
 ### Tuning and guard constants
 
@@ -31,7 +31,7 @@ Engagement requires `bridge.canReanchor()` and a pressure condition held for `PR
 
 ### Per-dimension toggles
 
-`overworld`, `nether`, and `end` can be toggled independently in `FxConfig` or, for the singleplayer or LAN host, via `/superflight skip <dim> <bool>`.
+`overworld`, `nether`, and `end` can be toggled independently in `ChunkSkipSettings` or, for the singleplayer or LAN host, via `/superflight skip <dim> <bool>`.
 
 ## Chunk Hole Repair, Safe Landing & Flight Resume
 

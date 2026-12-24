@@ -15,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.ElytraPhysics;
@@ -24,6 +23,7 @@ import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.flight.YsmModelPose;
 import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.config.client.ManeuverSettings;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -293,7 +293,7 @@ public class SelfModelFallback {
                                 float savedBodyYaw = player.yBodyRot;
                                 float savedBodyYawOld = player.yBodyRotO;
                                 boolean fieldsPatched = false;
-                                if (RealisticFlight.isRealisticFlying(player) && FxConfig.SPEC.isLoaded()) {
+                                if (RealisticFlight.isRealisticFlying(player)) {
                                     float bodyYawNow = Float.isNaN(bodyYawSmooth)
                                             ? Mth.rotLerp(
                                                     frame.partialTick().getGameTimeDeltaPartialTick(false),
@@ -302,12 +302,12 @@ public class SelfModelFallback {
                                             : bodyYawSmooth;
                                     player.yBodyRot = bodyYawNow;
                                     player.yBodyRotO = bodyYawNow;
-                                    if (FxConfig.MANEUVER_HEAD_FREEZE_YAW.get()) {
+                                    if (ManeuverSettings.MANEUVER_HEAD_FREEZE_YAW.get()) {
                                         player.yHeadRot = bodyYawNow;
                                         player.yHeadRotO = bodyYawNow;
                                     }
 
-                                    double headLimit = FxConfig.MANEUVER_HEAD_PITCH_LIMIT.get();
+                                    double headLimit = ManeuverSettings.MANEUVER_HEAD_PITCH_LIMIT.get();
                                     if (headLimit < 89.0) {
                                         float lim = (float) headLimit;
                                         player.setXRot(Math.clamp(player.getXRot(), -lim, lim));

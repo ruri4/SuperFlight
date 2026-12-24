@@ -5,10 +5,13 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.config.client.ChunkSkipSettings;
+import one.ruri.superflight.config.client.CountdownSettings;
+import one.ruri.superflight.config.client.PhysicsSettings;
+import one.ruri.superflight.config.client.Stage3Settings;
 import org.slf4j.Logger;
 
 public class DabrBoost {
@@ -254,7 +257,7 @@ public class DabrBoost {
             } else if (!SurvivalGate.canCruise()) {
                 LOG.debug("cruise launch ignored - survival licence (needs MK-II)");
             } else {
-                double launch = FxConfig.SPEC.isLoaded() ? FxConfig.CRUISE_LAUNCH_SPEED.get() : 3.0;
+                double launch = PhysicsSettings.CRUISE_LAUNCH_SPEED.get();
                 player.setDeltaMovement(player.getLookAngle().scale(launch));
                 player.startFallFlying();
 
@@ -407,11 +410,11 @@ public class DabrBoost {
     }
 
     private static int configuredCooldown() {
-        return FxConfig.SPEC.isLoaded() ? Math.max(0, FxConfig.STAGE3_COOLDOWN.get()) : 1200;
+        return Math.max(0, CountdownSettings.STAGE3_COOLDOWN.get());
     }
 
     private static int configuredCancelCooldown() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_CANCEL_COOLDOWN.get() : 100;
+        return CountdownSettings.STAGE3_CANCEL_COOLDOWN.get();
     }
 
     static int stage3TicksLeftNow() {
@@ -423,8 +426,7 @@ public class DabrBoost {
     }
 
     private static int stage3Duration() {
-        int fallback = 525;
-        return FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_DURATION.get() : fallback;
+        return Stage3Settings.STAGE3_DURATION.get();
     }
 
     private static void dropToLicenceStage(LocalPlayer player) {
@@ -484,7 +486,7 @@ public class DabrBoost {
             return false;
         }
 
-        int delay = FxConfig.SPEC.isLoaded() ? FxConfig.DRAG_DELAY_TICKS.get() : 40;
+        int delay = ChunkSkipSettings.DRAG_DELAY_TICKS.get();
         return mc.level.getGameTime() - lastThrottleTick <= delay;
     }
 

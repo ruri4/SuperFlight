@@ -5,12 +5,12 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.hud.HudLayout;
 import one.ruri.superflight.client.hud.HudText;
 import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.config.client.EffectSettings;
 
 public class TerrainLoadOverlay {
     private static float visStickRoll;
@@ -85,7 +85,7 @@ public class TerrainLoadOverlay {
             return true;
         }
 
-        boolean hideInFlight = !FxConfig.SPEC.isLoaded() || FxConfig.HIDE_CROSSHAIR_IN_FLIGHT.get();
+        boolean hideInFlight = EffectSettings.HIDE_CROSSHAIR_IN_FLIGHT.get();
         return hideInFlight && RealisticFlight.isRealisticFlying(mc.player);
     }
 

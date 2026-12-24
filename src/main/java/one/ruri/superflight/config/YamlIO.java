@@ -73,7 +73,7 @@ final class YamlIO {
         String prefix = INDENT.repeat(depth);
         for (int i = 0; i < nodes.size(); i++) {
             ConfigSpec.Node node = nodes.get(i);
-            if (node instanceof ConfigSpec.SectionNode section) {
+            if (node instanceof ConfigSpec.Section section) {
                 if (i > 0) {
                     out.append('\n');
                 }

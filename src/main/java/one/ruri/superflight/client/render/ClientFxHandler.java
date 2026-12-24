@@ -3,12 +3,13 @@ package one.ruri.superflight.client.render;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SpeedSettings;
 import org.slf4j.Logger;
 
 public class ClientFxHandler {
@@ -111,11 +112,11 @@ public class ClientFxHandler {
         double span = full - start;
         float intensity = active && span > 0.0 ? (float) FxSettings.clamp01((speed - start) / span) : 0.0F;
         boolean overStart = active && speed >= start;
-        boolean windy = active && speed >= FxSettings.cfgDouble(FxConfig.START_SPEED, 5.0);
+        boolean windy = active && speed >= SpeedSettings.START_SPEED.get();
         intensityNow = overStart ? intensity : 0.0F;
         overStartNow = overStart;
         int tier = !active ? 0 : (stage >= 2 ? 3 : (overStart ? 2 : 1));
-        if (tier != lastTier && FxSettings.cfgBool(FxConfig.ENABLE_DEBUG, false)) {
+        if (tier != lastTier && GeneralSettings.ENABLE_DEBUG.get()) {
             LOG.debug(
                     "tier {} stage {} speed={} intensity={}",
                     new Object[] {tier, stage, String.format("%.3f", speed), String.format("%.2f", intensity)});

@@ -16,7 +16,6 @@ import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.BindInput;
 import one.ruri.superflight.client.flight.ClientKeys;
 import one.ruri.superflight.client.flight.ElytraPhysics;
@@ -27,7 +26,9 @@ import one.ruri.superflight.client.flight.RenderAttitude;
 import one.ruri.superflight.client.hud.HudRing;
 import one.ruri.superflight.client.hud.UiScale;
 import one.ruri.superflight.client.hud.UiSkin;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.client.CameraSettings;
+import one.ruri.superflight.config.client.CompatSettings;
+import one.ruri.superflight.config.client.EffectSettings;
 
 public final class CameraController {
     private static final int FLYBY_REARM_KEY = 88;
@@ -54,7 +55,7 @@ public final class CameraController {
     }
 
     public static boolean cameraOverridesEnabled() {
-        return !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_CAMERA_OVERRIDES.get();
+        return CompatSettings.ENABLE_CAMERA_OVERRIDES.get();
     }
 
     public static boolean isFlybyActive() {
@@ -192,9 +193,9 @@ public final class CameraController {
                             : eye.subtract(FlightAxes.getAircraftForward().scale(4.0));
                     return CameraShake.lookAngles(offsetPos, eye);
                 case 1:
-                    double distance = config(FxConfig.CAMERA_SHOULDER_DISTANCE, 4.0) * CameraZoom.distanceZoom;
-                    double side = config(FxConfig.CAMERA_SHOULDER_SIDE, 1.1) * CameraZoom.distanceZoom;
-                    double height = config(FxConfig.CAMERA_SHOULDER_HEIGHT, 0.7) * CameraZoom.distanceZoom;
+                    double distance = CameraSettings.CAMERA_SHOULDER_DISTANCE.get() * CameraZoom.distanceZoom;
+                    double side = CameraSettings.CAMERA_SHOULDER_SIDE.get() * CameraZoom.distanceZoom;
+                    double height = CameraSettings.CAMERA_SHOULDER_HEIGHT.get() * CameraZoom.distanceZoom;
                     if (FreeLook.isOrbitActive()) {
                         Vec3 dir = FreeLook.freeDirection(
                                 player.getYRot(), player.getXRot(), FreeLook.freeYaw, FreeLook.freePitch);
@@ -212,15 +213,15 @@ public final class CameraController {
                     if (onFoot(player)) {
                         chaseSmoothPos = null;
                         chaseSmoothLook = null;
-                        double walkDistance = Math.max(2.0, config(FxConfig.CAMERA_CHASE_DISTANCE, 4.0) * zoomScale);
+                        double walkDistance = Math.max(2.0, CameraSettings.CAMERA_CHASE_DISTANCE.get() * zoomScale);
                         return groundCamera(mc, eye, viewBasis, walkDistance, 0.0, rightBasis);
                     } else {
                         Vec3 velocity = player.getDeltaMovement();
                         Vec3 dir = velocity.lengthSqr() > 0.01 ? velocity.normalize() : forward;
-                        double chaseDistance = (Math.min(config(FxConfig.CAMERA_CHASE_DISTANCE, 4.0), 4.5)
+                        double chaseDistance = (Math.min(CameraSettings.CAMERA_CHASE_DISTANCE.get(), 4.5)
                                         + Math.min(1.5, velocity.length() * 0.25))
                                 * zoomScale;
-                        double chaseHeight = Math.min(config(FxConfig.CAMERA_CHASE_HEIGHT, 1.2), 1.6) * zoomScale;
+                        double chaseHeight = Math.min(CameraSettings.CAMERA_CHASE_HEIGHT.get(), 1.6) * zoomScale;
                         if (FreeLook.isOrbitActive()) {
                             Vec3 freeDir = FreeLook.freeDirection(
                                     player.getYRot(), player.getXRot(), FreeLook.freeYaw, FreeLook.freePitch);
@@ -231,7 +232,7 @@ public final class CameraController {
                             Vec3 targetPos =
                                     eye.subtract(dir.scale(chaseDistance)).add(up.scale(chaseHeight));
                             Vec3 targetLook = eye.add(dir.scale(6.0)).add(up.scale(0.8));
-                            double smooth = Math.max(0.0, Math.min(1.0, config(FxConfig.CAMERA_CHASE_SMOOTH, 0.45)));
+                            double smooth = Math.max(0.0, Math.min(1.0, CameraSettings.CAMERA_CHASE_SMOOTH.get()));
                             double dt = frameDelta();
                             double tau = 0.04 + smooth * 0.12;
                             double alpha = smooth >= 0.999 ? 1.0 : 1.0 - Math.exp(-dt / Math.max(0.01, tau));
@@ -311,7 +312,7 @@ public final class CameraController {
         if (mode == 1) {
             if (mc.player != null && mc.gui != null && !mc.gui.hud.isHidden() && mc.gui.screen() == null) {
                 if (mc.player.isFallFlying()) {
-                    boolean hideInFlight = !FxConfig.SPEC.isLoaded() || FxConfig.HIDE_CROSSHAIR_IN_FLIGHT.get();
+                    boolean hideInFlight = EffectSettings.HIDE_CROSSHAIR_IN_FLIGHT.get();
                     if (hideInFlight) {
                         return;
                     }
@@ -355,10 +356,6 @@ public final class CameraController {
         double dt = lastFrameNanos == 0L ? 0.05 : (now - lastFrameNanos) / 1.0E9;
         lastFrameNanos = now;
         return Math.max(0.001, Math.min(0.2, dt));
-    }
-
-    static double config(ConfigSpec.DoubleValue value, double fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
     }
 
     public static void setMode(int newMode) {
@@ -518,7 +515,7 @@ public final class CameraController {
                 FlybyCamera.flybyPrevPos = FlybyCamera.flybyPos;
                 Vec3 velocity = player.getDeltaMovement();
                 double speed = velocity.length();
-                double slow = Math.max(0.5, Math.min(0.999, config(FxConfig.CAMERA_FLYBY_SLOW, 0.97)));
+                double slow = Math.max(0.5, Math.min(0.999, CameraSettings.CAMERA_FLYBY_SLOW.get()));
                 double relative = speed * (1.0 - slow);
                 double cruise = !(relative >= 0.4) && !(speed <= 0.4) ? 1.0 - 0.4 / speed : slow;
                 boolean boosting = FlightState.current().ignitePulseTicks() > 0;

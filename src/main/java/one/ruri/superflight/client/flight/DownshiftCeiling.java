@@ -1,7 +1,7 @@
 package one.ruri.superflight.client.flight;
 
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.client.PhysicsSettings;
 import one.ruri.superflight.engine.flight.Airframe;
 import one.ruri.superflight.engine.flight.DownshiftEnvelope;
 
@@ -38,7 +38,7 @@ public final class DownshiftCeiling {
             downshiftCeiling = DownshiftEnvelope.NONE;
             return;
         }
-        double deceleration = Airframe.perTick(FlightTuning.read(FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC, 900.0));
+        double deceleration = Airframe.perTick(PhysicsSettings.DOWNSHIFT_DECEL_KMH_PER_SEC.get());
         downshiftCeiling = DownshiftEnvelope.next(
                 downshiftCeiling, speed, StageSpeeds.effectiveStageLimit(DabrBoost.stage), deceleration);
     }

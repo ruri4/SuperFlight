@@ -3,10 +3,10 @@ package one.ruri.superflight.client.camera;
 import java.util.Locale;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.FlightFov;
+import one.ruri.superflight.config.client.GeneralSettings;
 import org.slf4j.Logger;
 
 public class FovHandler {
@@ -24,11 +24,10 @@ public class FovHandler {
     public static double computeFov(Camera camera, float partialTick, double fov) {
         double result = fov;
         Minecraft mc = Minecraft.getInstance();
-        if (FxConfig.SPEC.isLoaded()
-                && FxConfig.ENABLE_FOV.get()
+        if (GeneralSettings.ENABLE_FOV.get()
                 && !CameraController.isFlybyActive()
                 && mc.player != null
-                && (FxConfig.FOV_IN_FIRST_PERSON.get()
+                && (GeneralSettings.FOV_IN_FIRST_PERSON.get()
                         || !mc.options.getCameraType().isFirstPerson())) {
             float target = FlightFov.getFovMultiplier();
             long now = System.nanoTime();
@@ -68,8 +67,7 @@ public class FovHandler {
                 }
 
                 float applied = (float) (base * multiplier);
-                if (FxConfig.SPEC.isLoaded()
-                        && FxConfig.ENABLE_DEBUG.get()
+                if (GeneralSettings.ENABLE_DEBUG.get()
                         && !Float.isNaN(lastAppliedFov)
                         && Math.abs(applied - lastAppliedFov) > 3.0F
                         && System.nanoTime() - lastFovJumpNanos > 30000000L) {

@@ -19,7 +19,7 @@ Technical reference for the SuperFlight Fabric mod (`superflight`, group `one.ru
 ### `SuperflightFabric` (`main` entrypoint, `MOD_ID = "superflight"`)
 
 1. Registers `FxConfig.SPEC` (`"client"`) and `SurvivalConfig.SPEC` (`"server"`) with `ConfigStore`.
-2. Calls `ConfigStore.loadAll()` and `FxConfig.onLoaded()` (runs `migrateDefaults()`).
+2. Calls `ConfigStore.loadAll()` and `FxConfig.onLoaded()` (runs `ConfigMigrations.migrateDefaults()`).
 3. Initializes `ModSounds.init()`, `ModItems.init()`, `SurvivalNetwork.registerCommon()`, `ContrailNetwork.registerCommon()`, and `FabricServerBridge.initCommon()`.
 
 ### `FabricServerBridge`
@@ -36,9 +36,10 @@ Root: `src/main/java/one/ruri/superflight/`
 
 | Package | Contents |
 |---|---|
-| root | `FxConfig`, `ModSounds` (73 `SoundEvent`s), `ModLog` (SLF4J logger factory: `Superflight` / `Superflight/<scope>`) |
+| root | `FxConfig` (client section order, saving, tuning lock), `ModSounds` (73 `SoundEvent`s), `ModLog` (SLF4J logger factory: `Superflight` / `Superflight/<scope>`) |
 | `api/` | `SuperflightApi` (static modpack integration hooks, see [modpack-api.md](modpack-api.md)) |
 | `config/` | `ConfigStore`, `ConfigSpec`, `YamlIO` (atomic `.tmp` + rename writer with `# Range:` and `# Allowed:` comments) |
+| `config/client/` | one settings class per client section (`SoundSettings`, `HudSettings`, `ChunkSkipSettings`, ...) and `ConfigMigrations` |
 | `fabric/`, `fabric/client/` | Fabric loader entrypoints and event bridges |
 | `item/` | `ModItems` (`superflight:mach_drive`, creative tab `superflight:main`), `MachDriveItem` (chest `Equippable`, armor 10 / toughness 5 / enchantability 12, elytra flight gated on core online state unless creative/spectator) |
 | `network/` | `ContrailNetwork` (payload registration and sending), the 7 C2S/S2C payload pairs (`SamplePackets`, `HeadPackets`, `EffectPackets`, `SoundPackets`, `PeerPackets`), `PeerBridgeServer` (opcodes 0..16) with `PeerChunkPump` (chunk queue) and `PeerAnchorPump` (anchor, resume and surface queues) |
@@ -59,10 +60,11 @@ Root: `src/main/java/one/ruri/superflight/`
 
 All under `config/`:
 
-- `superflight/config.yml` — unified YAML file.
-  - `client:` (`FxConfig`): sections `general`, `speed`, `physics`, `chunkSkip`, `probe`, `cruise`, `maneuver`, `stagefx`, `cockpit`, `trail`, `countdown`, `impact`, `sound`, `hotkeys`, `overdrive`, `hud`, `radar`, `effects`, `compat`, `internal`.
+- `superflight/config.yml` — unified YAML file. Changes are written immediately, except while the mouse is held in the Control Panel, where `ConfigStore.holdSaves()` collects them until release.
+- `superflight/config.backup.yml` — copy of `config.yml` taken before start-up rewrites it because it was unreadable, had invalid values or lacked settings. If the copy fails, nothing is saved that session.
+  - `client:` (`FxConfig`): sections `general`, `speed`, `physics`, `chunkSkip`, `cruise`, `maneuver`, `stagefx`, `cockpit`, `trail`, `countdown`, `impact`, `sound`, `hotkeys`, `overdrive`, `hud`, `radar`, `effects`, `compat`, `internal`.
   - `server:` (`SurvivalConfig`): `survival.*` and `multiplayer.peerChunkSkip`.
-- `FxConfig.internal.configRevision` (currently `26`) drives selective default migration in `FxConfig.migrateDefaults()` without overwriting user edits.
+- `client.internal.configRevision` (currently `26`) drives selective default migration in `ConfigMigrations.migrateDefaults()` without overwriting user edits.
 - `superflight-ui.json` — HUD layout/spec file seeded from `/superflight-ui-default.json` (`UiSpec` v2, live reload via `tickReload`).
 - `superflight-onboarding.done` — first-launch onboarding completion marker (`OnboardingHandler`).
 - `superflight-flight-resume-<uuid>.txt` — per-player v2 flight position checkpoint (`FlightResume`, 12 h max age).
@@ -146,7 +148,7 @@ Flight tuning keys are listed in `FxConfig.lockFlightTuning(...)`, which `Fabric
 - `HudRenderer` hooks post-hotbar rendering; `HudLayout` manages anchors/scale/visibility.
 - `UiSpec`/`UiSpecRenderer` render the editable JSON HUD layer; `UiSkin` switches `MACH`/`VANILLA`.
 - `MsdfFont` draws MSDF text (`core/mach_msdf_text`). `MsdfEffects.setOutlined` adds a dark edge around the glyphs. The HUD turns it on for its own readouts, and the gauge shaders draw the same edge, so both stay readable on a white sky.
-- `HudHorizon` (`core/mach_hud_horizon`) draws the horizon line, compass marks, pitch lines and the arrow back to the horizon in both skins. Angles and focal length come from `MachRender.stageCameraBasis`, so the line sits on the world's horizon in every camera mode it is shown in (it hides in free look and Flyby). `FxConfig.horizonGuide()` (`hud.horizonGuide`) sets the strength, which rises with pitch and bank. The other `hud.horizon*` keys switch its parts and scale its lines and labels, and `hud.hudOutline` scales the dark edge on the guide, text and gauges. The lines fade out over the default readout area, the hotbar, the radar and the flight marker, whose position both skins report through `HudHorizon.placeMarker`. Compass labels that would land on the marker slide above it.
+- `HudHorizon` (`core/mach_hud_horizon`) draws the horizon line, compass marks, pitch lines and the arrow back to the horizon in both skins. Angles and focal length come from `MachRender.stageCameraBasis`, so the line sits on the world's horizon in every camera mode it is shown in (it hides in free look and Flyby). `HudSettings.HORIZON_GUIDE` (`hud.horizonGuide`) sets the strength, which rises with pitch and bank. The other `hud.horizon*` keys switch its parts and scale its lines and labels, and `hud.hudOutline` scales the dark edge on the guide, text and gauges. The lines fade out over the default readout area, the hotbar, the radar and the flight marker, whose position both skins report through `HudHorizon.placeMarker`. Compass labels that would land on the marker slide above it.
 - `HudAttitude` fills the ball with sky and ground and holds the horizon inside the ring at steep pitch.
 - `HudPresence` (0..1) hides the HUD and radar on the ground. It uses the same `PresenceTimer` rules as `WornPack`: half a second each way, fading 40 ticks after landing. In the `MACH` skin `HudGather` draws the readouts in behind the fuel ring, clipped at its edge, then shrinks and fades the ring. The `VANILLA` block and the radar have no centre circle to tuck behind, so `HudPop` shrinks them into their own centre. The fade is `HudFx.fade`, carried by the vertex colour alpha that every HUD shader multiplies in as `vFade`. `radarAlwaysShow` keeps the radar out regardless.
 

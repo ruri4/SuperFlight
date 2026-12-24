@@ -6,9 +6,10 @@ import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.SoundSettings;
 
 public final class RemoteSonicBoom {
     private static final double SOUND_SPEED = 2500.0;
@@ -24,15 +25,14 @@ public final class RemoteSonicBoom {
     public static void accept(int senderId, double x, double y, double z, float speed) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && mc.player != null) {
-            if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get() && FxConfig.ENABLE_SONIC_BOOM.get()) {
+            if (GeneralSettings.ENABLE_SOUND.get() && GeneralSettings.ENABLE_SONIC_BOOM.get()) {
                 Vec3 origin = new Vec3(x, y, z);
                 double distance = mc.player.position().distanceTo(origin);
                 if (!(distance > 30000.0)) {
                     double delaySeconds = Math.min(4.0, distance / 2500.0);
                     int delayTicks = (int) Math.min(6000L, Math.round(delaySeconds * 20.0));
-                    float base = FxConfig.SPEC.isLoaded()
-                            ? (float) FxConfig.BOOM_VOLUME_CROSSING.get().doubleValue()
-                            : 2.2F;
+                    float base =
+                            (float) SoundSettings.BOOM_VOLUME_CROSSING.get().doubleValue();
                     double reference = 800.0;
                     double spread = reference / Math.max(reference, distance);
                     double nearness = Math.max(0.0, 1.0 - distance / 30000.0);

@@ -3,10 +3,10 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.render.GpuUploads;
 import one.ruri.superflight.client.render.HudQuads;
 import one.ruri.superflight.client.render.MachPipelines;
+import one.ruri.superflight.config.client.HudSettings;
 
 public final class HudFuel {
     private static final GuiPipeline PIPELINE =
@@ -81,7 +81,7 @@ public final class HudFuel {
                 Math.max(0.0F, Math.min(1.0F, heatAlpha)),
                 time,
                 HudFx.offline(),
-                FxConfig.hudOutline(),
+                HudSettings.HUD_OUTLINE.get().floatValue(),
                 0.0F);
         float pad = 7.0F + Math.max(Math.abs(slideX), Math.abs(slideY));
         HudQuads.submitHudQuad(

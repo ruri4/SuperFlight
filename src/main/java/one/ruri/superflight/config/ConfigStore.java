@@ -18,6 +18,9 @@ public final class ConfigStore {
     private static final Map<String, ConfigSpec> SECTIONS = new LinkedHashMap<>();
     private static volatile boolean loaded;
     private static boolean saving;
+    private static boolean unsaved;
+    private static boolean held;
+    private static boolean readOnly;
 
     private ConfigStore() {}
 
@@ -25,17 +28,22 @@ public final class ConfigStore {
         return FabricLoader.getInstance().getConfigDir().resolve("superflight").resolve("config.yml");
     }
 
+    private static Path backupFile() {
+        return configFile().resolveSibling("config.backup.yml");
+    }
+
     public static synchronized void register(String section, ConfigSpec spec) {
         SECTIONS.put(section, spec);
-        spec.bindSaveHandler(ConfigStore::save);
+        spec.onChange(ConfigStore::valueChanged);
     }
 
     public static synchronized void loadAll() {
         Path file = configFile();
         Map<String, Object> loadedValues = Map.of();
-        boolean needsWrite = !Files.exists(file);
+        boolean exists = Files.exists(file);
+        boolean needsWrite = !exists;
 
-        if (!needsWrite) {
+        if (exists) {
             try {
                 loadedValues = YamlIO.read(file);
             } catch (IOException e) {
@@ -66,12 +74,50 @@ public final class ConfigStore {
 
         loaded = true;
         if (needsWrite) {
+            readOnly = exists && !backUp(file);
+            unsaved = true;
             save();
         }
     }
 
+    /** Copies the player's file before start-up rewrites it, since entries that failed to load are replaced. */
+    private static boolean backUp(Path file) {
+        Path backup = backupFile();
+        try {
+            Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+            LOG.info("The config file is being updated, the previous one was copied to {}", backup);
+            return true;
+        } catch (IOException e) {
+            LOG.warn(
+                    "Could not copy {} to {}, so settings will not be saved until the next start: {}",
+                    file,
+                    backup,
+                    e.toString());
+            return false;
+        }
+    }
+
+    private static synchronized void valueChanged() {
+        unsaved = true;
+        save();
+    }
+
+    /** Collects changes without writing the file until {@link #resumeSaves}. */
+    public static synchronized void holdSaves() {
+        held = true;
+    }
+
+    public static synchronized void resumeSaves() {
+        held = false;
+        save();
+    }
+
+    /** Writes pending changes. Returns false when they could not be written. */
     public static synchronized boolean save() {
-        if (!loaded || saving) {
+        if (readOnly) {
+            return false;
+        }
+        if (!loaded || saving || held || !unsaved) {
             return true;
         }
         saving = true;
@@ -95,6 +141,7 @@ public final class ConfigStore {
             } catch (AtomicMoveNotSupportedException ignored) {
                 Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
             }
+            unsaved = false;
             return true;
         } catch (IOException e) {
             LOG.warn("Failed to save config file {}: {}", configFile(), e.toString());

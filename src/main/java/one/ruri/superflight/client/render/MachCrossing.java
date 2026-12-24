@@ -4,11 +4,15 @@ import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.SurvivalGate;
+import one.ruri.superflight.config.client.EffectSettings;
+import one.ruri.superflight.config.client.GeneralSettings;
+import one.ruri.superflight.config.client.ImpactSettings;
+import one.ruri.superflight.config.client.SoundSettings;
+import one.ruri.superflight.config.client.TrailSettings;
 import org.slf4j.Logger;
 
 /** Detects Mach crossings and sequences transonic, deceleration, and countdown vapour effects. */
@@ -33,8 +37,8 @@ public final class MachCrossing {
     }
 
     private static float crossingBoomGain() {
-        return (float) FxSettings.cfgDouble(FxConfig.CROSSING_BOOM_VOLUME, 1.0)
-                * (float) FxSettings.cfgDouble(FxConfig.MASTER_VOLUME, 1.0);
+        return SoundSettings.CROSSING_BOOM_VOLUME.get().floatValue()
+                * SoundSettings.MASTER_VOLUME.get().floatValue();
     }
 
     static void detectMachCrossing(Minecraft mc, LocalPlayer player) {
@@ -71,8 +75,8 @@ public final class MachCrossing {
                             transonicStep = 1;
                             transonicDelay = 1;
                             VapourBursts.triggerVapour(0.4F, 0.15F, 0.52F);
-                            FlightShake.crossingPunch = Math.max(FlightShake.crossingPunch, (float)
-                                    (FxSettings.cfgDouble(FxConfig.PUNCH_CROSSING, 2.25) * 0.25));
+                            FlightShake.crossingPunch = Math.max(
+                                    FlightShake.crossingPunch, (float) (ImpactSettings.PUNCH_CROSSING.get() * 0.25));
                             LOG.debug("mach 0.99 pre-flash at {}", String.format("%.2f", speed));
                         }
                     }
@@ -87,17 +91,20 @@ public final class MachCrossing {
                                 Vec3 origin =
                                         player.position().add(0.0, 0.35, 0.0).add(look.scale(2.5));
                                 VapourBursts.triggerVapour(1.0F, 0.22F, 1.0F);
-                                if (FxSettings.cfgBool(FxConfig.ENABLE_SOUND, true)) {
+                                if (GeneralSettings.ENABLE_SOUND.get()) {
                                     FlightBooms.playBoom(
                                             ModSounds.BOOM_CROSSING,
-                                            (float) FxSettings.cfgDouble(FxConfig.BOOM_VOLUME_CROSSING, 2.2)
+                                            SoundSettings.BOOM_VOLUME_CROSSING
+                                                            .get()
+                                                            .floatValue()
                                                     * crossingBoomGain(),
                                             1.0F);
                                 }
 
                                 FlightBooms.sendObserverCue(3);
-                                FlightShake.crossingPunch = Math.max(FlightShake.crossingPunch, (float)
-                                        FxSettings.cfgDouble(FxConfig.PUNCH_CROSSING, 2.25));
+                                FlightShake.crossingPunch = Math.max(
+                                        FlightShake.crossingPunch,
+                                        ImpactSettings.PUNCH_CROSSING.get().floatValue());
                                 LOG.debug("cruise mach 1 crossing - boom cloud + camera hit");
                             }
                         }
@@ -115,19 +122,20 @@ public final class MachCrossing {
                 transonicDelay--;
             } else if (transonicStep == 1) {
                 VapourBursts.triggerVapour(0.4F, 0.15F, 0.52F);
-                FlightShake.shakePunch = Math.max(
-                        FlightShake.shakePunch, (float) (FxSettings.cfgDouble(FxConfig.PUNCH_CROSSING, 2.25) * 0.25));
+                FlightShake.shakePunch =
+                        Math.max(FlightShake.shakePunch, (float) (ImpactSettings.PUNCH_CROSSING.get() * 0.25));
                 transonicStep = 2;
                 transonicDelay = 2;
             } else {
                 VapourBursts.triggerVapour(1.0F, 0.22F, 1.0F);
                 FlightBooms.playBoom(
                         ModSounds.BOOM_CROSSING,
-                        (float) FxSettings.cfgDouble(FxConfig.BOOM_VOLUME_CROSSING, 2.2),
+                        SoundSettings.BOOM_VOLUME_CROSSING.get().floatValue(),
                         1.0F);
                 FlightBooms.sendObserverCue(3);
                 FlightShake.crossingPunch = Math.max(
-                        FlightShake.crossingPunch, (float) FxSettings.cfgDouble(FxConfig.PUNCH_CROSSING, 2.25));
+                        FlightShake.crossingPunch,
+                        ImpactSettings.PUNCH_CROSSING.get().floatValue());
                 transonicStep = -1;
                 transonicDelay = -1;
                 LOG.debug("transonic sequence finished");
@@ -138,9 +146,9 @@ public final class MachCrossing {
     static void tickDecelVapour(LocalPlayer player) {
         if (decelVapourDelay >= 0) {
             if (decelVapourDelay == 0) {
-                float sizeMul = (float) FxSettings.cfgDouble(FxConfig.DECEL_CLOUD_SIZE, 1.0);
-                float volMul = (float) FxSettings.cfgDouble(FxConfig.DECEL_CLOUD_VOLUME, 1.0);
-                float base = (float) FxSettings.cfgDouble(FxConfig.BOOM_VOLUME_CROSSING, 2.2);
+                float sizeMul = TrailSettings.DECEL_CLOUD_SIZE.get().floatValue();
+                float volMul = TrailSettings.DECEL_CLOUD_VOLUME.get().floatValue();
+                float base = SoundSettings.BOOM_VOLUME_CROSSING.get().floatValue();
                 if (decelVapourStep == 0) {
                     VapourBursts.triggerVapour(0.55F, 0.45F, 0.5F * sizeMul);
                     FlightBooms.playBoom(ModSounds.BOOM_CROSSING, base * 0.3F * volMul, 0.78F);
@@ -163,7 +171,7 @@ public final class MachCrossing {
         if (player != null && mc.level != null) {
             if (flight.overdrive().charging()) {
                 if (flight.overdrive().countdownTicksLeft() <= 20) {
-                    if (FxSettings.cfgBool(FxConfig.ENABLE_VAPOUR, true)) {
+                    if (EffectSettings.ENABLE_VAPOUR.get()) {
                         if (!(CLOUD_RANDOM.nextFloat() > 0.45F)) {
                             float size = 0.14F + CLOUD_RANDOM.nextFloat() * 0.2F;
                             VapourBursts.triggerVapourAround(0.55F, 0.26F, size, 1.7);

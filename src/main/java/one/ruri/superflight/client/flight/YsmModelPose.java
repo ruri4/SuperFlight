@@ -2,8 +2,8 @@ package one.ruri.superflight.client.flight;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.world.YsmCompat;
+import one.ruri.superflight.config.client.ManeuverSettings;
 import org.joml.Quaternionf;
 
 /** Evaluates Yes Steve Model orientation, animation muting, and glide-variable overrides. */
@@ -21,23 +21,23 @@ public final class YsmModelPose {
     }
 
     public static boolean isYsmPronePose() {
-        return isYsmAnimMuted() && RealisticFlight.cfgBool(FxConfig.MANEUVER_YSM_PRONE, true);
+        return isYsmAnimMuted() && ManeuverSettings.MANEUVER_YSM_PRONE.get();
     }
 
     public static boolean isYsmAnimMuted() {
         return isYsmModelHandled()
-                && RealisticFlight.cfgBool(FxConfig.MANEUVER_YSM_MUTE_ANIM, false)
+                && ManeuverSettings.MANEUVER_YSM_MUTE_ANIM.get()
                 && RealisticFlight.isRealisticFlying(Minecraft.getInstance().player);
     }
 
     public static boolean isYsmGlideVarsNeutralized() {
-        return isYsmModelHandled() && RealisticFlight.cfgBool(FxConfig.MANEUVER_YSM_NEUTRAL_GLIDE, true)
+        return isYsmModelHandled() && ManeuverSettings.MANEUVER_YSM_NEUTRAL_GLIDE.get()
                 ? RealisticFlight.isRealisticFlying(Minecraft.getInstance().player)
                 : false;
     }
 
     private static boolean ysmModelFlip() {
-        return !RealisticFlight.cfgBool(FxConfig.MANEUVER_YSM_MODEL_FLIP, true)
+        return !ManeuverSettings.MANEUVER_YSM_MODEL_FLIP.get()
                 ? false
                 : FabricLoader.getInstance().isModLoaded("yes_steve_model")
                         || FabricLoader.getInstance().isModLoaded("ysm");

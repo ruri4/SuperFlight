@@ -2,9 +2,9 @@ package one.ruri.superflight.client.hud;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.HeatAlarm;
 import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.config.client.CountdownSettings;
 
 /** Draws the overdrive charge, cooldown, and overheat status pill. */
 final class HudStatusPill {
@@ -113,6 +113,6 @@ final class HudStatusPill {
     }
 
     private static long cooldownTotalTicks() {
-        return FxConfig.SPEC.isLoaded() ? Math.max(1, FxConfig.STAGE3_COOLDOWN.get()) : 400L;
+        return Math.max(1, CountdownSettings.STAGE3_COOLDOWN.get());
     }
 }
