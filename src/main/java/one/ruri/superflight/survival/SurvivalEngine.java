@@ -12,6 +12,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
+import one.ruri.superflight.engine.survival.SurvivalRules;
+import one.ruri.superflight.engine.survival.SurvivalTick;
 
 public final class SurvivalEngine {
     private SurvivalEngine() {}
@@ -23,126 +25,128 @@ public final class SurvivalEngine {
                 MachPlayerData.clearLastPos(player);
             } else {
                 MachCoreData.initialise(core, player);
-                boolean logFlight = MachPlayerData.logEnabled(player);
-                int mk = MachPlayerData.mk(player);
-                int heatLevel = MachPlayerData.track(player, 0);
-                int coolLevel = MachPlayerData.track(player, 1);
-                int fuelLevel = MachPlayerData.track(player, 2);
-                int recoveryLevel = MachPlayerData.track(player, 3);
-                double tank = SurvivalRules.tankMax(fuelLevel);
-                double cap = SurvivalRules.heatCap(heatLevel);
-                double fuel = MachCoreData.fuel(core);
-                double heat = MachCoreData.heat(core);
-                boolean offline = MachCoreData.offline(core);
-                double fuelBefore = fuel;
-                SurvivalReports.Report report = SurvivalReports.get(player);
-                boolean flying = report != null ? report.flying() : player.isFallFlying();
-                boolean hovering = report != null && report.hover();
-                boolean engineWorking = report != null && report.thrust() && !offline && fuel > 0.0;
-                int reportedStage = report != null ? report.stage() : -1;
-                double reportSpeed = report != null
-                        ? report.speed()
-                        : player.getDeltaMovement().length();
-                if (!flying && !hovering) {
-                    MachPlayerData.resetSession(player);
-                    if (SurvivalConfig.naturalRefuelEnabled() && player.onGround()) {
-                        fuel = Math.min(
-                                tank, fuel + SurvivalRules.naturalRefuelPerMinute(tank, recoveryLevel) / 1200.0);
-                    }
-
-                    MachPlayerData.clearLastPos(player);
-                } else {
-                    int stage = reportedStage >= 0 ? reportedStage : SurvivalRules.inferredStage(reportSpeed);
-                    boolean throttled = hovering || engineWorking;
-                    double burnSpeed = throttled ? reportSpeed : 0.0;
-                    double costPerMinute = SurvivalRules.fuelPerMinute(burnSpeed, hovering, stage);
-                    double fuelEfficiency = SurvivalRules.fuelEfficiency(hovering, stage, reportSpeed, mk, fuelLevel);
-                    double heatEfficiency = SurvivalRules.heatEfficiency(hovering, stage, reportSpeed, mk, heatLevel);
-                    double perTick = 8.333333333333334E-4;
-                    fuel = Math.max(
-                            0.0, fuel - costPerMinute * fuelEfficiency * perTick * SurvivalConfig.fuelRateMultiplier());
-                    double heatPerMinute = SurvivalRules.heatPerMinute(burnSpeed, hovering, stage);
-                    heat = Math.min(
-                            cap,
-                            heat
-                                    + heatPerMinute
-                                            * heatEfficiency
-                                            * perTick
-                                            * SurvivalConfig.heatRateMultiplier()
-                                            * heatEnvironment(player));
-                    if (flying && report != null && SurvivalReports.consumeJump(player)) {
-                        SurvivalReports.consumeIgnition(player);
-                        MachCoreData.addBurst(core, 30.0, 30.0);
-                        if (logFlight) {
-                            MachPlayerData.count(player, MachPlayerData.Counter.BORDER_JUMP);
-                        }
-                    } else if (flying && report != null && SurvivalReports.consumeIgnition(player)) {
-                        MachCoreData.addBurst(core, 30.0, 30.0);
-                        if (logFlight) {
-                            MachPlayerData.count(player, MachPlayerData.Counter.OVERDRIVE);
-                        }
-                    }
-
-                    if (flying && report != null && SurvivalReports.consumeBoost(player)) {
-                        MachCoreData.addBurst(core, 3.0, 3.0);
-                    }
-
-                    if (logFlight) {
-                        MachPlayerData.addFlightTick(player);
-                        if (MachPlayerData.sessionTicks(player) == 0L) {
-                            MachPlayerData.count(player, MachPlayerData.Counter.FLIGHT);
-                        }
-
-                        MachPlayerData.addSessionTick(player);
-                        MachPlayerData.addStageTick(player, displayStage(flying, hovering, reportedStage, player));
-                        double reportKmh = reportSpeed * 20.0 * 3.6;
-                        MachPlayerData.recordSpeed(player, reportKmh);
-                        MachPlayerData.recordAltitude(player, report != null ? report.altitude() : player.getY());
-                        if (report != null) {
-                            MachPlayerData.addMileageKm(player, Math.max(0.0, reportSpeed) / 1000.0);
-                        } else {
-                            sampleMileage(player);
-                        }
-                    }
-                }
-
-                if (!engineWorking) {
-                    heat = Math.max(0.0, heat - idleCoolingPerTick(player, coolLevel));
-                }
-
-                double burstFuel = MachCoreData.burstFuel(core);
-                double burstHeat = MachCoreData.burstHeat(core);
-                if (burstFuel > 0.0 || burstHeat > 0.0) {
-                    double fuelStep = Math.min(burstFuel, 0.6);
-                    double heatStep = Math.min(burstHeat, 0.6);
-                    fuel = Math.max(0.0, fuel - fuelStep);
-                    heat = Math.min(cap, heat + heatStep);
-                    MachCoreData.setBurst(core, burstFuel - fuelStep, burstHeat - heatStep);
-                }
-
-                if (OperatorControls.active(player, OperatorCheat.FUEL)) {
-                    fuel = tank;
-                }
-
-                if (OperatorControls.active(player, OperatorCheat.HEAT)) {
-                    heat = 0.0;
-                }
-
-                if (!offline && heat >= cap - 1.0E-6) {
-                    offline = true;
-                    if (logFlight) {
-                        MachPlayerData.count(player, MachPlayerData.Counter.OVERHEAT);
-                    }
-                } else if (offline && heat <= 0.5 * cap) {
-                    offline = false;
-                }
-
-                MachPlayerData.addFuelBurned(player, Math.max(0.0, fuelBefore - fuel));
-                MachCoreData.setFuel(core, fuel);
-                MachCoreData.setHeat(core, heat);
-                MachCoreData.setOffline(core, offline);
+                tickCore(player, core);
             }
         }
+    }
+
+    private static void tickCore(ServerPlayer player, ItemStack core) {
+        boolean logFlight = MachPlayerData.logEnabled(player);
+        SurvivalReports.Report report = SurvivalReports.get(player);
+        SurvivalTick.Flight flight = flight(player, report);
+        SurvivalTick.Core before = MachCoreData.read(core);
+        SurvivalTick.Core charged = before;
+        if (flight.flying() || flight.hovering()) {
+            if (flight.flying() && report != null) {
+                charged = withIgnitions(player, before, logFlight);
+            }
+
+            if (logFlight) {
+                logFlightTick(player, report, flight);
+            }
+        } else {
+            MachPlayerData.resetSession(player);
+            MachPlayerData.clearLastPos(player);
+        }
+
+        // Block and biome lookups can load chunks, so they only run while the drive cools.
+        SurvivalTick.Climate climate =
+                SurvivalTick.engineWorking(before, flight.thrust()) ? SurvivalTick.Climate.NEUTRAL : climate(player);
+        SurvivalTick.Core after =
+                SurvivalTick.advance(charged, upgrades(player), flight, climate, rates(), overrides(player));
+        if (logFlight && after.offline() && !before.offline()) {
+            MachPlayerData.count(player, MachPlayerData.Counter.OVERHEAT);
+        }
+
+        MachPlayerData.addFuelBurned(player, Math.max(0.0, before.fuel() - after.fuel()));
+        MachCoreData.write(core, before, after);
+    }
+
+    private static SurvivalTick.Flight flight(ServerPlayer player, SurvivalReports.Report report) {
+        boolean nether = player.level().dimension() == Level.NETHER;
+        if (report == null) {
+            double speed = player.getDeltaMovement().length();
+            return new SurvivalTick.Flight(
+                    player.isFallFlying(), false, player.onGround(), false, -1, speed, player.getY(), nether);
+        }
+
+        return new SurvivalTick.Flight(
+                report.flying(),
+                report.hover(),
+                player.onGround(),
+                report.thrust(),
+                report.stage(),
+                report.speed(),
+                player.getY(),
+                nether);
+    }
+
+    private static SurvivalTick.Core withIgnitions(ServerPlayer player, SurvivalTick.Core core, boolean logFlight) {
+        SurvivalTick.Core charged = core;
+        if (SurvivalReports.consumeJump(player)) {
+            SurvivalReports.consumeIgnition(player);
+            charged = charged.withBurst(SurvivalRules.JUMP_FUEL, SurvivalRules.JUMP_HEAT);
+            if (logFlight) {
+                MachPlayerData.count(player, MachPlayerData.Counter.BORDER_JUMP);
+            }
+        } else if (SurvivalReports.consumeIgnition(player)) {
+            charged = charged.withBurst(SurvivalRules.OVERDRIVE_FUEL, SurvivalRules.OVERDRIVE_HEAT);
+            if (logFlight) {
+                MachPlayerData.count(player, MachPlayerData.Counter.OVERDRIVE);
+            }
+        }
+
+        return SurvivalReports.consumeBoost(player)
+                ? charged.withBurst(SurvivalRules.BOOST_FUEL, SurvivalRules.BOOST_HEAT)
+                : charged;
+    }
+
+    private static void logFlightTick(ServerPlayer player, SurvivalReports.Report report, SurvivalTick.Flight flight) {
+        MachPlayerData.addFlightTick(player);
+        if (MachPlayerData.sessionTicks(player) == 0L) {
+            MachPlayerData.count(player, MachPlayerData.Counter.FLIGHT);
+        }
+
+        MachPlayerData.addSessionTick(player);
+        double moved = player.getDeltaMovement().length();
+        MachPlayerData.addStageTick(
+                player, SurvivalRules.displayStage(flight.flying(), flight.hovering(), flight.stage(), moved));
+        MachPlayerData.recordSpeed(player, flight.speed() * 20.0 * 3.6);
+        MachPlayerData.recordAltitude(player, report != null ? report.altitude() : player.getY());
+        if (report != null) {
+            MachPlayerData.addMileageKm(player, Math.max(0.0, flight.speed()) / 1000.0);
+        } else {
+            sampleMileage(player);
+        }
+    }
+
+    private static SurvivalTick.Upgrades upgrades(ServerPlayer player) {
+        return new SurvivalTick.Upgrades(
+                MachPlayerData.mk(player),
+                MachPlayerData.track(player, SurvivalRules.TRACK_HEAT),
+                MachPlayerData.track(player, SurvivalRules.TRACK_COOL),
+                MachPlayerData.track(player, SurvivalRules.TRACK_FUEL),
+                MachPlayerData.track(player, SurvivalRules.TRACK_RECOVERY));
+    }
+
+    private static SurvivalTick.Rates rates() {
+        return new SurvivalTick.Rates(
+                SurvivalConfig.fuelRateMultiplier(),
+                SurvivalConfig.heatRateMultiplier(),
+                SurvivalConfig.coolingMultiplier(),
+                SurvivalConfig.naturalRefuelEnabled());
+    }
+
+    private static SurvivalTick.Overrides overrides(ServerPlayer player) {
+        return new SurvivalTick.Overrides(
+                OperatorControls.active(player, OperatorCheat.FUEL),
+                OperatorControls.active(player, OperatorCheat.HEAT));
+    }
+
+    private static SurvivalTick.Climate climate(ServerPlayer player) {
+        boolean water = player.isInWater();
+        boolean rain = player.level().isRaining() && player.level().canSeeSky(player.blockPosition());
+        return new SurvivalTick.Climate(water, !water && inPowderSnow(player), rain, coldBiome(player));
     }
 
     private static boolean airborne(ServerPlayer player) {
@@ -182,59 +186,6 @@ public final class SurvivalEngine {
         }
 
         return false;
-    }
-
-    private static int displayStage(boolean flying, boolean hovering, int reportedStage, ServerPlayer player) {
-        if (hovering) {
-            return 0;
-        } else if (!flying) {
-            return 1;
-        } else if (reportedStage >= 4) {
-            return 5;
-        } else {
-            return reportedStage >= 0
-                    ? Math.min(4, reportedStage + 1)
-                    : Math.min(
-                            4,
-                            SurvivalRules.inferredStage(
-                                            player.getDeltaMovement().length())
-                                    + 1);
-        }
-    }
-
-    private static double heatEnvironment(ServerPlayer player) {
-        double environment = 1.0;
-        if (player.level().dimension() == Level.NETHER) {
-            environment *= 1.5;
-        }
-
-        if (player.getY() < 1000.0) {
-            environment *= 1.25;
-        }
-
-        return environment;
-    }
-
-    private static double idleCoolingPerTick(ServerPlayer player, int coolLevel) {
-        double environment = 1.0;
-        if (player.isInWater()) {
-            environment *= 10.0;
-        } else if (inPowderSnow(player)) {
-            environment *= 20.0;
-        }
-
-        boolean cold = coldBiome(player);
-        BlockPos pos = player.blockPosition();
-        if (player.level().isRaining() && player.level().canSeeSky(pos)) {
-            environment *= cold ? 8.0 : 5.0;
-        }
-
-        if (cold) {
-            environment *= 1.5;
-        }
-
-        double rate = SurvivalRules.coolingRate(coolLevel) * SurvivalConfig.coolingMultiplier();
-        return rate * environment / 20.0;
     }
 
     private static boolean coldBiome(ServerPlayer player) {
@@ -318,7 +269,7 @@ public final class SurvivalEngine {
             return 0.0;
         }
 
-        double value = SurvivalRules.fuelValue(stack);
+        double value = FuelItems.endurance(stack);
         if (value <= 0.0) {
             return 0.0;
         }

@@ -5,6 +5,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import one.ruri.superflight.engine.survival.SurvivalRules;
+import one.ruri.superflight.engine.survival.SurvivalTick;
 import one.ruri.superflight.item.MachDriveItem;
 
 public final class MachCoreData {
@@ -75,11 +77,18 @@ public final class MachCoreData {
         return tag.contains("MachBurstHeat") ? tag.getDoubleOr("MachBurstHeat", 0.0) : 0.0;
     }
 
-    public static void addBurst(ItemStack core, double fuel, double heat) {
-        CompoundTag tag = copyTag(core);
-        tag.putDouble("MachBurstFuel", burstFuel(core) + Math.max(0.0, fuel));
-        tag.putDouble("MachBurstHeat", burstHeat(core) + Math.max(0.0, heat));
-        storeTag(core, tag);
+    public static SurvivalTick.Core read(ItemStack core) {
+        return new SurvivalTick.Core(fuel(core), heat(core), offline(core), burstFuel(core), burstHeat(core));
+    }
+
+    public static void write(ItemStack core, SurvivalTick.Core before, SurvivalTick.Core after) {
+        if (after.burstFuel() != before.burstFuel() || after.burstHeat() != before.burstHeat()) {
+            setBurst(core, after.burstFuel(), after.burstHeat());
+        }
+
+        setFuel(core, after.fuel());
+        setHeat(core, after.heat());
+        setOffline(core, after.offline());
     }
 
     public static void setBurst(ItemStack core, double fuel, double heat) {

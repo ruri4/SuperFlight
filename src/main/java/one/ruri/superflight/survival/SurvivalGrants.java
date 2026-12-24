@@ -2,6 +2,7 @@ package one.ruri.superflight.survival;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import one.ruri.superflight.engine.survival.SurvivalRules;
 
 /** Upgrades without costs or requirements. Level caps still apply. */
 final class SurvivalGrants {

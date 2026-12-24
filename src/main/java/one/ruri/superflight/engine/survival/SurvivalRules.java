@@ -1,8 +1,4 @@
-package one.ruri.superflight.survival;
-
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+package one.ruri.superflight.engine.survival;
 
 public final class SurvivalRules {
     public static final int TRACK_HEAT = 0;
@@ -74,7 +70,7 @@ public final class SurvivalRules {
 
     public static double fuelPerMinute(double speedBpt, boolean hover, int stage) {
         if (hover) {
-            return 5.0;
+            return COST_HOVER;
         }
 
         if (stage >= 3) {
@@ -82,16 +78,18 @@ public final class SurvivalRules {
         }
 
         if (stage <= 0) {
-            return 3.0;
+            return COST_CRUISE;
         }
 
-        double mach = Math.max(0.0, speedBpt) / 17.15;
-        return stage == 1 ? 4.0 + 2.0 * mach : 12.0 + 1.0 * Math.max(0.0, mach - 1.0);
+        double mach = Math.max(0.0, speedBpt) / MACH1_SPEED;
+        return stage == 1
+                ? COST_POWERED + COST_POWERED_PER_MACH * mach
+                : COST_SUPERSONIC + COST_SUPERSONIC_PER_MACH * Math.max(0.0, mach - 1.0);
     }
 
     public static double heatPerMinute(double speedBpt, boolean hover, int stage) {
         if (hover) {
-            return 6.0;
+            return HEAT_HOVER;
         }
 
         if (stage >= 3) {
@@ -99,11 +97,16 @@ public final class SurvivalRules {
         }
 
         if (stage <= 0) {
-            return 9.0;
+            return HEAT_CRUISE;
         }
 
-        double mach = Math.max(0.0, speedBpt) / 17.15;
-        return 3.0 * fuelPerMinute(speedBpt, false, stage) * Math.max(1.0, mach);
+        double mach = Math.max(0.0, speedBpt) / MACH1_SPEED;
+        return HEAT_PER_FUEL * fuelPerMinute(speedBpt, false, stage) * Math.max(1.0, mach);
+    }
+
+    public static double heatEnvironment(boolean nether, double height) {
+        double environment = nether ? HEAT_NETHER : 1.0;
+        return height < LOW_ALTITUDE_Y ? environment * HEAT_LOW_ALTITUDE : environment;
     }
 
     public static double fuelTankEfficiency(int fuelLevel) {
@@ -117,7 +120,7 @@ public final class SurvivalRules {
 
     public static double heatEfficiency(boolean hover, int stage, double speedBpt, int mk, int heatLevel) {
         double mkFactor = mkEfficiency(MK_EARLY_HEAT, MK_HIGH_HEAT, hover, stage, speedBpt, mk);
-        return mkFactor * (1.0 - 0.02 * clampTrack(heatLevel));
+        return mkFactor * (1.0 - HEAT_EFFICIENCY_PER_TRACK_LEVEL * clampTrack(heatLevel));
     }
 
     private static double mkEfficiency(
@@ -127,11 +130,11 @@ public final class SurvivalRules {
     }
 
     private static int clampMk(int mk) {
-        return Math.max(1, Math.min(6, mk)) - 1;
+        return Math.max(1, Math.min(MAX_MK, mk)) - 1;
     }
 
     public static int inferredStage(double speedBpt) {
-        if (speedBpt >= 17.15) {
+        if (speedBpt >= MACH1_SPEED) {
             return 2;
         } else {
             return speedBpt >= 5.0 ? 1 : 0;
@@ -156,38 +159,31 @@ public final class SurvivalRules {
     }
 
     public static double coolingRate(int coolLevel) {
-        return 0.4 + 0.04 * clampTrack(coolLevel);
+        return COOLING_BASE + COOLING_PER_LEVEL * clampTrack(coolLevel);
     }
 
     private static int clampTrack(int level) {
-        return Math.max(0, Math.min(10, level));
+        return Math.max(0, Math.min(MAX_TRACK_LEVEL, level));
     }
 
-    public static double fuelValue(ItemStack stack) {
-        return stack.isEmpty() ? 0.0 : fuelValue(stack.getItem());
+    public static double endurance(double burnTicks) {
+        return burnTicks / TICKS_PER_COAL_BLOCK * ENDURANCE_PER_COAL_BLOCK;
     }
 
-    public static double fuelValue(Item item) {
-        double ticks;
-        if (item == Items.COAL_BLOCK) {
-            ticks = 16000.0;
-        } else if (item == Items.LAVA_BUCKET) {
-            ticks = 20000.0;
-        } else if (item == Items.DRIED_KELP_BLOCK) {
-            ticks = 4000.0;
-        } else if (item == Items.BLAZE_ROD) {
-            ticks = 2400.0;
-        } else if (item != Items.COAL && item != Items.CHARCOAL) {
-            if (item != Items.BLAZE_POWDER) {
-                return 0.0;
-            }
-
-            ticks = 1200.0;
-        } else {
-            ticks = 1600.0;
+    public static int displayStage(boolean flying, boolean hovering, int reportedStage, double speedBpt) {
+        if (hovering) {
+            return 0;
         }
 
-        return ticks / 16000.0 * 2.5;
+        if (!flying) {
+            return 1;
+        }
+
+        if (reportedStage >= 4) {
+            return 5;
+        }
+
+        return Math.min(4, (reportedStage >= 0 ? reportedStage : inferredStage(speedBpt)) + 1);
     }
 
     private SurvivalRules() {}

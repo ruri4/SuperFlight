@@ -20,6 +20,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.engine.survival.SurvivalRules;
 import one.ruri.superflight.survival.ClientFeedback;
 import one.ruri.superflight.survival.MachCosts;
 import one.ruri.superflight.survival.OperatorClientState;
@@ -27,7 +28,6 @@ import one.ruri.superflight.survival.OperatorControls;
 import one.ruri.superflight.survival.SurvivalClientState;
 import one.ruri.superflight.survival.SurvivalFeedback;
 import one.ruri.superflight.survival.SurvivalNetwork;
-import one.ruri.superflight.survival.SurvivalRules;
 
 public final class ControlPanelScreen extends Screen {
     private static final float HEAD_H = 46.0F;

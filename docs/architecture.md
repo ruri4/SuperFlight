@@ -10,7 +10,8 @@ Technical reference for the SuperFlight Fabric mod (`superflight`, group `one.ru
   - `loader_version=0.20.1`
   - `fabric_api_version=0.170.0+26.4.1`
   - `version=0.1.0+mc26.4.1`, `group=one.ruri.superflight`, output jar `build/libs/superflight.jar`
-- Commands: `./gradlew compileJava`, `./gradlew build`, `./gradlew runClient`.
+- Commands: `./gradlew compileJava`, `./gradlew test`, `./gradlew build`, `./gradlew runClient`.
+- `engineCheck` (part of `build`) compiles `engine/` with an empty classpath, so a reference to Minecraft, Fabric or any other mod package fails the build.
 - `processResources` expands `${version}` into `src/main/resources/fabric.mod.json`.
 
 ## Initialization & Entrypoints
@@ -41,7 +42,8 @@ Root: `src/main/java/one/ruri/superflight/`
 | `fabric/`, `fabric/client/` | Fabric loader entrypoints and event bridges |
 | `item/` | `ModItems` (`superflight:mach_drive`, creative tab `superflight:main`), `MachDriveItem` (chest `Equippable`, armor 10 / toughness 5 / enchantability 12, elytra flight gated on core online state unless creative/spectator) |
 | `network/` | `ContrailNetwork` (7 C2S/S2C payload pairs), `PeerBridgeServer` (opcodes 0..16) |
-| `survival/` | progression, fuel/heat simulation, commands, networking, NBT persistence, protection guards |
+| `engine/survival/` | fuel, heat, cooling, refuel and upgrade rules as plain Java (`SurvivalRules`, `SurvivalTick`), no Minecraft, Fabric or config access |
+| `survival/` | progression, the bridge from the player to the fuel/heat rules, commands, networking, NBT persistence, protection guards |
 | `mixin/` | 9 common/server + 40 client mixins (`superflight.mixins.json`) |
 | `client/flight/` | flight stages, physics, realistic stick model, hover, boost, throttle, autopilot, speed lock, border dash, keybinds, milestones, onboarding |
 | `client/hud/` | MSDF text renderer, HUD widgets/layout, `UiSpec` editable layer, HSD radar renderer & terrain tracker |
@@ -108,7 +110,9 @@ MK 1..6 (`MAX_MK=6`) and 4 upgrade tracks (`0=heat cap`, `1=cooling`, `2=fuel ta
 
 ### `SurvivalEngine` & `SurvivalEvents`
 
-Per-tick fuel/heat simulation, offline lockout/recovery, fall and `fly_into_wall` damage cancellation when wearing an online core, death handling (`dropCoreOnDeath` preserves core in `KEPT_CORES` when false), periodic `SurvivalNetwork.send` state sync.
+`SurvivalEngine.tick` collects the player's state into plain values, calls `SurvivalTick.advance` for fuel, heat, burst costs and offline lockout/recovery, then stores the result on the core. Block and biome lookups for cooling run only while the drive is not producing thrust, because they can load chunks. `FuelItems` maps items to burn time.
+
+`SurvivalEvents` handles fall and `fly_into_wall` damage cancellation when wearing an online core, death handling (`dropCoreOnDeath` preserves core in `KEPT_CORES` when false), periodic `SurvivalNetwork.send` state sync.
 
 ### Persistence
 

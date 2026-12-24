@@ -24,10 +24,11 @@ Keep internal developer docs under `docs/<title>.md`.
 Run commands via the repo Gradle wrapper:
 
 - `./gradlew compileJava` - Fast compile verification after edits.
+- `./gradlew test` - Unit tests for the `engine/` rules.
 - `./gradlew build` - Full build, resource expansion, and jar packaging.
 - `./gradlew runClient` - Launch a local Fabric test client (writes to gitignored `run/`).
 
-There is currently no automated unit test suite. Always run `./gradlew compileJava` (or `./gradlew build` when touching resources, mixins, or Gradle config) after code changes and report the exact command and result.
+Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradlew build` when touching resources, mixins, or Gradle config) after code changes and report the exact command and result.
 
 ## Repository Rules
 
@@ -42,6 +43,7 @@ There is currently no automated unit test suite. Always run `./gradlew compileJa
   - `fabric/` (entrypoints and platform bridges)
   - `config/` (`ConfigStore`, `ConfigSpec`, `YamlIO`)
   - `api/` (`SuperflightApi`)
+  - `engine/` (game rules as plain Java: numbers in, numbers out. No Minecraft, Fabric, config or other mod packages, enforced by the `engineCheck` task)
   - `item/` (`ModItems`, `MachDriveItem`)
   - `network/` (`ContrailNetwork`, `PeerBridgeServer`)
   - `survival/` (progression, fuel/heat engine, commands, guards, persistence)

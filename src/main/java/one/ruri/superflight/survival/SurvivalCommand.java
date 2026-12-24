@@ -15,6 +15,7 @@ import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.engine.survival.SurvivalRules;
 
 public final class SurvivalCommand {
     private static final String NO_CORE = "Wear a Mach core first";
