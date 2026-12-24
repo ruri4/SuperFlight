@@ -7,10 +7,8 @@ import java.util.List;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /**
  * The drive unit split into its moving parts and posed in torso space.
@@ -38,6 +36,7 @@ final class WornPackMesh {
     private static final int BOX_EDGES = 12;
 
     private final List<Piece> pieces;
+    private final WornPackVertices vertices = new WornPackVertices();
 
     private WornPackMesh(List<Piece> pieces) {
         this.pieces = pieces;
@@ -158,36 +157,31 @@ final class WornPackMesh {
         Matrix4f torso = torsoMatrix(pose);
         Transforms right = new Transforms(torso, look, 1);
         Transforms left = new Transforms(torso, look, -1);
+        this.vertices.begin(out, overlay);
         for (Piece piece : this.pieces) {
             if (piece.kind != Kind.WING || look.shape.wing >= WING_HIDDEN) {
-                Matrix4f matrix = (piece.side > 0 ? right : left).of(piece);
-                writePiece(piece.vertices, matrix, out, look, light, overlay);
+                this.vertices.pose((piece.side > 0 ? right : left).of(piece));
+                this.writePiece(piece.vertices, look, light);
             }
         }
 
         if (look.rings.visible()) {
-            look.rings.writeCore(right.axis(1), out, look.presence, overlay);
-            look.rings.writeCore(left.axis(-1), out, look.presence, overlay);
+            look.rings.writeCore(right.axis(1), this.vertices, look.presence);
+            look.rings.writeCore(left.axis(-1), this.vertices, look.presence);
         }
+
+        this.vertices.end();
     }
 
-    private static void writePiece(float[] box, Matrix4f matrix, VertexConsumer out, Look look, int light, int overlay) {
-        Matrix3f normalMatrix = matrix.normal(new Matrix3f());
+    private void writePiece(float[] box, Look look, int light) {
         int shade = Math.round(255.0F * Math.clamp(look.glow, 0.0F, 1.0F));
         int glowColor = shade << 16 | shade << 8 | shade;
         for (int at = 0; at < box.length; at += STRIDE) {
-            writeVertex(box, at, matrix, normalMatrix, out, glowColor, look.presence, light, overlay);
+            boolean glowing = box[at + 11] > 2.5F;
+            int color = WornPackWire.solidity(box[at + 2], look.presence) << 24 | (glowing ? glowColor : 0xFFFFFF);
+            this.vertices.add(box[at], box[at + 1], box[at + 2], box[at + 3], box[at + 4], box[at + 5], color, box[at + 9], box[at + 10],
+                glowing ? LightCoordsUtil.FULL_BRIGHT : light);
         }
-    }
-
-    private static void writeVertex(float[] box, int at, Matrix4f matrix, Matrix3f normalMatrix, VertexConsumer out, int glowColor,
-        float presence, int light, int overlay) {
-        Vector3f position = matrix.transformPosition(box[at], box[at + 1], box[at + 2], new Vector3f());
-        Vector3f normal = normalMatrix.transform(box[at + 3], box[at + 4], box[at + 5], new Vector3f()).normalize();
-        boolean glowing = box[at + 11] > 2.5F;
-        out.addVertex(position.x, position.y, position.z,
-            WornPackWire.solidity(box[at + 2], presence) << 24 | (glowing ? glowColor : 0xFFFFFF), box[at + 9], box[at + 10], overlay,
-            glowing ? LightCoordsUtil.FULL_BRIGHT : light, normal.x, normal.y, normal.z);
     }
 
     void writeWire(Matrix4f torso, GlowQuads out, Look look, float age) {

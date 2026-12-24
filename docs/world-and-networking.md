@@ -149,6 +149,12 @@ All compatibility is reflection or config-file based with zero compile-time depe
 
 `LodTerrain` is the entry point for callers: Distant Horizons answers first, Voxy covers whatever it does not know.
 
+### Sodium (`BulkVertexAccess`)
+
+- Binds `VertexBufferWriter.sodium$tryOf` and `sodium$push` as method handles so the drive unit is uploaded as one block of entity vertices. Iris converts that block for shader packs.
+- Without Sodium, or with a version that lacks these methods, vertices are written one at a time.
+- Never mix single vertices and blocks in one draw. Iris fills in shader data per quad by counting single vertices, and a block in between throws that count off.
+
 ### Yes Steve Model (`YsmCompat`)
 
 Reads `<configDir>/yes_steve_model-client.toml` `[general] DisableSelfModel` with a 1 s TTL and mtime check, so `RealisticFlight` respects hidden self-models.

@@ -1,11 +1,8 @@
 package one.ruri.superflight.client.render;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /** Slides the engine rings apart from the nozzle up during the overdrive countdown and shows the core heating up between them. */
 final class WornPackRings {
@@ -100,8 +97,8 @@ final class WornPackRings {
         }
 
         /** The matrix has its origin on the engine axis. */
-        void writeCore(Matrix4f axis, VertexConsumer out, float presence, int overlay) {
-            Matrix3f normalMatrix = axis.normal(new Matrix3f());
+        void writeCore(Matrix4f axis, WornPackVertices out, float presence) {
+            out.pose(axis);
             int rgb = blend(COLD_COLOR, HOT_COLOR, this.heat);
             float top = CORE_TOP + this.shift(0);
             float bottom = CORE_BOTTOM + this.shift(NOZZLE);
@@ -110,10 +107,10 @@ final class WornPackRings {
             for (int side = 0; side < SIDES; side++) {
                 float from = Mth.TWO_PI * side / SIDES;
                 float to = Mth.TWO_PI * (side + 1) / SIDES;
-                writeCoreVertex(axis, normalMatrix, out, from, top, topColor, overlay);
-                writeCoreVertex(axis, normalMatrix, out, to, top, topColor, overlay);
-                writeCoreVertex(axis, normalMatrix, out, to, bottom, bottomColor, overlay);
-                writeCoreVertex(axis, normalMatrix, out, from, bottom, bottomColor, overlay);
+                writeCoreVertex(out, from, top, topColor);
+                writeCoreVertex(out, to, top, topColor);
+                writeCoreVertex(out, to, bottom, bottomColor);
+                writeCoreVertex(out, from, bottom, bottomColor);
             }
         }
 
@@ -148,14 +145,10 @@ final class WornPackRings {
         out.vertex(axis, HALO_RADIUS * Mth.cos(angle), HALO_RADIUS * Mth.sin(angle), z, color);
     }
 
-    private static void writeCoreVertex(
-        Matrix4f axis, Matrix3f normalMatrix, VertexConsumer out, float angle, float z, int color, int overlay) {
+    private static void writeCoreVertex(WornPackVertices out, float angle, float z, int color) {
         float x = Mth.cos(angle);
         float back = Mth.sin(angle);
-        Vector3f position = axis.transformPosition(CORE_RADIUS * x, CORE_RADIUS * back, z, new Vector3f());
-        Vector3f normal = normalMatrix.transform(x, back, 0.0F, new Vector3f()).normalize();
-        out.addVertex(position.x, position.y, position.z, color, GLOW_UV, GLOW_UV, overlay, LightCoordsUtil.FULL_BRIGHT, normal.x,
-            normal.y, normal.z);
+        out.add(CORE_RADIUS * x, CORE_RADIUS * back, z, x, back, 0.0F, color, GLOW_UV, GLOW_UV, LightCoordsUtil.FULL_BRIGHT);
     }
 
     private static int blend(int from, int to, float amount) {
