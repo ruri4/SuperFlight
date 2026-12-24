@@ -69,6 +69,7 @@ import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.client.world.LodTerrain;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.network.ContrailNetwork;
@@ -759,7 +760,7 @@ public final class ContrailRenderer {
                             : -1.0F;
                     float odScale = OdMeteorFx.currentScale();
                     float odCamDist = OdMeteorFx.currentCamDistance();
-                    ContrailNetwork.sendHead(
+                    ClientNetwork.sendToServer(new ContrailNetwork.C2SHead(
                             player.getUUID(),
                             player.getX(),
                             player.getY(),
@@ -779,7 +780,7 @@ public final class ContrailRenderer {
                             countdownProgress,
                             odElapsed,
                             odScale,
-                            odCamDist);
+                            odCamDist));
                     if (System.currentTimeMillis() - syncLogLastMs > 1000L) {
                         syncLogLastMs = System.currentTimeMillis();
                         syncLog("tx players=" + mc.level.players().size() + " y=" + String.format("%.0f", player.getY())
@@ -2123,8 +2124,8 @@ public final class ContrailRenderer {
                     NET_AGES[i] = (float) Math.max(0.0, newestBirth - NET_PENDING_BIRTH[i]);
                 }
 
-                ContrailNetwork.sendSamples(
-                        NET_PENDING, NET_AGES, netPendingCount, newestBirth, (float) lifetimeSeconds());
+                ClientNetwork.sendToServer(new ContrailNetwork.C2SSamples(
+                        netPendingCount, NET_PENDING, NET_AGES, newestBirth, (float) lifetimeSeconds()));
                 netPendingCount = 0;
             } else {
                 netPendingCount = 0;

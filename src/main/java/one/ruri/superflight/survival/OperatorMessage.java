@@ -33,8 +33,4 @@ public record OperatorMessage(boolean operator, boolean tuning, int cheats) impl
     private static OperatorMessage decode(FriendlyByteBuf buf) {
         return new OperatorMessage(buf.readBoolean(), buf.readBoolean(), buf.readVarInt());
     }
-
-    public void applyClient() {
-        OperatorClientState.update(this.operator, this.tuning, this.cheats);
-    }
 }

@@ -1,4 +1,6 @@
-package one.ruri.superflight.survival;
+package one.ruri.superflight.client.survival;
+
+import one.ruri.superflight.survival.SurvivalNetwork;
 
 public final class SurvivalClientState {
     private static boolean available;
@@ -32,64 +34,40 @@ public final class SurvivalClientState {
     private static boolean lastCreative;
     private static boolean heldOnce;
 
-    public static void update(
-            boolean active,
-            boolean creativeFlag,
-            int mkLevel,
-            int heatLv,
-            int coolLv,
-            int fuelLv,
-            int recoveryLv,
-            double mileage,
-            boolean coreWorn,
-            double fuelPoints,
-            double heatPoints,
-            double tankMax,
-            double heatCap,
-            boolean isOffline,
-            long loggedTicks,
-            double travelledKm,
-            double topSpeed,
-            double topAltitude,
-            double charged,
-            long firstDay,
-            long longestSession,
-            double burned,
-            long[] stageLog,
-            long[] counterLog) {
+    public static void update(SurvivalNetwork.StateMessage state) {
         available = true;
-        survivalActive = active;
-        creative = creativeFlag;
-        mk = mkLevel;
-        heatLevel = heatLv;
-        coolLevel = coolLv;
-        fuelLevel = fuelLv;
-        recoveryLevel = recoveryLv;
-        mileageKm = mileage;
-        hasCore = coreWorn;
-        fuel = fuelPoints;
-        heat = heatPoints;
-        tank = tankMax;
-        cap = heatCap;
-        offline = isOffline;
-        flightTicks = loggedTicks;
-        distanceKm = travelledKm;
-        maxSpeedKmh = topSpeed;
-        maxAltitude = topAltitude;
-        fuelCharged = charged;
-        firstFlightDay = firstDay;
-        maxSessionTicks = longestSession;
-        fuelBurned = burned;
-        stageTicks = stageLog == null ? new long[6] : stageLog;
-        counters = counterLog == null ? new long[8] : counterLog;
-        if (!heldOnce || active != lastActive || creativeFlag != lastCreative) {
+        survivalActive = state.active();
+        creative = state.creative();
+        mk = state.mk();
+        heatLevel = state.heatLevel();
+        coolLevel = state.coolLevel();
+        fuelLevel = state.fuelLevel();
+        recoveryLevel = state.recoveryLevel();
+        mileageKm = state.mileageKm();
+        hasCore = state.hasCore();
+        fuel = state.fuel();
+        heat = state.heat();
+        tank = state.tank();
+        cap = state.cap();
+        offline = state.offline();
+        flightTicks = state.flightTicks();
+        distanceKm = state.distanceKm();
+        maxSpeedKmh = state.maxSpeedKmh();
+        maxAltitude = state.maxAltitude();
+        fuelCharged = state.fuelCharged();
+        firstFlightDay = state.firstFlightDay();
+        maxSessionTicks = state.maxSessionTicks();
+        fuelBurned = state.fuelBurned();
+        stageTicks = state.stageTicks();
+        counters = state.counters();
+        if (!heldOnce || survivalActive != lastActive || creative != lastCreative) {
             displayFuel = fuel;
             displayHeat = heat;
             heldOnce = true;
         }
 
-        lastActive = active;
-        lastCreative = creativeFlag;
+        lastActive = survivalActive;
+        lastCreative = creative;
     }
 
     public static void smoothTick() {

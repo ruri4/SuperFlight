@@ -2,7 +2,8 @@ package one.ruri.superflight.client.flight;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.survival.SurvivalClientState;
+import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.survival.SurvivalNetwork;
 
 public final class SurvivalReporter {
@@ -36,8 +37,8 @@ public final class SurvivalReporter {
                 lastSentStage = stage;
                 lastSentThrust = thrust;
                 lastSentHover = hover;
-                SurvivalNetwork.sendReport(
-                        stage, flying, hover, speed, player.getY(), thrust, jumpIgnition, boostIgnition);
+                ClientNetwork.sendToServer(new SurvivalNetwork.FlightReport(
+                        stage, flying, hover, speed, player.getY(), thrust, jumpIgnition, boostIgnition));
             }
         } else {
             lastSentStage = -1;

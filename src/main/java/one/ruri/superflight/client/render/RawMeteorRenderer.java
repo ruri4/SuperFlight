@@ -15,6 +15,7 @@ import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import one.ruri.superflight.network.ContrailNetwork;
@@ -117,7 +118,7 @@ public final class RawMeteorRenderer {
                 Vec3 axis = motion.lengthSqr() > 1.0E-4
                         ? motion.normalize()
                         : player.getLookAngle().normalize();
-                ContrailNetwork.sendFxEvent(
+                ClientNetwork.sendToServer(new ContrailNetwork.C2SFxEvent(
                         1,
                         player.getX(),
                         player.getY() + 0.6,
@@ -127,7 +128,7 @@ public final class RawMeteorRenderer {
                         (float) axis.z,
                         peak,
                         durationSeconds,
-                        size);
+                        size));
             } catch (RuntimeException error) {
                 LOG.debug("vapour fx broadcast failed: {}", error.toString());
             }

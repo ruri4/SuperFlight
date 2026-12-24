@@ -26,9 +26,9 @@ import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.flight.Throttle;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
+import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.survival.SurvivalClientState;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 

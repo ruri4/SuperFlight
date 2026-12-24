@@ -13,7 +13,7 @@ import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.EffectEditMode;
-import one.ruri.superflight.survival.SurvivalClientState;
+import one.ruri.superflight.client.survival.SurvivalClientState;
 import org.slf4j.Logger;
 
 public final class HeatAlarm {

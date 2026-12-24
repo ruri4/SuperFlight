@@ -5,9 +5,10 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.survival.OperatorClientState;
+import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.survival.OperatorCheat;
-import one.ruri.superflight.survival.OperatorClientState;
 import one.ruri.superflight.survival.OperatorControls;
 import one.ruri.superflight.survival.SurvivalConfig;
 import one.ruri.superflight.survival.SurvivalNetwork;
@@ -113,7 +114,8 @@ public final class ControlPanelPageFive {
                     row + cheat.ordinal() * TuningWidgets.ROW_H,
                     cheat.title().toUpperCase(Locale.ROOT),
                     OperatorClientState.cheat(cheat),
-                    () -> SurvivalNetwork.sendAction(OperatorControls.TOGGLE_CHEAT + cheat.ordinal()),
+                    () -> ClientNetwork.sendToServer(
+                            new SurvivalNetwork.Action(OperatorControls.TOGGLE_CHEAT + cheat.ordinal())),
                     hits);
         }
         PanelDraw.popBlock();

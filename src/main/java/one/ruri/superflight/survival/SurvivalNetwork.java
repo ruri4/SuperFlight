@@ -10,7 +10,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 import org.slf4j.Logger;
 
@@ -31,10 +30,6 @@ public final class SurvivalNetwork {
                 (payload, context) -> context.server().execute(() -> payload.handleServer(context.player())));
     }
 
-    public static void sendAction(int action) {
-        ClientNetwork.sendToServer(new Action(action));
-    }
-
     public static void sendFeedback(ServerPlayer player, SurvivalFeedback feedback) {
         if (player != null) {
             try {
@@ -46,19 +41,6 @@ public final class SurvivalNetwork {
                         error.toString());
             }
         }
-    }
-
-    public static void sendReport(
-            int stage,
-            boolean flying,
-            boolean hover,
-            double speed,
-            double altitude,
-            boolean thrust,
-            boolean jumpIgnition,
-            boolean boostIgnition) {
-        ClientNetwork.sendToServer(
-                new FlightReport(stage, flying, hover, speed, altitude, thrust, jumpIgnition, boostIgnition));
     }
 
     public static void send(ServerPlayer player) {
@@ -86,7 +68,7 @@ public final class SurvivalNetwork {
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Action::decode);
         private final int action;
 
-        private Action(int action) {
+        public Action(int action) {
             this.action = action;
         }
 
@@ -123,17 +105,13 @@ public final class SurvivalNetwork {
         }
     }
 
-    public static final class Feedback implements CustomPacketPayload {
+    public record Feedback(SurvivalFeedback feedback) implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.Feedback> TYPE =
                 new Type(Identifier.fromNamespaceAndPath("superflight", "survival/feedback"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.Feedback> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Feedback::decode);
-        private final SurvivalFeedback feedback;
 
-        private Feedback(SurvivalFeedback feedback) {
-            this.feedback = feedback;
-        }
-
+        @Override
         public Type<SurvivalNetwork.Feedback> type() {
             return TYPE;
         }
@@ -156,10 +134,6 @@ public final class SurvivalNetwork {
                     buf.readUtf(128),
                     buf.readBoolean()));
         }
-
-        public void applyClient() {
-            ClientFeedback.set(this.feedback);
-        }
     }
 
     public static final class FlightReport implements CustomPacketPayload {
@@ -176,7 +150,7 @@ public final class SurvivalNetwork {
         private final boolean jumpIgnition;
         private final boolean boostIgnition;
 
-        private FlightReport(
+        public FlightReport(
                 int stage,
                 boolean flying,
                 boolean hover,
@@ -236,86 +210,36 @@ public final class SurvivalNetwork {
         }
     }
 
-    public static final class StateMessage implements CustomPacketPayload {
+    public record StateMessage(
+            boolean active,
+            boolean creative,
+            int mk,
+            int heatLevel,
+            int coolLevel,
+            int fuelLevel,
+            int recoveryLevel,
+            double mileageKm,
+            boolean hasCore,
+            double fuel,
+            double heat,
+            double tank,
+            double cap,
+            boolean offline,
+            long flightTicks,
+            double distanceKm,
+            double maxSpeedKmh,
+            double maxAltitude,
+            double fuelCharged,
+            long firstFlightDay,
+            long maxSessionTicks,
+            double fuelBurned,
+            long[] stageTicks,
+            long[] counters)
+            implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.StateMessage> TYPE =
                 new Type(Identifier.fromNamespaceAndPath("superflight", "survival/state"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.StateMessage> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.StateMessage::decode);
-        private final boolean active;
-        private final boolean creative;
-        private final int mk;
-        private final int heatLevel;
-        private final int coolLevel;
-        private final int fuelLevel;
-        private final int recoveryLevel;
-        private final double mileageKm;
-        private final boolean hasCore;
-        private final double fuel;
-        private final double heat;
-        private final double tank;
-        private final double cap;
-        private final boolean offline;
-        private final long flightTicks;
-        private final double distanceKm;
-        private final double maxSpeedKmh;
-        private final double maxAltitude;
-        private final double fuelCharged;
-        private final long firstFlightDay;
-        private final long maxSessionTicks;
-        private final double fuelBurned;
-        private final long[] stageTicks;
-        private final long[] counters;
-
-        private StateMessage(
-                boolean active,
-                boolean creative,
-                int mk,
-                int heatLevel,
-                int coolLevel,
-                int fuelLevel,
-                int recoveryLevel,
-                double mileageKm,
-                boolean hasCore,
-                double fuel,
-                double heat,
-                double tank,
-                double cap,
-                boolean offline,
-                long flightTicks,
-                double distanceKm,
-                double maxSpeedKmh,
-                double maxAltitude,
-                double fuelCharged,
-                long firstFlightDay,
-                long maxSessionTicks,
-                double fuelBurned,
-                long[] stageTicks,
-                long[] counters) {
-            this.active = active;
-            this.creative = creative;
-            this.mk = mk;
-            this.heatLevel = heatLevel;
-            this.coolLevel = coolLevel;
-            this.fuelLevel = fuelLevel;
-            this.recoveryLevel = recoveryLevel;
-            this.mileageKm = mileageKm;
-            this.hasCore = hasCore;
-            this.fuel = fuel;
-            this.heat = heat;
-            this.tank = tank;
-            this.cap = cap;
-            this.offline = offline;
-            this.flightTicks = flightTicks;
-            this.distanceKm = distanceKm;
-            this.maxSpeedKmh = maxSpeedKmh;
-            this.maxAltitude = maxAltitude;
-            this.fuelCharged = fuelCharged;
-            this.firstFlightDay = firstFlightDay;
-            this.maxSessionTicks = maxSessionTicks;
-            this.fuelBurned = fuelBurned;
-            this.stageTicks = stageTicks;
-            this.counters = counters;
-        }
 
         public static SurvivalNetwork.StateMessage of(ServerPlayer player) {
             ItemStack core = MachCoreData.wornCore(player);
@@ -372,6 +296,7 @@ public final class SurvivalNetwork {
                     counters);
         }
 
+        @Override
         public Type<SurvivalNetwork.StateMessage> type() {
             return TYPE;
         }
@@ -445,34 +370,6 @@ public final class SurvivalNetwork {
             }
 
             return values;
-        }
-
-        public void applyClient() {
-            SurvivalClientState.update(
-                    this.active,
-                    this.creative,
-                    this.mk,
-                    this.heatLevel,
-                    this.coolLevel,
-                    this.fuelLevel,
-                    this.recoveryLevel,
-                    this.mileageKm,
-                    this.hasCore,
-                    this.fuel,
-                    this.heat,
-                    this.tank,
-                    this.cap,
-                    this.offline,
-                    this.flightTicks,
-                    this.distanceKm,
-                    this.maxSpeedKmh,
-                    this.maxAltitude,
-                    this.fuelCharged,
-                    this.firstFlightDay,
-                    this.maxSessionTicks,
-                    this.fuelBurned,
-                    this.stageTicks,
-                    this.counters);
         }
     }
 }

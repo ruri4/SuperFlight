@@ -20,12 +20,13 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.survival.ClientFeedback;
+import one.ruri.superflight.client.survival.OperatorClientState;
+import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.engine.survival.SurvivalRules;
-import one.ruri.superflight.survival.ClientFeedback;
 import one.ruri.superflight.survival.MachCosts;
-import one.ruri.superflight.survival.OperatorClientState;
 import one.ruri.superflight.survival.OperatorControls;
-import one.ruri.superflight.survival.SurvivalClientState;
 import one.ruri.superflight.survival.SurvivalFeedback;
 import one.ruri.superflight.survival.SurvivalNetwork;
 
@@ -1093,7 +1094,8 @@ public final class ControlPanelScreen extends Screen {
                 enabled ? (PanelDraw.vanilla() ? PanelDraw.INK : PanelDraw.BLUE) : PanelDraw.FAINT,
                 0.2F);
         if (enabled) {
-            this.hits.add(new PanelHit(x, y, width, height, () -> SurvivalNetwork.sendAction(action)));
+            this.hits.add(new PanelHit(
+                    x, y, width, height, () -> ClientNetwork.sendToServer(new SurvivalNetwork.Action(action))));
         }
     }
 

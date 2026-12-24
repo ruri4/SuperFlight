@@ -19,6 +19,7 @@ import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.flight.SurvivalGate;
+import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.network.ContrailNetwork;
 import org.slf4j.Logger;
@@ -791,7 +792,8 @@ public class ClientFxHandler {
                 && mc.getConnection().getOnlinePlayers().size() > 1) {
             if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
                 try {
-                    ContrailNetwork.sendSonicBoom(player.getX(), player.getY() + 0.35, player.getZ(), (float) speed);
+                    ClientNetwork.sendToServer(new ContrailNetwork.C2SSonicBoom(
+                            player.getX(), player.getY() + 0.35, player.getZ(), (float) speed));
                 } catch (RuntimeException error) {
                     LOG.debug("sonic boom broadcast failed: {}", error.toString());
                 }
@@ -806,7 +808,8 @@ public class ClientFxHandler {
                 && mc.getConnection().getOnlinePlayers().size() > 1) {
             if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
                 try {
-                    ContrailNetwork.sendAudioCue(kind, mc.player.getX(), mc.player.getY() + 0.35, mc.player.getZ());
+                    ClientNetwork.sendToServer(new ContrailNetwork.C2SAudioCue(
+                            kind, mc.player.getX(), mc.player.getY() + 0.35, mc.player.getZ()));
                 } catch (RuntimeException error) {
                     LOG.debug("observer cue broadcast failed: {}", error.toString());
                 }

@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.survival.SurvivalClientState;
+import one.ruri.superflight.client.survival.SurvivalClientState;
 
 public final class ControlPanelPageFour {
     private static final float LEFT_X = 14.0F;

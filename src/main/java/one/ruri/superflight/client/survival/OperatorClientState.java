@@ -1,4 +1,6 @@
-package one.ruri.superflight.survival;
+package one.ruri.superflight.client.survival;
+
+import one.ruri.superflight.survival.OperatorCheat;
 
 /** What the connected server allows the local player. Everything is unlocked until a server says otherwise. */
 public final class OperatorClientState {
@@ -8,7 +10,7 @@ public final class OperatorClientState {
 
     private OperatorClientState() {}
 
-    static void update(boolean isOperator, boolean tuning, int cheatMask) {
+    public static void update(boolean isOperator, boolean tuning, int cheatMask) {
         operator = isOperator;
         tuningLocked = !tuning;
         cheats = cheatMask;

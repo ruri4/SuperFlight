@@ -48,7 +48,7 @@ Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradl
   - `network/` (`ContrailNetwork`, `PeerBridgeServer`)
   - `survival/` (progression, fuel/heat engine, commands, guards, persistence)
   - `mixin/` (all common and client mixins)
-  - `client/{audio,camera,flight,hud,render,ui,world}/`
+  - `client/{audio,camera,flight,hud,render,survival,ui,world}/`
 - **Formatting**: 4-space indentation for Java source, 2-space indentation for JSON and YAML files.
 - **Logging**: Use `ModLog.forScope(...)` or `ModLog.forClass(...)`. Keep runtime console output quiet; use `debug` for frequent/per-tick diagnostics, `info` for lifecycle events, and `warn`/`error` for failures.
 - **Configuration**: Client keys belong in `FxConfig`, server keys in `SurvivalConfig`. Both serialize atomically to `config/superflight/config.yml`. When changing an existing default value in `FxConfig`, bump `CONFIG_REVISION` and add a migration step in `FxConfig.migrateDefaults()`.

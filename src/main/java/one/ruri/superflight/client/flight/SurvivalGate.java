@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.flight;
 
-import one.ruri.superflight.survival.SurvivalClientState;
+import one.ruri.superflight.client.survival.SurvivalClientState;
 
 public final class SurvivalGate {
     private SurvivalGate() {}

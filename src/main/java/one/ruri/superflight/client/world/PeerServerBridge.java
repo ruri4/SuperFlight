@@ -113,7 +113,7 @@ public final class PeerServerBridge implements ServerBridge {
         int seq = nextSeq++;
 
         try {
-            ContrailNetwork.sendPeerRequest(seq, op, x, y, z, yaw, pitch, a, b);
+            ClientNetwork.sendToServer(new ContrailNetwork.C2SPeerRequest(seq, op, x, y, z, yaw, pitch, a, b));
         } catch (RuntimeException error) {
             LOG.debug("peer request send failed: {}", error.toString());
         }
@@ -123,7 +123,7 @@ public final class PeerServerBridge implements ServerBridge {
         int seq = nextSeq++;
 
         try {
-            ContrailNetwork.sendPeerRequest(seq, op, x, y, z, yaw, pitch, a, b);
+            ClientNetwork.sendToServer(new ContrailNetwork.C2SPeerRequest(seq, op, x, y, z, yaw, pitch, a, b));
             return seq;
         } catch (RuntimeException error) {
             LOG.debug("peer request send failed: {}", error.toString());
@@ -446,7 +446,10 @@ public final class PeerServerBridge implements ServerBridge {
     public void requestPathHeights(LocalPlayer player, int[] xs, int[] zs) {
         if (supported && allowed && xs != null && zs != null && xs.length != 0) {
             int count = Math.min(Math.min(xs.length, zs.length), 6);
-            ContrailNetwork.requestPathHeights(Arrays.copyOf(xs, count), Arrays.copyOf(zs, count));
+            if (count > 0) {
+                ClientNetwork.sendToServer(
+                        new ContrailNetwork.C2SPathHeights(Arrays.copyOf(xs, count), Arrays.copyOf(zs, count)));
+            }
         }
     }
 

@@ -14,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.CruiseEdgeAudio;
 import one.ruri.superflight.client.audio.ElytraSoundMute;
 import one.ruri.superflight.client.audio.FlightSounds;
@@ -67,6 +68,7 @@ import one.ruri.superflight.client.render.RemoteFxRenderer;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import one.ruri.superflight.client.render.WornPack;
 import one.ruri.superflight.client.render.WornPackGlow;
+import one.ruri.superflight.client.survival.OperatorClientState;
 import one.ruri.superflight.client.ui.ControlPanelKey;
 import one.ruri.superflight.client.ui.PanelRing;
 import one.ruri.superflight.client.world.ChunkSkip;
@@ -82,6 +84,7 @@ public final class FabricClientBridge {
 
     public static void initClient() {
         ClientNetwork.register();
+        FxConfig.lockFlightTuning(OperatorClientState::tuningLocked);
         KeyMappingHelper.registerKeyMapping(ControlPanelKey.KEY);
         ServerTickEvents.END_SERVER_TICK.register(ChunkSkip::onServerTick);
         FlightEvents.register(new FlightEffects());

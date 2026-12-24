@@ -53,6 +53,7 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, worn drive unit (`WornPack` motion, `PresenceTimer` build and fade timing, `WornPackMesh` parts, `WornPackVertices` posing and block upload, `WornPackWire` build-in outline, `WornPackRings` overdrive opening, `WornPackSpring` part swing, `WornPackJet` exhaust length and strength; the solid parts are drawn from the armor layer, `WornPackGlow` draws flames, ring light and outline after the level so shader packs cannot restyle them; bodies without vanilla layers fall back to `AfterburnerFx`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
 | `client/audio/` | `FlightSounds`, `OverdriveSounds`, `HeatAlarm`, `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
 | `client/world/` | `ChunkSkip`, `ChunkHoleRepair`, `ServerBridge`, `PeerServerBridge`, `PilotViewDistanceServer`, `PilotChunkRadius`, `LodTerrain`, `DhCompat`, `DhTuning`, `DhPresence`, `VoxyCompat`, `VoxyCursor`, `VoxyAccess`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
+| `client/survival/` | What the server last sent: `SurvivalClientState` (fuel, heat, MK, flight log), `OperatorClientState`, `ClientFeedback` |
 
 ## Configuration & Local State Files
 
@@ -136,7 +137,7 @@ MK 1..6 (`MAX_MK=6`) and 4 upgrade tracks (`0=heat cap`, `1=cooling`, `2=fuel ta
 
 `OperatorControls` handles the operator-only Control Panel actions (`Action` ids 10 and up) and the per-player `OperatorCheat` set. Every call checks `Permissions.COMMANDS_GAMEMASTER` on the server. Cheats live in memory only and are cleared on logout or loss of permission. `OperatorMessage` tells the client whether it is an operator, whether flight tuning is allowed (operators and the singleplayer or LAN owner), and which cheats are on.
 
-Flight tuning keys are registered in `FxConfig.lockFlightTuning()`. While `OperatorClientState.tuningLocked()` is true, `ConfigValue.get()` returns the default and saving writes `stored()`, so the player's own values survive. The lock is applied by the client, so it covers the UI and edited config files but not a modified client.
+Flight tuning keys are listed in `FxConfig.lockFlightTuning(...)`, which `FabricClientBridge` calls at client start. While `OperatorClientState.tuningLocked()` is true, `ConfigValue.get()` returns the default and saving writes `stored()`, so the player's own values survive. The lock is applied by the client, so it covers the UI and edited config files but not a modified client.
 
 ## HUD, UI, Camera, Rendering & Audio
 

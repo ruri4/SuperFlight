@@ -1,4 +1,6 @@
-package one.ruri.superflight.survival;
+package one.ruri.superflight.client.survival;
+
+import one.ruri.superflight.survival.SurvivalFeedback;
 
 public final class ClientFeedback {
     private static SurvivalFeedback feedback;

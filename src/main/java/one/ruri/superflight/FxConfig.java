@@ -2,11 +2,11 @@ package one.ruri.superflight;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.config.ConfigStore;
-import one.ruri.superflight.survival.OperatorClientState;
 import org.slf4j.Logger;
 
 public final class FxConfig {
@@ -677,8 +677,8 @@ public final class FxConfig {
 
     private FxConfig() {}
 
-    // Settings that change flight performance. A server can hold them at their defaults for non-operators.
-    private static void lockFlightTuning() {
+    /** Holds the settings that change flight performance at their defaults while the condition is true. */
+    public static void lockFlightTuning(BooleanSupplier condition) {
         for (ConfigSpec.ConfigValue<?> value : List.of(
                 ACCEL_MULTIPLIER,
                 CRUISE_MAX,
@@ -713,7 +713,7 @@ public final class FxConfig {
                 MANEUVER_VELOCITY_ALIGN,
                 MANEUVER_BRAKE_DECAY,
                 MANEUVER_BRAKE_LINEAR)) {
-            value.lockWhen(OperatorClientState::tuningLocked);
+            value.lockWhen(condition);
         }
     }
 
@@ -1643,7 +1643,6 @@ public final class FxConfig {
                 .defineInRange("configRevision", CURRENT_CONFIG_REVISION, 0, 100000);
         b.pop();
         SPEC = b.build();
-        lockFlightTuning();
     }
 
     public enum FlightControlMode {

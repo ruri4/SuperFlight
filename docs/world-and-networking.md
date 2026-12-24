@@ -81,7 +81,7 @@ Chunk skip lowers the server view distance to 2 in flight. After landing, or whe
 
 ## Networking Protocols
 
-All payloads are registered on both sides in `registerCommon()`. Client handlers are registered in `ClientNetwork.register()`.
+All payloads are registered on both sides in `registerCommon()`. `ContrailNetwork` and `SurvivalNetwork` only define payloads and the server side, and must not import `client/`. `ClientNetwork.register()` registers the client handlers, and client code sends through `ClientNetwork.sendToServer(...)`.
 
 ### Contrail & Flight FX (`ContrailNetwork`)
 

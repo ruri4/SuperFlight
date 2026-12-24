@@ -13,9 +13,9 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
+import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.engine.flight.Airframe;
 import one.ruri.superflight.engine.flight.DownshiftEnvelope;
-import one.ruri.superflight.survival.SurvivalClientState;
 import org.slf4j.Logger;
 
 public class DabrBoost {
