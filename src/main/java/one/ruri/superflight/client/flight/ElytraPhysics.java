@@ -1,6 +1,5 @@
 package one.ruri.superflight.client.flight;
 
-import java.util.Locale;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -392,128 +391,15 @@ public final class ElytraPhysics {
     }
 
     public static void travel(LocalPlayer player) {
-        if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_FLIGHT_PHYSICS.get()) {
-            if (player.isFallFlying() && RealisticFlight.isActive(player)) {
-                RealisticFlight.travel(player);
-            } else if (!player.isFallFlying()) {
-                travelHover(player);
-            } else {
-                Vec3 motion = player.getDeltaMovement();
-                double speed = motion.length();
-                if (!Double.isFinite(speed)) {
-                    player.setDeltaMovement(Vec3.ZERO);
-                    motion = Vec3.ZERO;
-                    speed = 0.0;
-                }
-
-                double rawSpeed = speed;
-                Vec3 heading = rawSpeed > 0.05 ? motion.scale(1.0 / rawSpeed) : player.getLookAngle();
-                if (speed < 0.05) {
-                    speed = 0.05;
-                }
-
-                int stage = DabrBoost.getStage();
-                boolean coasting = CoastDrag.isActive(speed);
-                double ceiling = stage == 0 ? DabrBoost.cruiseMax() : DabrBoost.getStageCeiling(stage);
-                double gravity = cfg(FxConfig.GRAVITY_MS, 9.81) * 0.0025;
-                double pitchUp = -Math.sin(Math.toRadians(player.getXRot()));
-                boolean countingDown = stage == 3 && Stage3Sequence.getState() == 1;
-                double throttle = Throttle.value();
-                boolean throttled = !FuelGauge.empty() && !countingDown && throttle > 0.005;
-                double k = DabrBoost.effectiveDragCoefficient(stage, throttled);
-                double gravityAlong = -gravity * pitchUp;
-                if (DabrBoost.isOverdriveBurning()) {
-                    speed += DabrBoost.overdriveAccelPerTick();
-                    double odCap = DabrBoost.stage3Cap();
-                    if (odCap > 0.0 && speed > odCap) {
-                        speed = odCap;
-                    }
-                } else if (coasting) {
-                    speed = CoastDrag.slowedSpeed(player, speed + gravityAlong);
-                    if (CoastDrag.isBraking()) {
-                        speed = Math.max(CoastDrag.normalTopSpeed(), CoastDrag.brakedSpeed(speed));
-                    }
-                } else if (stage != 3 && speed > ceiling + 1.0E-4) {
-                    speed = Math.max(0.0, Math.min(DabrBoost.activeEnvelopeCeiling(stage), speed + gravityAlong));
-                } else {
-                    double gearAccel = stage == 0
-                            ? DabrBoost.cruiseAccel()
-                            : DabrBoost.thrustAccelPerTickSq(stage) * DabrBoost.gearFade(stage, speed);
-                    double thrustAccel = throttled ? gearAccel * throttle : 0.0;
-                    double drag = k * speed * speed;
-
-                    if (throttled) {
-                        DabrBoost.noteThrottleHeld();
-                    } else if (DabrBoost.coastDelayActive()) {
-                        drag = 0.0;
-                    }
-
-                    speed = Math.max(0.0, speed + thrustAccel - drag + gravityAlong);
-                }
-
-                if (stage != 3 && !coasting) {
-                    double stageCap = DabrBoost.activeEnvelopeCeiling(stage);
-                    speed = Math.min(speed, DabrBoost.effectiveHardLimit(stageCap));
-                }
-
-                Vec3 look = player.getLookAngle();
-                double dot = Math.max(-1.0, Math.min(1.0, heading.dot(look)));
-                double turned = Math.acos(dot);
-                if (cfgBool(FxConfig.ENABLE_TURN_ASSIST, true)) {
-                    double cost = cfg(FxConfig.TURN_SPEED_COST, 0.18) * (turned / 3.141592653589793);
-                    speed *= 1.0 - Math.max(0.0, Math.min(0.9, cost));
-                }
-
-                if (FlightFeel.isManeuverMode()) {
-                    double maxTurn = 0.05;
-                    if (turned > maxTurn) {
-                        Vec3 axis = heading.cross(look);
-                        heading = axis.lengthSqr() < 1.0E-8
-                                ? look
-                                : rotateAround(heading, axis.normalize(), maxTurn)
-                                        .normalize();
-                    } else {
-                        heading = look;
-                    }
-                } else {
-                    heading = look;
-                }
-
-                probe(player, stage, speed, heading, look, turned);
-                Vec3 next = heading.scale(speed);
-                double glideSpeed = cfg(FxConfig.STALL_SPEED, 0.5);
-                if (speed < glideSpeed) {
-                    double deficit = (glideSpeed - speed) / glideSpeed;
-                    double sink = Math.max(0.0, Math.min(1.0, deficit)) * cfg(FxConfig.STALL_SINK, 0.2);
-                    next = next.add(0.0, -sink, 0.0);
-                }
-
-                next = ChunkSkip.guardLowSpeedTerrain(player, next);
-                double horizontalSpeed = Math.sqrt(next.x * next.x + next.z * next.z);
-                probeNoPhysicsBefore = player.noPhysics;
-                boolean skipCollision = ChunkSkip.shouldSkipCollision(player, horizontalSpeed);
-                if (!skipCollision) {
-                    next = ChunkSkip.landingFlare(player, next);
-                }
-
-                next = Autopilot.apply(player, next);
-                player.noPhysics = skipCollision;
-                probeNoPhysicsAtMove = player.noPhysics;
-                probeIntendedMove = next.length();
-                player.setDeltaMovement(next);
-                player.move(MoverType.SELF, next);
-                probeActualMove = player.getDeltaMovement().length();
-                if (player.onGround()) {
-                    stopGlideBilateral(player);
-                }
-            }
+        if (FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_FLIGHT_PHYSICS.get()) {
+            return;
         }
-    }
 
-    private static Vec3 rotateAround(Vec3 vector, Vec3 axis, double angleRad) {
-        double cos = Math.cos(angleRad);
-        double sin = Math.sin(angleRad);
-        return vector.scale(cos).add(axis.cross(vector).scale(sin)).add(axis.scale(axis.dot(vector) * (1.0 - cos)));
+        if (player.isFallFlying()) {
+            RealisticFlight.travel(player);
+        } else {
+            travelHover(player);
+        }
     }
 
     private static void travelHover(LocalPlayer player) {
@@ -557,41 +443,11 @@ public final class ElytraPhysics {
         return (positive.isDown() ? 1.0 : 0.0) - (negative.isDown() ? 1.0 : 0.0);
     }
 
-    private static void probe(LocalPlayer player, int stage, double speed, Vec3 heading, Vec3 look, double angle) {
-        if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_DEBUG.get()) {
-            if (player.tickCount % 10 == 0) {
-                LOG.debug(
-                        "flight: stage={} speed={}/t mach={} pitch={} heading=({},{},{}) look=({},{},{}) angle={}",
-                        new Object[] {
-                            stage,
-                            f(speed),
-                            f(speed / 17.15),
-                            f(player.getXRot()),
-                            f(heading.x),
-                            f(heading.y),
-                            f(heading.z),
-                            f(look.x),
-                            f(look.y),
-                            f(look.z),
-                            f(Math.toDegrees(angle))
-                        });
-            }
-        }
-    }
-
-    private static String f(double v) {
-        return String.format(Locale.ROOT, "%.3f", v);
-    }
-
     private static boolean thrustHeld() {
         return Throttle.engaged();
     }
 
     private static double cfg(ConfigSpec.DoubleValue value, double fallback) {
-        return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
-    }
-
-    private static boolean cfgBool(ConfigSpec.BooleanValue value, boolean fallback) {
         return FxConfig.SPEC.isLoaded() ? value.get() : fallback;
     }
 

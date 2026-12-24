@@ -17,9 +17,9 @@ public final class ControlPanelPageFive {
     private static final float VISIBLE_BOTTOM = 364.0F;
     private static final int SPEED_ROWS = 9;
     private static final int PHYSICS_ROWS = 8;
-    private static final int HOVER_ROWS = 6;
+    private static final int HOVER_ROWS = 5;
     private static final int OVERDRIVE_ROWS = 9;
-    private static final int HANDLING_ROWS = 9;
+    private static final int HANDLING_ROWS = 7;
     private static final int CAMERA_ROWS = 6;
     private static final int SURVIVAL_ROWS = 8;
     private static final int CHUNK_SKIP_ROWS = 2;
@@ -338,7 +338,6 @@ public final class ControlPanelPageFive {
                         FxConfig.HOVER_SPEED,
                         FxConfig.HOVER_SPRINT_MULT,
                         FxConfig.CRUISE_LAUNCH_SPEED,
-                        FxConfig.STALL_SPEED,
                         FxConfig.ENABLE_SAFE_LANDING,
                         FxConfig.SAFE_LANDING_MARGIN),
                 hits);
@@ -364,13 +363,11 @@ public final class ControlPanelPageFive {
                 SliderFormat.SPEED,
                 hits,
                 editable);
-        TuningWidgets.doubleSlider(
-                x, w, row + 3 * step, "STALL SPEED", FxConfig.STALL_SPEED, 1.5, SliderFormat.SPEED, hits, editable);
-        TuningWidgets.toggleRow(x, w, row + 4 * step, "SAFE LANDING", FxConfig.ENABLE_SAFE_LANDING, hits, true);
+        TuningWidgets.toggleRow(x, w, row + 3 * step, "SAFE LANDING", FxConfig.ENABLE_SAFE_LANDING, hits, true);
         TuningWidgets.doubleSlider(
                 x,
                 w,
-                row + 5 * step,
+                row + 4 * step,
                 "LANDING MARGIN",
                 FxConfig.SAFE_LANDING_MARGIN,
                 1.0,
@@ -612,9 +609,7 @@ public final class ControlPanelPageFive {
                         FxConfig.MANEUVER_ROLL_RATE,
                         FxConfig.MANEUVER_YAW_RATE,
                         FxConfig.MANEUVER_VELOCITY_ALIGN,
-                        FxConfig.ENABLE_TURN_ASSIST,
                         FxConfig.TURN_RATE,
-                        FxConfig.TURN_SPEED_COST,
                         FxConfig.MANEUVER_BRAKE_DECAY,
                         FxConfig.MANEUVER_BRAKE_LINEAR),
                 hits);
@@ -642,11 +637,10 @@ public final class ControlPanelPageFive {
                 SliderFormat.PERCENT,
                 hits,
                 editable);
-        TuningWidgets.toggleRow(x, w, row + 4 * step, "TURN ASSIST", FxConfig.ENABLE_TURN_ASSIST, hits, editable);
         TuningWidgets.doubleSlider(
                 x,
                 w,
-                row + 5 * step,
+                row + 4 * step,
                 "TURN RATE",
                 FxConfig.TURN_RATE,
                 2.0,
@@ -656,17 +650,7 @@ public final class ControlPanelPageFive {
         TuningWidgets.doubleSlider(
                 x,
                 w,
-                row + 6 * step,
-                "TURN SPEED COST",
-                FxConfig.TURN_SPEED_COST,
-                1.0,
-                SliderFormat.PERCENT,
-                hits,
-                editable);
-        TuningWidgets.doubleSlider(
-                x,
-                w,
-                row + 7 * step,
+                row + 5 * step,
                 "BRAKE DECAY",
                 FxConfig.MANEUVER_BRAKE_DECAY,
                 1.0,
@@ -676,7 +660,7 @@ public final class ControlPanelPageFive {
         TuningWidgets.doubleSlider(
                 x,
                 w,
-                row + 8 * step,
+                row + 6 * step,
                 "BRAKE LINEAR",
                 FxConfig.MANEUVER_BRAKE_LINEAR,
                 2.0,

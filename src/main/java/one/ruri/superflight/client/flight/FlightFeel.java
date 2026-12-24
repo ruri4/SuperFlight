@@ -36,10 +36,6 @@ public final class FlightFeel {
         return !FxConfig.SPEC.isLoaded() || FxConfig.FLIGHT_CONTROL_MODE.get() == FxConfig.FlightControlMode.REALISTIC;
     }
 
-    public static boolean isManeuverMode() {
-        return maneuverMode();
-    }
-
     public static String modeName() {
         return maneuverMode() ? "MANEUVER" : "AIM";
     }

@@ -39,7 +39,6 @@ public class DabrBoost {
     private static final long DOUBLE_PRESS_MS = 300L;
     private static long lastBoostPressMs;
     private static long lastThrottleTick = -2305843009213693952L;
-    private static double stageTarget;
     private static int stage3TicksLeft;
     private static final int BURNOUT_FADE_TICKS = 100;
     private static int burnoutFadeTicks;
@@ -317,7 +316,6 @@ public class DabrBoost {
             cooldownTicks = configuredCancelCooldown();
             VoiceCallout.overdriveCancelled();
             double target = effectiveStageLimit(2);
-            stageTarget = Math.min(stageTarget, currentSpeed);
             LOG.debug(
                     "downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})",
                     String.format("%.2f", currentSpeed),
@@ -326,7 +324,6 @@ public class DabrBoost {
             stage = 1;
             double target = effectiveStageLimit(1);
             beginDownshiftEnvelope(currentSpeed, target);
-            stageTarget = Math.min(stageTarget, currentSpeed);
             LOG.debug(
                     "downshifted from MAX to PUSH (speed {} -> ceiling {})",
                     String.format("%.2f", currentSpeed),
@@ -335,7 +332,6 @@ public class DabrBoost {
             stage = 0;
             double target = effectiveStageLimit(0);
             beginDownshiftEnvelope(currentSpeed, target);
-            stageTarget = 0.0;
             playVanillaElytraSound();
             LOG.debug(
                     "downshifted from PUSH to CRUISE (speed {} -> ceiling {})",
@@ -505,22 +501,6 @@ public class DabrBoost {
                     stage3TicksLeft--;
                 }
             }
-
-            double min = stageMin(stage);
-            double max = stageMax(stage);
-            double speed = player.getDeltaMovement().length();
-            double throttle = Throttle.value();
-            boolean thrusting = throttle > 0.005;
-            boolean countingDown = stage == 3 && Stage3Sequence.getState() == 1;
-            if (stageTarget > max) {
-                stageTarget = Math.max(max, stageTarget - stage3Unwind());
-            } else if (thrusting && !countingDown) {
-                stageTarget = Math.min(max, Math.max(stageTarget, min) + thrustAccelPerTickSq(stage) * throttle);
-            }
-
-            if (!thrusting && !countingDown) {
-                stageTarget = Math.min(stageTarget, speed);
-            }
         }
     }
 
@@ -546,25 +526,12 @@ public class DabrBoost {
             }
 
             stage3TicksLeft = newStage == 3 ? stage3Duration() : 0;
-            double min = stageMin(newStage);
-            double max = stageMax(newStage);
             double speed = player.getDeltaMovement().length();
-            if (silent) {
-                stageTarget = speed;
-            } else if (newStage == 3) {
-                stageTarget = speed;
-            } else if (newStage == 2) {
-                stageTarget = FlightTuning.airframe().kickSpeed(newStage, speed);
-                if (stageTarget > speed) {
-                    push(player, stageTarget - speed);
-                }
-            } else if (newStage == 1) {
-                stageTarget = FlightTuning.airframe().kickSpeed(newStage, speed);
-                if (stageTarget > speed) {
-                    push(player, stageTarget - speed);
-                }
-            } else {
-                stageTarget = Math.max(speed, min);
+            // OVERDRIVE kicks after its countdown, in kickStage3.
+            double target =
+                    silent || newStage == 3 ? speed : FlightTuning.airframe().kickSpeed(newStage, speed);
+            if (target > speed) {
+                push(player, target - speed);
             }
 
             if (newStage != 3) {
@@ -603,8 +570,8 @@ public class DabrBoost {
                 newStage,
                 silent ? " (silent hand over)" : "",
                 String.format("%.2f", speed),
-                String.format("%.2f", stageTarget),
-                String.format("%.1f", max)
+                String.format("%.2f", target),
+                String.format("%.1f", stageMax(newStage))
             });
         }
     }
@@ -614,27 +581,14 @@ public class DabrBoost {
         LocalPlayer player = mc.player;
         if (player != null && stage == 3) {
             double speed = player.getDeltaMovement().length();
-            stageTarget = FlightTuning.airframe().kickSpeed(STAGE3, speed);
-            if (stageTarget > speed) {
-                push(player, stageTarget - speed);
+            double target = FlightTuning.airframe().kickSpeed(STAGE3, speed);
+            if (target > speed) {
+                push(player, target - speed);
             }
 
             ignitePulseTicks = 15;
-            LOG.debug("stage 3 kick: {} -> {}", String.format("%.2f", speed), String.format("%.2f", stageTarget));
+            LOG.debug("stage 3 kick: {} -> {}", String.format("%.2f", speed), String.format("%.2f", target));
             BorderDash.begin(player, stage3TicksLeft);
-        }
-    }
-
-    private static void clampToStageSpeed(int targetStage) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player != null) {
-            Vec3 motion = player.getDeltaMovement();
-            double speed = motion.length();
-            double ceiling = stageMax(targetStage);
-            if (speed > ceiling) {
-                stageTarget = ceiling;
-            }
         }
     }
 
@@ -676,13 +630,12 @@ public class DabrBoost {
 
         LocalPlayer burnedOut = Minecraft.getInstance().player;
         BorderDash.finish("overdrive burned out", false);
-        LOG.debug("stage 3 burned out at speed {} - back to stage 2, unwinding target {} to {}", new Object[] {
-            burnedOut == null
-                    ? "?"
-                    : String.format("%.2f", burnedOut.getDeltaMovement().length()),
-            String.format("%.2f", stageTarget),
-            String.format("%.2f", stageMax(2))
-        });
+        LOG.debug(
+                "stage 3 burned out at speed {} - back to stage 2, ceiling {}",
+                burnedOut == null
+                        ? "?"
+                        : String.format("%.2f", burnedOut.getDeltaMovement().length()),
+                String.format("%.2f", stageMax(2)));
     }
 
     private static int configuredCooldown() {
@@ -732,7 +685,6 @@ public class DabrBoost {
         int previous = stage;
         if (previous == 3) {
             cooldownTicks = configuredCooldown();
-            clampToStageSpeed(1);
         }
 
         stage = 0;
@@ -783,10 +735,6 @@ public class DabrBoost {
         return FlightTuning.airframe().acceleration(s);
     }
 
-    public static double effectiveDragCoefficient(int currentStage, boolean thrusting) {
-        return FlightTuning.airframe().stageDrag(currentStage, thrusting);
-    }
-
     /** OVERDRIVE speed cap with the absolute limit applied, 0 when neither is set. A border dash only has the absolute limit. */
     public static double stage3Cap() {
         return FlightTuning.airframe().overdriveCap(BorderDash.isActive());
@@ -811,10 +759,6 @@ public class DabrBoost {
 
         int delay = FxConfig.SPEC.isLoaded() ? FxConfig.DRAG_DELAY_TICKS.get() : 40;
         return mc.level.getGameTime() - lastThrottleTick <= delay;
-    }
-
-    private static double stage3Unwind() {
-        return FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_UNWIND.get() : 0.22;
     }
 
     public static double overdriveAccelPerTick() {

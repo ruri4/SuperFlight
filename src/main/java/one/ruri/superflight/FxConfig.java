@@ -270,8 +270,6 @@ public final class FxConfig {
     public static final ConfigSpec.BooleanValue ENABLE_PROBE;
     public static final ConfigSpec.IntValue PROBE_INTERVAL_TICKS;
     public static final ConfigSpec.IntValue PROBE_CONTEXT_TICKS;
-    public static final ConfigSpec.DoubleValue STALL_SPEED;
-    public static final ConfigSpec.DoubleValue STALL_SINK;
     public static final ConfigSpec.DoubleValue HOVER_SPEED;
     public static final ConfigSpec.DoubleValue CRUISE_LAUNCH_SPEED;
     public static final ConfigSpec.DoubleValue CRUISE_ACCEL;
@@ -286,14 +284,11 @@ public final class FxConfig {
     public static final ConfigSpec.IntValue STAGE2_WIND_DELAY;
     public static final ConfigSpec.DoubleValue BOOM_SHAKE_BONUS;
     public static final ConfigSpec.BooleanValue ENABLE_BOOM_RING;
-    public static final ConfigSpec.BooleanValue ENABLE_TURN_ASSIST;
     public static final ConfigSpec.DoubleValue TURN_RATE;
-    public static final ConfigSpec.DoubleValue TURN_SPEED_COST;
     public static final ConfigSpec.DoubleValue GLIDE_DAMPING_PCT;
     public static final ConfigSpec.DoubleValue STAGE3_MIN;
     public static final ConfigSpec.DoubleValue STAGE3_MAX;
     public static final ConfigSpec.DoubleValue OVERDRIVE_ARM_RATIO;
-    public static final ConfigSpec.DoubleValue STAGE3_UNWIND;
     public static final ConfigSpec.DoubleValue STAGE3_ACCEL_KMH_PER_SEC;
     public static final ConfigSpec.DoubleValue STAGE3_WIND_PITCH;
     public static final ConfigSpec.DoubleValue STAGE3_WIND_VOLUME;
@@ -711,7 +706,6 @@ public final class FxConfig {
                 HOVER_SPEED,
                 HOVER_SPRINT_MULT,
                 CRUISE_LAUNCH_SPEED,
-                STALL_SPEED,
                 STAGE3_ACCEL_KMH_PER_SEC,
                 STAGE3_DURATION,
                 STAGE3_COOLDOWN,
@@ -720,9 +714,7 @@ public final class FxConfig {
                 MANEUVER_ROLL_RATE,
                 MANEUVER_YAW_RATE,
                 MANEUVER_VELOCITY_ALIGN,
-                ENABLE_TURN_ASSIST,
                 TURN_RATE,
-                TURN_SPEED_COST,
                 MANEUVER_BRAKE_DECAY,
                 MANEUVER_BRAKE_LINEAR)) {
             value.lockWhen(OperatorClientState::tuningLocked);
@@ -830,14 +822,6 @@ public final class FxConfig {
                                 + "they fight over the player velocity every tick, which was the reported MAX stage capped around Mach 1.5 with W "
                                 + "held. On by default; the switch only exists for packs that know better.")
                 .define("blockElytraAccessories", true);
-        STALL_SPEED = b.comment(
-                        "Glide speed in blocks per tick. Above it the wings carry the aircraft and level flight holds altitude; "
-                                + "below it the aircraft sinks, gently, the way vanilla elytra does. 0.5 is 36 km/h.")
-                .defineInRange("stallSpeedBlocksPerTick", 0.5, 0.1, 10.0);
-        STALL_SINK = b.comment(
-                        "Sink rate at a standstill, blocks per tick. 0.2 is 4 blocks per second (about 14 km/h), close to a slow "
-                                + "vanilla elytra descent. It ramps in as the speed falls.")
-                .defineInRange("stallSinkBlocksPerTick", 0.2, 0.0, 1.0);
         HOVER_SPEED = b.comment(
                         "Hover flight speed in blocks per tick: plain creative flight behaviour with the yaw-only stick. 1.04 is "
                                 + "75 km/h; holding sprint goes to 120 km/h.")
@@ -1469,13 +1453,9 @@ public final class FxConfig {
                 .defineInRange("boomShakeBonus", 5.0, 0.0, 40.0);
         ENABLE_BOOM_RING = b.comment("Draw the expanding shockwave ring on screen when a boom fires.")
                 .define("enableBoomRing", true);
-        ENABLE_TURN_ASSIST = b.comment("While a stage is burning, steer the velocity towards where you are looking.")
-                .define("enableTurnAssist", true);
         TURN_RATE = b.comment(
                         "Steering speed in degrees per tick while a stage is burning. 180 would be instant; 12 is a hard jet turn.")
                 .defineInRange("turnRatePerTick", 12.0, 1.0, 180.0);
-        TURN_SPEED_COST = b.comment("Fraction of speed lost when turning a full 180 degrees. 0 disables the cost.")
-                .defineInRange("turnSpeedCost", 0.18, 0.0, 1.0);
         GLIDE_DAMPING_PCT = b.comment(
                         "Global glide damping: percent of speed lost per second while a stage burns with the throttle "
                                 + "released. Vanilla elytra physics already bleeds speed on its own. 0 adds nothing; negative values "
@@ -1491,10 +1471,6 @@ public final class FxConfig {
         OVERDRIVE_ARM_RATIO = b.comment(
                         "Fraction of the MAX stage ceiling required to arm OVERDRIVE. 0.95 matches the default Mach 4.75 arm threshold.")
                 .defineInRange("overdriveArmRatio", 0.95, 0.1, 1.0);
-        STAGE3_UNWIND = b.comment(
-                        "How much the envelope target falls per tick after OVERDRIVE burns out. 0.22 is about 6 s from Mach 3 "
-                                + "down to the MAX cruise ceiling.")
-                .defineInRange("stage3UnwindPerTick", 0.22, 0.01, 4.0);
         STAGE3_ACCEL_KMH_PER_SEC = b.comment(
                         "OVERDRIVE boost in km/h per second of boost. The burnout speed is the ignition speed (2.05 Mach) plus this value "
                                 + "times the burn time (15 s with the default 360 tick duration minus the 3 s charge). Handy stops: 325 = 6 Mach, "
