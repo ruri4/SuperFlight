@@ -44,6 +44,8 @@ layout(location = 0) out vec4 fragColor;
 const float TAU = 6.28318530718;
 const vec3 ACCENT_BLUE = vec3(0.498, 0.788, 1.000);
 const vec3 WARN_RED = vec3(1.000, 0.150, 0.060);
+const vec3 INK = vec3(0.031, 0.071, 0.118);
+const float INK_ALPHA = 0.72;
 
 float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -105,7 +107,12 @@ void main() {
     float ringAlpha = ring * Color.a;
     float arcAlpha = max(arc, notch * 0.9) * ArcColor.a;
     float alpha = max(max(ringAlpha, arcAlpha), liquidAlpha);
-    if (alpha < 0.002) {
+    float inkGrow = thick * 0.4;
+    float ringInk = 1.0 - smoothstep(thick * 0.5 + inkGrow - aa, thick * 0.5 + inkGrow + aa, abs(d));
+    float arcInk = (1.0 - smoothstep(arcThick * 0.5 + inkGrow - aa, arcThick * 0.5 + inkGrow + aa, abs(d)))
+                 * step(fromTop, clamp(ArcFill, 0.0, 1.0));
+    float ink = max(ringInk * Color.a, arcInk * ArcColor.a) * INK_ALPHA;
+    if (max(alpha, ink) < 0.002) {
         discard;
     }
 
@@ -153,12 +160,16 @@ void main() {
     g = clamp(g * 1.12 + 0.02, 0.0, 1.0);
     color = mix(color, vec3(g), clamp(Warp, 0.0, 1.0));
     color = mix(color, vec3(1.0, 0.55, 0.06), clamp(Heat, 0.0, 1.0));
-    alpha *= mix(1.0, clamp(HeatAlpha, 0.0, 1.0), clamp(Heat, 0.0, 1.0));
+    float strobe = mix(1.0, clamp(HeatAlpha, 0.0, 1.0), clamp(Heat, 0.0, 1.0));
+    alpha *= strobe;
+    ink *= strobe;
     
     
     float off = clamp(Offline, 0.0, 1.0);
     float offOn = step(0.001, off);
     color = mix(color, vec3(1.0, 0.03, 0.02), offOn);
-    alpha *= mix(1.0, off, offOn);
-    fragColor = vec4(color, clamp(alpha, 0.0, 1.0) * vFade);
+    alpha = clamp(alpha * mix(1.0, off, offOn), 0.0, 1.0);
+    ink *= mix(1.0, off, offOn);
+    float total = alpha + ink * (1.0 - alpha);
+    fragColor = vec4(mix(INK, color, alpha / max(total, 1.0e-4)), total * vFade);
 }

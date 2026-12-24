@@ -26,6 +26,9 @@ layout(location = 0) in vec2 local;
 layout(location = 1) in float vFade;
 layout(location = 0) out vec4 fragColor;
 
+const vec3 INK = vec3(0.031, 0.071, 0.118);
+const float INK_ALPHA = 0.72;
+
 
 
 
@@ -60,7 +63,16 @@ void main() {
 
     float dotCov = max(wing, dot0);
     float coverage = clamp(max(arcs, dotCov), 0.0, 1.0);
-    if (coverage <= 0.002) {
+
+    float grow = halfT * 0.9;
+    float inkHalf = halfT + grow;
+    float arcInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(r - radius))) * arcMask;
+    float wingInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(p.y)))
+            * smoothstep(wingStart - aa, wingStart + aa, ax)
+            * (1.0 - smoothstep(wingEnd + grow - aa, wingEnd + grow + aa, ax));
+    float dotInk = 1.0 - smoothstep(dotRadius + grow - aa, dotRadius + grow + aa, r);
+    float ink = max(arcInk, max(wingInk, dotInk)) * INK_ALPHA;
+    if (max(coverage, ink) <= 0.002) {
         discard;
     }
 
@@ -77,5 +89,6 @@ void main() {
     float off = clamp(Offline, 0.0, 1.0);
     float offOn = step(0.001, off);
     colour = mix(colour, vec3(1.0, 0.03, 0.02), offOn);
-    fragColor = vec4(colour, BaseColor.a * coverage * strobe * mix(1.0, off, offOn) * vFade);
+    float total = coverage + ink * (1.0 - coverage);
+    fragColor = vec4(mix(INK, colour, coverage / max(total, 1.0e-4)), BaseColor.a * total * strobe * mix(1.0, off, offOn) * vFade);
 }

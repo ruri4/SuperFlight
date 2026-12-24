@@ -77,6 +77,7 @@ public final class VanillaHudRenderer {
 
                                         try {
                                             if (flying) {
+                                                HudHorizon.render(graphics, guiWidth, guiHeight, 1.0F);
                                                 renderFlight(graphics, mc.font, player, width, height, time, spec);
                                                 renderFpm(graphics, width, height);
                                             } else {
@@ -398,6 +399,7 @@ public final class VanillaHudRenderer {
                         float offsetY = (float) Math.max(-limit, Math.min(limit, deadY * gain));
                         float cx = width / 2.0F + offsetX;
                         float cy = height / 2.0F + offsetY;
+                        HudHorizon.placeMarker(cx, cy);
                         int ix = Math.round(cx);
                         int iy = Math.round(cy);
                         int arm = 4;

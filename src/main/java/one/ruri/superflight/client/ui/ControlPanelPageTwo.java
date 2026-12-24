@@ -61,7 +61,7 @@ public final class ControlPanelPageTwo {
 
     static void render(GuiGraphicsExtractor graphics, List<PanelHit> hits) {
         float displayTop = 57.0F;
-        float colorTop = 57.0F + boxHeight(7) + 6.0F;
+        float colorTop = 57.0F + boxHeight(8) + 6.0F;
         float settingsTop = colorTop + boxHeight(0) + 6.0F;
         float keysTop = settingsTop + boxHeight(1) + 6.0F;
         float audioTop = 57.0F;
@@ -137,12 +137,12 @@ public final class ControlPanelPageTwo {
 
     private static void renderBody(GuiGraphicsExtractor graphics, List<PanelHit> hits) {
         float displayTop = 57.0F;
-        float colorTop = 57.0F + boxHeight(7) + 6.0F;
+        float colorTop = 57.0F + boxHeight(8) + 6.0F;
         float settingsTop = colorTop + boxHeight(0) + 6.0F;
         float audioTop = 57.0F;
         float keysTop = settingsTop + boxHeight(1) + 6.0F;
         if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.02F, 0.18F), 8.0F)) {
-            box(14.0F, 57.0F, 340.0F, boxHeight(7), "display");
+            box(14.0F, 57.0F, 340.0F, boxHeight(8), "display");
             float rowTop = 57.0F + boxRowStart();
             row(14.0F, 340.0F, rowTop, "hud", null,
                 painters
@@ -188,6 +188,13 @@ public final class ControlPanelPageTwo {
                     }
                 });
             });
+            row(14.0F, 340.0F, rowTop + 147.0F, "horizonGuide", null,
+                painters
+                -> segmented(345.0F, rowTop + 147.0F, new String[] {"OFF", "FAINT", "SUBTLE", "STRONG"},
+                    FxConfig.horizonGuide().ordinal(), hits, index -> {
+                        FxConfig.setValue(FxConfig.HORIZON_GUIDE, FxConfig.HorizonGuide.values()[index]);
+                        FxConfig.saveClient();
+                    }));
             PanelDraw.popBlock();
         }
 
@@ -503,6 +510,7 @@ public final class ControlPanelPageTwo {
     private static String labelName(String key) {
         return switch (key) {
             case "hud" -> "HUD";
+            case "horizonGuide" -> "HORIZON GUIDE";
             case "jetpackBuild" -> "JETPACK BUILD";
             case "hideHand" -> "HIDE HAND";
             case "unit" -> "SPEED UNIT";

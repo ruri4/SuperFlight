@@ -75,6 +75,7 @@ public class UiSpecRenderer {
     private static float frameRed;
     private static float frameGlitch;
     private static float warpGrade;
+    private static final int ATTITUDE_SKY = 0xFF7FC9FF;
     private static final int OD_HIDDEN = 0;
     private static final int OD_READY = 1;
     private static final int OD_CHARGE = 2;
@@ -175,6 +176,10 @@ public class UiSpecRenderer {
                                 int w = 854;
                                 int h = 480;
                                 frameGather(hudPresence, w, h);
+                                MsdfFont.setOutlined(true);
+                                HudGather.begin(graphics, HudGather.Side.OPEN);
+                                HudHorizon.render(graphics, guiWidth, guiHeight, instrumentFade() * hudBootFade());
+                                HudGather.end(graphics);
 
                                 for (UiSpec.Element element : UiSpec.elements()) {
                                     if (element.visible) {
@@ -463,6 +468,7 @@ public class UiSpecRenderer {
                                     drawIdleChrome(graphics, player, w, h);
                                 }
 
+                                MsdfFont.setOutlined(false);
                                 UiScale.popHud(graphics);
                                 hudTimingSum = hudTimingSum + (System.nanoTime() - hudStartNanos);
                                 hudTimingCount++;
@@ -586,6 +592,7 @@ public class UiSpecRenderer {
                 float pxPerDeg = 0.42F * (size / 40.0F) * dolly;
                 HudAttitude.draw(graphics, centerX, centerY, halfW, halfH, withDepthAlpha(FxTheme.remap(element.color), fade),
                     withDepthAlpha(FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561), fade),
+                    withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade),
                     Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly, roll, pitch, pxPerDeg,
                     playerHeading(), playerSlip(), frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat,
                     frameHeatAlpha, seconds());
@@ -743,6 +750,7 @@ public class UiSpecRenderer {
 
                         float cx = dollyPos(anchorX + element.marginX, w / 2.0F) + fpmOffsetX;
                         float cy = dollyPos(anchorY + element.marginY, h / 2.0F) + fpmOffsetY;
+                        HudHorizon.placeMarker(cx, cy);
                         float half = size * 0.5F;
                         int arcColor = warnTint(withDepthAlpha(FxTheme.remap(element.color != 0 ? element.color : -864040449), 1.0F));
                         int crossColor = warnTint(withDepthAlpha(FxTheme.remap(-1), 1.0F));

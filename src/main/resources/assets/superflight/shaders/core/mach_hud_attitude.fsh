@@ -9,6 +9,7 @@ layout(std140) uniform HudParams {
     vec4 P4;
     vec4 P5;
     vec4 P6;
+    vec4 P7;
 };
 
 #define Center (P0.xy)
@@ -30,6 +31,7 @@ layout(std140) uniform HudParams {
 #define HeatAlpha (P6.y)
 #define Time (P6.z)
 #define Offline (P6.w)
+#define SkyColor (P7)
 
 layout(location = 0) in vec2 local;
 layout(location = 1) in float vFade;
@@ -45,6 +47,9 @@ layout(location = 0) out vec4 fragColor;
 
 const vec3 ACCENT_BLUE = vec3(0.498, 0.788, 1.000);
 const vec3 WARN_RED = vec3(1.000, 0.150, 0.060);
+const vec3 GROUND = vec3(0.071, 0.118, 0.173);
+const vec3 INK = vec3(0.031, 0.071, 0.118);
+const float INK_ALPHA = 0.72;
 
 float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -58,6 +63,12 @@ float lightBand(float x, float t, float speedPx, float wavelengthPx, float coreP
     return 1.0 - smoothstep(corePx, tailPx, distToBand);
 }
 
+
+vec3 grade(vec3 c) {
+    float g = clamp(dot(c, vec3(0.299, 0.587, 0.114)) * 1.12 + 0.02, 0.0, 1.0);
+    c = mix(c, vec3(g), clamp(Warp, 0.0, 1.0));
+    return mix(c, vec3(1.0, 0.55, 0.06), clamp(Heat, 0.0, 1.0));
+}
 
 float warningBeat(float t) {
     float p = fract(t * 0.8);
@@ -82,8 +93,20 @@ void main() {
     float a = radians(Roll);
     vec2 dir = vec2(cos(a), -sin(a));
     vec2 nrm = vec2(sin(a), cos(a));
-    float horizon = 1.0 - smoothstep(thick * 0.5 - aa, thick * 0.5 + aa,
-                                     abs(dot(p, nrm) - Pitch * PxPerDeg));
+    // Held inside the ring, so a steep climb or dive still shows a sliver of the other side.
+    float level = clamp(Pitch * PxPerDeg, -radius * 0.72, radius * 0.72);
+    float slope = dot(p, nrm) - level;
+    float horizon = 1.0 - smoothstep(thick * 0.5 - aa, thick * 0.5 + aa, abs(slope));
+    float sky = 1.0 - smoothstep(-aa, aa, slope);
+    vec3 fillRgb = mix(GROUND, SkyColor.rgb * 0.88, sky);
+    float fillAlpha = inner * 0.9 * SkyColor.a;
+
+    float inkHalf = thick * 0.9;
+    float ringInk = 1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(ringDist));
+    float horizonInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(slope))) * smoothstep(3.0, 6.5, abs(dot(p, dir))) * inner;
+    float wingInk = (1.0 - smoothstep(inkHalf - aa, inkHalf + aa, abs(p.y)))
+                  * smoothstep(3.0, 4.5, abs(p.x)) * (1.0 - smoothstep(8.0, 11.0, abs(p.x)));
+    float ink = max(ringInk * Color.a, max(horizonInk, wingInk) * RingColor.a) * INK_ALPHA;
     
     horizon *= smoothstep(3.0, 6.5, abs(dot(p, dir)));
 
@@ -112,7 +135,7 @@ void main() {
     float ringAlpha = ring * Color.a;
     float markAlpha = marks * RingColor.a;
     float alpha = max(ringAlpha, markAlpha);
-    if (alpha < 0.002) {
+    if (max(alpha, max(ink, fillAlpha)) < 0.002) {
         discard;
     }
 
@@ -154,16 +177,22 @@ void main() {
     }
 
     vec3 color = (ringRgb * ringAlpha + markRgb * markAlpha) / max(alpha, 1.0e-4);
-    float g = dot(color, vec3(0.299, 0.587, 0.114));
-    g = clamp(g * 1.12 + 0.02, 0.0, 1.0);
-    color = mix(color, vec3(g), clamp(Warp, 0.0, 1.0));
-    color = mix(color, vec3(1.0, 0.55, 0.06), clamp(Heat, 0.0, 1.0));
-    alpha *= mix(1.0, clamp(HeatAlpha, 0.0, 1.0), clamp(Heat, 0.0, 1.0));
+    color = grade(color);
+    fillRgb = mix(GROUND, grade(fillRgb), sky);
+    float strobe = mix(1.0, clamp(HeatAlpha, 0.0, 1.0), clamp(Heat, 0.0, 1.0));
+    alpha *= strobe;
+    ink *= strobe;
     
     
     float off = clamp(Offline, 0.0, 1.0);
     float offOn = step(0.001, off);
     color = mix(color, vec3(1.0, 0.03, 0.02), offOn);
-    alpha *= mix(1.0, off, offOn);
-    fragColor = vec4(color, clamp(alpha, 0.0, 1.0) * vFade);
+    alpha = clamp(alpha * mix(1.0, off, offOn), 0.0, 1.0);
+    ink *= mix(1.0, off, offOn);
+    fillAlpha *= 1.0 - offOn;
+
+    float underAlpha = ink + fillAlpha * (1.0 - ink);
+    vec3 underRgb = mix(fillRgb, INK, ink / max(underAlpha, 1.0e-4));
+    float total = alpha + underAlpha * (1.0 - alpha);
+    fragColor = vec4(mix(underRgb, color, alpha / max(total, 1.0e-4)), total * vFade);
 }

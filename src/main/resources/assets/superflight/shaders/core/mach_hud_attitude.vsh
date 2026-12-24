@@ -12,6 +12,7 @@ layout(std140) uniform HudParams {
     vec4 P4;
     vec4 P5;
     vec4 P6;
+    vec4 P7;
 };
 
 layout(location = 0) in vec3 Position;

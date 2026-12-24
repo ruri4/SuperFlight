@@ -137,7 +137,9 @@ Flight tuning keys are registered in `FxConfig.lockFlightTuning()`. While `Opera
 
 - `HudRenderer` hooks post-hotbar rendering; `HudLayout` manages anchors/scale/visibility.
 - `UiSpec`/`UiSpecRenderer` render the editable JSON HUD layer; `UiSkin` switches `MACH`/`VANILLA`.
-- `MsdfFont` draws MSDF text (`core/mach_msdf_text`).
+- `MsdfFont` draws MSDF text (`core/mach_msdf_text`). `MsdfFont.setOutlined` adds a dark edge around the glyphs. The HUD turns it on for its own readouts, and the gauge shaders draw the same edge, so both stay readable on a white sky.
+- `HudHorizon` (`core/mach_hud_horizon`) draws the horizon line, compass marks, pitch lines and the arrow back to the horizon in both skins. Angles and focal length come from `MachRender.stageCameraBasis`, so the line sits on the world's horizon in every camera mode it is shown in (it hides in free look and Flyby). `FxConfig.horizonGuide()` (`hud.horizonGuide`) sets the strength, which rises with pitch and bank. The lines fade out over the default readout area, the hotbar, the radar and the flight marker, whose position both skins report through `HudHorizon.placeMarker`. Compass labels that would land on the marker slide above it.
+- `HudAttitude` fills the ball with sky and ground and holds the horizon inside the ring at steep pitch.
 - `HudPresence` (0..1) hides the HUD and radar on the ground. It uses the same `PresenceTimer` rules as `WornPack`: half a second each way, fading 40 ticks after landing. In the `MACH` skin `HudGather` draws the readouts in behind the fuel ring, clipped at its edge, then shrinks and fades the ring. The `VANILLA` block and the radar have no centre circle to tuck behind, so `HudPop` shrinks them into their own centre. The fade is `HudFx.fade`, carried by the vertex colour alpha that every HUD shader multiplies in as `vFade`. `radarAlwaysShow` keeps the radar out regardless.
 
 ### Radar

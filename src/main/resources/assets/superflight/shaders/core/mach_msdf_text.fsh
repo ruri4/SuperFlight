@@ -59,6 +59,27 @@ layout(location = 0) out vec4 fragColor;
 
 
 
+const vec3 INK = vec3(0.031, 0.071, 0.118);
+const float INK_ALPHA = 0.72;
+// Distance range the glyph atlases are baked with, in texels.
+const float ATLAS_RANGE = 8.0;
+
+float outlineCoverage(float sd) {
+    if (OutlineWidth < 0.001) {
+        return 0.0;
+    }
+    vec2 texels = vec2(textureSize(Sampler0, 0));
+    float perPixel = 0.5 * (length(dFdx(uv) * texels) + length(dFdy(uv) * texels)) / ATLAS_RANGE;
+    float width = min(OutlineWidth * PixelScale * perPixel, 0.44);
+    float soft = min(perPixel * 0.5, 0.5 - width);
+    return smoothstep(0.5 - width - soft, 0.5 - width + soft, sd) * INK_ALPHA;
+}
+
+vec4 overInk(vec3 color, float alpha, float ink) {
+    float total = alpha + ink * (1.0 - alpha);
+    return vec4(mix(INK, color, alpha / max(total, 1.0e-4)), total * vFade);
+}
+
 vec3 rainbow(float hueDegrees) {
     float h = hueDegrees / 360.0;
     float r = 0.5 + 0.62 * cos(6.2831853 * (h + 0.0));
@@ -271,11 +292,7 @@ void main() {
     float t = FlowTime + seed * 0.37;
     float sdCenter = texture(Sampler0, uv).a;
     
-    float outlineUnits = OutlineWidth * max(PixelScale, 1.0) * max(fwidth(sdCenter), 1.0e-6);
-    float outlineMask = 0.0;
-    if (OutlineWidth > 0.001 && sdCenter > 0.5) {
-        outlineMask = 1.0 - smoothstep(outlineUnits * 0.45, outlineUnits, sdCenter - 0.5);
-    }
+    float ink = outlineCoverage(sdCenter) * BaseColor.a;
 
     float stageL = clamp(StageLevel, 0.0, 4.0);
     float stageW2 = max(0.0, 1.0 - abs(stageL - 2.0));
@@ -400,7 +417,7 @@ void main() {
         }
 
         stageAlpha = clamp(stageAlpha, 0.0, 1.0) * BaseColor.a;
-        if (stageAlpha < 0.002) {
+        if (max(stageAlpha, ink) < 0.002) {
             discard;
         }
         float stageEdge;
@@ -410,17 +427,20 @@ void main() {
         stageRgb = overdriveGlitch(stageRgb, stageAlpha, coverage, burst);
         stageRgb = mix(stageRgb, vec3(1.0), stageEdge);
         stageAlpha *= stageMask;
-        if (stageAlpha < 0.002) {
+        ink *= stageMask;
+        if (max(stageAlpha, ink) < 0.002) {
             discard;
         }
         stageRgb = warpGrade(stageRgb);
         stageRgb = overheatTint(stageRgb);
         stageAlpha = overheatAlpha(stageAlpha);
+        ink = overheatAlpha(ink);
         float offStage = clamp(Offline, 0.0, 1.0);
         float offStageOn = step(0.001, offStage);
         stageRgb = mix(stageRgb, vec3(1.0, 0.03, 0.02), offStageOn);
         stageAlpha *= mix(1.0, offStage, offStageOn);
-        fragColor = vec4(stageRgb, stageAlpha * vFade);
+        ink *= mix(1.0, offStage, offStageOn);
+        fragColor = overInk(stageRgb, stageAlpha, ink);
         return;
     }
 
@@ -499,8 +519,6 @@ void main() {
     if (redWarn > 0.001) {
         color = mix(color, vec3(1.0), warningBeat(FlowTime) * 0.90 * redWarn);
     }
-    color = mix(color, vec3(1.0), outlineMask);
-    alpha = max(alpha, outlineMask);
     
     if (overW > 0.001) {
         color = mix(color, vec3(1.0, 0.30, 0.24), fringeR * overW * 0.90);
@@ -511,17 +529,20 @@ void main() {
     color = mix(color, vec3(1.0), plainEdge);
     alpha *= plainMask;
     alpha = clamp(alpha, 0.0, 1.0) * BaseColor.a;
-    if (alpha < 0.002) {
+    ink *= plainMask;
+    if (max(alpha, ink) < 0.002) {
         discard;
     }
     color = warpGrade(color);
     color = overheatTint(color);
     alpha = overheatAlpha(alpha);
+    ink = overheatAlpha(ink);
     
     
     float offText = clamp(Offline, 0.0, 1.0);
     float offOn = step(0.001, offText);
     color = mix(color, vec3(1.0, 0.03, 0.02), offOn);
     alpha *= mix(1.0, offText, offOn);
-    fragColor = vec4(color, alpha * vFade);
+    ink *= mix(1.0, offText, offOn);
+    fragColor = overInk(color, alpha, ink);
 }

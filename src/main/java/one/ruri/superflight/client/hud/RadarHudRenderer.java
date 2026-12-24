@@ -36,6 +36,8 @@ public final class RadarHudRenderer {
     private static final float SWEEP_SPEED = 1.8F;
     private static final float RANGE_LABEL_ALPHA = 0.78F;
     private static final float NORTH_LABEL_SIZE = 7.5F;
+    private static final float COORD_GAP = 6.0F;
+    private static final float SCREEN_EDGE = 4.0F;
     private static final float BACKDROP_ALPHA = 0.62F;
     private static final float OFFSCREEN_PAD = 12.0F;
 
@@ -75,15 +77,8 @@ public final class RadarHudRenderer {
         float guiHeight = graphics.guiHeight();
         float diameter = FxConfig.radarSize();
         float radius = diameter * 0.5F;
-        FxConfig.RadarCorner corner = FxConfig.radarCorner();
-        float cx = switch (corner) {
-            case TOP_RIGHT, BOTTOM_RIGHT -> guiWidth - PAD_X - radius;
-            case TOP_LEFT, BOTTOM_LEFT -> PAD_X + radius;
-        };
-        float cy = switch (corner) {
-            case TOP_RIGHT, TOP_LEFT -> PAD_TOP + radius;
-            case BOTTOM_RIGHT, BOTTOM_LEFT -> guiHeight - PAD_BOTTOM - radius;
-        };
+        float cx = centreX(guiWidth, radius);
+        float cy = centreY(guiHeight, radius);
 
         float pt = deltaTracker.getGameTimeDeltaPartialTick(false);
         double px = Mth.lerp(pt, player.xo, player.getX());
@@ -140,7 +135,22 @@ public final class RadarHudRenderer {
                 opacity, themeRgb, offline);
         }
         renderLabels(graphics, cx, cy, radius, headingRad, range, opacity);
+        renderCoords(graphics, px, py, pz, cx, cy + radius + 10.5F, withAlpha(UiSkin.textRgb(), opacity));
         graphics.pose().popMatrix();
+    }
+
+    static float centreX(float guiWidth, float radius) {
+        return switch (FxConfig.radarCorner()) {
+            case TOP_RIGHT, BOTTOM_RIGHT -> guiWidth - PAD_X - radius;
+            case TOP_LEFT, BOTTOM_LEFT -> PAD_X + radius;
+        };
+    }
+
+    static float centreY(float guiHeight, float radius) {
+        return switch (FxConfig.radarCorner()) {
+            case TOP_RIGHT, TOP_LEFT -> PAD_TOP + radius;
+            case BOTTOM_RIGHT, BOTTOM_LEFT -> guiHeight - PAD_BOTTOM - radius;
+        };
     }
 
     private static void renderTerrain(GuiGraphicsExtractor graphics, float cx, float cy, float radius, float diameter, float pcx,
@@ -344,31 +354,56 @@ public final class RadarHudRenderer {
         } else {
             rangeText = (int) Math.round(range / 10.0F) * 10 + "M";
         }
-        if (RadarTracker.dhActive() && RadarTracker.terrainSupported()) {
-            rangeText = rangeText + " | DH";
-        } else if (!RadarTracker.terrainSupported()) {
-            rangeText = rangeText + " | BLIP";
-        }
-        drawCenteredText(graphics, rangeText, cx, cy + radius + 10.5F, NORTH_LABEL_SIZE,
+        MsdfFont.setOutlined(true);
+        drawCenteredText(graphics, "RANGE " + rangeText, cx, cy + radius + 20.0F, NORTH_LABEL_SIZE,
             withAlpha(textRgb, opacity * RANGE_LABEL_ALPHA));
+        MsdfFont.setOutlined(false);
+    }
+
+    private static void renderCoords(GuiGraphicsExtractor graphics, double px, double py, double pz, float cx, float y, int color) {
+        String[] parts = {"X " + Mth.floor(px), "Y " + Mth.floor(py), "Z " + Mth.floor(pz)};
+        float[] widths = new float[parts.length];
+        float total = COORD_GAP * (parts.length - 1);
+        for (int i = 0; i < parts.length; i++) {
+            // Measured with the widest digit, so the row holds still while the numbers change.
+            widths[i] = textWidth(parts[i].replaceAll("\\d", "0"), NORTH_LABEL_SIZE);
+            total += widths[i];
+        }
+
+        float x = Math.clamp(cx - total * 0.5F, SCREEN_EDGE, graphics.guiWidth() - SCREEN_EDGE - total);
+        MsdfFont.setOutlined(true);
+        for (int i = 0; i < parts.length; i++) {
+            drawText(graphics, parts[i], x, y, NORTH_LABEL_SIZE, color);
+            x += widths[i] + COORD_GAP;
+        }
+        MsdfFont.setOutlined(false);
     }
 
     private static void drawCenteredText(GuiGraphicsExtractor graphics, String text, float centerX, float centerY, float size,
         int color) {
+        drawText(graphics, text, centerX - textWidth(text, size) * 0.5F, centerY, size, color);
+    }
+
+    private static boolean usesHudFont(String text, float size) {
+        return !UiSkin.vanilla() && MsdfFont.supports(text, size);
+    }
+
+    private static float textWidth(String text, float size) {
+        return usesHudFont(text, size) ? MsdfFont.width(text, size)
+                                       : HudRenderer.measure(Minecraft.getInstance().font, text, size / 8.0F);
+    }
+
+    private static void drawText(GuiGraphicsExtractor graphics, String text, float x, float centerY, float size, int color) {
         if ((color >>> 24) == 0) {
             return;
         }
-        if (!UiSkin.vanilla() && MsdfFont.supports(text, size)) {
-            float width = MsdfFont.width(text, size);
-            MsdfFont.drawPlain(graphics, text, centerX - width * 0.5F, centerY + size * 0.35F, size, color);
+        if (usesHudFont(text, size)) {
+            MsdfFont.drawPlain(graphics, text, x, centerY + size * 0.35F, size, color);
             return;
         }
         Font font = Minecraft.getInstance().font;
         float scale = size / 8.0F;
-        int width = HudRenderer.measure(font, text, scale);
-        int x = Math.round(centerX - width * 0.5F);
-        int y = Math.round(centerY - 4.0F * scale);
-        HudRenderer.drawScaled(graphics, font, text, x, y, scale, color);
+        HudRenderer.drawScaled(graphics, font, text, Math.round(x), Math.round(centerY - 4.0F * scale), scale, color);
     }
 
     private static int withAlpha(int rgb, float alpha) {

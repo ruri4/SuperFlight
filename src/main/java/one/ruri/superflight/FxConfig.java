@@ -150,6 +150,7 @@ public final class FxConfig {
     public static final ConfigSpec.BooleanValue MILESTONE_OVERDRIVE;
     public static final ConfigSpec.BooleanValue MILESTONE_BORDER_LEAP;
     public static final ConfigSpec.BooleanValue ENABLE_HUD;
+    public static final ConfigSpec.EnumValue<FxConfig.HorizonGuide> HORIZON_GUIDE;
     public static final ConfigSpec.EnumValue<FxConfig.SpeedUnit> SPEED_UNIT;
     public static final ConfigSpec.BooleanValue HUD_ONLY_IN_OVERDRIVE;
     public static final ConfigSpec.IntValue HUD_X;
@@ -361,6 +362,10 @@ public final class FxConfig {
 
     public static double voidFloorOffset() {
         return SPEC.isLoaded() ? VOID_FLOOR_OFFSET.get() : 1.0;
+    }
+
+    public static HorizonGuide horizonGuide() {
+        return SPEC.isLoaded() ? HORIZON_GUIDE.get() : HorizonGuide.SUBTLE;
     }
 
     public static boolean radarEnabled() {
@@ -1308,6 +1313,9 @@ public final class FxConfig {
         b.pop();
         b.push("hud");
         ENABLE_HUD = b.comment("Show the speed / Mach / altitude readout.").define("enableHud", true);
+        HORIZON_GUIDE = b.comment("Horizon line, compass marks and pitch lines shown while flying: OFF, FAINT, SUBTLE or STRONG. They "
+                                  + "get stronger in steep climbs, dives and banks.")
+                            .defineEnum("horizonGuide", FxConfig.HorizonGuide.SUBTLE);
         HUD_OFFSET_X = b.comment("Whole HUD horizontal offset in GUI pixels (positive moves it right).")
                            .defineInRange("hudOffsetX", 0.0, -300.0, 300.0);
         HUD_OFFSET_Y =
@@ -1448,6 +1456,23 @@ public final class FxConfig {
 
         public String label() {
             return this.label;
+        }
+    }
+
+    public enum HorizonGuide {
+        OFF(0.0F),
+        FAINT(0.6F),
+        SUBTLE(1.0F),
+        STRONG(1.6F);
+
+        private final float strength;
+
+        HorizonGuide(float strength) {
+            this.strength = strength;
+        }
+
+        public float strength() {
+            return this.strength;
         }
     }
 

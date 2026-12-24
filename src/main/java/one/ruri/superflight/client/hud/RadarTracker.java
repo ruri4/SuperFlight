@@ -49,7 +49,6 @@ public final class RadarTracker {
     private static boolean rangeInitialized;
     private static int cellStep = 32;
     private static boolean terrainSupported;
-    private static boolean dhActive;
     private static int scanRing;
     private static int scanIndex;
     private static long tickCounter;
@@ -80,8 +79,6 @@ public final class RadarTracker {
         updateRange(mc);
         if (FxConfig.radarTerrain() && terrainSupported) {
             sampleTerrain(mc);
-        } else {
-            dhActive = false;
         }
         updateBlips(mc);
     }
@@ -96,7 +93,6 @@ public final class RadarTracker {
         rangeInitialized = false;
         cellStep = 32;
         terrainSupported = false;
-        dhActive = false;
         scanRing = 0; scanIndex = 0;
         tickCounter = 0L;
     }
@@ -104,7 +100,6 @@ public final class RadarTracker {
     public static float displayRange() { return displayRange; }
     public static int cellStep() { return cellStep; }
     public static boolean terrainSupported() { return terrainSupported; }
-    public static boolean dhActive() { return dhActive; }
     public static List<Blip> blips() { return BLIPS; }
     public static void sampleCached(int worldX, int worldZ, CellSample out) {
         int slot = findSlot(packKey(worldX, worldZ));
@@ -154,7 +149,7 @@ public final class RadarTracker {
         return MAX_STEP;
     }
     private static void sampleTerrain(Minecraft mc) {
-        dhActive = LodTerrain.isAvailable();
+        boolean dhActive = LodTerrain.isAvailable();
         if (dhActive && tickCounter % 20L == 0L) DhCompat.primeLevelWrapper();
         int step = cellStep;
         int cx = Math.floorDiv(mc.player.getBlockX(), step) * step + (step >> 1);
