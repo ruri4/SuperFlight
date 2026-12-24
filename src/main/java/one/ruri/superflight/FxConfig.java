@@ -284,8 +284,6 @@ public final class FxConfig {
     public static final ConfigSpec.IntValue STAGE2_WIND_DELAY;
     public static final ConfigSpec.DoubleValue BOOM_SHAKE_BONUS;
     public static final ConfigSpec.BooleanValue ENABLE_BOOM_RING;
-    public static final ConfigSpec.DoubleValue TURN_RATE;
-    public static final ConfigSpec.DoubleValue GLIDE_DAMPING_PCT;
     public static final ConfigSpec.DoubleValue STAGE3_MIN;
     public static final ConfigSpec.DoubleValue STAGE3_MAX;
     public static final ConfigSpec.DoubleValue OVERDRIVE_ARM_RATIO;
@@ -702,7 +700,6 @@ public final class FxConfig {
                 AIR_MIN_DENSITY,
                 GRAVITY_MS,
                 DRAG_DELAY_TICKS,
-                GLIDE_DAMPING_PCT,
                 HOVER_SPEED,
                 HOVER_SPRINT_MULT,
                 CRUISE_LAUNCH_SPEED,
@@ -714,7 +711,6 @@ public final class FxConfig {
                 MANEUVER_ROLL_RATE,
                 MANEUVER_YAW_RATE,
                 MANEUVER_VELOCITY_ALIGN,
-                TURN_RATE,
                 MANEUVER_BRAKE_DECAY,
                 MANEUVER_BRAKE_LINEAR)) {
             value.lockWhen(OperatorClientState::tuningLocked);
@@ -1453,14 +1449,6 @@ public final class FxConfig {
                 .defineInRange("boomShakeBonus", 5.0, 0.0, 40.0);
         ENABLE_BOOM_RING = b.comment("Draw the expanding shockwave ring on screen when a boom fires.")
                 .define("enableBoomRing", true);
-        TURN_RATE = b.comment(
-                        "Steering speed in degrees per tick while a stage is burning. 180 would be instant; 12 is a hard jet turn.")
-                .defineInRange("turnRatePerTick", 12.0, 1.0, 180.0);
-        GLIDE_DAMPING_PCT = b.comment(
-                        "Global glide damping: percent of speed lost per second while a stage burns with the throttle "
-                                + "released. Vanilla elytra physics already bleeds speed on its own. 0 adds nothing; negative values "
-                                + "are glide assist and let the aircraft hang onto its speed.")
-                .defineInRange("glideDampingPercentPerSecond", 0.0, -20.0, 40.0);
         b.push("stage3");
         STAGE3_MIN = b.comment("OVERDRIVE ignition kick / speed floor.").defineInRange("stage3Min", 30.0, 0.0, 160.0);
         STAGE3_MAX = b.comment(

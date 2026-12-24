@@ -16,10 +16,10 @@ public final class ControlPanelPageFive {
     private static final float VISIBLE_TOP = 49.0F;
     private static final float VISIBLE_BOTTOM = 364.0F;
     private static final int SPEED_ROWS = 9;
-    private static final int PHYSICS_ROWS = 8;
+    private static final int PHYSICS_ROWS = 7;
     private static final int HOVER_ROWS = 5;
     private static final int OVERDRIVE_ROWS = 9;
-    private static final int HANDLING_ROWS = 7;
+    private static final int HANDLING_ROWS = 6;
     private static final int CAMERA_ROWS = 6;
     private static final int SURVIVAL_ROWS = 8;
     private static final int CHUNK_SKIP_ROWS = 2;
@@ -246,8 +246,7 @@ public final class ControlPanelPageFive {
                         FxConfig.MASS_KG,
                         FxConfig.DRAG_AREA_M2,
                         FxConfig.GRAVITY_MS,
-                        FxConfig.DRAG_DELAY_TICKS,
-                        FxConfig.GLIDE_DAMPING_PCT),
+                        FxConfig.DRAG_DELAY_TICKS),
                 hits);
         TuningWidgets.doubleSlider(
                 x, w, row, "PUSH THRUST", FxConfig.THRUST_PUSH_N, 2.5, TuningWidgets::fmtNewton, hits, editable);
@@ -301,16 +300,6 @@ public final class ControlPanelPageFive {
                 FxConfig.DRAG_DELAY_TICKS,
                 1.5,
                 SliderFormat.SECONDS,
-                hits,
-                editable);
-        TuningWidgets.doubleSlider(
-                x,
-                w,
-                row + 7 * step,
-                "GLIDE DAMPING",
-                FxConfig.GLIDE_DAMPING_PCT,
-                1.0,
-                v -> String.format(Locale.ROOT, "%.1f%%/s", v),
                 hits,
                 editable);
         PanelDraw.popBlock();
@@ -609,7 +598,6 @@ public final class ControlPanelPageFive {
                         FxConfig.MANEUVER_ROLL_RATE,
                         FxConfig.MANEUVER_YAW_RATE,
                         FxConfig.MANEUVER_VELOCITY_ALIGN,
-                        FxConfig.TURN_RATE,
                         FxConfig.MANEUVER_BRAKE_DECAY,
                         FxConfig.MANEUVER_BRAKE_LINEAR),
                 hits);
@@ -641,16 +629,6 @@ public final class ControlPanelPageFive {
                 x,
                 w,
                 row + 4 * step,
-                "TURN RATE",
-                FxConfig.TURN_RATE,
-                2.0,
-                v -> String.format(Locale.ROOT, "%.0f deg/t", v),
-                hits,
-                editable);
-        TuningWidgets.doubleSlider(
-                x,
-                w,
-                row + 5 * step,
                 "BRAKE DECAY",
                 FxConfig.MANEUVER_BRAKE_DECAY,
                 1.0,
@@ -660,7 +638,7 @@ public final class ControlPanelPageFive {
         TuningWidgets.doubleSlider(
                 x,
                 w,
-                row + 6 * step,
+                row + 5 * step,
                 "BRAKE LINEAR",
                 FxConfig.MANEUVER_BRAKE_LINEAR,
                 2.0,
