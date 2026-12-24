@@ -3,6 +3,7 @@ package one.ruri.superflight.client.camera;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import one.ruri.superflight.client.flight.BindInput;
 import one.ruri.superflight.client.hud.*;
 import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.CameraSettings;
@@ -17,6 +18,9 @@ public final class CameraZoom {
     private static boolean zoomLevelLoaded;
     private static boolean zoomLevelDirty;
     private static int zoomLevelIdleTicks;
+    private static final int RESET_HOLD_TICKS = 10;
+    private static boolean holdPending;
+    private static int holdTicks;
 
     private CameraZoom() {}
 
@@ -61,7 +65,49 @@ public final class CameraZoom {
         }
     }
 
-    static void cycleDistance() {
+    /** A tap steps the distance on release, a hold resets it. */
+    static void pressKey(int action) {
+        // Wheel and multi-press binds never report as held, so they step at once.
+        if (!BindInput.held(action)) {
+            cycleDistance();
+            return;
+        }
+
+        holdPending = true;
+        holdTicks = 0;
+    }
+
+    static void tickKey(int action) {
+        if (!holdPending) {
+            return;
+        }
+
+        if (Minecraft.getInstance().gui.screen() != null) {
+            cancelHold();
+        } else if (!BindInput.held(action)) {
+            cancelHold();
+            cycleDistance();
+        } else if (++holdTicks >= RESET_HOLD_TICKS) {
+            cancelHold();
+            resetZoom();
+        }
+    }
+
+    static void cancelHold() {
+        holdPending = false;
+        holdTicks = 0;
+    }
+
+    private static void resetZoom() {
+        ensureZoomLevel();
+        distanceZoomTarget = 1.0;
+        zoomHudLastChangeMs = System.currentTimeMillis();
+        zoomLevelDirty = true;
+        zoomLevelIdleTicks = 0;
+        CameraNotice.showNotice("CAMERA ×1.00 DEFAULT");
+    }
+
+    private static void cycleDistance() {
         ensureZoomLevel();
         double next = distanceZoomTarget + zoomStep();
         if (next > zoomMax() + 1.0E-4) {

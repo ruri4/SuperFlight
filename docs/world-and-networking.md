@@ -146,14 +146,13 @@ All payloads are registered on both sides in `registerCommon()`. `ContrailNetwor
 
 ### Contrail & Flight FX (`ContrailNetwork`)
 
-Seven C2S/S2C pairs under `superflight:contrail/*`:
+Six C2S/S2C pairs under `superflight:contrail/*`:
 
 | Channel | Purpose |
 |---|---|
 | `samples` | contrail trail samples |
 | `head` | remote pilot pose/head sync |
 | `fx_event` | remote VFX events |
-| `sonic_boom` | remote sonic boom cues |
 | `audio_cue` | remote audio cues |
 | `peer_request` / `s2c_peer_reply` | Peer Bridge RPC stream |
 | `path_heights` | surface height probes along flight path |

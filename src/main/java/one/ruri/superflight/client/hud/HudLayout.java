@@ -78,11 +78,6 @@ public final class HudLayout {
                 HudLayout.Anchor.LEFT_CENTER,
                 100.0F - HudLayout.Element.CHARGE.width / 2.0F,
                 0.0F);
-        place(
-                HudLayout.Element.STICK,
-                HudLayout.Anchor.RIGHT_CENTER,
-                78.0F - HudLayout.Element.STICK.width / 2.0F,
-                0.0F);
         if (w > 0 && h > 0) {
             dirty = true;
         }
@@ -393,8 +388,7 @@ public final class HudLayout {
         SPEED("speed", 250, 48),
         ALTITUDE("altitude", 250, 48),
         CHUNK("chunk", 300, 40),
-        CHARGE("charge", 210, 36),
-        STICK("stick", 68, 68);
+        CHARGE("charge", 210, 36);
 
         public final String id;
         public final int width;

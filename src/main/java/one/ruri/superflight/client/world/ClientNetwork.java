@@ -4,8 +4,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import one.ruri.superflight.client.audio.RemoteAudioCue;
-import one.ruri.superflight.client.audio.RemoteSonicBoom;
 import one.ruri.superflight.client.render.*;
 import one.ruri.superflight.client.survival.*;
 import one.ruri.superflight.network.*;
@@ -69,11 +67,7 @@ public final class ClientNetwork {
                         fx.b(),
                         fx.c()));
         ClientPlayNetworking.registerGlobalReceiver(
-                SoundPackets.S2CSonicBoom.TYPE,
-                (boom, context) -> RemoteSonicBoom.accept(boom.senderId(), boom.x(), boom.y(), boom.z(), boom.speed()));
-        ClientPlayNetworking.registerGlobalReceiver(
-                SoundPackets.S2CAudioCue.TYPE,
-                (cue, context) -> RemoteAudioCue.play(cue.kind(), cue.x(), cue.y(), cue.z()));
+                SoundPackets.S2CAudioCue.TYPE, (cue, context) -> RemotePassBooms.playCue(cue));
     }
 
     private static void applyRemoteHead(HeadPackets.S2CHead head) {

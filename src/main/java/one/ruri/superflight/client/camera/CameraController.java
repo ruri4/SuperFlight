@@ -433,6 +433,7 @@ public final class CameraController {
             ElytraPhysics.tickUnitPresence(mc.player);
             boolean worn = wearingUnit();
             if (!worn) {
+                CameraZoom.cancelHold();
                 if (mode != 0) {
                     setMode(0);
                 }
@@ -445,13 +446,20 @@ public final class CameraController {
                     cycleView();
                 }
 
+                boolean zoomView = mode == 1 || mode == 2;
+                if (!zoomView) {
+                    CameraZoom.cancelHold();
+                }
+
                 if (BindInput.pressed(4)) {
-                    if (mode != 1 && mode != 2) {
-                        CameraNotice.showNotice("CAMERA ZOOM WORKS IN THE SHOULDER / CHASE VIEWS ONLY");
+                    if (zoomView) {
+                        CameraZoom.pressKey(4);
                     } else {
-                        CameraZoom.cycleDistance();
+                        CameraNotice.showNotice("CAMERA ZOOM WORKS IN THE SHOULDER / CHASE VIEWS ONLY");
                     }
                 }
+
+                CameraZoom.tickKey(4);
 
                 boolean flybyDown = InputConstants.isKeyDown(InputConstants.KEY_X);
                 if (flybyDown && !flybyRearmWasDown && mc.player != null && mc.level != null && mode == 3) {

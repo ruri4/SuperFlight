@@ -16,7 +16,8 @@ public final class RemoteAudioCue {
 
     private RemoteAudioCue() {}
 
-    public static void play(int kind, double x, double y, double z) {
+    /** Returns whether the cue was in range and played. */
+    public static boolean play(int kind, double x, double y, double z) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null) {
             if (GeneralSettings.ENABLE_SOUND.get()) {
@@ -56,11 +57,13 @@ public final class RemoteAudioCue {
                                     z,
                                     false);
                             EffectEditMode.playSound(mc.getSoundManager(), instance);
+                            return true;
                         }
                     }
                 }
             }
         }
+        return false;
     }
 
     public static void playOdExit(double x, double y, double z) {

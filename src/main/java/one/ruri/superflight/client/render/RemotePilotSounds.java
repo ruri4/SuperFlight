@@ -8,7 +8,7 @@ import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.config.client.CountdownSettings;
 import one.ruri.superflight.config.client.SoundSettings;
 
-/** Drives spatial flight loops, sonic passes, and charge orbs for remote pilots. */
+/** Drives spatial flight loops and charge orbs for remote pilots. */
 public final class RemotePilotSounds {
     private static final Random ORB_RANDOM = new Random();
     private static final String[] FLIGHT_BANDS_AIR = new String[] {"near", "low", "mid"};

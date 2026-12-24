@@ -46,8 +46,6 @@ public final class ContrailNetwork {
         PayloadTypeRegistry.clientboundPlay().register(HeadPackets.S2CHead.TYPE, HeadPackets.S2CHead.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(EffectPackets.C2SFxEvent.TYPE, EffectPackets.C2SFxEvent.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(EffectPackets.S2CFxEvent.TYPE, EffectPackets.S2CFxEvent.CODEC);
-        PayloadTypeRegistry.serverboundPlay().register(SoundPackets.C2SSonicBoom.TYPE, SoundPackets.C2SSonicBoom.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(SoundPackets.S2CSonicBoom.TYPE, SoundPackets.S2CSonicBoom.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SoundPackets.C2SAudioCue.TYPE, SoundPackets.C2SAudioCue.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SoundPackets.S2CAudioCue.TYPE, SoundPackets.S2CAudioCue.CODEC);
         PayloadTypeRegistry.serverboundPlay()
@@ -64,8 +62,6 @@ public final class ContrailNetwork {
                 HeadPackets.C2SHead.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(
                 EffectPackets.C2SFxEvent.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
-        ServerPlayNetworking.registerGlobalReceiver(
-                SoundPackets.C2SSonicBoom.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(
                 SoundPackets.C2SAudioCue.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(

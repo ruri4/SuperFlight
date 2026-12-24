@@ -50,7 +50,7 @@ Optional compatibility:
 | `X` | Manual gear downshift |
 | `Double-tap W` | Toggle Speed Lock |
 | `F5` | Cycle camera mode (Shoulder / Chase / Flyby) |
-| `B` | Cycle camera distance |
+| `B` | Cycle camera distance, hold to reset |
 | `F9` | Toggle first-person hand visibility |
 
 Autopilot, Speed Lock, and all flight axes can be bound or adjusted in the Control Panel.

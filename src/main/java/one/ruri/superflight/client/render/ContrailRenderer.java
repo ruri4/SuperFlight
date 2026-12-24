@@ -54,6 +54,7 @@ public final class ContrailRenderer {
             RemotePilotSounds.tickRemoteChargeOrbs();
             RemotePilotRenderer.tickRemotePoseStates();
             RemotePilotSounds.tickRemoteFlightSounds();
+            RemotePassBooms.tick();
             RemotePilots.pruneDriven();
         }
     }

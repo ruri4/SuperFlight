@@ -166,7 +166,7 @@ Flight tuning keys are listed in `TuningLock.lockWhen(...)`, which `FabricClient
 
 ### Camera & FOV
 
-`CameraController` (`OFF=0`, `SHOULDER=1`, `CHASE=2`, `FLYBY=3`, zoom cycle, free-look orbit, terrain-safe flyby), `CameraRollHelper`, `CameraHandler` (procedural sine buzz/drift shake), `FovHandler` (clamped at 150, smoothed transitions).
+`CameraController` (`OFF=0`, `SHOULDER=1`, `CHASE=2`, `FLYBY=3`, zoom cycle on tap and reset on hold, free-look orbit, terrain-safe flyby), `CameraRollHelper`, `CameraHandler` (procedural sine buzz/drift shake), `FovHandler` (clamped at 150, smoothed transitions).
 
 ### Rendering
 
