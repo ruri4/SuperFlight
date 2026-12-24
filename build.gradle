@@ -6,7 +6,7 @@ version = project.version
 group = project.group
 
 base {
-	archivesName = "superflight-26.4.1-fabric"
+	archivesName = "superflight"
 }
 
 repositories {
@@ -28,6 +28,7 @@ processResources {
 }
 
 jar {
+	archiveVersion = ""
 	from("LICENSE")
 	from("licenses") {
 		into "licenses"
