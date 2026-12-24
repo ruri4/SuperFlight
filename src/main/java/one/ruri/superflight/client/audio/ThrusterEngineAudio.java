@@ -1,6 +1,7 @@
 package one.ruri.superflight.client.audio;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -198,41 +199,34 @@ public final class ThrusterEngineAudio {
             timingLoaded = true;
 
             try {
-                label88:
-                {
-                    try (InputStream in = ThrusterEngineAudio.class.getResourceAsStream(
-                            "/assets/superflight/sounds/thruster_engine_timing.txt")) {
-                        if (in != null) {
-                            BufferedReader reader =
-                                    new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+                try (InputStream in = ThrusterEngineAudio.class.getResourceAsStream(
+                        "/assets/superflight/sounds/thruster_engine_timing.txt")) {
+                    if (in != null) {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
 
-                            String line;
-                            while ((line = reader.readLine()) != null) {
-                                int eq = line.indexOf(61);
-                                if (eq > 0) {
-                                    String key = line.substring(0, eq).trim().toLowerCase();
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            int eq = line.indexOf(61);
+                            if (eq > 0) {
+                                String key = line.substring(0, eq).trim().toLowerCase();
 
-                                    float value;
-                                    try {
-                                        value = Float.parseFloat(
-                                                line.substring(eq + 1).trim());
-                                    } catch (NumberFormatException e) {
-                                        continue;
-                                    }
+                                float value;
+                                try {
+                                    value = Float.parseFloat(
+                                            line.substring(eq + 1).trim());
+                                } catch (NumberFormatException e) {
+                                    continue;
+                                }
 
-                                    if (value > 0.0F && "smooth".equals(key)) {
-                                        smoothSeconds = value;
-                                    }
+                                if (value > 0.0F && "smooth".equals(key)) {
+                                    smoothSeconds = value;
                                 }
                             }
-                            break label88;
                         }
                     }
-
-                    return;
                 }
-            } catch (Throwable var10) {
-                LOG.debug("thruster timing load failed: {}", var10.toString());
+            } catch (IOException | RuntimeException error) {
+                LOG.debug("thruster timing load failed: {}", error.toString());
             }
         }
     }

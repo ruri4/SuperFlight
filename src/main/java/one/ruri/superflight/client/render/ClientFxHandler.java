@@ -765,8 +765,8 @@ public class ClientFxHandler {
             if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
                 try {
                     ContrailNetwork.sendSonicBoom(player.getX(), player.getY() + 0.35, player.getZ(), (float) speed);
-                } catch (Throwable var5) {
-                    LOG.debug("sonic boom broadcast failed: {}", var5.toString());
+                } catch (RuntimeException error) {
+                    LOG.debug("sonic boom broadcast failed: {}", error.toString());
                 }
             }
         }
@@ -780,8 +780,8 @@ public class ClientFxHandler {
             if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
                 try {
                     ContrailNetwork.sendAudioCue(kind, mc.player.getX(), mc.player.getY() + 0.35, mc.player.getZ());
-                } catch (Throwable var3) {
-                    LOG.debug("observer cue broadcast failed: {}", var3.toString());
+                } catch (RuntimeException error) {
+                    LOG.debug("observer cue broadcast failed: {}", error.toString());
                 }
             }
         }

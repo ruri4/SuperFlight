@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.world;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -41,8 +42,8 @@ public final class DhTuning {
                     entrySet(overdrawEntry, savedOverdraw);
                     lowered = false;
                 }
-            } catch (Throwable t) {
-                LOG.debug("could not switch the Distant Horizons overdraw setting: {}", t.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("could not switch the Distant Horizons overdraw setting: {}", error.toString());
             }
         }
     }
@@ -54,7 +55,8 @@ public final class DhTuning {
 
         try {
             return entry.getClass().getMethod("get").invoke(entry);
-        } catch (Throwable t) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            LOG.debug("could not read the Distant Horizons config entry: {}", error.toString());
             return null;
         }
     }
@@ -69,8 +71,8 @@ public final class DhTuning {
                 } catch (NoSuchMethodException olderDh) {
                     entry.getClass().getMethod("set", Object.class).invoke(entry, value);
                 }
-            } catch (Throwable var4) {
-                LOG.debug("could not write the Distant Horizons config entry: {}", var4.toString());
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                LOG.debug("could not write the Distant Horizons config entry: {}", error.toString());
             }
         }
     }
@@ -79,8 +81,8 @@ public final class DhTuning {
         if (entry != null) {
             try {
                 entry.getClass().getMethod("save").invoke(entry);
-            } catch (Throwable var2) {
-                LOG.debug("could not save the Distant Horizons config entry: {}", var2.toString());
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                LOG.debug("could not save the Distant Horizons config entry: {}", error.toString());
             }
         }
     }
@@ -92,8 +94,8 @@ public final class DhTuning {
                     return constant;
                 }
             }
-        } catch (Throwable var6) {
-            LOG.debug("could not resolve enum constant {} on {}: {}", name, className, var6.toString());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            LOG.debug("could not resolve enum constant {} on {}: {}", name, className, error.toString());
         }
 
         return null;
@@ -114,8 +116,8 @@ public final class DhTuning {
 
                 entrySet(overdrawEntry, percent);
                 appliedOverdraw = percent;
-            } catch (Throwable var2) {
-                LOG.debug("could not apply the Distant Horizons overdraw value: {}", var2.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("could not apply the Distant Horizons overdraw value: {}", error.toString());
             }
         }
     }
@@ -128,8 +130,8 @@ public final class DhTuning {
                     overdrawTouched = false;
                     appliedOverdraw = 0.0F / 0.0F;
                     clearBackupIfRestored();
-                } catch (Throwable var1) {
-                    LOG.debug("could not restore the Distant Horizons overdraw value: {}", var1.toString());
+                } catch (RuntimeException error) {
+                    LOG.debug("could not restore the Distant Horizons overdraw value: {}", error.toString());
                 }
             }
         }
@@ -147,8 +149,8 @@ public final class DhTuning {
 
                     entrySet(ditherFadeEntry, enabled);
                     appliedDitherFade = enabled;
-                } catch (Throwable var2) {
-                    LOG.debug("could not set the Distant Horizons dither fade flag: {}", var2.toString());
+                } catch (RuntimeException error) {
+                    LOG.debug("could not set the Distant Horizons dither fade flag: {}", error.toString());
                 }
             }
         }
@@ -160,8 +162,8 @@ public final class DhTuning {
                 if (savedDitherFade != null) {
                     entrySet(ditherFadeEntry, savedDitherFade);
                 }
-            } catch (Throwable var1) {
-                LOG.debug("could not restore the Distant Horizons dither fade flag: {}", var1.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("could not restore the Distant Horizons dither fade flag: {}", error.toString());
             }
 
             ditherFadeTouched = false;
@@ -193,8 +195,8 @@ public final class DhTuning {
             }
 
             Files.writeString(BACKUP_FILE, text.toString());
-        } catch (Throwable var4) {
-            LOG.debug("could not write the Distant Horizons settings backup: {}", var4.toString());
+        } catch (IOException error) {
+            LOG.debug("could not write the Distant Horizons settings backup: {}", error.toString());
         }
     }
 
@@ -205,8 +207,8 @@ public final class DhTuning {
             }
 
             Files.deleteIfExists(BACKUP_FILE);
-        } catch (Throwable var1) {
-            LOG.debug("could not delete the Distant Horizons settings backup: {}", var1.toString());
+        } catch (IOException error) {
+            LOG.debug("could not delete the Distant Horizons settings backup: {}", error.toString());
         }
     }
 
@@ -243,11 +245,11 @@ public final class DhTuning {
                                 restoredEntries.add(fastMovementEntry);
                                 restored = true;
                         }
-                    } catch (Throwable var10) {
+                    } catch (RuntimeException | LinkageError error) {
                         LOG.debug(
                                 "could not restore {} from the Distant Horizons settings backup: {}",
                                 key,
-                                var10.toString());
+                                error.toString());
                     }
                 }
             }
@@ -258,8 +260,8 @@ public final class DhTuning {
                     entrySave(entry);
                 }
             }
-        } catch (Throwable var11) {
-            LOG.debug("could not read the Distant Horizons settings backup: {}", var11.toString());
+        } catch (IOException | RuntimeException | LinkageError error) {
+            LOG.debug("could not read the Distant Horizons settings backup: {}", error.toString());
         }
     }
 
@@ -278,8 +280,8 @@ public final class DhTuning {
                 if (savedFastMovement != null) {
                     entrySet(fastMovementEntry, savedFastMovement);
                 }
-            } catch (Throwable var1) {
-                LOG.debug("could not restore the Distant Horizons fast movement flag: {}", var1.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("could not restore the Distant Horizons fast movement flag: {}", error.toString());
             }
 
             fastMovementTouched = false;
@@ -292,8 +294,8 @@ public final class DhTuning {
             if (entryGet(overdrawEntry) instanceof Float value && value > 1.0F) {
                 entrySet(overdrawEntry, -1.0F);
             }
-        } catch (Throwable var2) {
-            LOG.debug("could not sanitize the stored Distant Horizons overdraw value: {}", var2.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("could not sanitize the stored Distant Horizons overdraw value: {}", error.toString());
         }
     }
 
@@ -320,7 +322,8 @@ public final class DhTuning {
 
                 try {
                     ditherFadeEntry = quality.getField("ditherDhFade").get(null);
-                } catch (Throwable ignored) {
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    LOG.debug("Distant Horizons has no dither fade setting: {}", error.toString());
                     ditherFadeEntry = null;
                 }
 
@@ -341,12 +344,13 @@ public final class DhTuning {
                     }
 
                     entrySet(fastMovementEntry, Boolean.TRUE);
-                } catch (Throwable var4) {
-                    LOG.debug("could not enable the Distant Horizons fast movement flag: {}", var4.toString());
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    LOG.debug("could not enable the Distant Horizons fast movement flag: {}", error.toString());
                 }
 
                 recoverFromBackup();
-            } catch (Throwable t) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                LOG.debug("Distant Horizons settings are unavailable: {}", error.toString());
                 available = false;
             }
 

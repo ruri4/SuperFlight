@@ -462,9 +462,10 @@ public final class RemoteFxRenderer {
                                             MachRender.packFloats(u),
                                             "uDepthTex",
                                             depthCopy);
-                                } catch (Throwable t) {
+                                } catch (Throwable error) {
+                                    // Render failures must not abort frame rendering, and failed skips later passes.
                                     failed = true;
-                                    LOG.error("remote fx draw failed", t);
+                                    LOG.error("remote fx draw failed", error);
                                 }
                             }
                         }

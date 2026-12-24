@@ -56,8 +56,8 @@ public final class ConfigStore {
                 Object raw = loadedValues.get(fullPath);
                 try {
                     value.applyLoaded(raw);
-                } catch (RuntimeException e) {
-                    LOG.warn("Invalid config value at {} ({}), keeping default: {}", fullPath, raw, e.getMessage());
+                } catch (RuntimeException error) {
+                    LOG.warn("Invalid config value at {} ({}), keeping default: {}", fullPath, raw, error.getMessage());
                     needsWrite = true;
                 }
             }

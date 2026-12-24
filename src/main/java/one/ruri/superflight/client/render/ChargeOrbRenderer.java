@@ -99,9 +99,10 @@ public final class ChargeOrbRenderer {
         RenderSystem.assertOnRenderThread();
         try {
             render(mc, player, frame, nowNanos);
-        } catch (Throwable t) {
+        } catch (Throwable error) {
+            // Render failures must not abort frame rendering, and failed skips later passes.
             failed = true;
-            LOG.error("charge orb shader failed", t);
+            LOG.error("charge orb shader failed", error);
         }
     }
 

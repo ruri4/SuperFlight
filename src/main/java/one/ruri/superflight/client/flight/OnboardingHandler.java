@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.flight;
 
+import java.io.IOException;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -34,8 +35,8 @@ public final class OnboardingHandler {
                     .resolve("superflight-onboarding.done")
                     .toFile()
                     .createNewFile();
-        } catch (Throwable e) {
-            LOG.debug("onboarding completion marker not written: {}", e.toString());
+        } catch (IOException error) {
+            LOG.debug("onboarding completion marker not written: {}", error.toString());
         }
     }
 
@@ -46,7 +47,8 @@ public final class OnboardingHandler {
                     .resolve("superflight-onboarding.done")
                     .toFile()
                     .exists();
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
+            // An unreadable marker leaves onboarding pending.
             return false;
         }
     }

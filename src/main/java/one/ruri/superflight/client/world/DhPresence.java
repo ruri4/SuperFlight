@@ -8,7 +8,8 @@ public final class DhPresence {
     public static boolean isInstalled() {
         try {
             return FabricLoader.getInstance().isModLoaded("distanthorizons");
-        } catch (Throwable t) {
+        } catch (RuntimeException error) {
+            // A failed mod lookup is treated as the optional mod being absent.
             return false;
         }
     }

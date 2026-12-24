@@ -114,8 +114,8 @@ public final class PeerServerBridge implements ServerBridge {
 
         try {
             ContrailNetwork.sendPeerRequest(seq, op, x, y, z, yaw, pitch, a, b);
-        } catch (Throwable e) {
-            LOG.debug("peer request send failed: {}", e.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("peer request send failed: {}", error.toString());
         }
     }
 
@@ -125,7 +125,8 @@ public final class PeerServerBridge implements ServerBridge {
         try {
             ContrailNetwork.sendPeerRequest(seq, op, x, y, z, yaw, pitch, a, b);
             return seq;
-        } catch (Throwable ignored) {
+        } catch (RuntimeException error) {
+            LOG.debug("peer request send failed: {}", error.toString());
             return -1;
         }
     }

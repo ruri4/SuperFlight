@@ -38,11 +38,11 @@ public final class SurvivalNetwork {
         if (player != null) {
             try {
                 ServerPlayNetworking.send(player, new Feedback(feedback));
-            } catch (Throwable ignored) {
+            } catch (RuntimeException error) {
                 LOG.debug(
                         "survival feedback send failed for {}: {}",
                         player.getName().getString(),
-                        ignored.toString());
+                        error.toString());
             }
         }
     }
@@ -67,11 +67,11 @@ public final class SurvivalNetwork {
                 if (ServerPlayNetworking.canSend(player, OperatorMessage.TYPE)) {
                     ServerPlayNetworking.send(player, OperatorMessage.of(player));
                 }
-            } catch (Throwable ignored) {
+            } catch (RuntimeException error) {
                 LOG.debug(
                         "survival state send failed for {}: {}",
                         player.getName().getString(),
-                        ignored.toString());
+                        error.toString());
             }
         }
     }

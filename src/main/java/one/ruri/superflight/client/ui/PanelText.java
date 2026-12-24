@@ -82,8 +82,8 @@ public final class PanelText {
             if (item != null) {
                 return new ItemStack(item).getHoverName().getString();
             }
-        } catch (RuntimeException e) {
-            LOG.debug("item name lookup failed: {}", e.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("item name lookup failed: {}", error.toString());
         }
 
         return id;

@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.world;
 
+import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -66,39 +67,39 @@ public interface ServerBridge {
         return -1L;
     }
 
-    boolean hasChunk(LocalPlayer var1, BlockPos var2);
+    boolean hasChunk(LocalPlayer player, BlockPos pos);
 
-    int surface(LocalPlayer var1, int var2, int var3);
+    int surface(LocalPlayer player, int x, int z);
 
-    boolean isFluid(LocalPlayer var1, BlockPos var2);
+    boolean isFluid(LocalPlayer player, BlockPos pos);
 
-    void requestChunk(LocalPlayer var1, BlockPos var2);
+    void requestChunk(LocalPlayer player, BlockPos pos);
 
-    void pushChunk(LocalPlayer var1, int var2, int var3);
+    void pushChunk(LocalPlayer player, int chunkX, int chunkZ);
 
-    void pregenerateChunk(LocalPlayer var1, int var2, int var3);
+    void pregenerateChunk(LocalPlayer player, int chunkX, int chunkZ);
 
-    boolean serverChunkReady(LocalPlayer var1, int var2, int var3);
+    boolean serverChunkReady(LocalPlayer player, int chunkX, int chunkZ);
 
-    boolean chunkExistsOnDisk(LocalPlayer var1, int var2, int var3);
+    boolean chunkExistsOnDisk(LocalPlayer player, int chunkX, int chunkZ);
 
-    void forceLoadChunk(LocalPlayer var1, int var2, int var3);
+    void forceLoadChunk(LocalPlayer player, int chunkX, int chunkZ);
 
-    void unforceChunk(LocalPlayer var1, int var2, int var3);
+    void unforceChunk(LocalPlayer player, int chunkX, int chunkZ);
 
     default void setBodyDamageProtected(LocalPlayer player, boolean protect) {}
 
-    boolean syncPlayer(LocalPlayer var1);
+    boolean syncPlayer(LocalPlayer player);
 
     default boolean syncPlayerTo(LocalPlayer player, double x, double y, double z) {
         return false;
     }
 
-    void alignPlayer(LocalPlayer var1);
+    void alignPlayer(LocalPlayer player);
 
     default void syncRotation(LocalPlayer player) {}
 
-    void widenClientCache(LocalPlayer var1, int var2);
+    void widenClientCache(LocalPlayer player, int radiusChunks);
 
     float tickRatio();
 
@@ -108,7 +109,7 @@ public interface ServerBridge {
 
     int trackingViewDistance();
 
-    boolean setViewDistance(int var1);
+    boolean setViewDistance(int distance);
 
     default void clearViewDistanceOverride() {}
 
@@ -120,7 +121,7 @@ public interface ServerBridge {
         return this.setPilotViewDistance(player, 0);
     }
 
-    void sample(Minecraft var1);
+    void sample(Minecraft mc);
 
     default void requestSurface(LocalPlayer player, int blockX, int blockZ) {}
 
@@ -308,8 +309,8 @@ public interface ServerBridge {
                         ClientboundLevelChunkWithLightPacket packet =
                                 new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null);
                         serverPlayer.connection.send(packet);
-                    } catch (Throwable t) {
-                        LOG.debug("chunk push for {} {} failed: {}", chunkX, chunkZ, t.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("chunk push for {} {} failed: {}", chunkX, chunkZ, error.toString());
                     }
                 });
             }
@@ -328,8 +329,8 @@ public interface ServerBridge {
 
                         ChunkPos pos = new ChunkPos(chunkX, chunkZ);
                         level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, pos, 0);
-                    } catch (Throwable var4x) {
-                        LOG.debug("chunk pregenerate for {} {} failed: {}", chunkX, chunkZ, var4x.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("chunk pregenerate for {} {} failed: {}", chunkX, chunkZ, error.toString());
                     }
                 });
             }
@@ -363,7 +364,8 @@ public interface ServerBridge {
                     int sectorOffset = (header[i] & 255) << 16 | (header[i + 1] & 255) << 8 | header[i + 2] & 255;
                     int sectorCount = header[i + 3] & 255;
                     return sectorOffset != 0 && sectorCount != 0;
-                } catch (Throwable ignored) {
+                } catch (RuntimeException error) {
+                    LOG.debug("chunk disk check for {} {} failed: {}", chunkX, chunkZ, error.toString());
                     return false;
                 }
             } else {
@@ -385,21 +387,9 @@ public interface ServerBridge {
                 }
 
                 byte[] header = new byte[4096];
-                RandomAccessFile raf = new RandomAccessFile(file.toFile(), "r");
-
-                try {
+                try (RandomAccessFile raf = new RandomAccessFile(file.toFile(), "r")) {
                     raf.readFully(header);
-                } catch (Throwable var11) {
-                    try {
-                        raf.close();
-                    } catch (Throwable var10) {
-                        var11.addSuppressed(var10);
-                    }
-
-                    throw var11;
                 }
-
-                raf.close();
                 if (this.regionHeaders.size() > 24) {
                     this.regionHeaders.clear();
                     this.regionStamps.clear();
@@ -408,7 +398,8 @@ public interface ServerBridge {
                 this.regionHeaders.put(file, header);
                 this.regionStamps.put(file, stamp);
                 return header;
-            } catch (Throwable ignored) {
+            } catch (IOException ignored) {
+                // Missing or unreadable region files are treated as absent.
                 return null;
             }
         }
@@ -428,8 +419,8 @@ public interface ServerBridge {
                         if (!level.getChunkSource().hasChunk(chunkX, chunkZ)) {
                             level.getChunkSource().addTicketWithRadius(TicketType.FORCED, pos, 0);
                         }
-                    } catch (Throwable var4x) {
-                        LOG.debug("chunk force load for {} {} failed: {}", chunkX, chunkZ, var4x.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("chunk force load for {} {} failed: {}", chunkX, chunkZ, error.toString());
                     }
                 });
             }
@@ -444,8 +435,8 @@ public interface ServerBridge {
                     try {
                         ChunkPos pos = new ChunkPos(chunkX, chunkZ);
                         level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, pos, 0);
-                    } catch (Throwable var4x) {
-                        LOG.debug("chunk unforce for {} {} failed: {}", chunkX, chunkZ, var4x.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("chunk unforce for {} {} failed: {}", chunkX, chunkZ, error.toString());
                     }
                 });
             }
@@ -479,8 +470,8 @@ public interface ServerBridge {
 
                             ChunkPos ticketPos = new ChunkPos(cx, cz);
                             level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, ticketPos, 0);
-                        } catch (Throwable var4x) {
-                            LOG.debug("chunk request for {} {} failed: {}", cx, cz, var4x.toString());
+                        } catch (RuntimeException error) {
+                            LOG.debug("chunk request for {} {} failed: {}", cx, cz, error.toString());
                         }
                     });
                 }
@@ -545,8 +536,8 @@ public interface ServerBridge {
                             serverPlayer.setDeltaMovement(0.0, 0.0, 0.0);
                             serverPlayer.fallDistance = 0.0F;
                         }
-                    } catch (Throwable var5x) {
-                        LOG.debug("rotation sync for {} failed: {}", id, var5x.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("rotation sync for {} failed: {}", id, error.toString());
                     }
                 });
             }
@@ -567,8 +558,8 @@ public interface ServerBridge {
                             if (sp != null) {
                                 BodyGuard.protectDamageOnly(sp, protect);
                             }
-                        } catch (Throwable var4) {
-                            LOG.debug("damage protection toggle failed: {}", var4.toString());
+                        } catch (RuntimeException error) {
+                            LOG.debug("damage protection toggle failed: {}", error.toString());
                         }
                     });
                 }
@@ -590,8 +581,8 @@ public interface ServerBridge {
                             if (serverPlayer != null) {
                                 BodyGuard.protect(serverPlayer, protect);
                             }
-                        } catch (Throwable var4) {
-                            LOG.debug("body protection toggle failed: {}", var4.toString());
+                        } catch (RuntimeException error) {
+                            LOG.debug("body protection toggle failed: {}", error.toString());
                         }
                     });
                 }
@@ -687,8 +678,8 @@ public interface ServerBridge {
                                                 this.resumeYaw,
                                                 this.resumePitch,
                                                 true);
-                                    } catch (Throwable t) {
-                                        LOG.debug("resume flight failed: {}", t.toString());
+                                    } catch (RuntimeException error) {
+                                        LOG.debug("resume flight failed: {}", error.toString());
                                     }
                                 }
                             }
@@ -712,8 +703,8 @@ public interface ServerBridge {
                                 candidate.stopFallFlying();
                             }
                         }
-                    } catch (Throwable var4) {
-                        LOG.debug("server glide clear for {} failed: {}", id, var4.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("server glide clear for {} failed: {}", id, error.toString());
                     }
                 });
                 return true;
@@ -855,8 +846,8 @@ public interface ServerBridge {
                                                 false);
                                         this.syncDone = requested;
                                         this.syncPending = this.syncRequested != requested;
-                                    } catch (Throwable var9) {
-                                        LOG.debug("player position sync failed: {}", var9.toString());
+                                    } catch (RuntimeException error) {
+                                        LOG.debug("player position sync failed: {}", error.toString());
                                     }
                                 }
                             }
@@ -897,8 +888,8 @@ public interface ServerBridge {
                         field.setAccessible(true);
                         field.setDouble(target, value);
                         return;
-                    } catch (Throwable var11) {
-                        LOG.trace("move bookkeeping field {} not present: {}", name, var11.toString());
+                    } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                        LOG.trace("move bookkeeping field {} not present: {}", name, error.toString());
                     }
                 }
             }
@@ -936,8 +927,8 @@ public interface ServerBridge {
                         serverPlayer.teleportTo(level, px, py, pz, java.util.Set.of(), yaw, pitch, false);
                         PassengerSync.moveWithCarrier(
                                 serverPlayer, level, alignPassengers, px, py, pz, yaw, pitch, true);
-                    } catch (Throwable var15) {
-                        LOG.debug("player align failed: {}", var15.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("player align failed: {}", error.toString());
                     }
                 });
             }
@@ -954,8 +945,8 @@ public interface ServerBridge {
                         if (serverPlayer != null) {
                             serverPlayer.connection.send(new ClientboundSetChunkCacheRadiusPacket(radius));
                         }
-                    } catch (Throwable var4x) {
-                        LOG.debug("chunk cache radius widening for {} failed: {}", radius, var4x.toString());
+                    } catch (RuntimeException error) {
+                        LOG.debug("chunk cache radius widening for {} failed: {}", radius, error.toString());
                     }
                 });
             }
@@ -1042,8 +1033,8 @@ public interface ServerBridge {
                                 for (ServerLevel level : server.getAllLevels()) {
                                     level.getChunkSource().setViewDistance(restore);
                                 }
-                            } catch (Throwable t) {
-                                LOG.warn("view distance restore to {} failed: {}", restore, t.toString());
+                            } catch (RuntimeException error) {
+                                LOG.warn("view distance restore to {} failed: {}", restore, error.toString());
                             }
                         });
                     }
@@ -1059,8 +1050,8 @@ public interface ServerBridge {
                 server.execute(() -> {
                     try {
                         PilotViewDistanceServer.set(target, distance);
-                    } catch (Throwable t) {
-                        LOG.warn("pilot view distance {} failed: {}", distance, t.toString());
+                    } catch (RuntimeException error) {
+                        LOG.warn("pilot view distance {} failed: {}", distance, error.toString());
                     }
                 });
                 return true;
@@ -1093,8 +1084,8 @@ public interface ServerBridge {
                     for (ServerLevel level : server.getAllLevels()) {
                         level.getChunkSource().setViewDistance(distance);
                     }
-                } catch (Throwable t) {
-                    LOG.warn("view distance change to {} failed: {}", distance, t.toString());
+                } catch (RuntimeException error) {
+                    LOG.warn("view distance change to {} failed: {}", distance, error.toString());
                 }
 
                 long tookMs = (System.nanoTime() - startedNs) / 1000000L;

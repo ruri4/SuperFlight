@@ -259,9 +259,10 @@ public class CountdownOverlay {
                             if (halo > 0.01F || starStrength > 0.01F) {
                                 drawPass(ADD_PIPELINE, u, 2, flash, MachRender.dummyTextureView());
                             }
-                        } catch (Throwable t) {
+                        } catch (Throwable error) {
+                            // Render failures must not abort frame rendering, and failed skips later passes.
                             failed = true;
-                            LOG.error("countdown overlay draw failed", t);
+                            LOG.error("countdown overlay draw failed", error);
                         }
                     }
                 }

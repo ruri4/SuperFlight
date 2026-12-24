@@ -63,11 +63,11 @@ public final class SurfaceRescue {
                         level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, pos, 1);
                         LOG.debug("surface tp: prewarm column {} {}", pos.x() << 4, pos.z() << 4);
                     }
-                } catch (Throwable var11) {
+                } catch (RuntimeException error) {
                     LOG.debug(
                             "surface tp: prewarm ticket failed for dimension {}: {}",
                             dimension.identifier(),
-                            var11.toString());
+                            error.toString());
                 }
             }
         }
@@ -80,8 +80,8 @@ public final class SurfaceRescue {
                 if (level != null) {
                     level.getChunkSource().removeTicketWithRadius(TicketType.UNKNOWN, p.pos, 1);
                 }
-            } catch (Throwable var3) {
-                LOG.debug("surface tp: prewarm ticket release failed: {}", var3.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("surface tp: prewarm ticket release failed: {}", error.toString());
             }
         }
     }
@@ -130,8 +130,8 @@ public final class SurfaceRescue {
             ChunkPos pos = new ChunkPos(request.x >> 4, request.z >> 4);
             request.ticket = pos;
             level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, pos, 1);
-        } catch (Throwable var4) {
-            LOG.debug("surface tp: ticket arm failed for column {},{}: {}", request.x, request.z, var4.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("surface tp: ticket arm failed for column {},{}: {}", request.x, request.z, error.toString());
         }
     }
 
@@ -142,12 +142,12 @@ public final class SurfaceRescue {
                 if (level != null) {
                     level.getChunkSource().removeTicketWithRadius(TicketType.UNKNOWN, request.ticket, 1);
                 }
-            } catch (Throwable var3) {
+            } catch (RuntimeException error) {
                 LOG.debug(
                         "surface tp: ticket release failed for column {},{}: {}",
                         request.x,
                         request.z,
-                        var3.toString());
+                        error.toString());
             }
 
             request.ticket = null;

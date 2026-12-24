@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.flight;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -475,8 +476,8 @@ public class DabrBoost {
                         motion.y,
                         motion.z));
                 Files.writeString(path, sb.toString(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-            } catch (Throwable var9) {
-                LOG.debug("could not append the flight telemetry row: {}", var9.toString());
+            } catch (IOException error) {
+                LOG.debug("could not append the flight telemetry row: {}", error.toString());
             }
         }
     }
@@ -498,8 +499,8 @@ public class DabrBoost {
 
                 try {
                     player.connection.send(new ServerboundPlayerCommandPacket(player, Action.START_FALL_FLYING));
-                } catch (Throwable var4) {
-                    LOG.debug("could not send the fall-flying start packet: {}", var4.toString());
+                } catch (RuntimeException error) {
+                    LOG.debug("could not send the fall-flying start packet: {}", error.toString());
                 }
 
                 ElytraPhysics.clearHover();
@@ -785,8 +786,8 @@ public class DabrBoost {
         if (mc.player != null && mc.player.isFallFlying() && stage == 0 && !ElytraSoundMute.isPlaying()) {
             try {
                 mc.getSoundManager().play(new ElytraOnPlayerSoundInstance(mc.player));
-            } catch (Throwable var2) {
-                LOG.debug("could not restore the vanilla elytra wind sound: {}", var2.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("could not restore the vanilla elytra wind sound: {}", error.toString());
             }
         }
     }

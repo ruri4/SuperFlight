@@ -50,6 +50,7 @@ public final class OdDimFilter {
         try {
             MachRender.drawFullscreenPost("Superflight OdDim", PIPELINE, "OdDimParams", ubo, sceneCopy);
         } catch (Throwable error) {
+            // Render failures must not abort frame rendering, and failed skips later passes.
             if (!failed) {
                 failed = true;
                 LOG.warn("dim overlay render failed", error);

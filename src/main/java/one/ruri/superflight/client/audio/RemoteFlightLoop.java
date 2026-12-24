@@ -178,8 +178,8 @@ public final class RemoteFlightLoop extends AbstractTickableSoundInstance {
 
             try {
                 this.stop();
-            } catch (Throwable var5) {
-                LOG.debug("remote flight loop stop failed: {}", var5.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("remote flight loop stop failed: {}", error.toString());
             }
         }
     }

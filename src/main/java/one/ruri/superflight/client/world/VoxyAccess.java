@@ -49,24 +49,24 @@ record VoxyAccess(
     Object engineFor(Level level) {
         try {
             return (Object) engineOf.invokeExact(level);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
     void retainEngine(Object engine) {
         try {
             retain.invokeExact(engine);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
     void releaseEngine(Object engine) {
         try {
             release.invokeExact(engine);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
@@ -74,16 +74,16 @@ record VoxyAccess(
     Object acquireSection(Object engine, int level, int x, int y, int z) {
         try {
             return (Object) acquire.invokeExact(engine, level, x, y, z);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
     void releaseSection(Object section) {
         try {
             drop.invokeExact(section);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
@@ -91,8 +91,8 @@ record VoxyAccess(
     long[] voxels(Object section) {
         try {
             return (long[]) data.invokeExact(section);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
@@ -100,12 +100,13 @@ record VoxyAccess(
         try {
             int slot = (int) index.invokeExact(x, y, z);
             return (boolean) air.invokeExact(voxels[slot]);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
     private static RuntimeException failure(Throwable t) {
+        // MethodHandle.invokeExact declares Throwable; Error is rethrown and the rest wrapped.
         if (t instanceof Error error) {
             throw error;
         }

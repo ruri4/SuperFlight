@@ -1,12 +1,16 @@
 package one.ruri.superflight.client.world;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
+import one.ruri.superflight.ModLog;
+import org.slf4j.Logger;
 
 public final class YsmCompat {
+    private static final Logger LOG = ModLog.forClass(YsmCompat.class);
     private static final Path CLIENT_CONFIG =
             FabricLoader.getInstance().getConfigDir().resolve("yes_steve_model-client.toml");
     private static final long REREAD_MS = 1000L;
@@ -42,7 +46,8 @@ public final class YsmCompat {
                     readGeneralBoolean(Files.readAllLines(CLIENT_CONFIG, StandardCharsets.UTF_8), "DisableSelfModel");
             selfModelDisabled = disabled;
             return disabled;
-        } catch (Throwable t) {
+        } catch (IOException | RuntimeException error) {
+            LOG.trace("YSM client config read failed: {}", error.toString());
             return selfModelDisabled;
         }
     }

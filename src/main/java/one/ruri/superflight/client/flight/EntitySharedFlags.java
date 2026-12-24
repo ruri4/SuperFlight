@@ -12,8 +12,8 @@ public final class EntitySharedFlags {
         try {
             EntitySharedFlagInvoker invoker = (EntitySharedFlagInvoker) entity;
             invoker.superflight$setSharedFlag(7, flying);
-        } catch (Throwable var3) {
-            LOG.debug("could not set the fall-flying shared flag: {}", var3.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("could not set the fall-flying shared flag: {}", error.toString());
         }
     }
 

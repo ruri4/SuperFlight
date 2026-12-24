@@ -84,8 +84,8 @@ public final class ContrailNetwork {
             if (other != from) {
                 try {
                     ServerPlayNetworking.send(other, payload);
-                } catch (Throwable ignored) {
-                    LOG.debug("contrail broadcast to other player failed: {}", ignored.toString());
+                } catch (RuntimeException error) {
+                    LOG.debug("contrail broadcast to other player failed: {}", error.toString());
                 }
             }
         }
@@ -100,8 +100,8 @@ public final class ContrailNetwork {
         if (to != null) {
             try {
                 ServerPlayNetworking.send(to, new S2CPeerReply(seq, op, status, i1, i2, i3));
-            } catch (Throwable ignored) {
-                LOG.debug("contrail peer reply send failed: {}", ignored.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("contrail peer reply send failed: {}", error.toString());
             }
         }
     }
@@ -116,8 +116,8 @@ public final class ContrailNetwork {
         if (to != null && xs != null && zs != null && hs != null && xs.length != 0) {
             try {
                 ServerPlayNetworking.send(to, new S2CPathHeights(xs, zs, hs));
-            } catch (Throwable ignored) {
-                LOG.debug("contrail path heights send failed: {}", ignored.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("contrail path heights send failed: {}", error.toString());
             }
         }
     }

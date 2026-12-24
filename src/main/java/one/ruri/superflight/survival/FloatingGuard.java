@@ -34,8 +34,8 @@ public final class FloatingGuard {
 
                 floatingField.setBoolean(listener, false);
                 aboveGroundTickField.setInt(listener, 0);
-            } catch (Throwable var3) {
-                LOG.trace("floating guard reset failed: {}", var3.toString());
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                LOG.trace("floating guard reset failed: {}", error.toString());
             }
         }
     }
@@ -54,8 +54,8 @@ public final class FloatingGuard {
                 Field field = type.getDeclaredField(name);
                 field.setAccessible(true);
                 return field;
-            } catch (Throwable var7) {
-                LOG.trace("floating guard field {} not found on {}: {}", name, type.getName(), var7.toString());
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                LOG.trace("floating guard field {} not found on {}: {}", name, type.getName(), error.toString());
             }
         }
 

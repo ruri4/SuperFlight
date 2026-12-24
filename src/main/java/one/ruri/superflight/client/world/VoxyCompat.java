@@ -71,8 +71,8 @@ public final class VoxyCompat {
             return cursor == null
                     ? null
                     : cursor.raycast(eye, direction, maxDistance, level.getMinY(), level.getMaxY());
-        } catch (RuntimeException e) {
-            LOG.debug("Voxy terrain ray failed: {}", e.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("Voxy terrain ray failed: {}", error.toString());
             return null;
         }
     }
@@ -143,8 +143,8 @@ public final class VoxyCompat {
             return cursor == null
                     ? Double.NaN
                     : cursor.surface(x, z, fromY, level.getMinY(), level.getMaxY(), finestLevel);
-        } catch (RuntimeException e) {
-            LOG.debug("Voxy terrain height lookup failed at {} {}: {}", x, z, e.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("Voxy terrain height lookup failed at {} {}: {}", x, z, error.toString());
             return Double.NaN;
         }
     }

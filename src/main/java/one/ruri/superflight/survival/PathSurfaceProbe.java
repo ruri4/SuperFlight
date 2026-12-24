@@ -65,7 +65,8 @@ public final class PathSurfaceProbe {
             return !FabricLoader.getInstance().isModLoaded("jjthunder_to_the_max")
                     ? false
                     : level != null && level.dimension() == Level.OVERWORLD;
-        } catch (Throwable ignored) {
+        } catch (RuntimeException | LinkageError error) {
+            LOG.trace("jjthunder mod check failed: {}", error.toString());
             return false;
         }
     }
@@ -119,13 +120,13 @@ public final class PathSurfaceProbe {
                     }
                 }
             }
-        } catch (Throwable var10) {
+        } catch (RuntimeException error) {
             LOG.debug(
                     "surface probe failed at {},{} in {}: {}",
                     x,
                     z,
                     level.dimension().identifier(),
-                    var10.toString());
+                    error.toString());
         }
 
         return -2147483648;

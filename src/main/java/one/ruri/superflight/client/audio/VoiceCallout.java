@@ -140,8 +140,8 @@ public final class VoiceCallout {
                             EffectEditMode.playSound(
                                     mc.getSoundManager(), SimpleSoundInstance.forUI(Holder.direct(sound), 1.0F, gain));
                         }
-                    } catch (Throwable t) {
-                        LOG.warn("voice callout failed: {}", t.getMessage());
+                    } catch (RuntimeException error) {
+                        LOG.warn("voice callout failed: {}", error.toString());
                     }
                 }
             }

@@ -88,8 +88,8 @@ public final class XaeroTrackedFeed {
                     fedLogged = true;
                     ContrailRenderer.logSync("xaero tracked feed active (" + (minimap ? "minimap" : "worldmap") + ")");
                 }
-            } catch (Throwable var11) {
-                LOG.trace("xaero tracked feed update failed: {}", var11.toString());
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                LOG.trace("xaero tracked feed update failed: {}", error.toString());
             }
         }
     }
@@ -103,7 +103,8 @@ public final class XaeroTrackedFeed {
                 minimapGetSession = sessionClass.getMethod("getCurrentSession");
                 minimapGetProcessor = sessionClass.getMethod("getMinimapProcessor");
                 minimapGetManager = minimapGetProcessor.getReturnType().getMethod("getSyncedTrackedPlayerManager");
-            } catch (Throwable ignored) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                // Xaero is optional; a missing class or method leaves this feed disabled.
                 minimapGetSession = null;
                 minimapGetProcessor = null;
                 minimapGetManager = null;
@@ -114,7 +115,8 @@ public final class XaeroTrackedFeed {
                 mapGetSession = sessionClass.getMethod("getCurrentSession");
                 mapGetProcessor = sessionClass.getMethod("getMapProcessor");
                 mapGetManager = mapGetProcessor.getReturnType().getMethod("getClientSyncedTrackedPlayerManager");
-            } catch (Throwable ignored) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                // Xaero is optional; a missing class or method leaves this feed disabled.
                 mapGetSession = null;
                 mapGetProcessor = null;
                 mapGetManager = null;

@@ -604,8 +604,8 @@ public final class FxConfig {
                     CONFIG_REVISION.set(CURRENT_CONFIG_REVISION);
                     SPEC.save();
                     LOG.info("config migrated from revision {} to {}", revision, CURRENT_CONFIG_REVISION);
-                } catch (Throwable t) {
-                    LOG.warn("config migration failed: {}", t.toString());
+                } catch (RuntimeException error) {
+                    LOG.warn("config migration failed: {}", error.toString());
                 }
             }
         }
@@ -629,8 +629,8 @@ public final class FxConfig {
         try {
             value.set(newValue);
             return true;
-        } catch (Throwable t) {
-            LOG.warn("config value not persisted (the second game client may hold the file): {}", t.toString());
+        } catch (RuntimeException error) {
+            LOG.warn("config value not persisted (the second game client may hold the file): {}", error.toString());
             return false;
         }
     }

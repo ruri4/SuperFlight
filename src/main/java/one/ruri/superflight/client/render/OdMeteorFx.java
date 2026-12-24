@@ -331,9 +331,10 @@ public final class OdMeteorFx {
                             "Superflight OdMeteor", PIPELINE, UBO_NAME, MachRender.packFloats(u), "uDepthTex", null);
                     OdExitRays.setOcclusionDepthView(null);
                     OdExitRays.draw(localHead, localCamPos, camRight, camUp, camForward, flashAge, 1.0F);
-                } catch (Throwable t) {
+                } catch (Throwable error) {
+                    // Render failures must not abort frame rendering, and failed skips later passes.
                     failed = true;
-                    LOG.error("od meteor pass failed", t);
+                    LOG.error("od meteor pass failed", error);
                 }
 
                 if (flashAge > 0.0F && !localExitSoundPlayed) {
@@ -517,9 +518,10 @@ public final class OdMeteorFx {
                         "Superflight OdMeteor", PIPELINE, UBO_NAME, MachRender.packFloats(u), "uDepthTex", depthCopy);
                 OdExitRays.setOcclusionDepthView(depthCopy);
                 OdExitRays.draw(localHead, localCamPos, camRight, camUp, camForward, flashAge, rayScale);
-            } catch (Throwable t) {
+            } catch (Throwable error) {
+                // Render failures must not abort frame rendering, and failed skips later passes.
                 failed = true;
-                LOG.error("remote od meteor pass failed", t);
+                LOG.error("remote od meteor pass failed", error);
             }
         }
     }

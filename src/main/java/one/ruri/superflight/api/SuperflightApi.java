@@ -75,8 +75,9 @@ public final class SuperflightApi {
                 if (!gate.test(player)) {
                     return false;
                 }
-            } catch (Throwable var4) {
-                LOG.debug("flight gate test failed", var4);
+            } catch (Throwable error) {
+                // Gates come from other mods and may throw anything.
+                LOG.debug("flight gate test failed", error);
             }
         }
 
@@ -91,7 +92,9 @@ public final class SuperflightApi {
                 int value;
                 try {
                     value = provider.applyAsInt(player);
-                } catch (Throwable ignored) {
+                } catch (Throwable error) {
+                    // Tier providers come from other mods and may throw anything.
+                    LOG.debug("flight tier provider failed: {}", error.toString());
                     continue;
                 }
 
@@ -109,7 +112,8 @@ public final class SuperflightApi {
     public static boolean visualOnlyMode() {
         try {
             return FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_FLIGHT_PHYSICS.get();
-        } catch (Throwable ignored) {
+        } catch (RuntimeException error) {
+            LOG.debug("visual only mode check failed: {}", error.toString());
             return false;
         }
     }
@@ -118,8 +122,9 @@ public final class SuperflightApi {
         for (Consumer<Player> listener : FLIGHT_START) {
             try {
                 listener.accept(player);
-            } catch (Throwable var4) {
-                LOG.debug("flight start listener failed", var4);
+            } catch (Throwable error) {
+                // Start listeners come from other mods and may throw anything.
+                LOG.debug("flight start listener failed", error);
             }
         }
     }
@@ -128,8 +133,9 @@ public final class SuperflightApi {
         for (Consumer<Player> listener : FLIGHT_STOP) {
             try {
                 listener.accept(player);
-            } catch (Throwable var4) {
-                LOG.debug("flight stop listener failed", var4);
+            } catch (Throwable error) {
+                // Stop listeners come from other mods and may throw anything.
+                LOG.debug("flight stop listener failed", error);
             }
         }
     }
@@ -138,8 +144,9 @@ public final class SuperflightApi {
         for (BiConsumer<Player, Integer> listener : STAGE_CHANGE) {
             try {
                 listener.accept(player, stage);
-            } catch (Throwable var5) {
-                LOG.debug("stage change listener failed", var5);
+            } catch (Throwable error) {
+                // Stage change listeners come from other mods and may throw anything.
+                LOG.debug("stage change listener failed", error);
             }
         }
     }

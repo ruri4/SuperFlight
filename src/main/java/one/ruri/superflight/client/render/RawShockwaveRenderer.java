@@ -64,9 +64,10 @@ public final class RawShockwaveRenderer {
         RenderSystem.assertOnRenderThread();
         try {
             render(mc, nowNanos / 1.0E9);
-        } catch (Throwable t) {
+        } catch (Throwable error) {
+            // Render failures must not abort frame rendering, and failed skips later passes.
             failed = true;
-            LOG.error("mach ring shader failed", t);
+            LOG.error("mach ring shader failed", error);
         }
     }
 

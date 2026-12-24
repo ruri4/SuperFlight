@@ -184,7 +184,8 @@ public final class MachBinds {
                         TYPE[action] = 0;
                         KEYS[action] = new int[] {parseToken(body)};
                 }
-            } catch (RuntimeException malformed) {
+            } catch (RuntimeException ignored) {
+                // Malformed bind strings fall back to unbound.
                 TYPE[action] = 0;
                 KEYS[action] = new int[0];
             }
@@ -317,6 +318,7 @@ public final class MachBinds {
             try {
                 return Type.KEYBOARD.getOrCreate(token).getDisplayName().getString();
             } catch (RuntimeException ignored) {
+                // Unrecognized key tokens show a placeholder label.
                 return "?";
             }
         }

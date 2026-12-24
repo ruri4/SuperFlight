@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.flight;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -136,7 +137,8 @@ public final class FlightResume {
             try {
                 Files.writeString(fileFor(player.getUUID()), text, StandardCharsets.UTF_8);
                 return true;
-            } catch (Throwable ignored) {
+            } catch (IOException | RuntimeException error) {
+                LOG.trace("could not write the flight resume snapshot: {}", error.toString());
                 return false;
             }
         } else {
@@ -294,7 +296,8 @@ public final class FlightResume {
             } else {
                 return null;
             }
-        } catch (Throwable ignored) {
+        } catch (IOException | RuntimeException ignored) {
+            // Missing or corrupt snapshots are treated as no saved flight.
             return null;
         }
     }
@@ -302,8 +305,8 @@ public final class FlightResume {
     private static void deleteQuietly(Path path) {
         try {
             Files.deleteIfExists(path);
-        } catch (Throwable var2) {
-            LOG.debug("could not delete the flight resume snapshot {}: {}", path, var2.toString());
+        } catch (IOException error) {
+            LOG.debug("could not delete the flight resume snapshot {}: {}", path, error.toString());
         }
     }
 

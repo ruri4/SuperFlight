@@ -357,8 +357,8 @@ public final class EffectOffsets {
                 } else {
                     migrateOldEditorFile();
                 }
-            } catch (Throwable t) {
-                LOG.warn("could not read effect offset file", t);
+            } catch (IOException | RuntimeException error) {
+                LOG.warn("could not read effect offset file", error);
             }
         }
     }
@@ -390,8 +390,8 @@ public final class EffectOffsets {
             }
 
             save();
-        } catch (Throwable var9) {
-            LOG.debug("could not migrate the old effect offset file: {}", var9.toString());
+        } catch (IOException | RuntimeException error) {
+            LOG.debug("could not migrate the old effect offset file: {}", error.toString());
         }
     }
 

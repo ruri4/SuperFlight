@@ -81,7 +81,7 @@ public class ElytraSoundMute {
         Minecraft mc = Minecraft.getInstance();
         try {
             mc.getSoundManager().play(new ElytraOnPlayerSoundInstance(mc.player));
-        } catch (Throwable error) {
+        } catch (RuntimeException error) {
             LOG.debug("could not start the vanilla elytra wind sound: {}", error.toString());
         }
     }
@@ -122,8 +122,8 @@ public class ElytraSoundMute {
                 mc.getSoundManager().stop(sound);
                 LOG.debug("extra vanilla elytra wind stopped (double layer guard)");
             }
-        } catch (Throwable var2) {
-            LOG.debug("could not stop a duplicate vanilla elytra wind sound: {}", var2.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("could not stop a duplicate vanilla elytra wind sound: {}", error.toString());
         }
     }
 }

@@ -129,8 +129,8 @@ public final class RawMeteorRenderer {
                         peak,
                         durationSeconds,
                         size);
-            } catch (Throwable e) {
-                LOG.debug("vapour fx broadcast failed: {}", e.toString());
+            } catch (RuntimeException error) {
+                LOG.debug("vapour fx broadcast failed: {}", error.toString());
             }
         }
     }
@@ -514,9 +514,10 @@ public final class RawMeteorRenderer {
         try {
             MachRender.drawFullscreenOverlay(
                     "Superflight RawMeteor", METEOR_PIPELINE, METEOR_UBO, MachRender.packFloats(u));
-        } catch (Throwable t) {
+        } catch (Throwable error) {
+            // Render failures must not abort frame rendering, and failed skips later passes.
             failed = true;
-            LOG.error("raw meteor pass failed", t);
+            LOG.error("raw meteor pass failed", error);
         }
     }
 

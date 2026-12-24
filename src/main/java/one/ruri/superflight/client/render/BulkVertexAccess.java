@@ -49,20 +49,21 @@ record BulkVertexAccess(MethodHandle writerOf, MethodHandle push) {
     Object writerFor(VertexConsumer out) {
         try {
             return (Object) this.writerOf.invokeExact(out);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
     void push(Object writer, long vertices, int count, VertexFormat format) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             this.push.invokeExact(writer, stack, vertices, count, format);
-        } catch (Throwable t) {
-            throw failure(t);
+        } catch (Throwable error) {
+            throw failure(error);
         }
     }
 
     private static RuntimeException failure(Throwable t) {
+        // MethodHandle.invokeExact declares Throwable, so failures are rethrown with their original type or wrapped.
         if (t instanceof Error error) {
             throw error;
         }

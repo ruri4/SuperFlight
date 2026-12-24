@@ -91,9 +91,10 @@ public class PostFxHandler {
                         pass.setUniform("SonicBoomParams", ubo);
                         pass.draw(3, 1, 0, 0);
                     }
-                } catch (Throwable t) {
+                } catch (Throwable error) {
+                    // Render failures must not abort frame rendering, and failed skips later passes.
                     failed = true;
-                    LOG.warn("sonic_boom post fx disabled: {}", t.toString());
+                    LOG.warn("sonic_boom post fx disabled: {}", error.toString());
                 }
             }
         }

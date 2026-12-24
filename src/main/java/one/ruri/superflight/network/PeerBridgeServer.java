@@ -1,5 +1,6 @@
 package one.ruri.superflight.network;
 
+import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -77,11 +78,11 @@ public final class PeerBridgeServer {
                                 pumpAnchor(player, state);
                                 pumpChunks(player, state);
                                 pumpSurfaces(player, state);
-                            } catch (Throwable t) {
+                            } catch (RuntimeException error) {
                                 LOG.debug(
                                         "peer pump failed for {}: {}",
                                         player.getName().getString(),
-                                        t.toString());
+                                        error.toString());
                             }
                         } else {
                             PEERS.remove(player.getUUID());
@@ -104,8 +105,8 @@ public final class PeerBridgeServer {
             if (server.overworld() != null) {
                 seed = server.overworld().getSeed();
             }
-        } catch (Throwable var5) {
-            LOG.debug("peer world identity seed lookup failed: {}", var5.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("peer world identity seed lookup failed: {}", error.toString());
         }
 
         return 31 * name.hashCode() + Long.hashCode(seed);
@@ -167,11 +168,11 @@ public final class PeerBridgeServer {
                         if (from.isFallFlying()) {
                             from.stopFallFlying();
                         }
-                    } catch (Throwable var16) {
+                    } catch (RuntimeException error) {
                         LOG.debug(
                                 "peer clear glide failed for {}: {}",
                                 from.getName().getString(),
-                                var16.toString());
+                                error.toString());
                     }
                 } else if (op == 13) {
                     if (a == 2) {
@@ -235,11 +236,11 @@ public final class PeerBridgeServer {
                                 if (from.isFallFlying()) {
                                     from.stopFallFlying();
                                 }
-                            } catch (Throwable var19) {
+                            } catch (RuntimeException error) {
                                 LOG.debug(
                                         "peer clear glide failed for {}: {}",
                                         from.getName().getString(),
-                                        var19.toString());
+                                        error.toString());
                             }
                             break;
                         case 11:
@@ -247,11 +248,11 @@ public final class PeerBridgeServer {
 
                             try {
                                 from.connection.send(new ClientboundSetChunkCacheRadiusPacket(radius));
-                            } catch (Throwable var18) {
+                            } catch (RuntimeException error) {
                                 LOG.debug(
                                         "peer cache radius send failed for {}: {}",
                                         from.getName().getString(),
-                                        var18.toString());
+                                        error.toString());
                             }
                             break;
                         case 14:
@@ -273,11 +274,11 @@ public final class PeerBridgeServer {
                                         y,
                                         z,
                                         a);
-                            } catch (Throwable var17) {
+                            } catch (RuntimeException error) {
                                 LOG.debug(
                                         "peer surface rescue request failed for {}: {}",
                                         from.getName().getString(),
-                                        var17.toString());
+                                        error.toString());
                             }
                             break;
                         case 16:
@@ -338,13 +339,13 @@ public final class PeerBridgeServer {
                                 surface
                             });
                         }
-                    } catch (Throwable t) {
+                    } catch (RuntimeException error) {
                         state.anchorPending = false;
                         ContrailNetwork.sendPeerReply(player, seq, 1, 0, 0, 0, 0);
                         LOG.debug(
                                 "peer anchor failed for {}: {}",
                                 player.getName().getString(),
-                                t.toString());
+                                error.toString());
                     }
                 }
             }
@@ -385,11 +386,11 @@ public final class PeerBridgeServer {
                         LOG.debug("peer resume teleport for {} to {},{},{}", new Object[] {
                             player.getName().getString(), Mth.floor(state.rx), Mth.floor(state.ry), Mth.floor(state.rz)
                         });
-                    } catch (Throwable t) {
+                    } catch (RuntimeException error) {
                         LOG.debug(
                                 "peer resume failed for {}: {}",
                                 player.getName().getString(),
-                                t.toString());
+                                error.toString());
                     }
                 }
             }
@@ -405,7 +406,8 @@ public final class PeerBridgeServer {
 
             try {
                 processChunkJob(player, level, state, job);
-            } catch (Throwable t) {
+            } catch (RuntimeException error) {
+                LOG.trace("peer chunk job failed for {}: {}", player.getName().getString(), error.toString());
                 reply(player, job[3], job[0], 0, job[1], job[2], 0);
             }
         }
@@ -502,16 +504,16 @@ public final class PeerBridgeServer {
 
             ChunkPos pos = new ChunkPos(chunkX, chunkZ);
             level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, pos, 0);
-        } catch (Throwable var4) {
-            LOG.debug("peer chunk ticket failed for chunk {},{}: {}", chunkX, chunkZ, var4.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("peer chunk ticket failed for chunk {},{}: {}", chunkX, chunkZ, error.toString());
         }
     }
 
     private static void pushChunk(ServerPlayer player, ServerLevel level, LevelChunk chunk) {
         try {
             player.connection.send(new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null));
-        } catch (Throwable var4) {
-            LOG.debug("peer chunk push failed for {}: {}", player.getName().getString(), var4.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("peer chunk push failed for {}: {}", player.getName().getString(), error.toString());
         }
     }
 
@@ -543,7 +545,8 @@ public final class PeerBridgeServer {
     private static int pendingTasks(ServerPlayer player) {
         try {
             return player.level().getChunkSource().getPendingTasksCount();
-        } catch (Throwable ignored) {
+        } catch (RuntimeException error) {
+            LOG.debug("peer pending chunk tasks lookup failed: {}", error.toString());
             return -1;
         }
     }
@@ -554,8 +557,8 @@ public final class PeerBridgeServer {
                 try {
                     ChunkPos pos = ChunkPos.unpack(key);
                     level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, pos, 0);
-                } catch (Throwable var6) {
-                    LOG.debug("peer forced ticket release failed: {}", var6.toString());
+                } catch (RuntimeException error) {
+                    LOG.debug("peer forced ticket release failed: {}", error.toString());
                 }
             }
 
@@ -588,7 +591,8 @@ public final class PeerBridgeServer {
                     (header[offset] & 255) << 16 | (header[offset + 1] & 255) << 8 | header[offset + 2] & 255;
             int sectorCount = header[offset + 3] & 255;
             return sectorOffset != 0 && sectorCount != 0;
-        } catch (Throwable ignored) {
+        } catch (IOException | RuntimeException error) {
+            LOG.trace("peer chunk disk check failed for chunk {},{}: {}", chunkX, chunkZ, error.toString());
             return false;
         }
     }
@@ -632,8 +636,8 @@ public final class PeerBridgeServer {
                     field.setAccessible(true);
                     field.setDouble(target, value);
                     return;
-                } catch (Throwable var11) {
-                    LOG.trace("move bookkeeping field {} not found on {}: {}", name, type.getName(), var11.toString());
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    LOG.trace("move bookkeeping field {} not found on {}: {}", name, type.getName(), error.toString());
                 }
             }
         }

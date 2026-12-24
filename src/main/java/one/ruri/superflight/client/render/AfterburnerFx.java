@@ -10,6 +10,7 @@ import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -681,7 +682,8 @@ public final class AfterburnerFx {
         try {
             int rgb = Integer.parseInt(hex.substring(1), 16);
             return new Vector3f((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F);
-        } catch (RuntimeException e) {
+        } catch (RuntimeException error) {
+            LOG.trace("invalid hex color, using white: {}", error.toString());
             return new Vector3f(1.0F, 1.0F, 1.0F);
         }
     }
@@ -888,9 +890,10 @@ public final class AfterburnerFx {
             buildThrusterMesh();
             initialized = true;
             return true;
-        } catch (Throwable t) {
+        } catch (Throwable error) {
+            // Mesh setup can fail in arbitrary ways and must disable the pass.
             failed = true;
-            LOG.error("afterburner passes failed", t);
+            LOG.error("afterburner passes failed", error);
             return false;
         }
     }
@@ -1207,7 +1210,8 @@ public final class AfterburnerFx {
                     }
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (IOException | RuntimeException error) {
+            LOG.debug("jetpack mesh load failed, using default boxes: {}", error.toString());
             solid = null;
             wire = null;
         }

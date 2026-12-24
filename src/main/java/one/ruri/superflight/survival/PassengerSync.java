@@ -92,11 +92,11 @@ public final class PassengerSync {
                             passenger.setYRot(yaw);
                             passenger.setXRot(pitch);
                         }
-                    } catch (Throwable var16) {
+                    } catch (RuntimeException error) {
                         LOG.debug(
                                 "passenger move failed for {}: {}",
                                 carrier.getName().getString(),
-                                var16.toString());
+                                error.toString());
                     }
                 }
             }
@@ -123,8 +123,8 @@ public final class PassengerSync {
                     field.setAccessible(true);
                     field.setDouble(target, value);
                     return;
-                } catch (Throwable var11) {
-                    LOG.trace("move bookkeeping field {} not found on {}: {}", name, type.getName(), var11.toString());
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    LOG.trace("move bookkeeping field {} not found on {}: {}", name, type.getName(), error.toString());
                 }
             }
         }

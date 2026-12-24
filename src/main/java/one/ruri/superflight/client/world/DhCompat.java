@@ -98,8 +98,9 @@ public final class DhCompat {
             } else {
                 return null;
             }
-        } catch (Throwable t) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             available = false;
+            LOG.trace("Distant Horizons raycast probe failed: {}", error.toString());
             return null;
         }
     }
@@ -145,13 +146,14 @@ public final class DhCompat {
                     LOD_HEIGHT_LOOKUP.execute(() -> {
                         try {
                             lodSurfaceHeightAt(x, z);
-                        } catch (Throwable var8) {
-                            LOG.trace("asynchronous LOD height lookup failed: {}", var8.toString());
+                        } catch (RuntimeException error) {
+                            LOG.trace("asynchronous LOD height lookup failed: {}", error.toString());
                         } finally {
                             LOD_HEIGHT_PENDING.remove(key);
                         }
                     });
-                } catch (Throwable t) {
+                } catch (RuntimeException error) {
+                    LOG.trace("could not schedule asynchronous LOD height lookup: {}", error.toString());
                     LOD_HEIGHT_PENDING.remove(key);
                 }
             }
@@ -181,8 +183,8 @@ public final class DhCompat {
                                     air = wrapper != null
                                             && isAirMethod != null
                                             && Boolean.TRUE.equals(isAirMethod.invoke(wrapper));
-                                } catch (Throwable var26) {
-                                    LOG.trace("block state air probe failed: {}", var26.toString());
+                                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                                    LOG.trace("block state air probe failed: {}", error.toString());
                                 }
 
                                 if (air) {
@@ -202,8 +204,9 @@ public final class DhCompat {
                         }
                     }
                 }
-            } catch (Throwable t) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
                 dhBusyUntilMs = now + 2000L;
+                LOG.trace("Distant Horizons column lookup failed: {}", error.toString());
                 return 0.0 / 0.0;
             }
 
@@ -224,7 +227,8 @@ public final class DhCompat {
 
                 try {
                     wrapper = getSinglePlayerLevel.invoke(worldProxy);
-                } catch (Throwable singleFail) {
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    // Single-player level may be unavailable; fall back to all loaded levels.
                     wrapper = null;
                 }
 
@@ -239,8 +243,8 @@ public final class DhCompat {
                                 }
                             }
                         }
-                    } catch (Throwable var7) {
-                        LOG.trace("could not list the loaded Distant Horizons levels: {}", var7.toString());
+                    } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                        LOG.trace("could not list the loaded Distant Horizons levels: {}", error.toString());
                     }
                 }
 
@@ -254,11 +258,11 @@ public final class DhCompat {
                             wrapper == null ? "null" : wrapper.getClass().getSimpleName(),
                             wrapper == null && getAllLoadedLevels == null ? "no-api" : "queried");
                 }
-            } catch (Throwable t) {
+            } catch (RuntimeException error) {
                 long stamp = System.currentTimeMillis();
                 if (stamp >= nextPrimeLogMs) {
                     nextPrimeLogMs = stamp + 5000L;
-                    LOG.debug("dh prime failed: {}", t.toString());
+                    LOG.debug("dh prime failed: {}", error.toString());
                 }
             }
         }
@@ -300,8 +304,8 @@ public final class DhCompat {
                                 air = wrapper != null
                                         && isAirMethod != null
                                         && Boolean.TRUE.equals(isAirMethod.invoke(wrapper));
-                            } catch (Throwable var18) {
-                                LOG.trace("block state air probe failed: {}", var18.toString());
+                            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                                LOG.trace("block state air probe failed: {}", error.toString());
                             }
 
                             b.append(n == 0 ? "" : " ")
@@ -318,12 +322,12 @@ public final class DhCompat {
             } else {
                 return "no-data";
             }
-        } catch (Throwable t) {
-            return "error-" + t.getClass().getSimpleName();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            return "error-" + error.getClass().getSimpleName();
         }
     }
 
-    private static Object resolveLevelWrapper(long now) throws Exception {
+    private static Object resolveLevelWrapper(long now) throws ReflectiveOperationException {
         if (cachedLevelWrapper != null) {
             return cachedLevelWrapper;
         } else {
@@ -419,7 +423,8 @@ public final class DhCompat {
                     Class.forName("com.seibel.distanthorizons.api.interfaces.block.IDhApiBlockStateWrapper");
             isAirMethod = wrapperClass.getMethod("isAir");
             columnReady = true;
-        } catch (Throwable t) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            // Distant Horizons API is missing or incompatible; retry after the cooldown.
             columnReady = false;
         }
 
@@ -440,8 +445,8 @@ public final class DhCompat {
                     return cache;
                 }
             }
-        } catch (Throwable var2) {
-            LOG.trace("Distant Horizons soft cache creation failed: {}", var2.toString());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            LOG.trace("Distant Horizons soft cache creation failed: {}", error.toString());
         }
 
         return softCache;
@@ -479,7 +484,8 @@ public final class DhCompat {
 
             try {
                 getAllLoadedLevels = worldProxy.getClass().getMethod("getAllLoadedLevelWrappers");
-            } catch (Throwable ignored) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                // Older Distant Horizons versions lack the all-levels accessor.
                 getAllLoadedLevels = null;
             }
 
@@ -504,7 +510,8 @@ public final class DhCompat {
                             int.class,
                             cacheClass);
             available = true;
-        } catch (Throwable t) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            // Distant Horizons API is missing or incompatible; retry after the cooldown.
             available = false;
         }
 

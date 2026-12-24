@@ -10,6 +10,7 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -256,8 +257,8 @@ public final class ContrailRenderer {
                     StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE,
                     StandardOpenOption.APPEND);
-        } catch (Throwable t) {
-            LOG.debug("contrail sync log append failed", t);
+        } catch (IOException error) {
+            LOG.debug("contrail sync log append failed", error);
         }
     }
 
@@ -314,8 +315,8 @@ public final class ContrailRenderer {
                     StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE,
                     StandardOpenOption.APPEND);
-        } catch (Throwable t) {
-            LOG.debug("contrail hang dump write failed", t);
+        } catch (IOException error) {
+            LOG.debug("contrail hang dump write failed", error);
         }
     }
 
@@ -1250,7 +1251,8 @@ public final class ContrailRenderer {
                             pxPerBlockScale);
                 }
             }
-        } catch (Throwable t) {
+        } catch (RuntimeException error) {
+            LOG.trace("contrail occluder collection failed: {}", error.toString());
             occluderCount = 0;
         }
     }
@@ -1484,9 +1486,9 @@ public final class ContrailRenderer {
                     odElapsed,
                     odScale,
                     odCamDist);
-        } catch (Throwable t) {
-            LOG.debug("remote head apply failed: {}", t.toString());
-            syncLog("rx ERROR sender=" + senderId + " " + t.getClass().getSimpleName() + ": " + t.getMessage());
+        } catch (RuntimeException error) {
+            LOG.debug("remote head apply failed: {}", error.toString());
+            syncLog("rx ERROR sender=" + senderId + " " + error.getClass().getSimpleName() + ": " + error.getMessage());
         }
     }
 
@@ -1566,8 +1568,8 @@ public final class ContrailRenderer {
                     RemotePlayer ghost;
                     try {
                         ghost = new RemotePlayer(mc.level, profile);
-                    } catch (Throwable t) {
-                        LOG.error("contrail ghost spawn failed", t);
+                    } catch (RuntimeException error) {
+                        LOG.error("contrail ghost spawn failed", error);
                         return;
                     }
 
@@ -2073,8 +2075,8 @@ public final class ContrailRenderer {
                     }
                 }
 
-            } catch (Throwable t) {
-                syncLog("render driven ERROR " + t.getClass().getSimpleName() + ": " + t.getMessage());
+            } catch (RuntimeException error) {
+                syncLog("render driven ERROR " + error.getClass().getSimpleName() + ": " + error.getMessage());
             } finally {
                 renderingDrivenInternally = false;
             }
@@ -2460,7 +2462,8 @@ public final class ContrailRenderer {
                 Method method = apiClass.getMethod("isShaderPackInUse");
                 irisApiInstance = api;
                 irisShaderPackInUse = method;
-            } catch (Throwable ignored) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                // Iris is optional, so a missing or incompatible API leaves shader detection off.
                 irisApiInstance = null;
                 irisShaderPackInUse = null;
             }
@@ -2469,7 +2472,8 @@ public final class ContrailRenderer {
         if (irisApiInstance != null && irisShaderPackInUse != null) {
             try {
                 return Boolean.TRUE.equals(irisShaderPackInUse.invoke(irisApiInstance));
-            } catch (Throwable ignored) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+                // Iris is optional, so invocation failures leave shader detection off.
                 return false;
             }
         } else {

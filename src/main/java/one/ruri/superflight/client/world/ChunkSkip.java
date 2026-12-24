@@ -1,5 +1,6 @@
 package one.ruri.superflight.client.world;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -337,10 +338,10 @@ public class ChunkSkip {
             }
 
             return true;
-        } catch (Throwable t) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             if (!directRenderDistanceWarned) {
                 directRenderDistanceWarned = true;
-                LOG.warn("direct render distance change unavailable: {}", t.toString());
+                LOG.warn("direct render distance change unavailable: {}", error.toString());
             }
 
             return false;
@@ -353,8 +354,8 @@ public class ChunkSkip {
                 Field field = type.getDeclaredField(name);
                 field.setAccessible(true);
                 return field;
-            } catch (NoSuchFieldException var8) {
-                LOG.trace("no declared field named {} on {}", name, type.getName(), var8);
+            } catch (NoSuchFieldException error) {
+                LOG.trace("no declared field named {} on {}", name, type.getName(), error);
             }
         }
 
@@ -1088,8 +1089,8 @@ public class ChunkSkip {
                                     + (hit.z - eyeZ) * (hit.z - eyeZ));
                             lodHitAtMs = System.currentTimeMillis();
                         }
-                    } catch (Throwable var21) {
-                        LOG.debug("lod ray probe failed: {}", var21.toString());
+                    } catch (RuntimeException | LinkageError error) {
+                        LOG.debug("lod ray probe failed: {}", error.toString());
                     } finally {
                         lodRayPending = false;
                     }
@@ -1394,8 +1395,8 @@ public class ChunkSkip {
 
         try {
             height = LodTerrain.surfaceHeightAt(x, z);
-        } catch (Throwable var12) {
-            LOG.debug("lod surface height lookup failed at {} {}", x, z, var12);
+        } catch (RuntimeException | LinkageError error) {
+            LOG.debug("lod surface height lookup failed at {} {}", x, z, error);
         }
 
         long queryMs = (System.nanoTime() - queryStartNs) / 1000000L;
@@ -1436,7 +1437,8 @@ public class ChunkSkip {
 
             try {
                 LOD_HEIGHT_POOL.execute(() -> lodHeightQuery(x, z));
-            } catch (Throwable t) {
+            } catch (RuntimeException error) {
+                LOG.trace("lod height query rejected: {}", error.toString());
                 LOD_HEIGHT_PENDING.remove(key);
             }
         }
@@ -1469,7 +1471,8 @@ public class ChunkSkip {
                                 LOD_URGENT_INFLIGHT.decrementAndGet();
                             }
                         });
-                    } catch (Throwable t) {
+                    } catch (RuntimeException error) {
+                        LOG.trace("lod urgent height query rejected: {}", error.toString());
                         LOD_HEIGHT_PENDING.remove(key);
                         LOD_URGENT_INFLIGHT.decrementAndGet();
                     }
@@ -1506,7 +1509,8 @@ public class ChunkSkip {
             return !FabricLoader.getInstance().isModLoaded("jjthunder_to_the_max")
                     ? false
                     : mc != null && mc.level != null && mc.level.dimension() == Level.OVERWORLD;
-        } catch (Throwable ignored) {
+        } catch (RuntimeException error) {
+            LOG.trace("jjthunder check failed: {}", error.toString());
             return false;
         }
     }
@@ -2924,9 +2928,9 @@ public class ChunkSkip {
                     if ((fallFlying || stuckInGround) && !inFluid) {
                         try {
                             rescue(player, mc, bridge);
-                        } catch (Throwable t) {
+                        } catch (RuntimeException error) {
                             rescuePending = false;
-                            LOG.warn("chunk skip rescue failed: {}", t.toString());
+                            LOG.warn("chunk skip rescue failed: {}", error.toString());
                         }
                     } else {
                         rescuePending = false;
@@ -2959,8 +2963,8 @@ public class ChunkSkip {
     public static void onServerTick(MinecraftServer server) {
         try {
             ServerBridge.current(Minecraft.getInstance()).serverTick();
-        } catch (Throwable var6) {
-            LOG.debug("server tick bridge failed: {}", var6.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("server tick bridge failed: {}", error.toString());
         }
 
         long now = System.nanoTime();
@@ -3053,8 +3057,8 @@ public class ChunkSkip {
                         data.getClass().getMethod("isCarrying", typeClass).invoke(data, playerType);
                 return Boolean.TRUE.equals(carrying);
             }
-        } catch (Throwable var7) {
-            LOG.trace("carry-data reflection probe failed: {}", var7.toString());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            LOG.trace("carry-data reflection probe failed: {}", error.toString());
         }
 
         return false;
@@ -3331,8 +3335,8 @@ public class ChunkSkip {
             try {
                 SurfaceRescue.takeSurfaceTeleportLanded();
                 SurfaceRescue.takeSurfaceTeleportFailed();
-            } catch (Throwable var9) {
-                LOG.debug("could not clear the pending surface teleport results", var9);
+            } catch (RuntimeException error) {
+                LOG.debug("could not clear the pending surface teleport results", error);
             }
 
             peerHoverSettling = false;
@@ -3616,16 +3620,16 @@ public class ChunkSkip {
     private static void persistFlightRenderDistance(int value) {
         try {
             Files.writeString(RENDER_DISTANCE_FILE, Integer.toString(value));
-        } catch (Exception e) {
-            LOG.warn("could not write the render distance backup", e);
+        } catch (IOException error) {
+            LOG.warn("could not write the render distance backup", error);
         }
     }
 
     private static void clearFlightRenderDistanceBackup() {
         try {
             Files.deleteIfExists(RENDER_DISTANCE_FILE);
-        } catch (Exception e) {
-            LOG.warn("could not delete the render distance backup", e);
+        } catch (IOException error) {
+            LOG.warn("could not delete the render distance backup", error);
         }
     }
 
@@ -3645,8 +3649,8 @@ public class ChunkSkip {
                     }
 
                     Files.writeString(RENDER_DISTANCE_FILE, Integer.toString(current));
-                } catch (Exception e) {
-                    LOG.warn("could not write the render distance backup", e);
+                } catch (IOException | RuntimeException error) {
+                    LOG.warn("could not write the render distance backup", error);
                 }
             }
         }
@@ -3847,8 +3851,8 @@ public class ChunkSkip {
                 if ((Integer) mc.options.renderDistance().get() <= flightRd) {
                     setClientRenderDistance(mc, value, "recover after unclean exit");
                 }
-            } catch (Exception e) {
-                LOG.warn("could not recover the render distance backup", e);
+            } catch (IOException | RuntimeException error) {
+                LOG.warn("could not recover the render distance backup", error);
             }
         }
     }
@@ -4030,8 +4034,8 @@ public class ChunkSkip {
                 return Boolean.TRUE.equals(
                         data.getClass().getMethod("isCarrying").invoke(data));
             }
-        } catch (Throwable var3) {
-            LOG.trace("carry on state unavailable: {}", var3.toString());
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            LOG.trace("carry on state unavailable: {}", error.toString());
         }
 
         return false;
@@ -4056,8 +4060,8 @@ public class ChunkSkip {
             if (!carryingPlayer) {
                 try {
                     carryingPlayer = bridge.carriesPlayer(player);
-                } catch (Throwable var8) {
-                    LOG.trace("carry check failed: {}", var8.toString());
+                } catch (RuntimeException error) {
+                    LOG.trace("carry check failed: {}", error.toString());
                 }
             }
 

@@ -162,8 +162,8 @@ public final class ElytraPhysics {
                                 try {
                                     player.connection.send(
                                             new ServerboundPlayerCommandPacket(player, Action.START_FALL_FLYING));
-                                } catch (Throwable var11) {
-                                    LOG.debug("could not send the fall-flying start packet: {}", var11.toString());
+                                } catch (RuntimeException error) {
+                                    LOG.debug("could not send the fall-flying start packet: {}", error.toString());
                                 }
 
                                 LOG.debug("cruise launch re-asserted after a flag sync");
@@ -336,8 +336,8 @@ public final class ElytraPhysics {
 
         try {
             player.connection.send(new ServerboundPlayerCommandPacket(player, Action.START_FALL_FLYING));
-        } catch (Throwable var3) {
-            LOG.debug("could not send the fall-flying start packet: {}", var3.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("could not send the fall-flying start packet: {}", error.toString());
         }
 
         if (first) {
@@ -575,8 +575,8 @@ public final class ElytraPhysics {
                     serverPlayer.stopFallFlying();
                 }
             }
-        } catch (Throwable var24) {
-            LOG.debug("could not clear the server-side fall-flying flag while hovering: {}", var24.toString());
+        } catch (RuntimeException error) {
+            LOG.debug("could not clear the server-side fall-flying flag while hovering: {}", error.toString());
         }
 
         probeNoPhysicsBefore = player.noPhysics;

@@ -55,8 +55,8 @@ public final class UiSpec {
 
                 lastModified = modified;
                 parse(Files.readString(file, StandardCharsets.UTF_8));
-            } catch (IOException var5) {
-                LOG.debug("ui spec reload failed: {}", var5.toString());
+            } catch (IOException error) {
+                LOG.debug("ui spec reload failed: {}", error.toString());
             }
         }
     }
@@ -103,7 +103,8 @@ public final class UiSpec {
 
             Files.writeString(file, root.toString(), StandardCharsets.UTF_8);
             lastModified = Files.getLastModifiedTime(file).toMillis();
-        } catch (Throwable t) {
+        } catch (IOException | RuntimeException error) {
+            LOG.debug("could not update the ui spec, rewriting the whole file: {}", error.toString());
             save();
         }
     }
@@ -132,7 +133,8 @@ public final class UiSpec {
                     return false;
                 }
             }
-        } catch (Throwable t) {
+        } catch (IOException | RuntimeException error) {
+            LOG.debug("bundled ui spec write failed: {}", error.toString());
             return false;
         }
     }
@@ -220,8 +222,8 @@ public final class UiSpec {
             root.add("elements", array);
             Files.writeString(path(), root.toString(), StandardCharsets.UTF_8);
             lastModified = Files.getLastModifiedTime(path()).toMillis();
-        } catch (IOException var5) {
-            LOG.debug("ui spec save failed: {}", var5.toString());
+        } catch (IOException error) {
+            LOG.debug("ui spec save failed: {}", error.toString());
         }
     }
 
@@ -230,6 +232,7 @@ public final class UiSpec {
         try {
             parsed = parseElements(json);
         } catch (RuntimeException ignored) {
+            // Malformed specs fall back to defaults after keeping a backup.
             backupLegacySpec();
             defaults();
             return;
@@ -494,8 +497,8 @@ public final class UiSpec {
                 Files.copy(
                         file, file.resolveSibling("superflight-ui.legacy.json"), StandardCopyOption.REPLACE_EXISTING);
             }
-        } catch (Throwable var1) {
-            LOG.debug("legacy ui spec backup failed: {}", var1.toString());
+        } catch (IOException error) {
+            LOG.debug("legacy ui spec backup failed: {}", error.toString());
         }
     }
 
