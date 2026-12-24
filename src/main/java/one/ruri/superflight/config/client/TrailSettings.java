@@ -10,10 +10,6 @@ public final class TrailSettings {
                     "Exponent of the tail taper. The old 2.35 left a blunt stub behind the aircraft; 4.2 keeps the body fat "
                             + "and then collapses into a needle point. Higher is sharper and effectively shorter.")
             .defineInRange("tailSharpness", 4.2, 0.5, 24.0);
-    public static final ConfigSpec.BooleanValue BLUE_FLAME = SECTION.comment(
-                    "Blue variant of the OVERDRIVE flame. The heat ramp is the same, only the colours shade towards a cold "
-                            + "plasma, and the head glow turns cold with it.")
-            .define("blueFlame", false);
     public static final ConfigSpec.BooleanValue TELEMETRY_LOG = SECTION.comment(
                     "Write one line per tick to logs/elytra-telemetry.csv: speed, throttle key, stage, ceiling and the "
                             + "velocity vector. Used to measure the boost response; off in normal play.")

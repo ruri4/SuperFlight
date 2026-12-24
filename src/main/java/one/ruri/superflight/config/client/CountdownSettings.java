@@ -6,9 +6,6 @@ public final class CountdownSettings {
     public static final ConfigSpec.Section SECTION =
             ConfigSpec.section("countdown", "OVERDRIVE countdown: the three seconds of charge before the burst.");
 
-    public static final ConfigSpec.DoubleValue ARC_INTENSITY = SECTION.comment(
-                    "Brightness of the blue electric arcs crawling around the pilot. 0 turns them off.")
-            .defineInRange("arcIntensity", 1.0, 0.0, 6.0);
     public static final ConfigSpec.DoubleValue CHARGE_FOV_PULL = SECTION.comment(
                     "How much the FOV is pulled in by the end of the countdown. 0.45 is a strong inhale; 0 disables it.")
             .defineInRange("fovPullDuringCharge", 0.45, 0.0, 0.95);

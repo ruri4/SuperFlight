@@ -81,10 +81,6 @@ public final class ManeuverSettings {
                             + "the model's own elytra flight pose (the reactive lean/turn animations are part of that "
                             + "pose); on replaces it with the idle pose plus the prone tip above.")
             .define("ysmMuteGlideAnim", false);
-    public static final ConfigSpec.BooleanValue MANEUVER_YSM_NEUTRAL_GLIDE = SECTION.comment(
-                    "Pin YSM's glide pose variables (head yaw, head pitch, elytra_rot_z) to neutral while the unit is flying. Keeps the "
-                            + "elytra flight pose but removes the extra side lean and the climb/dive pitch built out of those variables.")
-            .define("ysmNeutralGlideVars", true);
     public static final ConfigSpec.DoubleValue MANEUVER_VELOCITY_ALIGN = SECTION.comment(
                     "Fraction per tick the velocity vector is pulled towards the nose. 0 keeps the momentum, 1 "
                             + "makes the aircraft fly exactly where it points.")

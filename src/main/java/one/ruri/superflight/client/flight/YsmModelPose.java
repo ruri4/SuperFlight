@@ -6,7 +6,7 @@ import one.ruri.superflight.client.world.YsmCompat;
 import one.ruri.superflight.config.client.ManeuverSettings;
 import org.joml.Quaternionf;
 
-/** Evaluates Yes Steve Model orientation, animation muting, and glide-variable overrides. */
+/** Evaluates Yes Steve Model orientation and animation muting. */
 public final class YsmModelPose {
     private YsmModelPose() {}
 
@@ -28,12 +28,6 @@ public final class YsmModelPose {
         return isYsmModelHandled()
                 && ManeuverSettings.MANEUVER_YSM_MUTE_ANIM.get()
                 && RealisticFlight.isRealisticFlying(Minecraft.getInstance().player);
-    }
-
-    public static boolean isYsmGlideVarsNeutralized() {
-        return isYsmModelHandled() && ManeuverSettings.MANEUVER_YSM_NEUTRAL_GLIDE.get()
-                ? RealisticFlight.isRealisticFlying(Minecraft.getInstance().player)
-                : false;
     }
 
     private static boolean ysmModelFlip() {

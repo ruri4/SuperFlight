@@ -26,8 +26,6 @@ public final class EffectSettings {
             .define("enableSpeedLines", true);
     public static final ConfigSpec.BooleanValue ENABLE_SHOCKWAVES =
             SECTION.comment("Shockwave rings thrown by each ignition.").define("enableShockwaves", true);
-    public static final ConfigSpec.BooleanValue ENABLE_ARCS =
-            SECTION.comment("Blue electric arcs during the countdown.").define("enableArcs", true);
     public static final ConfigSpec.BooleanValue FIRST_PERSON_CLEAN = SECTION.comment(
                     "In first person, skip the countdown vignette and the pilot halo so the cockpit view stays clean. "
                             + "The stars and the black and white hit still play.")
