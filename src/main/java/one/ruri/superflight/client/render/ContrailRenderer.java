@@ -25,7 +25,7 @@ import one.ruri.superflight.client.flight.Throttle;
 import one.ruri.superflight.network.ContrailNetwork;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.client.world.DhCompat;
+import one.ruri.superflight.client.world.LodTerrain;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -1980,7 +1980,7 @@ public final class ContrailRenderer {
 
             if ((!loaded || height <= level.getMinY()) && dhQueryBudget > 0) {
                 dhQueryBudget--;
-                double dh = DhCompat.lodSurfaceHeightAt(OCCLUSION_POS.getX(), OCCLUSION_POS.getZ());
+                double dh = LodTerrain.surfaceHeightAt(OCCLUSION_POS.getX(), OCCLUSION_POS.getZ());
                 if (!Double.isNaN(dh)) {
                     height = dh;
                     margin = 2.0;

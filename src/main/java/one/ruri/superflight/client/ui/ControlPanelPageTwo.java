@@ -9,7 +9,7 @@ import one.ruri.superflight.client.flight.HeatAlarm;
 import one.ruri.superflight.client.flight.MachBinds;
 import one.ruri.superflight.client.hud.UiSkin;
 import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.client.world.DhPresence;
+import one.ruri.superflight.client.world.LodTerrain;
 import one.ruri.superflight.client.world.ServerBridge;
 import one.ruri.superflight.config.ConfigSpec;
 import java.util.List;
@@ -180,10 +180,10 @@ public final class ControlPanelPageTwo {
                     }
                 });
             });
-            row(14.0F, 340.0F, rowTop + 126.0F, "chunkSkipLod", DhPresence.isInstalled() ? null : "NO DH", painters -> {
-                boolean dh = DhPresence.isInstalled();
-                toggle(345.0F, rowTop + 126.0F, dh && FxConfig.SKIP_SMART_LOD_PROBE.get(), dh, hits, () -> {
-                    if (dh) {
+            row(14.0F, 340.0F, rowTop + 126.0F, "chunkSkipLod", LodTerrain.isInstalled() ? null : "NO LOD", painters -> {
+                boolean lod = LodTerrain.isInstalled();
+                toggle(345.0F, rowTop + 126.0F, lod && FxConfig.SKIP_SMART_LOD_PROBE.get(), lod, hits, () -> {
+                    if (lod) {
                         setBoolean(FxConfig.SKIP_SMART_LOD_PROBE, !FxConfig.SKIP_SMART_LOD_PROBE.get());
                     }
                 });

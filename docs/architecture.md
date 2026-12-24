@@ -49,7 +49,7 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
 | `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, worn drive unit (`WornPack` motion, `PresenceTimer` build and fade timing, `WornPackMesh` parts, `WornPackWire` build-in outline, `WornPackRings` overdrive opening, `WornPackSpring` part swing, `WornPackJet` exhaust length and strength; the solid parts are drawn from the armor layer, `WornPackGlow` draws flames, ring light and outline after the level so shader packs cannot restyle them; bodies without vanilla layers fall back to `AfterburnerFx`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
 | `client/audio/` | `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
-| `client/world/` | `ChunkSkip`, `ChunkHoleRepair`, `ServerBridge`, `PeerServerBridge`, `PilotViewDistanceServer`, `PilotChunkRadius`, `DhCompat`, `DhTuning`, `DhPresence`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
+| `client/world/` | `ChunkSkip`, `ChunkHoleRepair`, `ServerBridge`, `PeerServerBridge`, `PilotViewDistanceServer`, `PilotChunkRadius`, `LodTerrain`, `DhCompat`, `DhTuning`, `DhPresence`, `VoxyCompat`, `VoxyCursor`, `VoxyAccess`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
 
 ## Configuration & Local State Files
 

@@ -1024,7 +1024,7 @@ public class ChunkSkip {
                     try {
                         long rayStart = System.nanoTime();
                         Vec3 hit =
-                            DhCompat.raycast(Minecraft.getInstance(), new Vec3(eyeX, eyeY, eyeZ), new Vec3(dirX, dirY, dirZ), maxDistance);
+                            LodTerrain.raycast(Minecraft.getInstance(), new Vec3(eyeX, eyeY, eyeZ), new Vec3(dirX, dirY, dirZ), maxDistance);
                         if (LOD_RAY_COUNT.incrementAndGet() % 10 == 0) {
                             LOG.debug("lod ray speed={} maxD={} hit={} took={}ms",
                                 new Object[] {String.format("%.1f", speed), maxDistance,
@@ -1098,7 +1098,7 @@ public class ChunkSkip {
     }
 
     private static boolean lodCollisionEnabled() {
-        return FxConfig.SPEC.isLoaded() && FxConfig.SKIP_SMART_LOD_PROBE.get() ? DhPresence.isInstalled() : false;
+        return FxConfig.SPEC.isLoaded() && FxConfig.SKIP_SMART_LOD_PROBE.get() ? LodTerrain.isInstalled() : false;
     }
 
     private static void maybeLoadForTerrainContact(LocalPlayer player, Minecraft mc, ServerBridge bridge) {
@@ -1174,14 +1174,14 @@ public class ChunkSkip {
                                 int probe4X = Mth.floor(player.getX() + motion.x * 4.0);
                                 int probe4Z = Mth.floor(player.getZ() + motion.z * 4.0);
                                 if (!lodProbeMuted) {
-                                    LOG.debug("lod probe y={} feet={}({}) ahead2={}({}) ahead4={}({}) dh={} chunkFeet={} chunkAhead2={}",
+                                    LOG.debug("lod probe y={} feet={}({}) ahead2={}({}) ahead4={}({}) lod={} chunkFeet={} chunkAhead2={}",
                                         new Object[] {String.format("%.1f", player.getY()),
                                             String.format("%.1f", lodHeightCached(probeX, probeZ)),
                                             lodEvidenceName(lodEvidenceState(probeX, probeZ)),
                                             String.format("%.1f", lodHeightCached(probe2X, probe2Z)),
                                             lodEvidenceName(lodEvidenceState(probe2X, probe2Z)),
                                             String.format("%.1f", lodHeightCached(probe4X, probe4Z)),
-                                            lodEvidenceName(lodEvidenceState(probe4X, probe4Z)), DhCompat.isAvailable(),
+                                            lodEvidenceName(lodEvidenceState(probe4X, probe4Z)), LodTerrain.isAvailable(),
                                             clientChunkUsable(mc, probeX >> 4, probeZ >> 4),
                                             clientChunkUsable(mc, probe2X >> 4, probe2Z >> 4)});
                                 }
@@ -1308,7 +1308,7 @@ public class ChunkSkip {
         long queryStartNs = System.nanoTime();
 
         try {
-            height = DhCompat.lodSurfaceHeightAt(x, z);
+            height = LodTerrain.surfaceHeightAt(x, z);
         } catch (Throwable var12) {
             LOG.debug("lod surface height lookup failed at {} {}", x, z, var12);
         }
@@ -1426,7 +1426,7 @@ public class ChunkSkip {
     }
 
     private static boolean smartLodProbeEnabled() {
-        return !FxConfig.SPEC.isLoaded() ? false : FxConfig.SKIP_SMART_LOD_PROBE.get() && DhPresence.isInstalled();
+        return !FxConfig.SPEC.isLoaded() ? false : FxConfig.SKIP_SMART_LOD_PROBE.get() && LodTerrain.isInstalled();
     }
 
     private static boolean skipLodProbeMuted() {

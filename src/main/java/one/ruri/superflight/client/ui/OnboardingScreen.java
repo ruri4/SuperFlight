@@ -612,7 +612,7 @@ public class OnboardingScreen extends Screen {
         this.textCenteredTracked(g, title, x + this.cardW / 2, textY, 11.0F, withAlpha(selected ? -11020636 : -1510657, alpha), 0.06F);
         this.textCentered(g, subtitle, x + this.cardW / 2, textY + 14.0F, 6.2F, withAlpha(-7362876, alpha * 0.8F));
         List<String> lines = index == 0 ? List.of("Skip chunk loading at high speed",
-            "Best FPS for exploration & long range", "Needs Distant Horizons for distant terrain")
+            "Best FPS for exploration & long range", "Distant terrain needs Distant Horizons or Voxy")
                                         : List.of("Load real chunks one by one", "May stutter at supersonic speeds",
                                             "Best for slower flight in explored areas");
         int lineY = textY + 34;

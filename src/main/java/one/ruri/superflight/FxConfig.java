@@ -828,8 +828,8 @@ public final class FxConfig {
                       + "safe) and is suppressed during a descending landing approach. Trade-off: collision is dropped from roughly 2 "
                       + "blocks/tick upward while the server cannot keep up.")
                 .define("earlySkipWhenServerBehind", true);
-        SKIP_SMART_LOD_PROBE = b.comment("Chunk-skip LOD collision master switch (default ON; greyed out when Distant Horizons is not "
-                                         + "installed). ON: use the current rendered-DH depth collision and the adaptive DH LOD probe. "
+        SKIP_SMART_LOD_PROBE = b.comment("Chunk-skip LOD collision master switch (default ON; greyed out when neither Distant Horizons "
+                                         + "nor Voxy is installed). ON: distant terrain stops the aircraft while chunks are skipped. "
                                          + "OFF: no LOD collision at all; chunk skip still uses the real-terrain guard and void fallback. "
                                          + "Existing configs are migrated to ON once in 1.1.12; a later manual OFF is kept.")
                                    .define("skipSmartLodProbe", true);

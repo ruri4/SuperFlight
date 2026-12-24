@@ -13,7 +13,7 @@ Realistic high-speed elytra flight for Fabric with hover, supersonic stages, Ove
 
 Optional compatibility:
 
-- **Distant Horizons** - distant terrain on the radar and smarter high-speed chunk skipping
+- **Distant Horizons** or **Voxy** - distant terrain on the radar, and collision with it during high-speed chunk skipping
 - **Yes Steve Model** - respects self-model visibility settings
 - **Xaero's Minimap / World Map** - keeps high-speed tracked player positions in sync
 

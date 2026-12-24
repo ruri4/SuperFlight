@@ -19,6 +19,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.render.ContrailRenderer;
 import one.ruri.superflight.client.world.DhCompat;
+import one.ruri.superflight.client.world.LodTerrain;
 
 public final class RadarTracker {
     public static final int GRID_RADIUS = 13;
@@ -153,7 +154,7 @@ public final class RadarTracker {
         return MAX_STEP;
     }
     private static void sampleTerrain(Minecraft mc) {
-        dhActive = DhCompat.isAvailable();
+        dhActive = LodTerrain.isAvailable();
         if (dhActive && tickCounter % 20L == 0L) DhCompat.primeLevelWrapper();
         int step = cellStep;
         int cx = Math.floorDiv(mc.player.getBlockX(), step) * step + (step >> 1);
@@ -219,7 +220,7 @@ public final class RadarTracker {
             if (nowMs - cacheTimes[existing] < DH_RETRY_MS) return 0;
         }
         if (dhMisses >= DH_MISS_BUDGET_PER_TICK) return 0;
-        double lodY = DhCompat.lodSurfaceHeightAt(wx, wz);
+        double lodY = LodTerrain.surfaceHeightAt(wx, wz);
         if (!Double.isNaN(lodY)) {
             putEntry(key, (float) lodY, true, false, false, nowMs);
             return 0;

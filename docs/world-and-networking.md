@@ -136,6 +136,15 @@ All compatibility is reflection or config-file based with zero compile-time depe
 - `DhCompat` reflects `DhApi$Delayed.terrainRepo` / `worldProxy` with 1 s retry; thread-local raycast cache; async 2-thread LOD surface height pool (512 pending cap, 16384-slot cache, 2 s NaN TTL); client-thread level wrapper priming.
 - `DhTuning` reflects DH client config (`Culling.overdrawPrevention`, `Quality.ditherDhFade`, `Culling.reduceOverdrawWithFastMovement`), backs up original values to `config/superflight-dh-original.txt`, recovers from the backup on startup after an unclean exit, and restores originals via `restoreAll()`.
 
+### Voxy (`VoxyCompat`, `VoxyCursor`, `VoxyAccess`)
+
+- Presence check via `FabricLoader.isModLoaded("voxy")`. An unsupported Voxy version logs one warning and turns the integration off.
+- `VoxyAccess` binds the world engine, section, and mapper methods as method handles.
+- `VoxyCursor` descends from the coarsest detail level to blocks. A coarse voxel is air only when every block in it is air, so rays and column scans cross open space in large steps. It holds an engine reference and at most one section per level until closed, and must run off the client thread.
+- `VoxyCompat` queries block-accurate heights on worker threads. Client-thread callers (radar, contrail occlusion) get a cached height at four-block detail with a background refresh. In dimensions with a ceiling, column scans start at the player's height so the roof does not count as the ground.
+
+`LodTerrain` is the entry point for callers: Distant Horizons answers first, Voxy covers whatever it does not know.
+
 ### Yes Steve Model (`YsmCompat`)
 
 Reads `<configDir>/yes_steve_model-client.toml` `[general] DisableSelfModel` with a 1 s TTL and mtime check, so `RealisticFlight` respects hidden self-models.
