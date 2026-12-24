@@ -2,7 +2,7 @@ package one.ruri.superflight.client.hud;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxTheme;
+import one.ruri.superflight.client.theme.Theme;
 
 /** Stage label transitions, brake indicator, and flowing MSDF text rendering. */
 final class HudStages {
@@ -21,7 +21,7 @@ final class HudStages {
             boolean onGround = HudFrame.stageTargetLast < 0;
             float pixelSize = element.size * HudDepth.depthScale(element) * HudDepth.hudDolly();
             int color = HudDepth.withDepthAlpha(
-                    FxTheme.remap(element.color), HudDepth.depthAlpha(element) * HudFrame.gearDim);
+                    Theme.remap(element.color), HudDepth.depthAlpha(element) * HudFrame.gearDim);
             float width = Math.max(1.0F, Math.round(MsdfFont.width(text, pixelSize)));
 
             int anchorX = switch (element.anchor) {
@@ -62,7 +62,7 @@ final class HudStages {
                         x,
                         baseline,
                         pixelSize,
-                        HudDepth.withDepthAlpha(FxTheme.remap(-1), HudDepth.depthAlpha(element)));
+                        HudDepth.withDepthAlpha(Theme.remap(-1), HudDepth.depthAlpha(element)));
                 stageSwapFrom = null;
             } else {
                 if (!soft) {
@@ -218,8 +218,7 @@ final class HudStages {
             };
             float baseline = y + pixelSize * 0.84F;
             float seconds = (float) (System.currentTimeMillis() % 1000000L) / 1000.0F;
-            MsdfFont.drawFlow(
-                    g, text, x, baseline, pixelSize, FxTheme.remap(e.color), flow, 0.0F, 0.0F, seconds, 300.0F);
+            MsdfFont.drawFlow(g, text, x, baseline, pixelSize, Theme.remap(e.color), flow, 0.0F, 0.0F, seconds, 300.0F);
             if (flow > 0.01F && e.ringThickness > 0.0F) {
                 HudRing.draw(
                         g,
@@ -239,7 +238,7 @@ final class HudStages {
             if (!e.suffix.isEmpty()) {
                 float sx = x + width + 3.0F;
                 float suffixBaseline = baseline;
-                if (!MsdfFont.draw(g, e.suffix, sx, suffixBaseline, e.suffixSize, FxTheme.remap(e.suffixColor))) {
+                if (!MsdfFont.draw(g, e.suffix, sx, suffixBaseline, e.suffixSize, Theme.remap(e.suffixColor))) {
                     float suffixScale = e.suffixSize / 8.0F;
                     HudText.drawScaledFont(
                             g,

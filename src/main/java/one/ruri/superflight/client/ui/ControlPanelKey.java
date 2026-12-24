@@ -5,10 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.client.flight.BindInput;
-import one.ruri.superflight.client.flight.BindStore;
-import one.ruri.superflight.client.flight.ClientKeys;
-import one.ruri.superflight.client.flight.MachBinds;
+import one.ruri.superflight.client.flight.*;
 import one.ruri.superflight.mixin.KeyMappingAccessor;
 
 public final class ControlPanelKey {

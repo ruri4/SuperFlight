@@ -1,14 +1,7 @@
 package one.ruri.superflight.client.render;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Random;
-import java.util.Set;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.audio.RemoteFlightLoop;
 import one.ruri.superflight.client.audio.RemotePassSound;

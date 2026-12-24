@@ -1,15 +1,8 @@
 package one.ruri.superflight.engine.survival;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-import one.ruri.superflight.engine.survival.SurvivalTick.Climate;
-import one.ruri.superflight.engine.survival.SurvivalTick.Core;
-import one.ruri.superflight.engine.survival.SurvivalTick.Flight;
-import one.ruri.superflight.engine.survival.SurvivalTick.Overrides;
-import one.ruri.superflight.engine.survival.SurvivalTick.Rates;
-import one.ruri.superflight.engine.survival.SurvivalTick.Upgrades;
+import one.ruri.superflight.engine.survival.SurvivalTick.*;
 import org.junit.jupiter.api.Test;
 
 class SurvivalTickTest {

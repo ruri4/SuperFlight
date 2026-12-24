@@ -4,11 +4,7 @@ import java.util.ArrayDeque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.hud.HudFx;
-import one.ruri.superflight.client.hud.MsdfEffects;
-import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.hud.UiScale;
-import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.hud.*;
 
 public final class PanelDraw {
     public static final float PANEL_W = 720.0F;

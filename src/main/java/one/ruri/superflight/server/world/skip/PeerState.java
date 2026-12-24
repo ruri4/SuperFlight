@@ -1,8 +1,6 @@
 package one.ruri.superflight.server.world.skip;
 
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 final class PeerState {
     boolean anchorPending;

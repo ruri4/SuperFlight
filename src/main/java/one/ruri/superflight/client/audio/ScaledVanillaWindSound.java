@@ -1,9 +1,7 @@
 package one.ruri.superflight.client.audio;
 
-import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;
-import net.minecraft.client.resources.sounds.Sound;
+import net.minecraft.client.resources.sounds.*;
 import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
-import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.Identifier;

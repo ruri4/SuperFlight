@@ -3,12 +3,7 @@ package one.ruri.superflight.client.ui;
 import java.util.List;
 import java.util.Locale;
 import one.ruri.superflight.client.survival.OperatorClientState;
-import one.ruri.superflight.config.client.ChunkSkipSettings;
-import one.ruri.superflight.config.client.CruiseSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.OverdriveSettings;
-import one.ruri.superflight.config.client.PhysicsSettings;
-import one.ruri.superflight.config.client.Stage3Settings;
+import one.ruri.superflight.config.client.*;
 
 /** Renders the speed, thrust, and hover sections on the tuning page. */
 final class TuningThrustBoxes {

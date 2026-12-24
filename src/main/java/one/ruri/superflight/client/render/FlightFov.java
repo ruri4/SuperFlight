@@ -4,11 +4,7 @@ import net.minecraft.client.Minecraft;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.StageSpeeds;
-import one.ruri.superflight.config.client.CameraSettings;
-import one.ruri.superflight.config.client.CountdownSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.SpeedSettings;
-import one.ruri.superflight.config.client.StageFxSettings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 /** Tracks flight FOV multiplier, overdrive release, and burnout fade state. */
@@ -66,15 +62,15 @@ public final class FlightFov {
         if (speed <= start || pushTop <= start + 0.05) {
             return 1.0;
         } else if (speed < pushTop) {
-            return FxSettings.lerp(1.0, StageFxSettings.PUSH_FOV.get(), (speed - start) / (pushTop - start));
+            return StageRamp.lerp(1.0, StageFxSettings.PUSH_FOV.get(), (speed - start) / (pushTop - start));
         } else if (speed < maxTop) {
-            return FxSettings.lerp(
+            return StageRamp.lerp(
                     StageFxSettings.PUSH_FOV.get(),
                     StageFxSettings.MAX_FOV.get(),
                     (speed - pushTop) / (maxTop - pushTop));
         } else {
             return speed < overTop
-                    ? FxSettings.lerp(
+                    ? StageRamp.lerp(
                             StageFxSettings.MAX_FOV.get(),
                             StageFxSettings.OVERDRIVE_FOV.get(),
                             (speed - maxTop) / (overTop - maxTop))

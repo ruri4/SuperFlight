@@ -5,9 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.*;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SpeedSettings;
 import org.slf4j.Logger;
@@ -107,10 +105,10 @@ public class ClientFxHandler {
             FlightFov.fovGraceTicks--;
         }
 
-        double start = active ? FxSettings.stageStart(stage) : 0.0;
-        double full = active ? Math.max(start + 0.05, FxSettings.stageFull(stage)) : 0.0;
+        double start = active ? StageRamp.start(stage) : 0.0;
+        double full = active ? Math.max(start + 0.05, StageRamp.full(stage)) : 0.0;
         double span = full - start;
-        float intensity = active && span > 0.0 ? (float) FxSettings.clamp01((speed - start) / span) : 0.0F;
+        float intensity = active && span > 0.0 ? (float) StageRamp.clamp01((speed - start) / span) : 0.0F;
         boolean overStart = active && speed >= start;
         boolean windy = active && speed >= SpeedSettings.START_SPEED.get();
         intensityNow = overStart ? intensity : 0.0F;

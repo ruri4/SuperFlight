@@ -4,14 +4,8 @@ import java.util.List;
 import java.util.Locale;
 import one.ruri.superflight.client.survival.OperatorClientState;
 import one.ruri.superflight.client.world.ClientNetwork;
-import one.ruri.superflight.config.client.ChunkSkipSettings;
-import one.ruri.superflight.config.client.CountdownSettings;
-import one.ruri.superflight.config.client.PhysicsSettings;
-import one.ruri.superflight.config.client.RadarSettings;
-import one.ruri.superflight.config.client.Stage3Settings;
-import one.ruri.superflight.survival.OperatorCheat;
-import one.ruri.superflight.survival.OperatorControls;
-import one.ruri.superflight.survival.SurvivalNetwork;
+import one.ruri.superflight.config.client.*;
+import one.ruri.superflight.survival.*;
 
 /** Renders the cheats, chunk skip, radar, and overdrive sections on the tuning page. */
 final class TuningSystemBoxes {

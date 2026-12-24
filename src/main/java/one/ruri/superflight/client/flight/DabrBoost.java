@@ -8,10 +8,7 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.survival.SurvivalClientState;
-import one.ruri.superflight.config.client.ChunkSkipSettings;
-import one.ruri.superflight.config.client.CountdownSettings;
-import one.ruri.superflight.config.client.PhysicsSettings;
-import one.ruri.superflight.config.client.Stage3Settings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 public class DabrBoost {

@@ -1,8 +1,6 @@
 package one.ruri.superflight.client.audio;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;
@@ -10,9 +8,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.SoundSettings;
-import one.ruri.superflight.config.client.SpeedSettings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 public class ElytraSoundMute {

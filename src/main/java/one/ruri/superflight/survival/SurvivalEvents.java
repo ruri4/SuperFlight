@@ -1,8 +1,6 @@
 package one.ruri.superflight.survival;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.config.SurvivalConfig;
 import one.ruri.superflight.item.MachDriveItem;
 import org.slf4j.Logger;
 

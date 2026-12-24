@@ -4,10 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.audio.ThrusterEngineAudio;
-import one.ruri.superflight.client.flight.FlightBinds;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.client.flight.*;
 import one.ruri.superflight.config.client.EffectSettings;
 
 public final class AfterburnerFx {

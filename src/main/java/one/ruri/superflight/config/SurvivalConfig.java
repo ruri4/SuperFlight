@@ -1,6 +1,4 @@
-package one.ruri.superflight.survival;
-
-import one.ruri.superflight.config.ConfigSpec;
+package one.ruri.superflight.config;
 
 public final class SurvivalConfig {
     private static final ConfigSpec.Section SURVIVAL = ConfigSpec.section(

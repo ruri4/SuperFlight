@@ -4,11 +4,8 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.survival.OperatorClientState;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.HudSettings;
-import one.ruri.superflight.config.client.ManeuverSettings;
-import one.ruri.superflight.config.client.StageFxSettings;
-import one.ruri.superflight.survival.SurvivalConfig;
+import one.ruri.superflight.config.SurvivalConfig;
+import one.ruri.superflight.config.client.*;
 
 /** Renders the handling, camera, horizon, and survival sections on the tuning page. */
 final class TuningHandlingBoxes {

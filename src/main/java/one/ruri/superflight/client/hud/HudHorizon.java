@@ -1,17 +1,12 @@
 package one.ruri.superflight.client.hud;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.*;
 import net.minecraft.util.Mth;
-import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.camera.FreeLook;
-import one.ruri.superflight.client.render.GpuUploads;
-import one.ruri.superflight.client.render.HudQuads;
-import one.ruri.superflight.client.render.MachPipelines;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.*;
+import one.ruri.superflight.client.theme.Theme;
 import one.ruri.superflight.config.client.HudSettings;
 import one.ruri.superflight.config.client.RadarSettings;
 
@@ -179,7 +174,7 @@ final class HudHorizon {
     }
 
     private static void drawLines(GuiGraphicsExtractor graphics, View view, float strength, float ladder) {
-        int color = UiSkin.vanilla() ? UiSkin.mainRgb() : FxTheme.remap(LINE_COLOR);
+        int color = UiSkin.vanilla() ? UiSkin.mainRgb() : Theme.remap(LINE_COLOR);
         KeepOut[] areas = view.keepOuts();
         float[] params = new float[40];
         params[0] = UiScale.poseX(graphics, view.centreX(), view.centreY());

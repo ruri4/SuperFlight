@@ -2,8 +2,8 @@ package one.ruri.superflight.config.client;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.ConfigStore;
 
 public final class ChunkSkipSettings {
     public static final ConfigSpec.Section SECTION = ConfigSpec.section(
@@ -120,9 +120,9 @@ public final class ChunkSkipSettings {
     }
 
     public static void setChunkSkipForAll(boolean enabled) {
-        FxConfig.setValue(ENABLE_CHUNK_SKIP, enabled);
-        FxConfig.setValue(ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
-        FxConfig.setValue(ENABLE_CHUNK_SKIP_NETHER, enabled);
-        FxConfig.setValue(ENABLE_CHUNK_SKIP_END, enabled);
+        ConfigStore.set(ENABLE_CHUNK_SKIP, enabled);
+        ConfigStore.set(ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
+        ConfigStore.set(ENABLE_CHUNK_SKIP_NETHER, enabled);
+        ConfigStore.set(ENABLE_CHUNK_SKIP_END, enabled);
     }
 }

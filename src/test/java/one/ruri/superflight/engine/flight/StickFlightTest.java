@@ -1,14 +1,8 @@
 package one.ruri.superflight.engine.flight;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-import one.ruri.superflight.engine.flight.StickFlight.Controls;
-import one.ruri.superflight.engine.flight.StickFlight.Engine;
-import one.ruri.superflight.engine.flight.StickFlight.Handling;
-import one.ruri.superflight.engine.flight.StickFlight.Step;
-import one.ruri.superflight.engine.flight.StickFlight.Surroundings;
+import one.ruri.superflight.engine.flight.StickFlight.*;
 import org.junit.jupiter.api.Test;
 
 class StickFlightTest {

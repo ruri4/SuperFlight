@@ -1,8 +1,8 @@
 package one.ruri.superflight.client.hud;
 
-import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.audio.HeatAlarm;
 import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.theme.Theme;
 
 /** Color, tinting, blending, and pulse helpers for HUD elements. */
 final class HudColors {
@@ -161,7 +161,7 @@ final class HudColors {
     }
 
     static int themed(int rgb) {
-        return FxTheme.remap(0xFF000000 | rgb & 16777215) & 16777215;
+        return Theme.remap(0xFF000000 | rgb & 16777215) & 16777215;
     }
 
     static int warnTint(int color) {

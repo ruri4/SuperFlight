@@ -1,8 +1,6 @@
 package one.ruri.superflight.client.ui;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 import net.minecraft.world.item.ItemStack;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.engine.survival.SurvivalRules;

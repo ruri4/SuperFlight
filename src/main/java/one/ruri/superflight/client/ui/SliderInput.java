@@ -7,7 +7,7 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.ConfigStore;
 
 /** Typed entry for slider values. One value is edited at a time. */
 final class SliderInput {
@@ -67,7 +67,7 @@ final class SliderInput {
         double value = typed / unit.perConfigUnit();
         double allowed = Math.max(edited.min(), Math.min(edited.max(), value));
         edited.setter().accept(allowed);
-        FxConfig.saveClient();
+        ConfigStore.save();
         if (Math.abs(value - allowed) > Math.abs(allowed) * 1.0E-3) {
             ControlPanelScreen.showHint("ALLOWED: " + edited.format().show(edited.min()) + " TO "
                     + edited.format().show(edited.max()));

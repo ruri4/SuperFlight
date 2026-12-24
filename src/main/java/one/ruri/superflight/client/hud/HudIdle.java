@@ -4,9 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.theme.Theme;
 
 /** Ground/hover compact HUD slot placement and idle chrome rendering. */
 final class HudIdle {
@@ -69,7 +69,7 @@ final class HudIdle {
                     float size = 10.8F;
                     float width = Math.max(1.0F, MsdfFont.width(word, size));
                     float baseline = cy - 36.0F;
-                    int rgb = FxTheme.remap(stageElement.color != 0 ? stageElement.color : -1378561) & 16777215;
+                    int rgb = Theme.remap(stageElement.color != 0 ? stageElement.color : -1378561) & 16777215;
                     int argb = HudColors.withAlphaFraction(0xFF000000 | rgb, alpha);
                     HudGather.begin(graphics, HudGather.Side.ABOVE);
                     HudChips.drawChip(
@@ -105,7 +105,7 @@ final class HudIdle {
             if (!refuel.isEmpty() && HudReadouts.chunkLabel().isEmpty()) {
                 float size = 6.75F;
                 float width = Math.max(1.0F, MsdfFont.width(refuel, size));
-                int refuelRgb = FxTheme.remap(-1378561) & 16777215;
+                int refuelRgb = Theme.remap(-1378561) & 16777215;
                 int argb = HudColors.withAlphaFraction(0xFF000000 | refuelRgb, alpha);
                 HudGather.begin(graphics, HudGather.Side.BELOW);
                 HudChips.drawChip(

@@ -2,17 +2,8 @@ package one.ruri.superflight.client.flight;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.config.client.CruiseSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.ManeuverSettings;
-import one.ruri.superflight.config.client.OverdriveSettings;
-import one.ruri.superflight.config.client.PhysicsSettings;
-import one.ruri.superflight.config.client.Stage3Settings;
-import one.ruri.superflight.engine.flight.AirDrag;
-import one.ruri.superflight.engine.flight.Airframe;
-import one.ruri.superflight.engine.flight.StickFlight;
-import one.ruri.superflight.engine.flight.StickResponse;
-import one.ruri.superflight.engine.flight.Vector;
+import one.ruri.superflight.config.client.*;
+import one.ruri.superflight.engine.flight.*;
 
 /** Reads the settings into engine values. The fallbacks apply until the config is loaded. */
 final class FlightTuning {

@@ -1,8 +1,6 @@
 package one.ruri.superflight.survival;
 
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 
 public final class FuelItems {

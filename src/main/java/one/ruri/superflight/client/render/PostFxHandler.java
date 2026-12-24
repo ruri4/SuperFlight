@@ -9,9 +9,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
-import one.ruri.superflight.config.client.CountdownSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.StageFxSettings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 public class PostFxHandler {

@@ -1,10 +1,7 @@
 package one.ruri.superflight.client.camera;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.Camera;
-import net.minecraft.client.CameraType;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,19 +13,9 @@ import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.BindInput;
-import one.ruri.superflight.client.flight.ClientKeys;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.FlightAxes;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.RenderAttitude;
-import one.ruri.superflight.client.hud.HudRing;
-import one.ruri.superflight.client.hud.UiScale;
-import one.ruri.superflight.client.hud.UiSkin;
-import one.ruri.superflight.config.client.CameraSettings;
-import one.ruri.superflight.config.client.CompatSettings;
-import one.ruri.superflight.config.client.EffectSettings;
+import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.hud.*;
+import one.ruri.superflight.config.client.*;
 
 public final class CameraController {
     private static final int FLYBY_REARM_KEY = 88;

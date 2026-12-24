@@ -6,10 +6,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.CountdownOverlay;
+import one.ruri.superflight.client.theme.Theme;
 import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.HudSettings;
 
@@ -25,11 +25,11 @@ public class HudRenderer {
     private static int lastBarWidth;
 
     private static int colorBig() {
-        return 0xFF000000 | FxTheme.text();
+        return 0xFF000000 | Theme.text();
     }
 
     private static int colorSmall() {
-        return 0xFF000000 | FxTheme.textDim();
+        return 0xFF000000 | Theme.textDim();
     }
 
     private static int colorBlinkA() {
@@ -37,7 +37,7 @@ public class HudRenderer {
     }
 
     private static int colorBlinkB() {
-        return 0xFF000000 | FxTheme.text();
+        return 0xFF000000 | Theme.text();
     }
 
     public static void onRenderHotbarPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

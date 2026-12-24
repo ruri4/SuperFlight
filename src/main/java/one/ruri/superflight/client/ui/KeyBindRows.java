@@ -2,10 +2,10 @@ package one.ruri.superflight.client.ui;
 
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.flight.BindLabels;
 import one.ruri.superflight.client.flight.MachBinds;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.HotkeySettings;
 
 /** Key binding and flight axis rows for the settings page. */
@@ -183,18 +183,18 @@ final class KeyBindRows {
     private static void setMouseAxis(int axis, String spec) {
         switch (axis) {
             case 0:
-                FxConfig.setValue(HotkeySettings.BIND_PITCH_MOUSE, spec);
+                ConfigStore.set(HotkeySettings.BIND_PITCH_MOUSE, spec);
                 break;
             case 1:
-                FxConfig.setValue(HotkeySettings.BIND_ROLL_MOUSE, spec);
+                ConfigStore.set(HotkeySettings.BIND_ROLL_MOUSE, spec);
                 break;
             case 2:
-                FxConfig.setValue(HotkeySettings.BIND_YAW_MOUSE, spec);
+                ConfigStore.set(HotkeySettings.BIND_YAW_MOUSE, spec);
                 break;
             default:
-                FxConfig.setValue(HotkeySettings.BIND_THROTTLE_MOUSE, spec);
+                ConfigStore.set(HotkeySettings.BIND_THROTTLE_MOUSE, spec);
         }
 
-        FxConfig.saveClient();
+        ConfigStore.save();
     }
 }

@@ -9,12 +9,10 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.OnboardingHandler;
 import one.ruri.superflight.client.hud.UiSkin;
-import one.ruri.superflight.config.client.ChunkSkipSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.HudSettings;
+import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.config.client.*;
 
 public class OnboardingScreen extends Screen {
     private static final int LOGO_W = 1024;
@@ -417,7 +415,7 @@ public class OnboardingScreen extends Screen {
             UiSkin.set(this.styleChoice);
         }
 
-        FxConfig.setValue(GeneralSettings.FLIGHT_CONTROL_MODE, GeneralSettings.FlightControlMode.REALISTIC);
-        FxConfig.saveClient();
+        ConfigStore.set(GeneralSettings.FLIGHT_CONTROL_MODE, GeneralSettings.FlightControlMode.REALISTIC);
+        ConfigStore.save();
     }
 }

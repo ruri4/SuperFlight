@@ -8,11 +8,7 @@ import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.SurvivalGate;
-import one.ruri.superflight.config.client.EffectSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.ImpactSettings;
-import one.ruri.superflight.config.client.SoundSettings;
-import one.ruri.superflight.config.client.TrailSettings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 /** Detects Mach crossings and sequences transonic, deceleration, and countdown vapour effects. */

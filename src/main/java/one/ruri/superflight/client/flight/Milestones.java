@@ -5,9 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
 
@@ -52,7 +52,7 @@ public final class Milestones {
                         server.getAdvancements().get(Identifier.fromNamespaceAndPath("superflight", id));
                 if (advancement != null) {
                     flag.set(true);
-                    FxConfig.saveClient();
+                    ConfigStore.save();
                     boolean granted = serverPlayer.getAdvancements().award(advancement, "code");
                     LOG.debug("milestone advancement {} {}", id, granted ? "granted" : "already had it");
                 }

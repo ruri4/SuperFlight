@@ -23,12 +23,13 @@ Keep internal developer docs under `docs/<title>.md`.
 
 Run commands via the repo Gradle wrapper:
 
+- `./gradlew spotlessApply` - Format all Java sources. `./gradlew build` fails on unformatted code.
 - `./gradlew compileJava` - Fast compile verification after edits.
 - `./gradlew test` - Unit tests for the `engine/` rules.
 - `./gradlew build` - Full build, resource expansion, and jar packaging.
 - `./gradlew runClient` - Launch a local Fabric test client (writes to gitignored `run/`).
 
-Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradlew build` when touching resources, mixins, or Gradle config) after code changes and report the exact command and result.
+Unit tests cover only `engine/`. After code changes, always run `./gradlew spotlessApply` first, then `./gradlew compileJava` (or `./gradlew build` when touching resources, mixins, or Gradle config), and report the exact commands and results.
 
 ## Repository Rules
 
@@ -41,7 +42,7 @@ Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradl
 
 - **Subsystem layout**: Keep code grouped by subsystem under `src/main/java/one/ruri/superflight/`:
   - `fabric/` (entrypoints and platform bridges)
-  - `config/` (`ConfigStore`, `ConfigSpec`, `YamlIO`), `config/client/` (one class per client config section)
+  - `config/` (`SurvivalConfig`, `ConfigStore`, `ConfigSpec`, `YamlIO`), `config/client/` (`ClientConfig`, one class per client config section)
   - `api/` (`SuperflightApi`)
   - `engine/` (game rules as plain Java: numbers in, numbers out. No Minecraft, Fabric, config or other mod packages, enforced by the `engineCheck` task)
   - `item/` (`ModItems`, `MachDriveItem`)
@@ -49,10 +50,10 @@ Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradl
   - `survival/` (progression, fuel/heat engine, commands, guards, persistence)
   - `server/world/skip/` (server side of Chunk Skip: remote player requests, surface rescue, terrain heights, pilot view distance)
   - `mixin/` (all common and client mixins)
-  - `client/{audio,camera,flight,hud,render,survival,ui,world}/`
+  - `client/{audio,camera,flight,hud,render,survival,theme,ui,world}/`
 - **Formatting**: 4-space indentation for Java source, 2-space indentation for JSON and YAML files.
 - **Logging**: Use `ModLog.forScope(...)` or `ModLog.forClass(...)`. Keep runtime console output quiet; use `debug` for frequent/per-tick diagnostics, `info` for lifecycle events, and `warn`/`error` for failures.
-- **Configuration**: Client keys belong in the `config/client/` class of their section, server keys in `SurvivalConfig`. New sections are listed in `FxConfig.SPEC` in file order. Read settings with `.get()` directly, it returns the default until the config is loaded. Both serialize atomically to `config/superflight/config.yml`. When changing an existing client default, bump `CURRENT_CONFIG_REVISION` and add a migration step in `ConfigMigrations.migrateDefaults()`.
+- **Configuration**: Client keys belong in the `config/client/` class of their section, server keys in `SurvivalConfig`. New sections are listed in `ClientConfig.SPEC` in file order. Read settings with `.get()` directly, it returns the default until the config is loaded. Both serialize atomically to `config/superflight/config.yml`. When changing an existing client default, bump `CURRENT_CONFIG_REVISION` and add a migration step in `ConfigMigrations.migrateDefaults()`.
 - **Boundary validation**: Validate untrusted inputs (network packets, command arguments, YAML/JSON files, NBT data) at the boundary and fail cleanly without silent corruption.
 - **Soft compatibility**: Integrations with third-party mods (`DhCompat`, `DhTuning`, `DhPresence`, `YsmCompat`, `XaeroTrackedFeed`) must remain pure reflection / config-file checks with no hard compile-time mod dependencies.
 - **Public API**: Keep `one.ruri.superflight.api.SuperflightApi` static methods backwards-compatible and swallow external listener exceptions to debug logs so modpack hooks cannot crash flight ticks.

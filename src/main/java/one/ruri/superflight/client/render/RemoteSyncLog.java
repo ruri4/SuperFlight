@@ -2,9 +2,7 @@ package one.ruri.superflight.client.render;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;

@@ -9,15 +9,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.client.world.skip.LandingFlare;
-import one.ruri.superflight.config.client.EffectSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.ManeuverSettings;
-import one.ruri.superflight.engine.flight.StickFlight;
-import one.ruri.superflight.engine.flight.StickResponse;
-import one.ruri.superflight.engine.flight.Vector;
+import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.config.client.*;
+import one.ruri.superflight.engine.flight.*;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -133,8 +129,8 @@ public final class RealisticFlight {
             reset();
         } else {
             if (GeneralSettings.FLIGHT_CONTROL_MODE.get() != GeneralSettings.FlightControlMode.REALISTIC) {
-                FxConfig.setValue(GeneralSettings.FLIGHT_CONTROL_MODE, GeneralSettings.FlightControlMode.REALISTIC);
-                FxConfig.saveClient();
+                ConfigStore.set(GeneralSettings.FLIGHT_CONTROL_MODE, GeneralSettings.FlightControlMode.REALISTIC);
+                ConfigStore.save();
             }
 
             ElytraPhysics.suppressCreativeFlight(player);

@@ -10,9 +10,7 @@ import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.client.render.HudQuads;
-import one.ruri.superflight.client.render.MachPipelines;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.*;
 import org.joml.Matrix3x2f;
 
 public final class MsdfFont {

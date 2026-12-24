@@ -3,10 +3,8 @@ package one.ruri.superflight.client.camera;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.hud.UiScale;
-import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.hud.*;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.CameraSettings;
 
 /** Manages camera distance zoom state, smoothing, persistence, and HUD chip. */
@@ -56,8 +54,8 @@ public final class CameraZoom {
         if (!zoomLevelLoaded) {
             zoomLevelLoaded = true;
             if (Math.abs(zoomStep() - 1.12) < 0.001) {
-                FxConfig.setValue(CameraSettings.CAMERA_ZOOM_STEP, 0.5);
-                FxConfig.saveClient();
+                ConfigStore.set(CameraSettings.CAMERA_ZOOM_STEP, 0.5);
+                ConfigStore.save();
             }
 
             distanceZoomTarget = clampZoom(CameraSettings.CAMERA_ZOOM_LEVEL.get());
@@ -96,8 +94,8 @@ public final class CameraZoom {
                 if (zoomLevelIdleTicks >= 20) {
                     zoomLevelDirty = false;
                     zoomLevelIdleTicks = 0;
-                    FxConfig.setValue(CameraSettings.CAMERA_ZOOM_LEVEL, distanceZoomTarget);
-                    FxConfig.saveClient();
+                    ConfigStore.set(CameraSettings.CAMERA_ZOOM_LEVEL, distanceZoomTarget);
+                    ConfigStore.save();
                 }
             }
         }

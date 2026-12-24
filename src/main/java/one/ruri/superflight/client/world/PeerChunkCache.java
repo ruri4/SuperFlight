@@ -1,9 +1,6 @@
 package one.ruri.superflight.client.world;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 final class PeerChunkCache {
     private static final long READY_TTL_NS = 2_000_000_000L;

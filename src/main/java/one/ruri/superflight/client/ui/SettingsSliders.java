@@ -2,8 +2,8 @@ package one.ruri.superflight.client.ui;
 
 import java.util.List;
 import java.util.function.DoubleConsumer;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.config.ConfigStore;
 
 /** Slider widgets and drag state for the settings page. */
 final class SettingsSliders {
@@ -95,7 +95,7 @@ final class SettingsSliders {
                 String.format("%.2f", value),
                 v -> {
                     setter.accept(v);
-                    FxConfig.saveClient();
+                    ConfigStore.save();
                 },
                 1.0,
                 preview);
@@ -165,7 +165,7 @@ final class SettingsSliders {
             value = Math.round(value / 0.02) * 0.02;
             if (draggingSetter != null) {
                 draggingSetter.accept(value);
-                FxConfig.saveClient();
+                ConfigStore.save();
             }
         }
     }

@@ -1,9 +1,9 @@
 package one.ruri.superflight.config.client;
 
 import java.util.Objects;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.ConfigStore;
 import org.slf4j.Logger;
 
 /** Moves the defaults of older config files to the current ones. */
@@ -166,7 +166,7 @@ public final class ConfigMigrations {
                 // 200 was the old default and 2000 the old maximum, and neither held OVERDRIVE.
                 double oldLimit = GeneralSettings.ABSOLUTE_SPEED_LIMIT.get();
                 if (revision < 26 && (oldLimit == 200.0 || oldLimit == 2000.0)) {
-                    FxConfig.setValue(GeneralSettings.ABSOLUTE_SPEED_LIMIT, 0.0);
+                    ConfigStore.set(GeneralSettings.ABSOLUTE_SPEED_LIMIT, 0.0);
                     LOG.info("absolute speed limit migrated from {} to off, it now caps OVERDRIVE too", oldLimit);
                 }
 
@@ -197,7 +197,7 @@ public final class ConfigMigrations {
     private static <T> void applyDefault(String key, ConfigSpec.ConfigValue<T> value, T target) {
         T current = value.get();
         if (!Objects.equals(current, target)) {
-            FxConfig.setValue(value, target);
+            ConfigStore.set(value, target);
             LOG.info("config migration: {} {} -> {}", new Object[] {key, current, target});
         }
     }

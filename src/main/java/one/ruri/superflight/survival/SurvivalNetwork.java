@@ -10,6 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.config.SurvivalConfig;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 import org.slf4j.Logger;
 

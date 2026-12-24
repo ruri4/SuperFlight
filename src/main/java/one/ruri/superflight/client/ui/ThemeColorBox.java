@@ -1,9 +1,9 @@
 package one.ruri.superflight.client.ui;
 
 import java.util.List;
-import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.theme.Hsv;
 
 /** Collapsible theme colour editor box and HSV drag state. */
 final class ThemeColorBox {
@@ -157,9 +157,9 @@ final class ThemeColorBox {
 
     private static void syncThemeColor(int i) {
         int rgb = i == 0 ? UiSkin.mainRgb() : UiSkin.textRgb();
-        themeHue[i] = FxTheme.hue(rgb);
-        themeSat[i] = FxTheme.saturation(rgb);
-        themeVal[i] = FxTheme.brightness(rgb);
+        themeHue[i] = Hsv.hue(rgb);
+        themeSat[i] = Hsv.saturation(rgb);
+        themeVal[i] = Hsv.brightness(rgb);
         themeApplied[i] = rgb;
     }
 

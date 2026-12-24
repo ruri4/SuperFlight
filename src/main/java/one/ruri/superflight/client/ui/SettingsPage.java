@@ -3,20 +3,13 @@ package one.ruri.superflight.client.ui;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.audio.HeatAlarm;
-import one.ruri.superflight.client.audio.SoundPreviews;
-import one.ruri.superflight.client.audio.VoiceCallout;
+import one.ruri.superflight.client.audio.*;
 import one.ruri.superflight.client.world.LodTerrain;
 import one.ruri.superflight.client.world.ServerBridge;
 import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.config.client.ChunkSkipSettings;
-import one.ruri.superflight.config.client.EffectSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.HudSettings;
-import one.ruri.superflight.config.client.ManeuverSettings;
-import one.ruri.superflight.config.client.SoundSettings;
+import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.config.client.*;
 
 public final class SettingsPage {
     private static final float COL_A_X = 14.0F;
@@ -171,12 +164,12 @@ public final class SettingsPage {
                             HudSettings.usingMps() ? 2 : (HudSettings.usingMph() ? 1 : 0),
                             hits,
                             index -> {
-                                FxConfig.setValue(
+                                ConfigStore.set(
                                         HudSettings.SPEED_UNIT,
                                         index == 2
                                                 ? HudSettings.SpeedUnit.MPS
                                                 : (index == 1 ? HudSettings.SpeedUnit.MPH : HudSettings.SpeedUnit.KPH));
-                                FxConfig.saveClient();
+                                ConfigStore.save();
                             }));
             SettingsWidgets.row(
                     14.0F,
@@ -251,8 +244,8 @@ public final class SettingsPage {
                             HudSettings.HORIZON_GUIDE.get().ordinal(),
                             hits,
                             index -> {
-                                FxConfig.setValue(HudSettings.HORIZON_GUIDE, HudSettings.HorizonGuide.values()[index]);
-                                FxConfig.saveClient();
+                                ConfigStore.set(HudSettings.HORIZON_GUIDE, HudSettings.HorizonGuide.values()[index]);
+                                ConfigStore.save();
                             }));
             PanelDraw.popBlock();
         }
@@ -281,8 +274,8 @@ public final class SettingsPage {
                     String.format("%.0f%%", stickRatio * 100.0),
                     ratio -> {
                         double cfg = 1.0 - ratio * 0.97;
-                        FxConfig.setValue(ManeuverSettings.MANEUVER_STICK_SENSITIVITY, cfg);
-                        FxConfig.saveClient();
+                        ConfigStore.set(ManeuverSettings.MANEUVER_STICK_SENSITIVITY, cfg);
+                        ConfigStore.save();
                     },
                     0.8041237113402062);
             PanelDraw.popBlock();
@@ -300,7 +293,7 @@ public final class SettingsPage {
                     "volMaster",
                     SoundSettings.MASTER_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.MASTER_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.MASTER_VOLUME, v),
                     SoundPreviews::master);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -310,7 +303,7 @@ public final class SettingsPage {
                     "volWindPush",
                     SoundSettings.WIND_PUSH_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.WIND_PUSH_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.WIND_PUSH_VOLUME, v),
                     SoundPreviews::windPush);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -320,7 +313,7 @@ public final class SettingsPage {
                     "volWindMax",
                     SoundSettings.WIND_MAX_VOLUME_MULT.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.WIND_MAX_VOLUME_MULT, v),
+                    v -> ConfigStore.set(SoundSettings.WIND_MAX_VOLUME_MULT, v),
                     SoundPreviews::windMax);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -330,7 +323,7 @@ public final class SettingsPage {
                     "volWindOd",
                     SoundSettings.WIND_OD_VOLUME_MULT.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.WIND_OD_VOLUME_MULT, v),
+                    v -> ConfigStore.set(SoundSettings.WIND_OD_VOLUME_MULT, v),
                     SoundPreviews::windOverdrive);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -340,7 +333,7 @@ public final class SettingsPage {
                     "volBoostBoom",
                     SoundSettings.BOOST_BOOM_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.BOOST_BOOM_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.BOOST_BOOM_VOLUME, v),
                     SoundPreviews::boostBoom);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -350,7 +343,7 @@ public final class SettingsPage {
                     "volCrossing",
                     SoundSettings.CROSSING_BOOM_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.CROSSING_BOOM_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.CROSSING_BOOM_VOLUME, v),
                     SoundPreviews::crossingBoom);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -360,7 +353,7 @@ public final class SettingsPage {
                     "voice",
                     SoundSettings.VOICE_VOLUME.get(),
                     6.0,
-                    v -> FxConfig.setValue(SoundSettings.VOICE_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.VOICE_VOLUME, v),
                     VoiceCallout::previewVoice);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -370,7 +363,7 @@ public final class SettingsPage {
                     "alarm",
                     SoundSettings.ALARM_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.ALARM_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.ALARM_VOLUME, v),
                     HeatAlarm::previewAlarm);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -380,7 +373,7 @@ public final class SettingsPage {
                     "cruiseEdge",
                     SoundSettings.CRUISE_EDGE_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.CRUISE_EDGE_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.CRUISE_EDGE_VOLUME, v),
                     SoundPreviews::cruiseEdge);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -390,7 +383,7 @@ public final class SettingsPage {
                     "odBoom",
                     SoundSettings.OD_IGNITION_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.OD_IGNITION_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.OD_IGNITION_VOLUME, v),
                     SoundPreviews::overdriveBoom);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -400,7 +393,7 @@ public final class SettingsPage {
                     "cooldown",
                     SoundSettings.COOLDOWN_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.COOLDOWN_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.COOLDOWN_VOLUME, v),
                     SoundPreviews::cooldown);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -410,7 +403,7 @@ public final class SettingsPage {
                     "panel",
                     SoundSettings.PANEL_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.PANEL_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.PANEL_VOLUME, v),
                     SoundPreviews::panel);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -420,7 +413,7 @@ public final class SettingsPage {
                     "engine",
                     SoundSettings.ENGINE_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.ENGINE_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.ENGINE_VOLUME, v),
                     SoundPreviews::engine);
             SettingsSliders.volumeRow(
                     366.0F,
@@ -430,7 +423,7 @@ public final class SettingsPage {
                     "jetpackBuild",
                     SoundSettings.JETPACK_BUILD_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.JETPACK_BUILD_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.JETPACK_BUILD_VOLUME, v),
                     SoundPreviews::jetpackBuild);
             SettingsWidgets.row(
                     366.0F,
@@ -463,7 +456,7 @@ public final class SettingsPage {
     }
 
     private static void setBoolean(ConfigSpec.BooleanValue value, boolean next) {
-        FxConfig.setValue(value, next);
-        FxConfig.saveClient();
+        ConfigStore.set(value, next);
+        ConfigStore.save();
     }
 }

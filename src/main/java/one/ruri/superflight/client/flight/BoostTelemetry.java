@@ -1,9 +1,7 @@
 package one.ruri.superflight.client.flight;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;

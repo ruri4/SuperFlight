@@ -2,10 +2,7 @@ package one.ruri.superflight.api;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-import java.util.function.ToIntFunction;
+import java.util.function.*;
 import net.minecraft.world.entity.player.Player;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.config.client.CompatSettings;

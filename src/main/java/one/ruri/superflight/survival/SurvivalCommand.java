@@ -7,14 +7,12 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.BooleanArgument;
-import net.minecraft.commands.arguments.DoubleArgument;
-import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 
@@ -135,13 +133,13 @@ public final class SurvivalCommand {
         }
 
         switch (dimension) {
-            case "overworld" -> FxConfig.setValue(ChunkSkipSettings.ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
-            case "nether" -> FxConfig.setValue(ChunkSkipSettings.ENABLE_CHUNK_SKIP_NETHER, enabled);
-            case "end" -> FxConfig.setValue(ChunkSkipSettings.ENABLE_CHUNK_SKIP_END, enabled);
+            case "overworld" -> ConfigStore.set(ChunkSkipSettings.ENABLE_CHUNK_SKIP_OVERWORLD, enabled);
+            case "nether" -> ConfigStore.set(ChunkSkipSettings.ENABLE_CHUNK_SKIP_NETHER, enabled);
+            case "end" -> ConfigStore.set(ChunkSkipSettings.ENABLE_CHUNK_SKIP_END, enabled);
             default -> ChunkSkipSettings.setChunkSkipForAll(enabled);
         }
 
-        if (!FxConfig.saveClient()) {
+        if (!ConfigStore.save()) {
             return SurvivalMessages.fail(
                     source, "Chunk Skip changed for now, but the settings file could not be saved");
         }

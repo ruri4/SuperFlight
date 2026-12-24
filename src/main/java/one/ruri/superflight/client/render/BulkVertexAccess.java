@@ -2,9 +2,7 @@ package one.ruri.superflight.client.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
+import java.lang.invoke.*;
 import java.nio.ByteOrder;
 import net.fabricmc.loader.api.FabricLoader;
 import one.ruri.superflight.ModLog;

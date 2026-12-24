@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.FxTheme;
+import one.ruri.superflight.client.theme.Theme;
 import one.ruri.superflight.config.client.CockpitSettings;
 import one.ruri.superflight.config.client.TrailSettings;
 
@@ -65,14 +65,14 @@ public final class MeteorShape {
     }
 
     static float blueFlameR() {
-        return FxTheme.r();
+        return Theme.r();
     }
 
     static float blueFlameG() {
-        return FxTheme.g();
+        return Theme.g();
     }
 
     static float blueFlameB() {
-        return FxTheme.b();
+        return Theme.b();
     }
 }

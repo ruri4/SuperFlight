@@ -2,11 +2,7 @@ package one.ruri.superflight.config;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
@@ -93,6 +89,17 @@ public final class ConfigStore {
                     file,
                     backup,
                     e.toString());
+            return false;
+        }
+    }
+
+    /** Changes a setting. Returns false when the change failed. */
+    public static <T> boolean set(ConfigSpec.ConfigValue<T> value, T newValue) {
+        try {
+            value.set(newValue);
+            return true;
+        } catch (RuntimeException error) {
+            LOG.warn("config value not persisted (the second game client may hold the file): {}", error.toString());
             return false;
         }
     }

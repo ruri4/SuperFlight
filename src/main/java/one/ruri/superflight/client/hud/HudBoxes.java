@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
-import one.ruri.superflight.FxTheme;
+import one.ruri.superflight.client.theme.Theme;
 
 /** Decorative HUD rectangles, perimeter chase segments, and soft glow blits. */
 final class HudBoxes {
@@ -42,7 +42,7 @@ final class HudBoxes {
                     Math.round(ry - blur),
                     Math.round(rw + blur * 2.0F),
                     Math.round(rh + blur * 2.0F),
-                    FxTheme.remap(e.glowColor) & 16777215,
+                    Theme.remap(e.glowColor) & 16777215,
                     glowAlpha);
         }
 
@@ -61,10 +61,10 @@ final class HudBoxes {
 
         int plateAlpha = Math.round(255.0F * pulse);
         if (e.gradientTop == 0 && e.gradientBottom == 0) {
-            g.fill(rx, ry, rx + rw, ry + rh, plateAlpha << 24 | FxTheme.remap(e.color) & 16777215);
+            g.fill(rx, ry, rx + rw, ry + rh, plateAlpha << 24 | Theme.remap(e.color) & 16777215);
         } else {
-            int top = plateAlpha << 24 | FxTheme.remap(e.gradientTop) & 16777215;
-            int bottom = plateAlpha << 24 | FxTheme.remap(e.gradientBottom) & 16777215;
+            int top = plateAlpha << 24 | Theme.remap(e.gradientTop) & 16777215;
+            int bottom = plateAlpha << 24 | Theme.remap(e.gradientBottom) & 16777215;
             if (e.gradientMid != 0) {
                 int mid = plateAlpha << 24 | e.gradientMid & 16777215;
                 int midY = ry + rh / 2;
@@ -118,7 +118,7 @@ final class HudBoxes {
         g.disableScissor();
         if (e.borderColor != 0 && e.borderWidth > 0.0F) {
             int b = Math.max(1, Math.round(e.borderWidth));
-            int bc = FxTheme.remap(e.borderColor);
+            int bc = Theme.remap(e.borderColor);
             g.fill(rx, ry, rx + rw, ry + b, bc);
             g.fill(rx, ry + rh - b, rx + rw, ry + rh, bc);
             g.fill(rx, ry, rx + b, ry + rh, bc);

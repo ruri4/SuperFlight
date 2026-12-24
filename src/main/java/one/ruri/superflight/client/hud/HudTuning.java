@@ -8,10 +8,7 @@ import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.StageSpeeds;
-import one.ruri.superflight.config.client.ChunkSkipSettings;
-import one.ruri.superflight.config.client.CountdownSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.Stage3Settings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 public final class HudTuning {

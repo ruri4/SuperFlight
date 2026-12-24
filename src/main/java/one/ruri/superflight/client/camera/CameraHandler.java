@@ -1,12 +1,8 @@
 package one.ruri.superflight.client.camera;
 
-import net.minecraft.client.Camera;
-import net.minecraft.client.CameraType;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.*;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.FlightFeel;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.RenderAttitude;
+import one.ruri.superflight.client.flight.*;
 import one.ruri.superflight.client.render.EffectClock;
 import one.ruri.superflight.client.render.FlightShake;
 

@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleConsumer;
 import java.util.function.Function;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.ConfigStore;
 
 final class TuningWidgets {
     static final float COL_A_X = 14.0F;
@@ -107,7 +107,7 @@ final class TuningWidgets {
         if (draggingSlider) {
             draggingSlider = false;
             sliderSetter = null;
-            FxConfig.saveClient();
+            ConfigStore.save();
         }
     }
 
@@ -168,7 +168,7 @@ final class TuningWidgets {
         hits.add(new PanelHit(x, y, width, height, () -> {
             PanelSounds.switchValue();
             action.run();
-            FxConfig.saveClient();
+            ConfigStore.save();
         }));
     }
 
@@ -344,7 +344,7 @@ final class TuningWidgets {
         hits.add(new PanelHit(boxX + 9.0F, rowTop + 1.0F, switchRight - boxX - 9.0F, 17.0F, () -> {
             PanelSounds.switchValue();
             cfg.set(!on);
-            FxConfig.saveClient();
+            ConfigStore.save();
         }));
         if (changed) {
             chip(rightX - DEF_W, rowTop + 3.5F, DEF_W, 12.0F, "DEF", 4.4F, PanelPalette.BLUE, () -> cfg.set(def), hits);
@@ -417,7 +417,7 @@ final class TuningWidgets {
             E cur = cfg.get();
             E[] values = cfg.enumType().getEnumConstants();
             cfg.set(values[(cur.ordinal() + 1) % values.length]);
-            FxConfig.saveClient();
+            ConfigStore.save();
         }));
     }
 

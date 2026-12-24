@@ -3,8 +3,8 @@ package one.ruri.superflight.client.flight;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.platform.InputConstants.Type;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.ui.ControlPanelKey;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.HotkeySettings;
 
 /** Loads, parses, persists, and encodes configured flight keybind definitions. */
@@ -53,50 +53,50 @@ public final class BindStore {
     static void store(int action, String value) {
         switch (action) {
             case 0:
-                FxConfig.setValue(HotkeySettings.BIND_PANEL, value);
+                ConfigStore.set(HotkeySettings.BIND_PANEL, value);
                 break;
             case 1:
-                FxConfig.setValue(HotkeySettings.BIND_BOOST, value);
+                ConfigStore.set(HotkeySettings.BIND_BOOST, value);
                 break;
             case 2:
-                FxConfig.setValue(HotkeySettings.BIND_AUTOPILOT, value);
+                ConfigStore.set(HotkeySettings.BIND_AUTOPILOT, value);
                 break;
             case 3:
             default:
-                FxConfig.setValue(HotkeySettings.BIND_SPEED_LOCK, value);
+                ConfigStore.set(HotkeySettings.BIND_SPEED_LOCK, value);
                 break;
             case 4:
-                FxConfig.setValue(HotkeySettings.BIND_CAM_DISTANCE, value);
+                ConfigStore.set(HotkeySettings.BIND_CAM_DISTANCE, value);
                 break;
             case 5:
-                FxConfig.setValue(HotkeySettings.BIND_PITCH_POS, value);
+                ConfigStore.set(HotkeySettings.BIND_PITCH_POS, value);
                 break;
             case 6:
-                FxConfig.setValue(HotkeySettings.BIND_PITCH_NEG, value);
+                ConfigStore.set(HotkeySettings.BIND_PITCH_NEG, value);
                 break;
             case 7:
-                FxConfig.setValue(HotkeySettings.BIND_ROLL_POS, value);
+                ConfigStore.set(HotkeySettings.BIND_ROLL_POS, value);
                 break;
             case 8:
-                FxConfig.setValue(HotkeySettings.BIND_ROLL_NEG, value);
+                ConfigStore.set(HotkeySettings.BIND_ROLL_NEG, value);
                 break;
             case 9:
-                FxConfig.setValue(HotkeySettings.BIND_YAW_POS, value);
+                ConfigStore.set(HotkeySettings.BIND_YAW_POS, value);
                 break;
             case 10:
-                FxConfig.setValue(HotkeySettings.BIND_YAW_NEG, value);
+                ConfigStore.set(HotkeySettings.BIND_YAW_NEG, value);
                 break;
             case 11:
-                FxConfig.setValue(HotkeySettings.BIND_THROTTLE_POS, value);
+                ConfigStore.set(HotkeySettings.BIND_THROTTLE_POS, value);
                 break;
             case 12:
-                FxConfig.setValue(HotkeySettings.BIND_THROTTLE_NEG, value);
+                ConfigStore.set(HotkeySettings.BIND_THROTTLE_NEG, value);
                 break;
             case 13:
-                FxConfig.setValue(HotkeySettings.BIND_DOWNSHIFT, value);
+                ConfigStore.set(HotkeySettings.BIND_DOWNSHIFT, value);
         }
 
-        FxConfig.saveClient();
+        ConfigStore.save();
         reload();
         if (action == 0) {
             ControlPanelKey.applyMachBind();

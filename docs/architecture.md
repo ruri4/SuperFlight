@@ -18,8 +18,8 @@ Technical reference for the SuperFlight Fabric mod (`superflight`, group `one.ru
 
 ### `SuperflightFabric` (`main` entrypoint, `MOD_ID = "superflight"`)
 
-1. Registers `FxConfig.SPEC` (`"client"`) and `SurvivalConfig.SPEC` (`"server"`) with `ConfigStore`.
-2. Calls `ConfigStore.loadAll()` and `FxConfig.onLoaded()` (runs `ConfigMigrations.migrateDefaults()`).
+1. Registers `ClientConfig.SPEC` (`"client"`) and `SurvivalConfig.SPEC` (`"server"`) with `ConfigStore`.
+2. Calls `ConfigStore.loadAll()` and `ConfigMigrations.migrateDefaults()`.
 3. Initializes `ModSounds.init()`, `ModItems.init()`, `SurvivalNetwork.registerCommon()`, `ContrailNetwork.registerCommon()`, and `FabricServerBridge.initCommon()`.
 
 ### `FabricServerBridge`
@@ -36,10 +36,10 @@ Root: `src/main/java/one/ruri/superflight/`
 
 | Package | Contents |
 |---|---|
-| root | `FxConfig` (client section order, saving, tuning lock), `ModSounds` (73 `SoundEvent`s), `ModLog` (SLF4J logger factory: `Superflight` / `Superflight/<scope>`) |
+| root | `ModSounds` (73 `SoundEvent`s), `ModLog` (SLF4J logger factory: `Superflight` / `Superflight/<scope>`) |
 | `api/` | `SuperflightApi` (static modpack integration hooks, see [modpack-api.md](modpack-api.md)) |
-| `config/` | `ConfigStore`, `ConfigSpec`, `YamlIO` (atomic `.tmp` + rename writer with `# Range:` and `# Allowed:` comments) |
-| `config/client/` | one settings class per client section (`SoundSettings`, `HudSettings`, `ChunkSkipSettings`, ...) and `ConfigMigrations` |
+| `config/` | `SurvivalConfig` (server settings), `ConfigStore`, `ConfigSpec`, `YamlIO` (atomic `.tmp` + rename writer with `# Range:` and `# Allowed:` comments) |
+| `config/client/` | one settings class per client section (`SoundSettings`, `HudSettings`, `ChunkSkipSettings`, ...), `ClientConfig` (section order), `TuningLock` and `ConfigMigrations` |
 | `fabric/`, `fabric/client/` | Fabric loader entrypoints and event bridges |
 | `item/` | `ModItems` (`superflight:mach_drive`, creative tab `superflight:main`), `MachDriveItem` (chest `Equippable`, armor 10 / toughness 5 / enchantability 12, elytra flight gated on core online state unless creative/spectator) |
 | `network/` | `ContrailNetwork` (payload registration and sending), the 7 C2S/S2C payload pairs (`SamplePackets`, `HeadPackets`, `EffectPackets`, `SoundPackets`, `PeerPackets`) |
@@ -51,6 +51,7 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/flight/` | the bridge from the player and settings to the flight rules (`FlightTuning` reads the settings), stage state (`DabrBoost`, with `StageSpeeds` limits, `DownshiftCeiling`, `BoostFuelGate`), stick attitude (`RealisticFlight`, with `RenderAttitude` smoothing and `FlightAxes` directions), hover, throttle, autopilot, speed lock, border dash, keybinds (`MachBinds` actions, `BindStore`, `BindInput`, `BindLabels`), milestones, onboarding |
 | `client/hud/` | MSDF text (`MsdfFont`, `MsdfAtlas`, `MsdfEffects`), the main HUD (`UiSpecRenderer` draws the frame, `HudFrame` holds its per-frame state, `HudInstruments`, `HudGuidance`, `HudStages`, `HudChips`, `HudIdle`, `HudReadouts`), the vanilla-style HUD (`VanillaHudRenderer`), the editable layout (`UiSpec`, `UiSpecFile`, `UiSpecReader`), HSD radar (`RadarHudRenderer`, `RadarTerrain`, `RadarBlips`) and terrain tracker |
 | `client/ui/` | 5-page Control Panel (`ControlPanelScreen`, `SettingsPage`, `EffectsPage`, `FlightLogPage`, `TuningPage`), panel drawing (`PanelDraw`, `PanelShapes`, `PanelImages`, `PanelPalette`), `KeyBindScreen`, `EffectWheelScreen`, `EffectEditScreen`, `OnboardingScreen` |
+| `client/theme/` | `Theme` (player-picked colours and HUD recolouring), `Hsv` (colour conversions) |
 | `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `FlybyCamera`, `FreeLook`, `CameraZoom`, `CameraLens` (FOV and fog), `AimReticle`, `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
 | `client/render/` | render helpers (`MachRender` passes, `MachPipelines`, `GpuUploads`, `SceneCopies`, `HudQuads`), contrails (`ContrailRenderer`, `ContrailPuffs`, `LocalTrail`, `RemoteTrails`), remote pilots (`RemotePilots` and `RemotePilot*`), afterburner (`AfterburnerFx` state, `AfterburnerPass`, `PlumeRenderer`, `ThrusterRenderer`, `ThrusterMesh`, `RemoteAfterburner`), speed effects (`ClientFxHandler`, `FlightFov`, `FlightShake`, `FlightBooms`, `MachCrossing`, `FlightWind`), freeze reports (`HangWatchdog`), worn drive unit (`WornPack` motion, `PresenceTimer` build and fade timing, `WornPackMesh` parts, `WornPackVertices` posing and block upload, `WornPackWire` build-in outline, `WornPackRings` overdrive opening, `WornPackSpring` part swing, `WornPackJet` exhaust length and strength; the solid parts are drawn from the armor layer, `WornPackGlow` draws flames, ring light and outline after the level so shader packs cannot restyle them; bodies without vanilla layers fall back to `AfterburnerPass`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, effect edit mode |
 | `client/audio/` | `FlightSounds`, `OverdriveSounds`, `HeatAlarm`, `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
@@ -64,7 +65,7 @@ All under `config/`:
 
 - `superflight/config.yml` — unified YAML file. Changes are written immediately, except while the mouse is held in the Control Panel, where `ConfigStore.holdSaves()` collects them until release.
 - `superflight/config.backup.yml` — copy of `config.yml` taken before start-up rewrites it because it was unreadable, had invalid values or lacked settings. If the copy fails, nothing is saved that session.
-  - `client:` (`FxConfig`): sections `general`, `speed`, `physics`, `chunkSkip`, `cruise`, `maneuver`, `stagefx`, `cockpit`, `trail`, `countdown`, `impact`, `sound`, `hotkeys`, `overdrive`, `hud`, `radar`, `effects`, `compat`, `internal`.
+  - `client:` (`ClientConfig`): sections `general`, `speed`, `physics`, `chunkSkip`, `cruise`, `maneuver`, `stagefx`, `cockpit`, `trail`, `countdown`, `impact`, `sound`, `hotkeys`, `overdrive`, `hud`, `radar`, `effects`, `compat`, `internal`.
   - `server:` (`SurvivalConfig`): `survival.*` and `multiplayer.peerChunkSkip`.
 - `client.internal.configRevision` (currently `26`) drives selective default migration in `ConfigMigrations.migrateDefaults()` without overwriting user edits.
 - `superflight-ui.json` — HUD layout/spec file seeded from `/superflight-ui-default.json` (`UiSpec` v2, live reload via `tickReload`).
@@ -140,7 +141,7 @@ MK 1..6 (`MAX_MK=6`) and 4 upgrade tracks (`0=heat cap`, `1=cooling`, `2=fuel ta
 
 `OperatorControls` handles the operator-only Control Panel actions (`Action` ids 10 and up) and the per-player `OperatorCheat` set. Every call checks `Permissions.COMMANDS_GAMEMASTER` on the server. Cheats live in memory only and are cleared on logout or loss of permission. `OperatorMessage` tells the client whether it is an operator, whether flight tuning is allowed (operators and the singleplayer or LAN owner), and which cheats are on.
 
-Flight tuning keys are listed in `FxConfig.lockFlightTuning(...)`, which `FabricClientBridge` calls at client start. While `OperatorClientState.tuningLocked()` is true, `ConfigValue.get()` returns the default and saving writes `stored()`, so the player's own values survive. The lock is applied by the client, so it covers the UI and edited config files but not a modified client.
+Flight tuning keys are listed in `TuningLock.lockWhen(...)`, which `FabricClientBridge` calls at client start. While `OperatorClientState.tuningLocked()` is true, `ConfigValue.get()` returns the default and saving writes `stored()`, so the player's own values survive. The lock is applied by the client, so it covers the UI and edited config files but not a modified client.
 
 ## HUD, UI, Camera, Rendering & Audio
 

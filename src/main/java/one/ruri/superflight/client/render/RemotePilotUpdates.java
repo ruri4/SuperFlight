@@ -1,9 +1,7 @@
 package one.ruri.superflight.client.render;
 
 import com.mojang.authlib.GameProfile;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.RemotePlayer;

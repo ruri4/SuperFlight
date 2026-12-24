@@ -13,9 +13,7 @@ import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightListener;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.FlightWind;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.SoundSettings;
-import one.ruri.superflight.config.client.Stage3Settings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 /** Countdown, ignition boom and wind of OVERDRIVE. */

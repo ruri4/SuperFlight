@@ -6,10 +6,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 import one.ruri.superflight.survival.MachCosts;
@@ -171,8 +171,8 @@ final class UpgradeColumn {
             this.hits.add(new PanelHit(
                     boxX - labelWidth - 10.0F, boxY - 3.0F, labelWidth + boxSize + 16.0F, boxSize + 6.0F, () -> {
                         PanelSounds.switchValue();
-                        FxConfig.setValue(ChunkSkipSettings.BORDER_DASH, !ChunkSkipSettings.BORDER_DASH.get());
-                        FxConfig.saveClient();
+                        ConfigStore.set(ChunkSkipSettings.BORDER_DASH, !ChunkSkipSettings.BORDER_DASH.get());
+                        ConfigStore.save();
                     }));
         }
 

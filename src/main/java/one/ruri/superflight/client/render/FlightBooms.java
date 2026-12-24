@@ -10,11 +10,7 @@ import net.minecraft.util.RandomSource;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.world.ClientNetwork;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.ImpactSettings;
-import one.ruri.superflight.config.client.OverdriveSettings;
-import one.ruri.superflight.config.client.SoundSettings;
-import one.ruri.superflight.config.client.Stage3Settings;
+import one.ruri.superflight.config.client.*;
 import one.ruri.superflight.network.SoundPackets;
 import org.slf4j.Logger;
 

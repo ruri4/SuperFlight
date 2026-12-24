@@ -5,11 +5,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.camera.FreeLook;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
+import one.ruri.superflight.client.theme.Theme;
 import org.joml.Vector3f;
 
 /** Flight path marker, border dash progress bar, and autopilot indicator rendering. */
@@ -80,8 +80,8 @@ final class HudGuidance {
                         HudHorizon.placeMarker(cx, cy);
                         float half = size * 0.5F;
                         int arcColor = HudColors.warnTint(HudDepth.withDepthAlpha(
-                                FxTheme.remap(element.color != 0 ? element.color : -864040449), 1.0F));
-                        int crossColor = HudColors.warnTint(HudDepth.withDepthAlpha(FxTheme.remap(-1), 1.0F));
+                                Theme.remap(element.color != 0 ? element.color : -864040449), 1.0F));
+                        int crossColor = HudColors.warnTint(HudDepth.withDepthAlpha(Theme.remap(-1), 1.0F));
                         float shakeX = HudFrame.frameShakeX;
                         float shakeY = HudFrame.frameShakeY;
                         if (HudFpm.available()) {
@@ -175,9 +175,9 @@ final class HudGuidance {
             float height = Math.max(1.0F, (element.size > 0.0F ? element.size : 2.6F) * dolly);
             float left = HudDepth.dollyPos(anchorX + element.marginX, w / 2.0F) - width * 0.5F;
             float top = HudDepth.dollyPos(anchorY + element.marginY, h / 2.0F) - height * 0.5F;
-            int track = HudFx.fill(HudColors.warnTint(FxTheme.remap(element.color != 0 ? element.color : 1719650815)));
-            int fill = HudFx.fill(
-                    HudColors.warnTint(FxTheme.remap(element.ringColor != 0 ? element.ringColor : -8402433)));
+            int track = HudFx.fill(HudColors.warnTint(Theme.remap(element.color != 0 ? element.color : 1719650815)));
+            int fill =
+                    HudFx.fill(HudColors.warnTint(Theme.remap(element.ringColor != 0 ? element.ringColor : -8402433)));
             graphics.fill(Math.round(left), Math.round(top), Math.round(left + width), Math.round(top + height), track);
             graphics.fill(
                     Math.round(left),

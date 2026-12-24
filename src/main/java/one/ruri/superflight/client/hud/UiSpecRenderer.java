@@ -5,9 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.theme.Theme;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
@@ -121,10 +121,10 @@ public class UiSpecRenderer {
                                                     shapeWidth,
                                                     shapeHeight,
                                                     element.ringRadius,
-                                                    FxTheme.remap(element.fillColor),
-                                                    FxTheme.remap(element.strokeColor),
+                                                    Theme.remap(element.fillColor),
+                                                    Theme.remap(element.strokeColor),
                                                     element.strokeThickness,
-                                                    FxTheme.remap(element.glowColor),
+                                                    Theme.remap(element.glowColor),
                                                     element.glowWidth,
                                                     shapeProgress,
                                                     element.sweepAmount,
@@ -272,10 +272,10 @@ public class UiSpecRenderer {
                                                                         : HudDepth.depthAlpha(element);
                                                                 int color = idle != null
                                                                         ? HudDepth.withDepthAlphaKeep(
-                                                                                FxTheme.remap(element.color),
+                                                                                Theme.remap(element.color),
                                                                                 alpha * brakeAlpha)
                                                                         : HudDepth.withDepthAlpha(
-                                                                                FxTheme.remap(element.color),
+                                                                                Theme.remap(element.color),
                                                                                 alpha * brakeAlpha);
                                                                 if ("charge_state".equals(element.effect)) {
                                                                     color = HudDepth.withDepthAlpha(
@@ -355,10 +355,10 @@ public class UiSpecRenderer {
                                                                             element.suffixSize * sizeRatio;
                                                                     int machPrefixColor = idle != null
                                                                             ? HudDepth.withDepthAlphaKeep(
-                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    Theme.remap(element.suffixColor),
                                                                                     alpha)
                                                                             : HudDepth.withDepthAlpha(
-                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    Theme.remap(element.suffixColor),
                                                                                     alpha);
                                                                     if (!MsdfFont.draw(
                                                                             graphics,
@@ -391,10 +391,10 @@ public class UiSpecRenderer {
                                                                             HudReadouts.unitSuffix(element.suffix);
                                                                     int suffixColor = idle != null
                                                                             ? HudDepth.withDepthAlphaKeep(
-                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    Theme.remap(element.suffixColor),
                                                                                     alpha)
                                                                             : HudDepth.withDepthAlpha(
-                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    Theme.remap(element.suffixColor),
                                                                                     alpha);
                                                                     if (!MsdfFont.draw(
                                                                             graphics,

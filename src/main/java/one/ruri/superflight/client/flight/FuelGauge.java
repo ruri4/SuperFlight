@@ -5,8 +5,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.survival.SurvivalClientState;
+import one.ruri.superflight.config.SurvivalConfig;
 import one.ruri.superflight.engine.survival.SurvivalRules;
-import one.ruri.superflight.survival.SurvivalConfig;
 import org.slf4j.Logger;
 
 public final class FuelGauge {

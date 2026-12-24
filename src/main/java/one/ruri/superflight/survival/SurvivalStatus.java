@@ -6,6 +6,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import one.ruri.superflight.config.SurvivalConfig;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 
 final class SurvivalStatus {

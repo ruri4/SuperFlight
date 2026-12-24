@@ -4,8 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.engine.flight.BorderRun;
 import one.ruri.superflight.engine.flight.Vector;
@@ -190,13 +190,13 @@ public final class BorderDash {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc == null ? null : mc.player;
             if (player != null && mc.level != null && player.isCreative()) {
-                FxConfig.setValue(ChunkSkipSettings.WARP_CREATIVE_DEFAULTED, true);
+                ConfigStore.set(ChunkSkipSettings.WARP_CREATIVE_DEFAULTED, true);
                 if (ChunkSkipSettings.BORDER_DASH.get()) {
-                    FxConfig.setValue(ChunkSkipSettings.BORDER_DASH, false);
+                    ConfigStore.set(ChunkSkipSettings.BORDER_DASH, false);
                     LOG.debug("[borderdash] first creative session: WARP defaulted off");
                 }
 
-                FxConfig.saveClient();
+                ConfigStore.save();
             }
         }
     }

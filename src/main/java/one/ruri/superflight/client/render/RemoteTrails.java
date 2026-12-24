@@ -1,8 +1,6 @@
 package one.ruri.superflight.client.render;
 
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.config.client.EffectSettings;

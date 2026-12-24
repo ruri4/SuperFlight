@@ -3,16 +3,12 @@ package one.ruri.superflight.client.hud;
 import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.*;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Mth;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.render.GpuUploads;
-import one.ruri.superflight.client.render.HudQuads;
-import one.ruri.superflight.client.render.MachPipelines;
+import one.ruri.superflight.client.render.*;
 import one.ruri.superflight.config.client.RadarSettings;
 
 public final class RadarHudRenderer {

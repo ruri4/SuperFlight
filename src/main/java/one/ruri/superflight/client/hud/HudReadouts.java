@@ -1,8 +1,6 @@
 package one.ruri.superflight.client.hud;
 
-import java.util.IdentityHashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.player.LocalPlayer;

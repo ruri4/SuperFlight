@@ -1,7 +1,7 @@
 package one.ruri.superflight.client.ui;
 
 import java.util.List;
-import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.EffectSettings;
 
 /** Contrail duration slider row and drag state for page three. */
@@ -55,7 +55,7 @@ final class ContrailRows {
                     0.04F);
             EffectParamRows.resetChip(rightX, rowTop, hits, () -> {
                 setContrailLifetime(90.0);
-                FxConfig.saveClient();
+                ConfigStore.save();
             });
             float fLeft = trackLeft;
             float fWidth = trackWidth;
@@ -71,7 +71,7 @@ final class ContrailRows {
 
     private static void setContrailLifetime(double seconds) {
         double clamped = Math.max(20.0, Math.min(300.0, Math.round(seconds)));
-        FxConfig.setValue(EffectSettings.CONTRAIL_LIFETIME_SECONDS, clamped);
+        ConfigStore.set(EffectSettings.CONTRAIL_LIFETIME_SECONDS, clamped);
     }
 
     static void dragContrail(float logicalX) {

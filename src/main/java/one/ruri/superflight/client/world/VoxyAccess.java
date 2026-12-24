@@ -1,8 +1,6 @@
 package one.ruri.superflight.client.world;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
+import java.lang.invoke.*;
 import net.minecraft.world.level.Level;
 
 /** Reflective binding to Voxy's stored terrain. A record, so the JIT can inline the handles. */

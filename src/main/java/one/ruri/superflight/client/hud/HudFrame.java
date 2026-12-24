@@ -4,12 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.audio.HeatAlarm;
-import one.ruri.superflight.client.flight.BoostFuelGate;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.FlightBinds;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.StageSpeeds;
-import one.ruri.superflight.client.flight.Throttle;
+import one.ruri.superflight.client.flight.*;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import org.slf4j.Logger;
 

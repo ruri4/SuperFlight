@@ -6,9 +6,7 @@ import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.audio.WindLoopSound;
 import one.ruri.superflight.client.flight.StageSpeeds;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.OverdriveSettings;
-import one.ruri.superflight.config.client.SoundSettings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 /** Manages looping wind and flame roar flight audio. */
@@ -66,7 +64,7 @@ public final class FlightWind {
         } else {
             if (windy && GeneralSettings.ENABLE_SOUND.get()) {
                 int tier = windTier(speed);
-                float intensity = (float) FxSettings.stageFraction(tier, speed);
+                float intensity = (float) StageRamp.fraction(tier, speed);
                 float minVolume = SoundSettings.WIND_MIN_VOLUME.get().floatValue();
                 float maxVolume = SoundSettings.WIND_MAX_VOLUME.get().floatValue();
                 float volume = minVolume + (maxVolume - minVolume) * intensity;
@@ -79,7 +77,7 @@ public final class FlightWind {
                     pitch += OverdriveSettings.STAGE2_WIND_PITCH.get().floatValue();
                     double mach = speed / StageSpeeds.mach1Speed();
                     double topMach = Math.max(1.05, StageSpeeds.getStageCeiling(2) / StageSpeeds.mach1Speed());
-                    double ramp = FxSettings.clamp01((mach - 1.0) / (topMach - 1.0));
+                    double ramp = StageRamp.clamp01((mach - 1.0) / (topMach - 1.0));
                     ramp = ramp * ramp * (3.0 - 2.0 * ramp);
                     volume *= (float) (1.0 + OverdriveSettings.STAGE2_WIND_CURVE.get() * ramp);
                 } else {

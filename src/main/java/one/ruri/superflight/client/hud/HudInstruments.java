@@ -1,10 +1,8 @@
 package one.ruri.superflight.client.hud;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxTheme;
-import one.ruri.superflight.client.flight.FlightProbes;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.theme.Theme;
 import one.ruri.superflight.config.client.HudSettings;
 
 /** Stick, attitude, and fuel ring instrument rendering and layout gathering. */
@@ -46,14 +44,14 @@ final class HudInstruments {
                     stickSpeedSmooth + (targetSpeed - stickSpeedSmooth) * Math.min(1.0F, HudFrame.frameDelta * 6.0F);
             stickPhase = (stickPhase + stickSpeedSmooth * HudFrame.frameDelta) % 1024.0F;
             boolean round = "circle".equalsIgnoreCase(element.shape);
-            int ringColor = FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1);
+            int ringColor = Theme.remap(element.ringColor != 0 ? element.ringColor : -1);
             HudStick.draw(
                     graphics,
                     centerX,
                     centerY,
                     halfW * scale * dolly,
                     halfH * scale * dolly,
-                    HudDepth.withDepthAlpha(FxTheme.remap(element.color), HudDepth.hudBootFade()),
+                    HudDepth.withDepthAlpha(Theme.remap(element.color), HudDepth.hudBootFade()),
                     HudDepth.withDepthAlpha(ringColor, HudDepth.hudBootFade()),
                     Math.max(0.6F, element.ringThickness) * dolly,
                     stickPhase,
@@ -108,12 +106,10 @@ final class HudInstruments {
                         centerY,
                         halfW,
                         halfH,
-                        HudDepth.withDepthAlpha(FxTheme.remap(element.color), fade),
+                        HudDepth.withDepthAlpha(Theme.remap(element.color), fade),
                         HudDepth.withDepthAlpha(
-                                FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561), fade),
-                        HudSettings.ATTITUDE_FILL.get()
-                                ? HudDepth.withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade)
-                                : 0,
+                                Theme.remap(element.ringColor != 0 ? element.ringColor : -1378561), fade),
+                        HudSettings.ATTITUDE_FILL.get() ? HudDepth.withDepthAlpha(Theme.remap(ATTITUDE_SKY), fade) : 0,
                         Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly,
                         roll,
                         pitch,
@@ -205,11 +201,11 @@ final class HudInstruments {
             int level = HudColors.fuelLevelRgb();
             boolean low = flight.tank().percent() < 10.0;
             float lowBlink = low ? (HudEase.seconds() * 2.0F % 1.0F < 0.5F ? 1.0F : 0.25F) : 1.0F;
-            int ringBase = level != 0 ? element.color & 0xFF000000 | level : FxTheme.remap(element.color);
+            int ringBase = level != 0 ? element.color & 0xFF000000 | level : Theme.remap(element.color);
             int ringColor = HudDepth.withDepthAlphaKeep(ringBase, alpha);
             int arcRgb = level != 0
                     ? 0xFF000000 | level
-                    : FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561);
+                    : Theme.remap(element.ringColor != 0 ? element.ringColor : -1378561);
             int liquidColor = HudDepth.withDepthAlphaKeep(arcRgb, alpha * lowBlink);
             double heatPercent = flight.tank().heatPercent();
             float heatFill = (float) Math.max(0.0, Math.min(1.0, heatPercent / 100.0));

@@ -1,7 +1,7 @@
 package one.ruri.superflight.config.client;
 
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.ConfigStore;
 
 public final class HudSettings {
     public static final ConfigSpec.Section SECTION = ConfigSpec.section("hud");
@@ -89,8 +89,8 @@ public final class HudSettings {
 
     public static void setUiStyle(UiStyle style) {
         if (style != null && style != UI_STYLE.get()) {
-            FxConfig.setValue(UI_STYLE, style);
-            FxConfig.saveClient();
+            ConfigStore.set(UI_STYLE, style);
+            ConfigStore.save();
         }
     }
 

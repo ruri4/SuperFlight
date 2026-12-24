@@ -1,7 +1,7 @@
 package one.ruri.superflight.client.hud;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxTheme;
+import one.ruri.superflight.client.theme.Theme;
 
 /** Overdrive charge bar and status chip rendering. */
 final class HudOverdrive {
@@ -37,14 +37,14 @@ final class HudOverdrive {
                     HudDepth.withDepthAlpha(
                             switch (HudFrame.odState) {
                                 case 2 -> {
-                                    int specRgb = FxTheme.remap(element.ringColor != 0 ? element.ringColor : 8374783)
+                                    int specRgb = Theme.remap(element.ringColor != 0 ? element.ringColor : 8374783)
                                             & 16777215;
                                     yield -1711276032 | specRgb;
                                 }
-                                case 3 -> -1476395008 | FxTheme.remap(-1) & 16777215;
+                                case 3 -> -1476395008 | Theme.remap(-1) & 16777215;
                                 case 4 -> Math.round(224.0F * HudFrame.odBlink) << 24 | 16734490;
                                 case 5 -> Math.round(160.0F * HudFrame.odBlink) << 24 | 16747068;
-                                default -> 1711276032 | FxTheme.remap(-1) & 16777215;
+                                default -> 1711276032 | Theme.remap(-1) & 16777215;
                             },
                             HudDepth.hudBootFade()),
                     element.borderWidth > 0.0F ? element.borderWidth : 1.2F,

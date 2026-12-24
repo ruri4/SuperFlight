@@ -3,10 +3,7 @@ package one.ruri.superflight.client.render;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.StageSpeeds;
-import one.ruri.superflight.config.client.CameraSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.SpeedSettings;
-import one.ruri.superflight.config.client.StageFxSettings;
+import one.ruri.superflight.config.client.*;
 
 /** Computes camera shake amplitude, buzz, crossing punch, and overdrive release shake. */
 public final class FlightShake {
@@ -64,15 +61,15 @@ public final class FlightShake {
         if (speed <= start || pushTop <= start + 0.05) {
             return 0.0;
         } else if (speed < pushTop) {
-            return FxSettings.lerp(0.0, StageFxSettings.PUSH_BUZZ_DEG.get(), (speed - start) / (pushTop - start));
+            return StageRamp.lerp(0.0, StageFxSettings.PUSH_BUZZ_DEG.get(), (speed - start) / (pushTop - start));
         } else if (speed < maxTop) {
-            return FxSettings.lerp(
+            return StageRamp.lerp(
                     StageFxSettings.PUSH_BUZZ_DEG.get(),
                     StageFxSettings.MAX_BUZZ_DEG.get(),
                     (speed - pushTop) / (maxTop - pushTop));
         } else {
             return speed < overTop
-                    ? FxSettings.lerp(
+                    ? StageRamp.lerp(
                             StageFxSettings.MAX_BUZZ_DEG.get(),
                             StageFxSettings.OVERDRIVE_BUZZ_DEG.get(),
                             (speed - maxTop) / (overTop - maxTop))

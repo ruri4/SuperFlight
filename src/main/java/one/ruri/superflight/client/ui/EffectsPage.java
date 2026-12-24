@@ -2,10 +2,10 @@ package one.ruri.superflight.client.ui;
 
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.audio.SoundPreviews;
 import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.SoundSettings;
 
 public final class EffectsPage {
@@ -141,7 +141,7 @@ public final class EffectsPage {
                     "volRemoteMaster",
                     SoundSettings.REMOTE_MASTER_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.REMOTE_MASTER_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.REMOTE_MASTER_VOLUME, v),
                     SoundPreviews::remoteMaster);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -151,7 +151,7 @@ public final class EffectsPage {
                     "volRemoteBoom",
                     SoundSettings.REMOTE_BOOM_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.REMOTE_BOOM_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.REMOTE_BOOM_VOLUME, v),
                     SoundPreviews::remoteBoomPass);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -161,7 +161,7 @@ public final class EffectsPage {
                     "volRemoteAir",
                     SoundSettings.REMOTE_AIR_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.REMOTE_AIR_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.REMOTE_AIR_VOLUME, v),
                     SoundPreviews::remoteAir);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -171,7 +171,7 @@ public final class EffectsPage {
                     "volRemoteSuper",
                     SoundSettings.REMOTE_SUPER_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.REMOTE_SUPER_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.REMOTE_SUPER_VOLUME, v),
                     SoundPreviews::remoteSuper);
             SettingsSliders.thirdPersonVolumeRow(
                     230.0F,
@@ -181,7 +181,7 @@ public final class EffectsPage {
                     "volRemoteOd",
                     SoundSettings.REMOTE_OD_VOLUME.get(),
                     4.0,
-                    v -> FxConfig.setValue(SoundSettings.REMOTE_OD_VOLUME, v),
+                    v -> ConfigStore.set(SoundSettings.REMOTE_OD_VOLUME, v),
                     SoundPreviews::remoteOdPass);
             PanelDraw.popBlock();
         }
@@ -250,7 +250,7 @@ public final class EffectsPage {
 
         if (ContrailRows.draggingContrail) {
             ContrailRows.draggingContrail = false;
-            FxConfig.saveClient();
+            ConfigStore.save();
         }
     }
 

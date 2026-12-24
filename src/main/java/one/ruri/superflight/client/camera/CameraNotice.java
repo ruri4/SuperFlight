@@ -2,9 +2,7 @@ package one.ruri.superflight.client.camera;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.hud.UiScale;
-import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.hud.*;
 
 /** Displays temporary camera status notices on the HUD. */
 public final class CameraNotice {

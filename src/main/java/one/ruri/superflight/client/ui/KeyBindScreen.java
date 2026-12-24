@@ -1,10 +1,7 @@
 package one.ruri.superflight.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -12,9 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.flight.BindLabels;
-import one.ruri.superflight.client.flight.BindStore;
-import one.ruri.superflight.client.flight.MachBinds;
+import one.ruri.superflight.client.flight.*;
 import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.UiSkin;
 

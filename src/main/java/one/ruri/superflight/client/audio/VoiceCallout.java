@@ -9,9 +9,7 @@ import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.StageSpeeds;
 import one.ruri.superflight.client.render.EffectEditMode;
-import one.ruri.superflight.config.client.CompatSettings;
-import one.ruri.superflight.config.client.GeneralSettings;
-import one.ruri.superflight.config.client.SoundSettings;
+import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 
 public final class VoiceCallout {
