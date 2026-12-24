@@ -66,6 +66,10 @@ Players logging out mid-skip can recover safely on rejoin.
 
 `ServerBridge.Local` marshals all server-side chunk, ticket, teleport, and view-distance operations onto the server thread via `server.execute(...)`, checks `.mca` region headers for `chunkExistsOnDisk`, adjusts view distance (skipping global changes while other players are present), widens the client chunk cache (`12..64`), and resets server movement bookkeeping via `ServerMoveBookkeepingAccessor`.
 
+### Ground view ramp
+
+Chunk skip lowers the server view distance to 2 in flight. After landing, or when a flight ends early through death or losing the drive, `GroundViewRamp` raises it by 2 chunks at a time up to the player's render distance. Each step waits until the current radius has loaded on the client, for 10 to 100 ticks. The ramp pauses while movement packets are held back or a position sync is pending, and stops when other players join or the render distance setting changes. With Distant Horizons installed the full distance is restored in one step.
+
 ### PilotViewDistanceServer + PilotChunkRadius
 
 - Tracks the per-player active radius (minimum 2).

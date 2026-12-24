@@ -230,7 +230,9 @@ public class ChunkSkip {
     private static int preloadRetarget;
     private static int modeNoticeTicks;
     private static boolean fallbackLoad;
-    private static int viewRampTicks;
+    private static final GroundViewRamp GROUND_VIEW_RAMP = new GroundViewRamp();
+    /** Null when Carry On is not installed. Resolved once because a failed lookup throws. */
+    private static final Class<?> CARRY_ON_MANAGER = findCarryOnManager();
     private static int shrinkSettleTicks;
     private static int levelAgeTicks;
     private static int groundViewResyncTicks;
@@ -2155,6 +2157,7 @@ public class ChunkSkip {
             }
         }
 
+        tickGroundViewRamp(mc, bridge);
         recoverFlightRenderDistance(mc);
         enforceFlightRenderDistance(mc);
         LocalPlayer player = mc.player;
@@ -2426,8 +2429,14 @@ public class ChunkSkip {
                 if (bridge.local()) {
                     int playerListRd = bridge.viewDistance();
                     if (playerListRd >= 2 && playerListRd != lastPlayerListViewDistance) {
+                        boolean settingChanged = lastPlayerListViewDistance >= 2;
                         lastPlayerListViewDistance = playerListRd;
                         if (!inhibitPackets) {
+                            if (settingChanged) {
+                                // The server already uses the new setting, so only the tracked value has to follow.
+                                reapplyViewDistance(bridge, playerListRd);
+                            }
+
                             groundViewResyncTicks = 5;
                         }
                     }
@@ -2436,7 +2445,7 @@ public class ChunkSkip {
                         && (wantsTerrainLoad(mc, player) || restoreViewAfterFlightReopen)) {
                         groundViewResyncTicks--;
                         if (groundViewResyncTicks == 0) {
-                            reapplyViewDistance(bridge, groundViewDistance());
+                            restoreGroundView(bridge);
                         }
                     }
                 }
@@ -2864,10 +2873,13 @@ public class ChunkSkip {
             return true;
         }
 
+        if (CARRY_ON_MANAGER == null) {
+            return false;
+        }
+
         try {
-            Class<?> manager = Class.forName("tschipp.carryon.common.carry.CarryOnDataManager");
             Class<?> typeClass = Class.forName("tschipp.carryon.common.carry.CarryOnData$CarryType");
-            Object data = manager.getMethod("getCarryData", Player.class).invoke(null, player);
+            Object data = CARRY_ON_MANAGER.getMethod("getCarryData", Player.class).invoke(null, player);
             if (data != null) {
                 Object playerType = typeClass.getField("PLAYER").get(null);
                 Object carrying = data.getClass().getMethod("isCarrying", typeClass).invoke(data, playerType);
@@ -2918,6 +2930,52 @@ public class ChunkSkip {
             } else {
                 bridge.setViewDistance(clamped);
             }
+        }
+    }
+
+    private static void restoreGroundView(ServerBridge bridge) {
+        int target = groundViewDistance();
+        if (!otherPlayersOnline(bridge, Minecraft.getInstance().player) && bridge.trackingViewDistance() < target) {
+            GROUND_VIEW_RAMP.start(bridge.viewDistance());
+        } else {
+            GROUND_VIEW_RAMP.cancel();
+            reapplyViewDistance(bridge, target);
+        }
+    }
+
+    /** Covers flights that end without a landing, such as a death or losing the drive. */
+    private static void restoreAbandonedFlightView() {
+        Minecraft mc = Minecraft.getInstance();
+        ServerBridge bridge = ServerBridge.current(mc);
+        if (mc.level != null && bridge.local() && appliedViewDistance > 0 && appliedViewDistance < groundViewDistance()) {
+            restoreGroundView(bridge);
+        }
+    }
+
+    /** Runs outside the flight state checks so a ramp still completes after the drive is taken off. */
+    private static void tickGroundViewRamp(Minecraft mc, ServerBridge bridge) {
+        if (!GROUND_VIEW_RAMP.active()) {
+            return;
+        }
+
+        if (mc.level == null || mc.player == null || !bridge.local() || otherPlayersOnline(bridge, mc.player)
+            || GROUND_VIEW_RAMP.outdated(bridge.viewDistance())) {
+            GROUND_VIEW_RAMP.cancel();
+            return;
+        }
+
+        if (mc.isPaused() || inhibitPackets || groundViewResyncTicks > 0 || bridge.syncPending()) {
+            return;
+        }
+
+        int current = bridge.trackingViewDistance();
+        int target = groundViewDistance();
+        if (current >= target) {
+            GROUND_VIEW_RAMP.cancel();
+        } else if (GROUND_VIEW_RAMP.stepDue(mc.level.getChunkSource(), mc.player.chunkPosition(), current)) {
+            int next = Math.min(target, current + GroundViewRamp.STEP_CHUNKS);
+            LOG.debug("ground view distance {} -> {} (target {})", current, next, target);
+            reapplyViewDistance(bridge, next);
         }
     }
 
@@ -3645,6 +3703,7 @@ public class ChunkSkip {
 
         DhTuning.restoreOverdraw();
         DhTuning.restoreDitherFade();
+        restoreAbandonedFlightView();
         appliedViewDistance = -1;
         catchUpCooldown = 0;
         hoverCatchUpRequested = false;
@@ -3743,10 +3802,22 @@ public class ChunkSkip {
         return false;
     }
 
-    private static boolean isCarryOnCarryingAnything(LocalPlayer player) {
+    private static Class<?> findCarryOnManager() {
         try {
-            Class<?> manager = Class.forName("tschipp.carryon.common.carry.CarryOnDataManager");
-            Object data = manager.getMethod("getCarryData", Player.class).invoke(null, player);
+            return Class.forName("tschipp.carryon.common.carry.CarryOnDataManager", false, ChunkSkip.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            // Expected when the optional mod is not installed.
+            return null;
+        }
+    }
+
+    private static boolean isCarryOnCarryingAnything(LocalPlayer player) {
+        if (CARRY_ON_MANAGER == null) {
+            return false;
+        }
+
+        try {
+            Object data = CARRY_ON_MANAGER.getMethod("getCarryData", Player.class).invoke(null, player);
             if (data != null) {
                 return Boolean.TRUE.equals(data.getClass().getMethod("isCarrying").invoke(data));
             }
