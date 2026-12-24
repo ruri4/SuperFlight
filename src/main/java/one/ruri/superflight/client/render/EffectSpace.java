@@ -3,6 +3,7 @@ package one.ruri.superflight.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.client.flight.FlightAxes;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -31,7 +32,7 @@ public final class EffectSpace {
     }
 
     public static Quaternionf rotation() {
-        Quaternionf rotation = RealisticFlight.getRenderModelRotation();
+        Quaternionf rotation = FlightAxes.getRenderModelRotation();
         rotation.mul(new Quaternionf().rotationX((float) Math.toRadians(-90.0)));
         return rotation;
     }

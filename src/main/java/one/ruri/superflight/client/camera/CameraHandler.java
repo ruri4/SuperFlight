@@ -6,8 +6,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.render.ClientFxHandler;
+import one.ruri.superflight.client.flight.RenderAttitude;
 import one.ruri.superflight.client.render.EffectClock;
+import one.ruri.superflight.client.render.FlightShake;
 
 public class CameraHandler {
     private static double phaseYawA;
@@ -38,14 +39,14 @@ public class CameraHandler {
         Minecraft flightMc = Minecraft.getInstance();
         if (RealisticFlight.isRealisticFlying(flightMc.player)) {
             float partial = partialTick;
-            float[] smoothed = RealisticFlight.smoothedCameraAngles();
+            float[] smoothed = RenderAttitude.smoothedCameraAngles();
             boolean frontView = CameraController.getMode() == 0
                     && flightMc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT;
-            float[] applied = frontView ? RealisticFlight.frontCameraAngles() : smoothed;
+            float[] applied = frontView ? RenderAttitude.frontCameraAngles() : smoothed;
             yaw = applied[0];
             pitch = applied[1];
-            roll = RealisticFlight.isRollDisabled() ? 0.0F : applied[2] * RealisticFlight.cameraRollGain();
-            if (CameraController.isOrbitActive() && flightMc.player != null) {
+            roll = RealisticFlight.isRollDisabled() ? 0.0F : applied[2] * RenderAttitude.cameraRollGain();
+            if (FreeLook.isOrbitActive() && flightMc.player != null) {
                 Vec3 orbitPos = camera.position();
                 Vec3 orbitEye = flightMc.player.getEyePosition(partial);
                 Vec3 orbitDir = orbitEye.subtract(orbitPos);
@@ -73,7 +74,7 @@ public class CameraHandler {
                 }
             }
 
-            RealisticFlight.noteViewRoll(roll);
+            RenderAttitude.noteViewRoll(roll);
         } else {
             float flightRoll = FlightFeel.getCameraRoll(partialTick);
             if (Math.abs(flightRoll) > 0.01F) {
@@ -81,8 +82,8 @@ public class CameraHandler {
             }
         }
 
-        float ignitionPunch = Math.min(6.0F, ClientFxHandler.getShakePunch());
-        float boomPunch = Math.min(6.0F, ClientFxHandler.getCrossingPunch());
+        float ignitionPunch = Math.min(6.0F, FlightShake.getShakePunch());
+        float boomPunch = Math.min(6.0F, FlightShake.getCrossingPunch());
         float amplitude;
         if (RealisticFlight.isRealisticFlying(Minecraft.getInstance().player)) {
             amplitude = Math.min(6.0F, ignitionPunch * 0.85F + boomPunch * 2.0F);
@@ -96,7 +97,7 @@ public class CameraHandler {
             amplitude *= (float) (0.6 * flybyDamp);
         }
 
-        float odBuzz = ClientFxHandler.getOverdriveBuzz();
+        float odBuzz = FlightShake.getOverdriveBuzz();
         if (odBuzz > 0.0F) {
             double odTime = EffectClock.nanos() / 1.0E9;
             float odYaw = (float) (Math.sin(odTime * 333.0) * 0.55 + Math.sin(odTime * 445.0) * 0.3) * odBuzz;
@@ -105,7 +106,7 @@ public class CameraHandler {
             pitch += odPitch;
         }
 
-        float odRelease = ClientFxHandler.getOdReleaseShake();
+        float odRelease = FlightShake.getOdReleaseShake();
         if (odRelease > 0.0F) {
             double releaseTime = EffectClock.nanos() / 1.0E9;
             float releaseYaw =

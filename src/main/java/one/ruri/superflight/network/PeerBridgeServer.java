@@ -1,37 +1,21 @@
 package one.ruri.superflight.network;
 
-import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.lang.reflect.Field;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.storage.LevelResource;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.mixin.ServerMoveBookkeepingAccessor;
 import one.ruri.superflight.survival.BodyGuard;
 import one.ruri.superflight.survival.MachCoreData;
-import one.ruri.superflight.survival.PassengerSync;
 import one.ruri.superflight.survival.PathSurfaceProbe;
 import one.ruri.superflight.survival.SurfaceRescue;
 import one.ruri.superflight.survival.SurvivalConfig;
@@ -49,8 +33,6 @@ public final class PeerBridgeServer {
     private static final Map<UUID, PeerBridgeServer.PeerState> PEERS = new HashMap<>();
     private static volatile long lastTickEndNs;
     private static volatile long lastTickMs;
-    private static boolean anchorProbed;
-    private static boolean pushProbed;
 
     private PeerBridgeServer() {}
 
@@ -74,10 +56,10 @@ public final class PeerBridgeServer {
                     if (state != null) {
                         if (!player.hasDisconnected() && !player.isRemoved()) {
                             try {
-                                pumpResume(player, state);
-                                pumpAnchor(player, state);
-                                pumpChunks(player, state);
-                                pumpSurfaces(player, state);
+                                PeerAnchorPump.pumpResume(player, state);
+                                PeerAnchorPump.pumpAnchor(player, state);
+                                PeerChunkPump.pumpChunks(player, state);
+                                PeerAnchorPump.pumpSurfaces(player, state);
                             } catch (RuntimeException error) {
                                 LOG.debug(
                                         "peer pump failed for {}: {}",
@@ -290,213 +272,15 @@ public final class PeerBridgeServer {
         }
     }
 
-    private static void pumpAnchor(ServerPlayer player, PeerBridgeServer.PeerState state) {
-        if (state.anchorPending) {
-            if (++state.anchorWait > 600) {
-                state.anchorPending = false;
-                ContrailNetwork.sendPeerReply(player, state.anchorSeq, 1, 0, 0, 0, 0);
-            } else {
-                ServerLevel level = player.level();
-                int blockX = Mth.floor(state.ax);
-                int blockZ = Mth.floor(state.az);
-                int chunkX = blockX >> 4;
-                int chunkZ = blockZ >> 4;
-                LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
-                if (chunk == null) {
-                    ticket(level, chunkX, chunkZ);
-                } else {
-                    int seq = state.anchorSeq;
-
-                    try {
-                        int surface = sampleLandingSurface(chunk, blockX, blockZ);
-                        state.anchorPending = false;
-                        state.anchorWait = 0;
-                        player.setPos(state.ax, state.ay, state.az);
-                        player.setYRot(state.anchorYaw);
-                        player.setXRot(state.anchorPitch);
-                        player.setDeltaMovement(0.0, 0.0, 0.0);
-                        player.fallDistance = 0.0F;
-                        resetMoveBookkeeping(player, state.ax, state.ay, state.az);
-                        level.getChunkSource().move(player);
-                        PassengerSync.moveWithCarrier(
-                                player,
-                                level,
-                                PassengerSync.snapshot(player),
-                                state.ax,
-                                state.ay,
-                                state.az,
-                                state.anchorYaw,
-                                state.anchorPitch,
-                                false);
-                        ContrailNetwork.sendPeerReply(player, seq, 1, 1, surface, 0, 0);
-                        if (!anchorProbed) {
-                            anchorProbed = true;
-                            LOG.debug("peer anchor applied for {} at {},{},{} surface={}", new Object[] {
-                                player.getName().getString(),
-                                Mth.floor(state.ax),
-                                Mth.floor(state.ay),
-                                Mth.floor(state.az),
-                                surface
-                            });
-                        }
-                    } catch (RuntimeException error) {
-                        state.anchorPending = false;
-                        ContrailNetwork.sendPeerReply(player, seq, 1, 0, 0, 0, 0);
-                        LOG.debug(
-                                "peer anchor failed for {}: {}",
-                                player.getName().getString(),
-                                error.toString());
-                    }
-                }
-            }
-        }
-    }
-
-    private static void pumpResume(ServerPlayer player, PeerBridgeServer.PeerState state) {
-        if (state.resumePending) {
-            if (++state.resumeWait > 600) {
-                state.resumePending = false;
-                LOG.info(
-                        "peer resume gave up for {} (destination chunk never loaded)",
-                        player.getName().getString());
-            } else {
-                ServerLevel level = player.level();
-                int chunkX = Mth.floor(state.rx) >> 4;
-                int chunkZ = Mth.floor(state.rz) >> 4;
-                if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) {
-                    ticket(level, chunkX, chunkZ);
-                } else {
-                    state.resumePending = false;
-
-                    try {
-                        player.setDeltaMovement(0.0, 0.0, 0.0);
-                        player.fallDistance = 0.0F;
-                        List<Entity> resumePassengers = PassengerSync.snapshot(player);
-                        player.connection.teleport(state.rx, state.ry, state.rz, state.resumeYaw, state.resumePitch);
-                        PassengerSync.moveWithCarrier(
-                                player,
-                                level,
-                                resumePassengers,
-                                state.rx,
-                                state.ry,
-                                state.rz,
-                                state.resumeYaw,
-                                state.resumePitch,
-                                true);
-                        LOG.debug("peer resume teleport for {} to {},{},{}", new Object[] {
-                            player.getName().getString(), Mth.floor(state.rx), Mth.floor(state.ry), Mth.floor(state.rz)
-                        });
-                    } catch (RuntimeException error) {
-                        LOG.debug(
-                                "peer resume failed for {}: {}",
-                                player.getName().getString(),
-                                error.toString());
-                    }
-                }
-            }
-        }
-    }
-
-    private static void pumpChunks(ServerPlayer player, PeerBridgeServer.PeerState state) {
-        int budget = 8;
-        ServerLevel level = player.level();
-
-        while (budget-- > 0 && !state.chunks.isEmpty()) {
-            int[] job = state.chunks.pollFirst();
-
-            try {
-                processChunkJob(player, level, state, job);
-            } catch (RuntimeException error) {
-                LOG.trace("peer chunk job failed for {}: {}", player.getName().getString(), error.toString());
-                reply(player, job[3], job[0], 0, job[1], job[2], 0);
-            }
-        }
-    }
-
-    private static void processChunkJob(
-            ServerPlayer player, ServerLevel level, PeerBridgeServer.PeerState state, int[] job) {
-        int op = job[0];
-        int chunkX = job[1];
-        int chunkZ = job[2];
-        int seq = job[3];
-        int wait = job[4];
-        long key = ChunkPos.pack(chunkX, chunkZ);
-        if (op == 5) {
-            ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-            level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, pos, 0);
-            state.forced.remove(key);
-            reply(player, seq, op, 1, chunkX, chunkZ, 0);
-        } else if (op == 6) {
-            boolean ready = level.getChunkSource().hasChunk(chunkX, chunkZ);
-            reply(player, seq, op, 1, chunkX, chunkZ, ready ? 1 : 0);
-        } else if (op == 7) {
-            boolean exists = chunkExistsOnDisk(level, chunkX, chunkZ);
-            reply(player, seq, op, 1, chunkX, chunkZ, exists ? 1 : 0);
-        } else if (level.getChunkSource().hasChunk(chunkX, chunkZ)) {
-            if (op == 2) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
-                if (chunk != null) {
-                    pushChunk(player, level, chunk);
-                    if (!pushProbed) {
-                        pushProbed = true;
-                        LOG.debug(
-                                "peer chunk push for {} chunk={},{}",
-                                new Object[] {player.getName().getString(), chunkX, chunkZ});
-                    }
-                }
-            }
-
-            reply(player, seq, op, 1, chunkX, chunkZ, 0);
-        } else {
-            if (op == 4 && state.forced.add(key)) {
-                ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-                level.getChunkSource().addTicketWithRadius(TicketType.FORCED, pos, 0);
-            } else {
-                ticket(level, chunkX, chunkZ);
-            }
-
-            if (wait < 200) {
-                job[4] = wait + 1;
-                state.chunks.addLast(job);
-            }
-        }
-    }
-
-    private static void pumpSurfaces(ServerPlayer player, PeerBridgeServer.PeerState state) {
-        int budget = 2;
-        ServerLevel level = player.level();
-
-        while (budget-- > 0 && !state.surfaces.isEmpty()) {
-            int[] probe = state.surfaces.pollFirst();
-            int blockX = probe[0];
-            int blockZ = probe[1];
-            int seq = probe[2];
-            int wait = probe[3];
-            int chunkX = blockX >> 4;
-            int chunkZ = blockZ >> 4;
-            LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
-            if (chunk == null) {
-                ticket(level, chunkX, chunkZ);
-                if (wait < 200) {
-                    probe[3] = wait + 1;
-                    state.surfaces.addLast(probe);
-                }
-            } else {
-                int surface = sampleLandingSurface(chunk, blockX, blockZ);
-                ContrailNetwork.sendPeerReply(player, seq, 8, surface == -2147483648 ? 0 : 1, blockX, blockZ, surface);
-            }
-        }
-    }
-
     private static void reply(ServerPlayer player, int seq, int op, int status, int chunkX, int chunkZ) {
         ContrailNetwork.sendPeerReply(player, seq, op, status, chunkX, chunkZ, 0);
     }
 
-    private static void reply(ServerPlayer player, int seq, int op, int status, int chunkX, int chunkZ, int flag) {
+    static void reply(ServerPlayer player, int seq, int op, int status, int chunkX, int chunkZ, int flag) {
         ContrailNetwork.sendPeerReply(player, seq, op, status, chunkX, chunkZ, flag);
     }
 
-    private static void ticket(ServerLevel level, int chunkX, int chunkZ) {
+    static void ticket(ServerLevel level, int chunkX, int chunkZ) {
         try {
             if (level.getChunkSource().hasChunk(chunkX, chunkZ)) {
                 return;
@@ -507,30 +291,6 @@ public final class PeerBridgeServer {
         } catch (RuntimeException error) {
             LOG.debug("peer chunk ticket failed for chunk {},{}: {}", chunkX, chunkZ, error.toString());
         }
-    }
-
-    private static void pushChunk(ServerPlayer player, ServerLevel level, LevelChunk chunk) {
-        try {
-            player.connection.send(new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null));
-        } catch (RuntimeException error) {
-            LOG.debug("peer chunk push failed for {}: {}", player.getName().getString(), error.toString());
-        }
-    }
-
-    private static int sampleLandingSurface(LevelChunk chunk, int blockX, int blockZ) {
-        int best = -2147483648;
-        int minY = chunk.getMinY();
-
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                int height = chunk.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, blockX + dx & 15, blockZ + dz & 15);
-                if (height > minY && height > best) {
-                    best = height;
-                }
-            }
-        }
-
-        return best;
     }
 
     private static boolean validChunk(int chunkX, int chunkZ) {
@@ -566,84 +326,7 @@ public final class PeerBridgeServer {
         }
     }
 
-    private static boolean chunkExistsOnDisk(ServerLevel level, int chunkX, int chunkZ) {
-        try {
-            MinecraftServer server = level.getServer();
-            Path root = server.getWorldPath(LevelResource.ROOT);
-            String dimensionFolder = dimensionFolder(level.dimension().identifier());
-            Path regionDir = dimensionFolder.isEmpty()
-                    ? root.resolve("region")
-                    : root.resolve(dimensionFolder).resolve("region");
-            Path file = regionDir.resolve("r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
-            if (!Files.exists(file)) {
-                return false;
-            }
-
-            byte[] header = new byte[4096];
-
-            try (RandomAccessFile raf = new RandomAccessFile(file.toFile(), "r")) {
-                raf.readFully(header);
-            }
-
-            int index = (chunkX & 31) + (chunkZ & 31) * 32;
-            int offset = index * 4;
-            int sectorOffset =
-                    (header[offset] & 255) << 16 | (header[offset + 1] & 255) << 8 | header[offset + 2] & 255;
-            int sectorCount = header[offset + 3] & 255;
-            return sectorOffset != 0 && sectorCount != 0;
-        } catch (IOException | RuntimeException error) {
-            LOG.trace("peer chunk disk check failed for chunk {},{}: {}", chunkX, chunkZ, error.toString());
-            return false;
-        }
-    }
-
-    private static String dimensionFolder(Identifier id) {
-        if (id.equals(Level.OVERWORLD.identifier())) {
-            return "";
-        } else if (id.equals(Level.NETHER.identifier())) {
-            return "DIM-1";
-        } else {
-            return id.equals(Level.END.identifier()) ? "DIM1" : "dimensions/" + id.getNamespace() + "/" + id.getPath();
-        }
-    }
-
-    private static void resetMoveBookkeeping(ServerPlayer serverPlayer, double x, double y, double z) {
-        Object listener = serverPlayer.connection;
-        if (listener != null) {
-            if (listener instanceof ServerMoveBookkeepingAccessor accessor) {
-                accessor.superflight$setFirstGoodX(x);
-                accessor.superflight$setFirstGoodY(y);
-                accessor.superflight$setFirstGoodZ(z);
-                accessor.superflight$setLastGoodX(x);
-                accessor.superflight$setLastGoodY(y);
-                accessor.superflight$setLastGoodZ(z);
-            } else {
-                resetMoveField(listener, x, "firstGoodX", "firstGoodX");
-                resetMoveField(listener, y, "firstGoodY", "firstGoodY");
-                resetMoveField(listener, z, "firstGoodZ", "firstGoodZ");
-                resetMoveField(listener, x, "lastGoodX", "lastGoodX");
-                resetMoveField(listener, y, "lastGoodY", "lastGoodY");
-                resetMoveField(listener, z, "lastGoodZ", "lastGoodZ");
-            }
-        }
-    }
-
-    private static void resetMoveField(Object target, double value, String srg, String official) {
-        for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
-            for (String name : new String[] {srg, official}) {
-                try {
-                    Field field = type.getDeclaredField(name);
-                    field.setAccessible(true);
-                    field.setDouble(target, value);
-                    return;
-                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-                    LOG.trace("move bookkeeping field {} not found on {}: {}", name, type.getName(), error.toString());
-                }
-            }
-        }
-    }
-
-    private static final class PeerState {
+    static final class PeerState {
         boolean anchorPending;
         int anchorSeq;
         double ax;

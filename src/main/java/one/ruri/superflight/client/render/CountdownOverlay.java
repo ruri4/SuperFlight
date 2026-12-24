@@ -31,10 +31,10 @@ public class CountdownOverlay {
     private static final BindGroupLayout UBO_LAYOUT = BindGroupLayout.builder()
             .withUniform("CountdownParams", UniformType.UNIFORM_BUFFER)
             .build();
-    private static final RenderPipeline ALPHA_PIPELINE = MachRender.createFullscreenPostPipeline(
-            "countdown_alpha", "core/mach_countdown", UBO_LAYOUT, MachRender.BLEND_TRANSLUCENT);
-    private static final RenderPipeline ADD_PIPELINE = MachRender.createFullscreenPostPipeline(
-            "countdown_add", "core/mach_countdown", UBO_LAYOUT, MachRender.BLEND_ONE_ONE);
+    private static final RenderPipeline ALPHA_PIPELINE = MachPipelines.createFullscreenPostPipeline(
+            "countdown_alpha", "core/mach_countdown", UBO_LAYOUT, MachPipelines.BLEND_TRANSLUCENT);
+    private static final RenderPipeline ADD_PIPELINE = MachPipelines.createFullscreenPostPipeline(
+            "countdown_add", "core/mach_countdown", UBO_LAYOUT, MachPipelines.BLEND_ONE_ONE);
     private static int impactFrames;
     private static float burstSpin;
     private static long lastGateLog;
@@ -239,7 +239,7 @@ public class CountdownOverlay {
                         try {
                             if (impactTicks > 0) {
                                 if ((impactFrames & 1) == 1) {
-                                    GpuTextureView sceneCopy = MachRender.copyMainColor();
+                                    GpuTextureView sceneCopy = SceneCopies.copyMainColor();
                                     if (sceneCopy != null) {
                                         drawPass(ALPHA_PIPELINE, u, 3, flash, sceneCopy);
                                     }
@@ -278,7 +278,7 @@ public class CountdownOverlay {
         u[3] = flashOverride;
         u[7] = (float) mode;
         MachRender.drawFullscreenPost(
-                "Superflight Countdown", pipeline, "CountdownParams", MachRender.packFloats(u), scene);
+                "Superflight Countdown", pipeline, "CountdownParams", GpuUploads.packFloats(u), scene);
     }
 
     private static float[] project(Minecraft mc, Vec3 world, int width, int height) {
@@ -324,7 +324,7 @@ public class CountdownOverlay {
                         fmt(u),
                         fmt(v),
                         fmt(tanHalfFov(mc)),
-                        fmt(ClientFxHandler.getFovMultiplier())
+                        fmt(FlightFov.getFovMultiplier())
                     });
         }
     }
@@ -340,7 +340,7 @@ public class CountdownOverlay {
         }
 
         double base = ((Integer) mc.options.fov().get()).intValue();
-        float multiplier = ClientFxHandler.getFovMultiplier();
+        float multiplier = FlightFov.getFovMultiplier();
         if ((!FxConfig.SPEC.isLoaded()
                         || FxConfig.FOV_IN_FIRST_PERSON.get()
                         || !mc.options.getCameraType().isFirstPerson())

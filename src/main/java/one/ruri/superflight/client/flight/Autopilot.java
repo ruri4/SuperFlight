@@ -85,7 +85,7 @@ public final class Autopilot {
                     && !BorderDash.isLocked()
                     && ElytraPhysics.wearingUnit(player)
                     && player.isFallFlying();
-            if (MachBinds.pressed(2) && usable) {
+            if (BindInput.pressed(2) && usable) {
                 toggle(player);
             }
         }

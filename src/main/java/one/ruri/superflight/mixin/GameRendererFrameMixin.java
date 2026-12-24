@@ -4,7 +4,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import one.ruri.superflight.client.flight.FlightFeel;
-import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.RenderAttitude;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import one.ruri.superflight.client.world.XaeroTrackedFeed;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ public class GameRendererFrameMixin {
     @Inject(method = "extract", at = @At("HEAD"))
     private void superflight$framePre(DeltaTracker deltaTracker, boolean advanceGameTime, CallbackInfo ci) {
         FlightFeel.onRenderFramePre(deltaTracker);
-        RealisticFlight.onRenderFramePre(deltaTracker);
+        RenderAttitude.onRenderFramePre(deltaTracker);
         XaeroTrackedFeed.onRenderFramePre(deltaTracker);
     }
 

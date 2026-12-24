@@ -33,16 +33,16 @@ public final class WornPackGlow {
             .addAttribute("aPos", GpuFormat.RGB32_FLOAT)
             .addAttribute("aColor", GpuFormat.RGBA32_FLOAT)
             .build();
-    private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("PackGlowParams");
-    private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
-    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline(
+    private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout("PackGlowParams");
+    private static final BindGroupLayout DEPTH_LAYOUT = MachPipelines.samplerLayout("uDepthTex");
+    private static final RenderPipeline PIPELINE = MachPipelines.create3DPipeline(
             "pack_glow",
             "core/mach_pack_glow",
             "core/mach_pack_glow",
             FORMAT,
             PrimitiveTopology.TRIANGLES,
             null,
-            MachRender.BLEND_ONE_ONE,
+            MachPipelines.BLEND_ONE_ONE,
             false,
             UBO_LAYOUT,
             DEPTH_LAYOUT);
@@ -69,7 +69,7 @@ public final class WornPackGlow {
             return;
         }
 
-        GpuTextureView sceneDepth = MachRender.copyMainDepth();
+        GpuTextureView sceneDepth = SceneCopies.copyMainDepth();
         drawQuads(mc, sceneDepth);
         drawFlames(mc.level.getGameTime() + frame.partialTick().getGameTimeDeltaPartialTick(false), sceneDepth);
         CAPTURES.clear();
@@ -92,8 +92,8 @@ public final class WornPackGlow {
         params[32] = Math.max(1, mc.getWindow().getWidth());
         params[33] = Math.max(1, mc.getWindow().getHeight());
         params[34] = sceneDepth != null ? 1.0F : 0.0F;
-        GpuBufferSlice ubo = MachRender.uploadUniform(MachRender.packFloats(params));
-        GpuBufferSlice vertices = MachRender.uploadVertexFloats(QUADS.data(), QUADS.floats());
+        GpuBufferSlice ubo = GpuUploads.uploadUniform(GpuUploads.packFloats(params));
+        GpuBufferSlice vertices = GpuUploads.uploadVertexFloats(QUADS.data(), QUADS.floats());
         GpuTextureView depth = sceneDepth != null ? sceneDepth : MachRender.dummyTextureView();
         try (RenderPass pass = MachRender.openMainColorPass("Superflight Pack Glow")) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
@@ -122,7 +122,7 @@ public final class WornPackGlow {
         Vector3f origin = nozzle.getTranslation(new Vector3f());
         Vector3f axis = nozzle.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
         double length = flame.length() * LENGTH_STRETCH * axis.length() * EffectOffsets.length("afterburner");
-        AfterburnerFx.drawNozzleFlame(
+        PlumeRenderer.drawNozzleFlame(
                 new Vec3(origin.x, origin.y, origin.z),
                 unit(axis),
                 unit(nozzle.transformDirection(new Vector3f(1.0F, 0.0F, 0.0F))),

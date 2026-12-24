@@ -8,7 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.render.ContrailRenderer;
+import one.ruri.superflight.client.render.RemotePilots;
+import one.ruri.superflight.client.render.RemoteSyncLog;
 import org.slf4j.Logger;
 
 public final class XaeroTrackedFeed {
@@ -29,13 +30,13 @@ public final class XaeroTrackedFeed {
         if (minimapGetSession != null || mapGetSession != null) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && mc.player != null) {
-                List<UUID> ids = ContrailRenderer.drivenPlayerIds();
+                List<UUID> ids = RemotePilots.drivenPlayerIds();
                 if (!ids.isEmpty()) {
                     long now = System.currentTimeMillis();
                     ResourceKey<Level> dimension = mc.level.dimension();
 
                     for (UUID id : ids) {
-                        double[] pose = ContrailRenderer.smoothedPose(id, now);
+                        double[] pose = RemotePilots.smoothedPose(id, now);
                         if (pose != null) {
                             feed(minimapGetSession, minimapGetProcessor, minimapGetManager, id, pose, dimension, true);
                             feed(mapGetSession, mapGetProcessor, mapGetManager, id, pose, dimension, false);
@@ -86,7 +87,7 @@ public final class XaeroTrackedFeed {
                 update.invoke(manager, id, pose[0], pose[1], pose[2], dimension);
                 if (!fedLogged) {
                     fedLogged = true;
-                    ContrailRenderer.logSync("xaero tracked feed active (" + (minimap ? "minimap" : "worldmap") + ")");
+                    RemoteSyncLog.syncLog("xaero tracked feed active (" + (minimap ? "minimap" : "worldmap") + ")");
                 }
             } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
                 LOG.trace("xaero tracked feed update failed: {}", error.toString());

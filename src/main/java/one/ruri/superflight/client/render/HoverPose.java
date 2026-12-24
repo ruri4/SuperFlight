@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.YsmModelPose;
 import org.joml.Quaternionf;
 
 /** Body lean and limb pose for hovering players, driven by smoothed velocity and acceleration. */
@@ -29,7 +29,7 @@ public final class HoverPose {
 
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || RealisticFlight.isYsmModelHandled()) {
+        if (mc.level == null || YsmModelPose.isYsmModelHandled()) {
             clear();
             return;
         }
@@ -134,14 +134,14 @@ public final class HoverPose {
 
     private static void tickPlayer(Minecraft mc, AbstractClientPlayer player) {
         boolean local = player == mc.player;
-        boolean hovering = (local ? FlightState.current().hovering() : ContrailRenderer.isRemoteHovering(player))
+        boolean hovering = (local ? FlightState.current().hovering() : RemotePilots.isRemoteHovering(player))
                 && !player.isVisuallySwimming();
         Motion motion = motionOf(player);
         if (motion == null && !hovering) {
             return;
         }
 
-        Vec3 velocity = local ? player.getDeltaMovement() : ContrailRenderer.remoteVelocity(player);
+        Vec3 velocity = local ? player.getDeltaMovement() : RemotePilots.remoteVelocity(player);
         if (motion == null) {
             motion = new Motion(player, velocity);
             MOTIONS.put(player.getId(), motion);

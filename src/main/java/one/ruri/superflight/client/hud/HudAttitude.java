@@ -4,11 +4,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudAttitude {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_attitude", "core/mach_hud_attitude", false, false);
+            MachPipelines.createHudPipeline("mach_hud_attitude", "core/mach_hud_attitude", false, false);
 
     private HudAttitude() {}
 
@@ -50,7 +52,7 @@ public final class HudAttitude {
         float[] col = argb(color);
         float[] ringCol = argb(ringColor);
         float[] skyCol = argb(skyColor);
-        byte[] ubo = MachRender.packFloats(
+        byte[] ubo = GpuUploads.packFloats(
                 UiScale.poseX(graphics, centerX, centerY),
                 UiScale.poseY(graphics, centerX, centerY),
                 halfW * poseScale,
@@ -88,7 +90,7 @@ public final class HudAttitude {
                 0.0F,
                 0.0F);
         float pad = 7.0F + Math.max(Math.abs(slideX), Math.abs(slideY));
-        MachRender.submitHudQuad(
+        HudQuads.submitHudQuad(
                 graphics,
                 PIPELINE,
                 centerX - halfW - pad,

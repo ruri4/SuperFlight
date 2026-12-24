@@ -4,11 +4,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudFuel {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_fuel", "core/mach_hud_fuel", false, false);
+            MachPipelines.createHudPipeline("mach_hud_fuel", "core/mach_hud_fuel", false, false);
 
     private HudFuel() {}
 
@@ -48,7 +50,7 @@ public final class HudFuel {
         float[] col = argb(color);
         float[] ringCol = argb(ringColor);
         float[] arcCol = argb(arcColor);
-        byte[] ubo = MachRender.packFloats(
+        byte[] ubo = GpuUploads.packFloats(
                 UiScale.poseX(graphics, centerX, centerY),
                 UiScale.poseY(graphics, centerX, centerY),
                 halfW * poseScale,
@@ -82,7 +84,7 @@ public final class HudFuel {
                 FxConfig.hudOutline(),
                 0.0F);
         float pad = 7.0F + Math.max(Math.abs(slideX), Math.abs(slideY));
-        MachRender.submitHudQuad(
+        HudQuads.submitHudQuad(
                 graphics,
                 PIPELINE,
                 centerX - halfW - pad,

@@ -30,16 +30,16 @@ public final class OdExitRays {
             .addAttribute("aDir", GpuFormat.RGB32_FLOAT)
             .addAttribute("aUWSide", GpuFormat.RGB32_FLOAT)
             .build();
-    private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("OdExitRaysParams");
-    private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
-    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline(
+    private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout("OdExitRaysParams");
+    private static final BindGroupLayout DEPTH_LAYOUT = MachPipelines.samplerLayout("uDepthTex");
+    private static final RenderPipeline PIPELINE = MachPipelines.create3DPipeline(
             "od_exit_rays",
             "core/mach_od_exit_rays",
             "core/mach_od_exit_rays",
             FORMAT,
             PrimitiveTopology.TRIANGLES,
             null,
-            MachRender.BLEND_ONE_ONE,
+            MachPipelines.BLEND_ONE_ONE,
             false,
             UBO_LAYOUT,
             DEPTH_LAYOUT);
@@ -140,8 +140,8 @@ public final class OdExitRays {
         uboFloats[30] = camForward.z;
         uboFloats[31] = (float) occlusionHeight;
 
-        GpuBufferSlice vbo = MachRender.uploadVertexFloats(VERTICES, cursor);
-        GpuBufferSlice ubo = MachRender.uploadUniform(MachRender.packFloats(uboFloats));
+        GpuBufferSlice vbo = GpuUploads.uploadVertexFloats(VERTICES, cursor);
+        GpuBufferSlice ubo = GpuUploads.uploadUniform(GpuUploads.packFloats(uboFloats));
 
         try (RenderPass pass = MachRender.openMainColorPass("Superflight OdExitRays")) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));

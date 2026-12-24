@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
 import net.minecraft.world.entity.Entity;
-import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.FreeLook;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.RealisticFlight;
@@ -18,7 +18,7 @@ public class EntityTurnMixin {
         if (BorderDash.isLocked()) {
             ci.cancel();
         } else {
-            if (CameraController.captureTurn(self, yRot, xRot)
+            if (FreeLook.captureTurn(self, yRot, xRot)
                     || FlightFeel.captureTurn(self, yRot, xRot)
                     || RealisticFlight.captureTurn(self, yRot, xRot)) {
                 ci.cancel();

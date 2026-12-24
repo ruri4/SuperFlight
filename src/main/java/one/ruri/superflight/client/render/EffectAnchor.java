@@ -3,6 +3,7 @@ package one.ruri.superflight.client.render;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.flight.FlightAxes;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import org.joml.Vector3f;
 
@@ -19,16 +20,16 @@ public final class EffectAnchor {
     }
 
     public static Vec3 up(LocalPlayer player) {
-        return bodyFrame(player) ? RealisticFlight.getAircraftUp() : new Vec3(0.0, 1.0, 0.0);
+        return bodyFrame(player) ? FlightAxes.getAircraftUp() : new Vec3(0.0, 1.0, 0.0);
     }
 
     public static Vec3 right(LocalPlayer player) {
-        return bodyFrame(player) ? RealisticFlight.getAircraftRight() : new Vec3(1.0, 0.0, 0.0);
+        return bodyFrame(player) ? FlightAxes.getAircraftRight() : new Vec3(1.0, 0.0, 0.0);
     }
 
     public static Vec3 axis(LocalPlayer player, Vec3 velocity) {
         if (bodyFrame(player)) {
-            return RealisticFlight.getAircraftForward();
+            return FlightAxes.getAircraftForward();
         } else {
             return velocity.lengthSqr() > 1.0E-6 ? velocity.normalize() : Vec3.ZERO;
         }

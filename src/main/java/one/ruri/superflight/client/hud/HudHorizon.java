@@ -8,12 +8,16 @@ import net.minecraft.util.Mth;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.FreeLook;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 import one.ruri.superflight.client.render.MachRender;
 
 /** Faint horizon, compass and pitch lines aligned with the rendered world. Lengths are in HUD stage units from the screen centre. */
 final class HudHorizon {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_horizon", "core/mach_hud_horizon", false, false);
+            MachPipelines.createHudPipeline("mach_hud_horizon", "core/mach_hud_horizon", false, false);
     private static final String[] COMPASS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
     private static final String[] AXES = {" -Z", "", " +X", "", " +Z", "", " -X", ""};
     private static final int LINE_COLOR = 0xFF7FC9FF;
@@ -110,7 +114,7 @@ final class HudHorizon {
         FxConfig.HorizonGuide guide = FxConfig.horizonGuide();
         if (guide == FxConfig.HorizonGuide.OFF
                 || opacity <= 0.002F
-                || CameraController.isFreeLooking()
+                || FreeLook.isFreeLooking()
                 || CameraController.isFlybyActive()) {
             return;
         }
@@ -205,7 +209,7 @@ final class HudHorizon {
             params[32 + i] = areas[i].radius();
         }
 
-        MachRender.submitHudQuad(
+        HudQuads.submitHudQuad(
                 graphics,
                 PIPELINE,
                 view.centreX() - view.halfW(),
@@ -213,7 +217,7 @@ final class HudHorizon {
                 view.centreX() + view.halfW(),
                 view.centreY() + view.halfH(),
                 -1,
-                MachRender.packFloats(params));
+                GpuUploads.packFloats(params));
     }
 
     private static void drawCompass(GuiGraphicsExtractor graphics, View view, float alpha) {

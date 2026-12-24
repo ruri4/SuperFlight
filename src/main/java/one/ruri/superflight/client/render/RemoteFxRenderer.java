@@ -29,17 +29,17 @@ public final class RemoteFxRenderer {
     private static final double REAL_DISTANCE = 320.0;
     private static final int MAX_REMOTES = 8;
     private static final int MAX_VAPOURS = 12;
-    private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("RemoteFxParams");
-    private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
-    private static final RenderPipeline PIPELINE = MachRender.createFullscreenDepthOverlayPipeline(
-            "remote_fx", "core/mach_remote_fx", UBO_LAYOUT, DEPTH_LAYOUT, MachRender.BLEND_ONE_ONE);
+    private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout("RemoteFxParams");
+    private static final BindGroupLayout DEPTH_LAYOUT = MachPipelines.samplerLayout("uDepthTex");
+    private static final RenderPipeline PIPELINE = MachPipelines.createFullscreenDepthOverlayPipeline(
+            "remote_fx", "core/mach_remote_fx", UBO_LAYOUT, DEPTH_LAYOUT, MachPipelines.BLEND_ONE_ONE);
     private static boolean failed;
-    private static final List<ContrailRenderer.RemoteFxState> STATES = new ArrayList<>();
+    private static final List<RemotePilots.RemoteFxState> STATES = new ArrayList<>();
     private static long lastFrameNanos;
     private static volatile long lastEffectMs;
     private static final Map<Integer, RemoteFxRenderer.OdSmooth> OD_SMOOTH = new HashMap<>();
     private static final Map<Integer, Boolean> OD_EXIT_SOUNDED = new HashMap<>();
-    private static final List<ContrailRenderer.RemoteFxState> NEAR = new ArrayList<>();
+    private static final List<RemotePilots.RemoteFxState> NEAR = new ArrayList<>();
     private static final float[] ORIGINS = new float[24];
     private static final float[] AXES = new float[24];
     private static final float[] CENTERS = new float[24];
@@ -91,24 +91,24 @@ public final class RemoteFxRenderer {
                             ? 0.016F
                             : Math.min(0.12F, Math.max(0.001F, (float) (frameNanos - lastFrameNanos) / 1.0E9F));
                     lastFrameNanos = frameNanos;
-                    ContrailRenderer.collectRemoteFx(STATES, frameDt);
+                    RemotePilots.collectRemoteFx(STATES, frameDt);
                     if (!STATES.isEmpty() || !VAPOURS.isEmpty()) {
-                        GpuTextureView depthCopy = MachRender.copyMainDepth();
+                        GpuTextureView depthCopy = SceneCopies.copyMainDepth();
                         int depthWidth = depthCopy != null
                                 ? depthCopy.getWidth(0)
                                 : Math.max(1, mc.getWindow().getWidth());
                         int depthHeight = depthCopy != null
                                 ? depthCopy.getHeight(0)
                                 : Math.max(1, mc.getWindow().getHeight());
-                        AfterburnerFx.setRemoteSceneDepth(0, depthWidth, depthHeight);
-                        AfterburnerFx.setRemoteSceneDepthView(depthCopy);
+                        RemoteAfterburner.setRemoteSceneDepth(0, depthWidth, depthHeight);
+                        RemoteAfterburner.setRemoteSceneDepthView(depthCopy);
                         Camera camera = mc.gameRenderer.mainCamera();
                         Vec3 camPos = camera.position();
                         double time = (float) mc.level.getGameTime()
                                 + frame.partialTick().getGameTimeDeltaPartialTick(false);
                         NEAR.clear();
 
-                        for (ContrailRenderer.RemoteFxState state : STATES) {
+                        for (RemotePilots.RemoteFxState state : STATES) {
                             if (NEAR.size() >= 8) {
                                 break;
                             }
@@ -121,13 +121,13 @@ public final class RemoteFxRenderer {
                             }
                         }
 
-                        if (!NEAR.isEmpty() && AfterburnerFx.beginRemotePass()) {
+                        if (!NEAR.isEmpty() && RemoteAfterburner.beginRemotePass()) {
                             Vector3f worldForward = new Vector3f(camera.forwardVector());
                             Vector3f worldUp = new Vector3f(camera.upVector());
                             Vector3f worldRight = new Vector3f(camera.leftVector()).negate();
 
                             try {
-                                for (ContrailRenderer.RemoteFxState state : NEAR) {
+                                for (RemotePilots.RemoteFxState state : NEAR) {
                                     if ((state.fxFlags & 1) != 0 && state.hasAttitude) {
                                         boolean meteor = (state.fxFlags & 4) != 0 && OdMeteorFx.shown();
                                         float plume = Math.max(0.0F, Math.min(1.0F, state.plume));
@@ -136,9 +136,9 @@ public final class RemoteFxRenderer {
                                                 : Math.max(0.0F, Math.min(1.0F, state.reveal));
                                         if (!meteor
                                                 && (!(plume < 0.01F) || !(reveal < 0.01F))
-                                                && !ContrailRenderer.lineOfSightBlocked(
+                                                && !TerrainSight.lineOfSightBlocked(
                                                         mc, camPos, new Vec3(state.x, state.y, state.z))) {
-                                            AfterburnerFx.drawRemoteFx(
+                                            RemoteAfterburner.drawRemoteFx(
                                                     mc,
                                                     camPos,
                                                     state.x,
@@ -157,13 +157,13 @@ public final class RemoteFxRenderer {
                                     }
                                 }
                             } finally {
-                                AfterburnerFx.endRemotePass();
+                                RemoteAfterburner.endRemotePass();
                             }
                         }
 
                         Set<Integer> activeOd = new HashSet<>();
 
-                        for (ContrailRenderer.RemoteFxState state : STATES) {
+                        for (RemotePilots.RemoteFxState state : STATES) {
                             if (!(state.odRamp <= 0.004F)) {
                                 RemoteFxRenderer.OdSmooth smooth = OD_SMOOTH.get(state.entityId);
                                 if (!(state.odElapsed < 0.0F) || smooth != null) {
@@ -248,7 +248,7 @@ public final class RemoteFxRenderer {
                                         if (elapsed >= OdMeteorFx.flashSeconds()) {
                                             if (OD_EXIT_SOUNDED.put(state.entityId, Boolean.TRUE) == null) {
                                                 RemoteAudioCue.playOdExit(smooth.head.x, smooth.head.y, smooth.head.z);
-                                                ContrailRenderer.logRemoteFx("remote_od_exit d=" + fmt(odDistance)
+                                                RemotePilots.logRemoteFx("remote_od_exit d=" + fmt(odDistance)
                                                         + " gain=" + fmt(odGain) + " elapsed=" + fmt(elapsed));
                                             }
                                         } else {
@@ -256,15 +256,15 @@ public final class RemoteFxRenderer {
                                         }
 
                                         if (OdMeteorFx.shown()
-                                                && !ContrailRenderer.lineOfSightBlocked(mc, camPos, smooth.head)) {
-                                            ContrailRenderer.logRemoteFx(
+                                                && !TerrainSight.lineOfSightBlocked(mc, camPos, smooth.head)) {
+                                            RemotePilots.logRemoteFx(
                                                     "remote_od_meteor d=" + fmt(odDistance) + " gain=" + fmt(odGain)
                                                             + " ramp=" + fmt(state.odRamp) + " elapsed=" + fmt(elapsed)
                                                             + " trail="
                                                             + (state.odPath == null ? 0 : state.odPath.size()) + " occ="
                                                             + (depthCopy != null ? "on" : "off") + " size=" + depthWidth
                                                             + "x" + depthHeight);
-                                            OdMeteorFx.setRemoteSceneDepthView(depthCopy);
+                                            RemoteMeteorFx.setRemoteSceneDepthView(depthCopy);
                                             float flashAge = elapsed - OdMeteorFx.flashSeconds();
                                             float flashGrowth = 1.0F;
                                             if (flashAge >= 0.0F && flashAge < 1.2F) {
@@ -275,7 +275,7 @@ public final class RemoteFxRenderer {
                                             float renderGain = odGain * flashGrowth;
                                             float rayScale = (float)
                                                     Math.max(1.0, Math.min(40000.0, odDistance / 6000.0 * flashGrowth));
-                                            OdMeteorFx.renderRemote(
+                                            RemoteMeteorFx.renderRemote(
                                                     mc,
                                                     smooth.head,
                                                     smoothAxis,
@@ -315,16 +315,16 @@ public final class RemoteFxRenderer {
                         float starAspect = (float) mc.getWindow().getWidth()
                                 / Math.max(1, mc.getWindow().getHeight());
 
-                        for (ContrailRenderer.RemoteFxState state : STATES) {
+                        for (RemotePilots.RemoteFxState state : STATES) {
                             if (starCount >= 8) {
                                 break;
                             }
 
                             float progress = state.countdownProgress;
                             if (!(progress < 0.0F) && !(progress >= 1.0F)) {
-                                Vec3 anchor = ContrailRenderer.remoteChargeAnchor(
+                                Vec3 anchor = RemotePilots.remoteChargeAnchor(
                                         state.entityId, frame.partialTick().getGameTimeDeltaPartialTick(false));
-                                if (anchor != null && !ContrailRenderer.lineOfSightBlocked(mc, camPos, anchor)) {
+                                if (anchor != null && !TerrainSight.lineOfSightBlocked(mc, camPos, anchor)) {
                                     double rx = anchor.x - camPos.x;
                                     double ry = anchor.y - camPos.y;
                                     double rz = anchor.z - camPos.z;
@@ -403,7 +403,7 @@ public final class RemoteFxRenderer {
                                         + (vapour.y - camPos.y) * (vapour.y - camPos.y)
                                         + (vapour.z - camPos.z) * (vapour.z - camPos.z));
                                 if (!(vapourDistance > 20000.0)
-                                        && !ContrailRenderer.lineOfSightBlocked(
+                                        && !TerrainSight.lineOfSightBlocked(
                                                 mc, camPos, new Vec3(vapour.x, vapour.y, vapour.z))) {
                                     float vapourGain = (float) Math.max(1.0, Math.min(5.0, vapourDistance / 24.0));
                                     float envelope = (1.0F - age) * (1.0F - age);
@@ -419,7 +419,7 @@ public final class RemoteFxRenderer {
 
                         if (count != 0 || vapCount != 0 || starCount != 0) {
                             lastEffectMs = nowMs;
-                            ContrailRenderer.logRemoteFx(
+                            RemotePilots.logRemoteFx(
                                     "remote_fx stars=" + starCount + " vapours=" + vapCount + " " + probe);
                             float[] u = new float[204];
                             MachRender.CameraBasis basis = MachRender.stageCameraBasis(mc);
@@ -459,7 +459,7 @@ public final class RemoteFxRenderer {
                                             "Superflight RemoteFx",
                                             PIPELINE,
                                             "RemoteFxParams",
-                                            MachRender.packFloats(u),
+                                            GpuUploads.packFloats(u),
                                             "uDepthTex",
                                             depthCopy);
                                 } catch (Throwable error) {

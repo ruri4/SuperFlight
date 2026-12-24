@@ -17,9 +17,9 @@ public final class RawShockwaveRenderer {
     private static final int AXIS_OFFSET = ORIGIN_OFFSET + MAX_SHOCKS * 4;
     private static final int PARAM_FLOATS = AXIS_OFFSET + MAX_SHOCKS * 4;
     private static final String UBO_NAME = "ShockwaveParams";
-    private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout(UBO_NAME);
-    private static final RenderPipeline PIPELINE = MachRender.createFullscreenOverlayPipeline(
-            "shockwave", "core/mach_shockwave", UBO_LAYOUT, MachRender.BLEND_ONE_ONE);
+    private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout(UBO_NAME);
+    private static final RenderPipeline PIPELINE = MachPipelines.createFullscreenOverlayPipeline(
+            "shockwave", "core/mach_shockwave", UBO_LAYOUT, MachPipelines.BLEND_ONE_ONE);
     private static boolean failed;
     private static final List<RawShockwaveRenderer.Shock> SHOCKS = new ArrayList<>();
 
@@ -109,7 +109,7 @@ public final class RawShockwaveRenderer {
             buf[axisAt + 3] = alpha;
         }
 
-        MachRender.drawFullscreenOverlay("Superflight Shockwave", PIPELINE, UBO_NAME, MachRender.packFloats(buf));
+        MachRender.drawFullscreenOverlay("Superflight Shockwave", PIPELINE, UBO_NAME, GpuUploads.packFloats(buf));
     }
 
     private static final class Shock {

@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
 import net.minecraft.client.renderer.GameRenderer;
-import one.ruri.superflight.client.render.ContrailRenderer;
+import one.ruri.superflight.client.render.SceneDepth;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,6 +26,6 @@ public class GameRendererPostLevelMixin {
 
     @Inject(method = "renderLevel", at = @At("TAIL"))
     private void superflight$captureHandDepth(CallbackInfo ci) {
-        ContrailRenderer.captureHandDepthForFrame();
+        SceneDepth.captureHandDepthForFrame();
     }
 }

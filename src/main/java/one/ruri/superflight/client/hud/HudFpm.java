@@ -4,11 +4,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudFpm {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_fpm", "core/mach_hud_fpm", false, false);
+            MachPipelines.createHudPipeline("mach_hud_fpm", "core/mach_hud_fpm", false, false);
     private static final float GAP_SIN = 0.342F;
 
     private HudFpm() {}
@@ -38,7 +40,7 @@ public final class HudFpm {
 
         float margin = Math.max(6.0F, radius * 0.6F + wingLength + thickness * 4.0F);
         float poseScale = UiScale.poseScale(graphics);
-        byte[] ubo = MachRender.packFloats(
+        byte[] ubo = GpuUploads.packFloats(
                 UiScale.poseX(graphics, centerX, centerY),
                 UiScale.poseY(graphics, centerX, centerY),
                 HudFx.offline(),
@@ -59,7 +61,7 @@ public final class HudFpm {
                 Math.max(0.0F, Math.min(1.0F, warp)),
                 Math.max(0.0F, Math.min(1.0F, heat)),
                 Math.max(0.0F, Math.min(1.0F, heatAlpha)));
-        MachRender.submitHudQuad(
+        HudQuads.submitHudQuad(
                 graphics,
                 PIPELINE,
                 centerX - radius - wingLength - margin,

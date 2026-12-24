@@ -3,11 +3,13 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudOd {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_od", "core/mach_hud_od", false, false);
+            MachPipelines.createHudPipeline("mach_hud_od", "core/mach_hud_od", false, false);
 
     private HudOd() {}
 
@@ -44,7 +46,7 @@ public final class HudOd {
         float poseScale = UiScale.poseScale(graphics);
         float[] borderCol = argb(borderColor);
         float[] fillCol = argb(fillColor);
-        byte[] ubo = MachRender.packFloats(
+        byte[] ubo = GpuUploads.packFloats(
                 UiScale.poseX(graphics, centerX, centerY),
                 UiScale.poseY(graphics, centerX, centerY),
                 halfW * poseScale,
@@ -74,7 +76,7 @@ public final class HudOd {
                 0.0F,
                 0.0F);
         float pad = 5.0F + Math.max(Math.abs(slideX), Math.abs(slideY));
-        MachRender.submitHudQuad(
+        HudQuads.submitHudQuad(
                 graphics,
                 PIPELINE,
                 centerX - halfW - pad,

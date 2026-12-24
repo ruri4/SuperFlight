@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.render.ContrailRenderer;
+import one.ruri.superflight.client.render.RemotePilots;
 import one.ruri.superflight.client.world.DhCompat;
 import one.ruri.superflight.client.world.LodTerrain;
 
@@ -42,7 +42,7 @@ public final class RadarTracker {
     private static final boolean[] cacheWater = new boolean[CACHE_SIZE];
     private static final boolean[] cacheFromChunk = new boolean[CACHE_SIZE];
     private static final List<Blip> BLIPS = new ArrayList<>();
-    private static final List<ContrailRenderer.RemoteFxState> REMOTE_FX = new ArrayList<>();
+    private static final List<RemotePilots.RemoteFxState> REMOTE_FX = new ArrayList<>();
     private static final Set<UUID> SEEN_IDS = new HashSet<>();
     private static Level lastLevel;
     private static float displayRange = BASE_RANGE;
@@ -248,9 +248,9 @@ public final class RadarTracker {
         BLIPS.clear();
         SEEN_IDS.clear();
         if (!FxConfig.radarBlips()) return;
-        ContrailRenderer.collectRemoteFx(REMOTE_FX, 0.05F);
+        RemotePilots.collectRemoteFx(REMOTE_FX, 0.05F);
         for (int i = 0; i < REMOTE_FX.size(); i++) {
-            ContrailRenderer.RemoteFxState state = REMOTE_FX.get(i);
+            RemotePilots.RemoteFxState state = REMOTE_FX.get(i);
             if (state.playerId != null && state.playerId.equals(mc.player.getUUID())) continue;
             if (state.playerId != null) SEEN_IDS.add(state.playerId);
             BLIPS.add(new Blip(

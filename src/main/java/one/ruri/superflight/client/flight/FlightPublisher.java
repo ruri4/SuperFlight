@@ -13,7 +13,7 @@ public final class FlightPublisher {
                 ElytraPhysics.isHovering(Minecraft.getInstance().player),
                 DabrBoost.getIgnitePulseTicks(),
                 overdrive(),
-                new FlightState.Refusal(DabrBoost.getDenyReason(), DabrBoost.getDenyPulseTicks()),
+                new FlightState.Refusal(BoostFuelGate.getDenyReason(), BoostFuelGate.getDenyPulseTicks()),
                 new FlightState.SpeedHold(SpeedLock.isLocked(), SpeedLock.lockedKmh(), SpeedLock.ignitePulseTicks()),
                 new FlightState.Course(Autopilot.isActive(), Autopilot.targetAltitude(), Autopilot.pilotInputWarning()),
                 new FlightState.Dash(

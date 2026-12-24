@@ -4,11 +4,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudStick {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_stick", "core/mach_hud_stick", false, false);
+            MachPipelines.createHudPipeline("mach_hud_stick", "core/mach_hud_stick", false, false);
 
     private HudStick() {}
 
@@ -52,7 +54,7 @@ public final class HudStick {
             float y1 = centerY + halfH + pad;
             float[] col = argb(color);
             float[] ring = argb(ringColor);
-            byte[] ubo = MachRender.packFloats(
+            byte[] ubo = GpuUploads.packFloats(
                     UiScale.poseX(graphics, centerX, centerY),
                     UiScale.poseY(graphics, centerX, centerY),
                     halfW * poseScale,
@@ -85,7 +87,7 @@ public final class HudStick {
                     FxConfig.hudOutline(),
                     0.0F,
                     0.0F);
-            MachRender.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
+            HudQuads.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
         }
     }
 

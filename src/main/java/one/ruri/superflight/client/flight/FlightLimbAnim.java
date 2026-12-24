@@ -15,7 +15,7 @@ public final class FlightLimbAnim {
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
             current = -1.0F;
-        } else if (ElytraPhysics.ownsLimbAnimation(player) && !RealisticFlight.isYsmModelHandled()) {
+        } else if (ElytraPhysics.ownsLimbAnimation(player) && !YsmModelPose.isYsmModelHandled()) {
             if (current < 0.0F) {
                 current = Math.min(1.0F, player.walkAnimation.speed());
             }

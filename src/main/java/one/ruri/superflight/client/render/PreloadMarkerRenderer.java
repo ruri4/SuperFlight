@@ -21,15 +21,15 @@ public class PreloadMarkerRenderer {
     private static final VertexFormat FORMAT = VertexFormat.builder(0)
             .addAttribute("aPosGlow", GpuFormat.RGBA32_FLOAT)
             .build();
-    private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("PreloadMarkerParams");
-    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline(
+    private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout("PreloadMarkerParams");
+    private static final RenderPipeline PIPELINE = MachPipelines.create3DPipeline(
             "preload_marker",
             "core/mach_preload_marker",
             "core/mach_preload_marker",
             FORMAT,
             PrimitiveTopology.TRIANGLES,
             null,
-            MachRender.BLEND_ONE_ONE,
+            MachPipelines.BLEND_ONE_ONE,
             false,
             UBO_LAYOUT);
     private static final float[] DATA = new float[16384];
@@ -138,7 +138,7 @@ public class PreloadMarkerRenderer {
             return;
         }
 
-        GpuBufferSlice vbo = MachRender.uploadVertexFloats(DATA, cursor);
+        GpuBufferSlice vbo = GpuUploads.uploadVertexFloats(DATA, cursor);
         MachRender.CameraBasis basis = MachRender.stageCameraBasis(mc);
         Vec3 cam = frame.cameraPosition();
         float[] uboFloats = new float[UBO_FLOATS];
@@ -162,7 +162,7 @@ public class PreloadMarkerRenderer {
         uboFloats[17] = 0.58F;
         uboFloats[18] = 1.0F;
         uboFloats[19] = pulse;
-        GpuBufferSlice ubo = MachRender.uploadUniform(MachRender.packFloats(uboFloats));
+        GpuBufferSlice ubo = GpuUploads.uploadUniform(GpuUploads.packFloats(uboFloats));
 
         try (RenderPass pass = MachRender.openMainColorPass("Superflight PreloadMarker")) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));

@@ -3,7 +3,7 @@ package one.ruri.superflight.mixin;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
-import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.FreeLook;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,7 +15,7 @@ public class KeyboardHandlerMixin {
     private void superflight$keyPress(long window, int action, KeyEvent event, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getWindow() != null && window == mc.getWindow().handle()) {
-            CameraController.onKeyInput(event.key(), event.keycode(), action, event.modifiers());
+            FreeLook.onKeyInput(event.key(), event.keycode(), action, event.modifiers());
         }
     }
 }

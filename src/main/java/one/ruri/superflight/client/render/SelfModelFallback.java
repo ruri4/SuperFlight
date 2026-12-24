@@ -19,8 +19,10 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.FlightAxes;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.YsmModelPose;
 import one.ruri.superflight.client.world.ChunkSkip;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -99,7 +101,7 @@ public class SelfModelFallback {
             poseBlendLastFrameNanos = now;
             boolean realistic = RealisticFlight.isRealisticFlying(player);
             if (realistic) {
-                Quaternionf attitude = RealisticFlight.getRenderModelRotation();
+                Quaternionf attitude = FlightAxes.getRenderModelRotation();
                 if (attitude != null) {
                     lastFlightQuat.set(attitude);
                     hasLastFlightQuat = true;
@@ -214,10 +216,10 @@ public class SelfModelFallback {
                             float bodyYawSmooth = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
                             boolean realisticNow = RealisticFlight.isRealisticFlying(player);
                             if (realisticNow) {
-                                if (RealisticFlight.isYsmModelHandled()) {
-                                    appliedQuat = RealisticFlight.getYsmModelRotation(bodyYawSmooth);
+                                if (YsmModelPose.isYsmModelHandled()) {
+                                    appliedQuat = YsmModelPose.getYsmModelRotation(bodyYawSmooth);
                                 } else {
-                                    appliedQuat = RealisticFlight.getRenderModelRotation();
+                                    appliedQuat = FlightAxes.getRenderModelRotation();
                                 }
 
                                 if (appliedQuat != null) {
@@ -260,12 +262,11 @@ public class SelfModelFallback {
                                     flightQuat = lastFlightQuat;
                                 }
 
-                                Quaternionf hoverQuat = RealisticFlight.isYsmModelHandled()
+                                Quaternionf hoverQuat = YsmModelPose.isYsmModelHandled()
                                         ? new Quaternionf()
                                         : new Quaternionf().rotationY((float) Math.toRadians(180.0F - bodyYawSmooth));
                                 hoverQuat.mul(HoverPose.lean(player, bodyYawSmooth));
-                                boolean proneTip =
-                                        !RealisticFlight.isYsmModelHandled() || RealisticFlight.isYsmPronePose();
+                                boolean proneTip = !YsmModelPose.isYsmModelHandled() || YsmModelPose.isYsmPronePose();
                                 Quaternionf endQuat = flightQuat;
                                 if (flightQuat != null && proneTip) {
                                     endQuat = new Quaternionf(flightQuat).mul(Axis.XP.rotationDegrees(-90.0F));
@@ -337,7 +338,7 @@ public class SelfModelFallback {
                             }
 
                             if (!inlinePass) {
-                                AfterburnerFx.capturePilotDepth(mc, partialTick);
+                                PilotDepth.capturePilotDepth(mc, partialTick);
                             }
 
                             if (!logged) {

@@ -3,11 +3,13 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudShape {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_shape", "core/mach_hud_shape", false, false);
+            MachPipelines.createHudPipeline("mach_hud_shape", "core/mach_hud_shape", false, false);
 
     private HudShape() {}
 
@@ -48,7 +50,7 @@ public final class HudShape {
             float[] fill = argb(fillColor);
             float[] stroke = argb(strokeColor);
             float[] glow = argb(glowColor);
-            byte[] ubo = MachRender.packFloats(
+            byte[] ubo = GpuUploads.packFloats(
                     UiScale.poseX(graphics, centerX, centerY),
                     UiScale.poseY(graphics, centerX, centerY),
                     halfW * poseScale,
@@ -77,7 +79,7 @@ public final class HudShape {
                     0.0F,
                     HudFx.offline(),
                     0.0F);
-            MachRender.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
+            HudQuads.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
         }
     }
 

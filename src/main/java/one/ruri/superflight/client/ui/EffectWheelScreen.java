@@ -86,7 +86,7 @@ public final class EffectWheelScreen extends Screen {
                 int colour = -1379073;
                 if (hover) {
                     colour = -7347201;
-                    PanelDraw.box(
+                    PanelShapes.box(
                             x - 47.0F,
                             y - 13.0F,
                             94.0F,

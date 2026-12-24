@@ -8,6 +8,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.FreeLook;
 import org.slf4j.Logger;
 
 public final class ShoulderAim {
@@ -24,7 +25,7 @@ public final class ShoulderAim {
         return mc != null
                 && mc.player != null
                 && CameraController.getMode() == 1
-                && !CameraController.isOrbitActive()
+                && !FreeLook.isOrbitActive()
                 && !mc.options.getCameraType().isFirstPerson();
     }
 

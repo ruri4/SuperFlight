@@ -2,7 +2,7 @@ package one.ruri.superflight.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
-import one.ruri.superflight.client.flight.MachBinds;
+import one.ruri.superflight.client.flight.BindInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,7 +15,7 @@ public class MouseHandlerScrollMixin {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.player != null && mc.gui.screen() == null && mc.getWindow() != null) {
             if (window == mc.getWindow().handle()) {
-                if (MachBinds.onWheel(yOffset)) {
+                if (BindInput.onWheel(yOffset)) {
                     ci.cancel();
                 }
             }

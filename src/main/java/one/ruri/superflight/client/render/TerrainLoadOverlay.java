@@ -9,7 +9,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.hud.HudLayout;
-import one.ruri.superflight.client.hud.HudRenderer;
+import one.ruri.superflight.client.hud.HudText;
 import one.ruri.superflight.client.world.ChunkSkip;
 
 public class TerrainLoadOverlay {
@@ -40,7 +40,7 @@ public class TerrainLoadOverlay {
         double ndcY = z > 0.05 ? (dx * up.x + dy * up.y + dz * up.z) / (z * tanHalf) : -1.0;
         int seconds = ChunkSkip.getMarkerTimeoutSeconds();
         if (seconds >= 0) {
-            HudRenderer.drawHudString(hud, "Marker despawns in " + seconds + "s", 8, 22, -6301441);
+            HudText.drawHudString(hud, "Marker despawns in " + seconds + "s", 8, 22, -6301441);
         }
 
         boolean onScreen = z > 0.05 && Math.abs(ndcX) < 0.92 && Math.abs(ndcY) < 0.92;

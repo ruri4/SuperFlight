@@ -3,11 +3,13 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudRing {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_ring", "core/mach_hud_ring", false, false);
+            MachPipelines.createHudPipeline("mach_hud_ring", "core/mach_hud_ring", false, false);
 
     private HudRing() {}
 
@@ -42,7 +44,7 @@ public final class HudRing {
             float y1 = top + height + margin;
             float poseScale = UiScale.poseScale(graphics);
             float[] base = argb(baseColor);
-            byte[] ubo = MachRender.packFloats(
+            byte[] ubo = GpuUploads.packFloats(
                     UiScale.poseX(graphics, centerX, centerY),
                     UiScale.poseY(graphics, centerX, centerY),
                     halfW * poseScale,
@@ -59,7 +61,7 @@ public final class HudRing {
                     Math.max(0.02F, Math.min(0.5F, tail)),
                     0.0F,
                     HudFx.offline());
-            MachRender.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
+            HudQuads.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
         }
     }
 

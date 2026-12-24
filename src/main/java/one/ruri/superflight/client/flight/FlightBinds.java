@@ -32,14 +32,14 @@ public final class FlightBinds {
 
     public static float takeRoll() {
         float value =
-                (float) mouseAccum[1] + digital(1) * 7.0F + (MachBinds.takeWheel(7) - MachBinds.takeWheel(8)) * 2.0F;
+                (float) mouseAccum[1] + digital(1) * 7.0F + (BindInput.takeWheel(7) - BindInput.takeWheel(8)) * 2.0F;
         mouseAccum[1] = 0.0;
         return value;
     }
 
     public static float takePitch() {
         float value =
-                (float) mouseAccum[0] + digital(0) * 7.0F + (MachBinds.takeWheel(5) - MachBinds.takeWheel(6)) * 2.0F;
+                (float) mouseAccum[0] + digital(0) * 7.0F + (BindInput.takeWheel(5) - BindInput.takeWheel(6)) * 2.0F;
         mouseAccum[0] = 0.0;
         return value;
     }
@@ -47,29 +47,29 @@ public final class FlightBinds {
     public static float takeYaw() {
         float value = digital(2)
                 + (float) Math.max(-0.75, Math.min(0.75, mouseAccum[2] * 0.2))
-                + (MachBinds.takeWheel(9) - MachBinds.takeWheel(10)) * 0.5F;
+                + (BindInput.takeWheel(9) - BindInput.takeWheel(10)) * 0.5F;
         mouseAccum[2] = 0.0;
         return Math.max(-1.0F, Math.min(1.0F, value));
     }
 
     public static double takeThrottleNudge() {
-        double nudge = mouseAccum[3] * 0.02 + (MachBinds.takeWheel(11) - MachBinds.takeWheel(12)) * 0.1;
+        double nudge = mouseAccum[3] * 0.02 + (BindInput.takeWheel(11) - BindInput.takeWheel(12)) * 0.1;
         mouseAccum[3] = 0.0;
         return nudge;
     }
 
     public static void discardThrottleNudge() {
         mouseAccum[3] = 0.0;
-        MachBinds.discardWheel(11);
-        MachBinds.discardWheel(12);
+        BindInput.discardWheel(11);
+        BindInput.discardWheel(12);
     }
 
     public static boolean throttleUp() {
-        return MachBinds.held(11);
+        return BindInput.held(11);
     }
 
     public static boolean throttleDown() {
-        return MachBinds.held(12);
+        return BindInput.held(12);
     }
 
     public static void resetMouse() {
@@ -80,7 +80,7 @@ public final class FlightBinds {
 
     public static void reset() {
         resetMouse();
-        MachBinds.clearAxisWheel();
+        BindInput.clearAxisWheel();
     }
 
     private static float digital(int axis) {
@@ -104,7 +104,7 @@ public final class FlightBinds {
                 neg = 12;
         }
 
-        return (MachBinds.held(pos) ? 1.0F : 0.0F) - (MachBinds.held(neg) ? 1.0F : 0.0F);
+        return (BindInput.held(pos) ? 1.0F : 0.0F) - (BindInput.held(neg) ? 1.0F : 0.0F);
     }
 
     private static String mouseSpec(int axis) {

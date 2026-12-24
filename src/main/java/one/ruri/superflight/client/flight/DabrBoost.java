@@ -1,10 +1,5 @@
 package one.ruri.superflight.client.flight;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
@@ -14,8 +9,6 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.survival.SurvivalClientState;
-import one.ruri.superflight.engine.flight.Airframe;
-import one.ruri.superflight.engine.flight.DownshiftEnvelope;
 import org.slf4j.Logger;
 
 public class DabrBoost {
@@ -24,13 +17,12 @@ public class DabrBoost {
     public static final int STAGE1 = 1;
     public static final int STAGE2 = 2;
     public static final int STAGE3 = 3;
-    private static volatile int stage = 0;
+    static volatile int stage = 0;
     private static volatile int ignitePulseTicks;
     private static final long DOUBLE_PRESS_MS = 300L;
     private static long lastBoostPressMs;
     private static long lastThrottleTick = -2305843009213693952L;
     private static int stage3TicksLeft;
-    private static double downshiftCeiling = DownshiftEnvelope.NONE;
     private static int cooldownTicks;
     private static boolean brakeWasDown;
     private static boolean supersonicBoostPending;
@@ -38,27 +30,12 @@ public class DabrBoost {
     public static final int DENY_FUEL = 1;
     public static final int DENY_HEAT = 2;
     private static final int DENY_PULSE_TICKS = 24;
-    private static volatile int denyPulseTicks;
-    private static volatile int denyReason;
     private static int readyFlashTicks;
     private static final int COOLDOWN_TICKS = 400;
     private static final double STAGE2_FALLBACK_SPEED = 16.292499999999997;
     private static final int CANCEL_COOLDOWN_TICKS = 100;
     private static final int DEFAULT_COOLDOWN_TICKS = 1200;
     private static final double STAGE3_ARM_MACH = 4.75;
-
-    private static Path telemetryPath() {
-        return Minecraft.getInstance().gameDirectory.toPath().resolve("logs").resolve("elytra-telemetry.csv");
-    }
-
-    public static double mach1Speed() {
-        return Airframe.MACH_ONE;
-    }
-
-    public static double overdriveArmSpeed() {
-        double ratio = FxConfig.SPEC.isLoaded() ? FxConfig.OVERDRIVE_ARM_RATIO.get() : 0.95;
-        return getStageCeiling(2) * ratio;
-    }
 
     public static boolean consumeSupersonicBoost() {
         boolean pending = supersonicBoostPending;
@@ -70,66 +47,8 @@ public class DabrBoost {
         return supersonicBoostPending;
     }
 
-    static int getDenyPulseTicks() {
-        return denyPulseTicks;
-    }
-
-    static int getDenyReason() {
-        return denyReason;
-    }
-
-    public static int denyPulseLength() {
-        return 24;
-    }
-
-    public static boolean affordable(double fuelCost, double heatCost) {
-        if (!SurvivalClientState.survivalActive() || !SurvivalClientState.hasCore()) {
-            return true;
-        }
-
-        if (SurvivalClientState.offline()) {
-            return false;
-        }
-
-        double margin = 1.0;
-        return SurvivalClientState.fuel() < fuelCost + margin
-                ? false
-                : SurvivalClientState.heat() + heatCost + margin < SurvivalClientState.cap();
-    }
-
-    public static boolean canAffordOverdrive() {
-        return affordable(30.0, 30.0);
-    }
-
     static boolean overdriveAvailable() {
-        return SurvivalGate.stageAllowed(3) && cooldownTicks <= 0 && canAffordOverdrive();
-    }
-
-    public static boolean canAffordBurst(double fuelCost, double heatCost) {
-        if (affordable(fuelCost, heatCost)) {
-            return true;
-        } else if (SurvivalClientState.survivalActive()
-                && SurvivalClientState.hasCore()
-                && !SurvivalClientState.offline()) {
-            boolean fuelShort = SurvivalClientState.fuel() < fuelCost + 1.0;
-            refuse(fuelShort ? 1 : 2);
-            return false;
-        } else {
-            return false;
-        }
-    }
-
-    private static void refuse(int reason) {
-        denyReason = reason;
-        denyPulseTicks = 24;
-        FlightEvents.announce(FlightListener::boostRefused);
-        LOG.debug("supersonic boost refused ({}): fuel {} / tank {}, heat {} / cap {}", new Object[] {
-            reason == 1 ? "fuel" : "heat",
-            String.format("%.1f", SurvivalClientState.fuel()),
-            String.format("%.0f", SurvivalClientState.tank()),
-            String.format("%.1f", SurvivalClientState.heat()),
-            String.format("%.0f", SurvivalClientState.cap())
-        });
+        return SurvivalGate.stageAllowed(3) && cooldownTicks <= 0 && BoostFuelGate.canAffordOverdrive();
     }
 
     public static boolean isActive() {
@@ -165,8 +84,8 @@ public class DabrBoost {
             readyFlashTicks--;
         }
 
-        if (denyPulseTicks > 0) {
-            denyPulseTicks--;
+        if (BoostFuelGate.denyPulseTicks > 0) {
+            BoostFuelGate.denyPulseTicks--;
         }
 
         if (cooldownTicks > 0) {
@@ -199,7 +118,7 @@ public class DabrBoost {
 
             brakeWasDown = brakeNow;
             ElytraPhysics.tickHoverState(player);
-            if (MachBinds.pressed(1)) {
+            if (BindInput.pressed(1)) {
                 if (player == null || !player.isPassenger() && player.getVehicle() == null) {
                     if (!ElytraPhysics.wearingUnit(player)) {
                         LOG.debug("overdrive ignored - no Mach Drive Unit equipped");
@@ -212,12 +131,12 @@ public class DabrBoost {
                     } else if (stage == 1) {
                         if (!SurvivalGate.supersonicAllowed()) {
                             LOG.debug("supersonic boost ignored - SUPERSONIC stage not licensed");
-                        } else if (canAffordBurst(3.0, 3.0)) {
+                        } else if (BoostFuelGate.canAffordBurst(3.0, 3.0)) {
                             enter(2, player);
                         }
                     } else if (stage == 2) {
                         double speed = player.getDeltaMovement().length();
-                        double armSpeed = overdriveArmSpeed();
+                        double armSpeed = StageSpeeds.overdriveArmSpeed();
                         if (speed < armSpeed) {
                             LOG.debug(
                                     "overdrive needs the red band to arm (speed {} < {})",
@@ -250,19 +169,19 @@ public class DabrBoost {
                 }
             }
 
-            if (MachBinds.pressed(MachBinds.DOWNSHIFT)) {
+            if (BindInput.pressed(MachBinds.DOWNSHIFT)) {
                 onDownshiftPressed(player);
             }
 
-            tickDownshiftEnvelope(player);
+            DownshiftCeiling.tickDownshiftEnvelope(player);
             if (stage != 0) {
                 tickActive(player);
             }
 
-            clampAbsoluteSpeed(player);
+            StageSpeeds.clampAbsoluteSpeed(player);
             if (player != null && mc.level != null) {
-                double ceiling = stage == 0 ? cruiseMax() : getStageCeiling(stage);
-                recordTelemetry(mc.level.getGameTime(), stage, player.getDeltaMovement(), ceiling);
+                double ceiling = stage == 0 ? StageSpeeds.cruiseMax() : StageSpeeds.getStageCeiling(stage);
+                BoostTelemetry.recordTelemetry(mc.level.getGameTime(), stage, player.getDeltaMovement(), ceiling);
             }
         }
     }
@@ -295,23 +214,23 @@ public class DabrBoost {
             stage3TicksLeft = 0;
             cooldownTicks = configuredCancelCooldown();
             FlightEvents.announce(FlightListener::overdriveCancelled);
-            double target = effectiveStageLimit(2);
+            double target = StageSpeeds.effectiveStageLimit(2);
             LOG.debug(
                     "downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})",
                     String.format("%.2f", currentSpeed),
                     String.format("%.2f", target));
         } else if (stage == 2) {
             stage = 1;
-            double target = effectiveStageLimit(1);
-            beginDownshiftEnvelope(currentSpeed, target);
+            double target = StageSpeeds.effectiveStageLimit(1);
+            DownshiftCeiling.beginDownshiftEnvelope(currentSpeed, target);
             LOG.debug(
                     "downshifted from MAX to PUSH (speed {} -> ceiling {})",
                     String.format("%.2f", currentSpeed),
                     String.format("%.2f", target));
         } else {
             stage = 0;
-            double target = effectiveStageLimit(0);
-            beginDownshiftEnvelope(currentSpeed, target);
+            double target = StageSpeeds.effectiveStageLimit(0);
+            DownshiftCeiling.beginDownshiftEnvelope(currentSpeed, target);
             FlightEvents.announce(FlightListener::boostEnded);
             LOG.debug(
                     "downshifted from PUSH to CRUISE (speed {} -> ceiling {})",
@@ -320,110 +239,8 @@ public class DabrBoost {
         }
     }
 
-    private static void beginDownshiftEnvelope(double fromSpeed, double targetCeiling) {
-        downshiftCeiling = DownshiftEnvelope.start(fromSpeed, targetCeiling);
-    }
-
-    public static void clearDownshiftEnvelope() {
-        downshiftCeiling = DownshiftEnvelope.NONE;
-    }
-
-    static double downshiftEnvelope() {
-        return downshiftCeiling;
-    }
-
-    /** Speed nothing may exceed, OVERDRIVE included. Infinite when the limit is off. */
-    public static double absoluteSpeedLimit() {
-        return FlightTuning.airframe().absoluteLimit();
-    }
-
-    public static double effectiveStageLimit(int currentStage) {
-        return FlightTuning.airframe().limit(currentStage);
-    }
-
-    public static double activeEnvelopeCeiling(int currentStage) {
-        return Math.max(downshiftCeiling, FlightTuning.airframe().ceiling(currentStage));
-    }
-
-    private static void tickDownshiftEnvelope(LocalPlayer player) {
-        if (player == null || !player.isFallFlying() || stage == 3) {
-            downshiftCeiling = DownshiftEnvelope.NONE;
-            return;
-        }
-        double speed = player.getDeltaMovement().length();
-        // Above the normal top speed only drag slows the flight.
-        if (CoastDrag.isActive(speed)) {
-            downshiftCeiling = DownshiftEnvelope.NONE;
-            return;
-        }
-        double deceleration = Airframe.perTick(FlightTuning.read(FxConfig.DOWNSHIFT_DECEL_KMH_PER_SEC, 900.0));
-        downshiftCeiling = DownshiftEnvelope.next(downshiftCeiling, speed, effectiveStageLimit(stage), deceleration);
-    }
-
-    public static double effectiveHardLimit(double stageCap) {
-        return Math.min(absoluteSpeedLimit(), stageCap);
-    }
-
-    private static void clampAbsoluteSpeed(LocalPlayer player) {
-        if (player != null && player.isFallFlying()) {
-            Vec3 motion = player.getDeltaMovement();
-            double speed = motion.length();
-            if (!Double.isFinite(speed)) {
-                player.setDeltaMovement(Vec3.ZERO);
-            } else if (stage == 3) {
-                double odCap = stage3Cap();
-                if (odCap > 0.0 && speed > odCap && speed > 0.05) {
-                    player.setDeltaMovement(motion.scale(odCap / speed));
-                }
-            } else {
-                double limit = CoastDrag.isActive(speed)
-                        ? absoluteSpeedLimit()
-                        : effectiveHardLimit(activeEnvelopeCeiling(stage));
-                if (speed > limit && speed > 0.05) {
-                    player.setDeltaMovement(motion.scale(limit / speed));
-                }
-            }
-        }
-    }
-
-    public static double cruiseAccel() {
-        return FlightTuning.airframe().cruiseAcceleration();
-    }
-
-    public static double cruiseMax() {
-        return FlightTuning.airframe().ceiling(OFF);
-    }
-
     public static boolean isThrustHeld() {
         return Throttle.engaged();
-    }
-
-    private static void recordTelemetry(long tick, int stage, Vec3 motion, double ceiling) {
-        if (FxConfig.SPEC.isLoaded() && FxConfig.TELEMETRY_LOG.get()) {
-            try {
-                Path path = telemetryPath();
-                boolean fresh = !Files.exists(path);
-                StringBuilder sb = new StringBuilder();
-                if (fresh) {
-                    sb.append("tick,stage,speed,thrust,ceiling,vx,vy,vz\n");
-                }
-
-                sb.append(String.format(
-                        Locale.ROOT,
-                        "%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f%n",
-                        tick,
-                        stage,
-                        motion.length(),
-                        Throttle.value(),
-                        ceiling,
-                        motion.x,
-                        motion.y,
-                        motion.z));
-                Files.writeString(path, sb.toString(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-            } catch (IOException error) {
-                LOG.debug("could not append the flight telemetry row: {}", error.toString());
-            }
-        }
     }
 
     private static void launchIntoCruise(LocalPlayer player) {
@@ -498,7 +315,7 @@ public class DabrBoost {
         } else {
             int previousStage = stage;
             stage = newStage;
-            clearDownshiftEnvelope();
+            DownshiftCeiling.clearDownshiftEnvelope();
             if (!silent && newStage == 2 && previousStage == 1) {
                 supersonicBoostPending = true;
             }
@@ -514,9 +331,9 @@ public class DabrBoost {
 
             if (newStage != 3) {
                 double postSpeed = player.getDeltaMovement().length();
-                double gearLimit = effectiveStageLimit(newStage);
+                double gearLimit = StageSpeeds.effectiveStageLimit(newStage);
                 if (postSpeed > gearLimit + 1.0E-4) {
-                    beginDownshiftEnvelope(postSpeed, gearLimit);
+                    DownshiftCeiling.beginDownshiftEnvelope(postSpeed, gearLimit);
                 }
             }
 
@@ -539,7 +356,7 @@ public class DabrBoost {
                 silent ? " (silent hand over)" : "",
                 String.format("%.2f", speed),
                 String.format("%.2f", target),
-                String.format("%.1f", stageMax(newStage))
+                String.format("%.1f", StageSpeeds.stageMax(newStage))
             });
         }
     }
@@ -586,7 +403,7 @@ public class DabrBoost {
                 burnedOut == null
                         ? "?"
                         : String.format("%.2f", burnedOut.getDeltaMovement().length()),
-                String.format("%.2f", stageMax(2)));
+                String.format("%.2f", StageSpeeds.stageMax(2)));
     }
 
     private static int configuredCooldown() {
@@ -640,7 +457,7 @@ public class DabrBoost {
 
         stage = 0;
         stage3TicksLeft = 0;
-        clearDownshiftEnvelope();
+        DownshiftCeiling.clearDownshiftEnvelope();
         Stage3Sequence.stop();
         BorderDash.finish("overdrive off", false);
         LOG.debug("overdrive OFF from stage {} ({})", previous, reason);
@@ -652,35 +469,6 @@ public class DabrBoost {
         double speed = velocity.length();
         Vec3 direction = speed > 0.05 ? player.getDeltaMovement().scale(1.0 / speed) : player.getLookAngle();
         player.setDeltaMovement(velocity.add(direction.scale(add)));
-    }
-
-    private static double stageMin(int s) {
-        return FlightTuning.airframe().minimumSpeed(s);
-    }
-
-    public static double gearFade(int s, double speed) {
-        return FlightTuning.airframe().gearFade(s, speed);
-    }
-
-    public static boolean belowGearMinimum(double speed) {
-        return (stage == 1 || stage == 2) && speed < stageMin(stage);
-    }
-
-    public static double getStageCeiling(int s) {
-        return FlightTuning.airframe().stageCeiling(s);
-    }
-
-    public static double thrustAccelPerTickSq(int s) {
-        return FlightTuning.airframe().acceleration(s);
-    }
-
-    /** OVERDRIVE speed cap with the absolute limit applied, 0 when neither is set. A border dash only has the absolute limit. */
-    public static double stage3Cap() {
-        return FlightTuning.airframe().overdriveCap(BorderDash.isActive());
-    }
-
-    private static double stageMax(int s) {
-        return FlightTuning.airframe().topSpeed(s);
     }
 
     public static void noteThrottleHeld() {
@@ -698,16 +486,6 @@ public class DabrBoost {
 
         int delay = FxConfig.SPEC.isLoaded() ? FxConfig.DRAG_DELAY_TICKS.get() : 40;
         return mc.level.getGameTime() - lastThrottleTick <= delay;
-    }
-
-    public static double overdriveAccelPerTick() {
-        double dash = BorderDash.accelOverride();
-        if (dash > 0.0) {
-            return dash;
-        }
-
-        return Airframe.perTick(FlightTuning.read(FxConfig.STAGE3_ACCEL_KMH_PER_SEC, 500.0))
-                * FlightTuning.airframe().accelMultiplier();
     }
 
     static boolean isOverdriveBurning() {

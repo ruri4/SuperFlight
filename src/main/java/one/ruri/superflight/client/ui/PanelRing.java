@@ -4,11 +4,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import one.ruri.superflight.client.hud.UiScale;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class PanelRing {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_panel_ring", "core/mach_panel_ring", false, false);
+            MachPipelines.createHudPipeline("mach_panel_ring", "core/mach_panel_ring", false, false);
 
     private PanelRing() {}
 
@@ -138,7 +140,7 @@ public final class PanelRing {
             float[] discColA = argb(discA);
             float[] discColB = argb(discB);
             float[] discStrokeCol = argb(discStroke);
-            byte[] ubo = MachRender.packFloats(
+            byte[] ubo = GpuUploads.packFloats(
                     UiScale.poseX(graphics, centerX, centerY),
                     UiScale.poseY(graphics, centerX, centerY),
                     extent * poseScale,
@@ -179,7 +181,7 @@ public final class PanelRing {
                     Math.max(0.0F, discRadius) * poseScale,
                     Math.max(0.0F, discStrokeWidth) * poseScale,
                     (float) (System.currentTimeMillis() % 1000000L) / 1000.0F);
-            MachRender.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
+            HudQuads.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
         }
     }
 

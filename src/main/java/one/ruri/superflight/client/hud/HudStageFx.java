@@ -3,11 +3,13 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 
 public final class HudStageFx {
     private static final GuiPipeline PIPELINE =
-            MachRender.createHudPipeline("mach_hud_stagefx", "core/mach_hud_stagefx", false, false);
+            MachPipelines.createHudPipeline("mach_hud_stagefx", "core/mach_hud_stagefx", false, false);
 
     private HudStageFx() {}
 
@@ -32,7 +34,7 @@ public final class HudStageFx {
             float y1 = centerY + halfH + extra;
             float poseScale = UiScale.poseScale(graphics);
             float[] col = argb(color);
-            byte[] ubo = MachRender.packFloats(
+            byte[] ubo = GpuUploads.packFloats(
                     UiScale.poseX(graphics, centerX, centerY),
                     UiScale.poseY(graphics, centerX, centerY),
                     halfW * poseScale,
@@ -45,7 +47,7 @@ public final class HudStageFx {
                     Math.min(1.0F, strength),
                     time,
                     0.0F);
-            MachRender.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
+            HudQuads.submitHudQuad(graphics, PIPELINE, x0, y0, x1, y1, -1, ubo);
         }
     }
 

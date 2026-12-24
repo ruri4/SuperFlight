@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.render.ClientFxHandler;
+import one.ruri.superflight.client.render.FlightBooms;
 import one.ruri.superflight.config.ConfigSpec;
 
 public final class SoundPreviews {
@@ -125,7 +125,7 @@ public final class SoundPreviews {
 
     public static void cooldown() {
         if (!muted()) {
-            ClientFxHandler.playCooldownReady();
+            FlightBooms.playCooldownReady();
         }
     }
 

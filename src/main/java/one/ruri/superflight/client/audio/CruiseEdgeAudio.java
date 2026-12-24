@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.hud.UiSpecRenderer;
+import one.ruri.superflight.client.hud.HudFrame;
 import one.ruri.superflight.client.render.EffectEditMode;
 import org.slf4j.Logger;
 
@@ -26,7 +26,7 @@ public final class CruiseEdgeAudio {
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null && !mc.isPaused()) {
-            int target = UiSpecRenderer.stageTarget();
+            int target = HudFrame.stageTarget();
             if (target == committedTarget) {
                 pendingTarget = -2147483648;
                 pendingTicks = 0;

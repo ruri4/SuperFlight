@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.render.ClientFxHandler;
+import one.ruri.superflight.client.render.FlightFov;
 import org.slf4j.Logger;
 
 public class FovHandler {
@@ -30,7 +30,7 @@ public class FovHandler {
                 && mc.player != null
                 && (FxConfig.FOV_IN_FIRST_PERSON.get()
                         || !mc.options.getCameraType().isFirstPerson())) {
-            float target = ClientFxHandler.getFovMultiplier();
+            float target = FlightFov.getFovMultiplier();
             long now = System.nanoTime();
             double dt = lastNanos == 0L ? 0.0 : (now - lastNanos) / 1.0E9;
             lastNanos = now;

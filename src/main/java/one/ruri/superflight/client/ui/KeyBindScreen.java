@@ -12,6 +12,8 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import one.ruri.superflight.client.audio.PanelSounds;
+import one.ruri.superflight.client.flight.BindLabels;
+import one.ruri.superflight.client.flight.BindStore;
 import one.ruri.superflight.client.flight.MachBinds;
 import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.UiSkin;
@@ -33,7 +35,7 @@ public final class KeyBindScreen extends Screen {
         super(Component.literal("Key Binding"));
         this.action = action;
         this.parent = parent;
-        MachBinds.ensureLoaded();
+        BindStore.ensureLoaded();
         this.axisOnly = MachBinds.isAxisAction(action);
         if (this.axisOnly) {
             this.step = 1;
@@ -196,9 +198,9 @@ public final class KeyBindScreen extends Screen {
             graphics.fill((int) cx + 379, (int) cy, (int) cx + 380, (int) cy + 192, this.cardBorder());
         }
 
-        this.drawText(graphics, MachBinds.name(this.action), cx + 16.0F, cy + 22.0F, 8.0F, this.titleColor());
+        this.drawText(graphics, BindLabels.name(this.action), cx + 16.0F, cy + 22.0F, 8.0F, this.titleColor());
         this.drawText(
-                graphics, "NOW: " + MachBinds.describe(this.action), cx + 16.0F, cy + 36.0F, 5.6F, this.subColor());
+                graphics, "NOW: " + BindLabels.describe(this.action), cx + 16.0F, cy + 36.0F, 5.6F, this.subColor());
         switch (this.step) {
             case 0:
                 this.renderChoose(graphics, cx, cy, mouseX, mouseY);
@@ -273,7 +275,7 @@ public final class KeyBindScreen extends Screen {
                     held.append(" + ");
                 }
 
-                held.append(MachBinds.label(token));
+                held.append(BindLabels.label(token));
             }
 
             this.drawText(
@@ -355,7 +357,7 @@ public final class KeyBindScreen extends Screen {
                 return super.mouseClicked(event, doubleClick);
             }
         } else if (button > 0) {
-            int token = MachBinds.mouseToken(button);
+            int token = BindStore.mouseToken(button);
             if (this.pendingType == 0) {
                 MachBinds.bindSingle(this.action, token);
                 this.finish();
@@ -416,7 +418,7 @@ public final class KeyBindScreen extends Screen {
                     return true;
                 }
 
-                int token = MachBinds.keyToken(keyCode);
+                int token = BindStore.keyToken(keyCode);
                 if (this.pendingType == 1) {
                     if (!this.comboDown.contains(token)) {
                         this.comboDown.add(token);
@@ -445,7 +447,7 @@ public final class KeyBindScreen extends Screen {
     public boolean keyReleased(KeyEvent event) {
         int keyCode = event.key();
         if (this.step == 1 && this.pendingType == 1) {
-            this.comboDown.remove(MachBinds.keyToken(keyCode));
+            this.comboDown.remove(BindStore.keyToken(keyCode));
             if (this.comboDown.isEmpty() && !this.comboOrder.isEmpty()) {
                 int[] tokens = new int[this.comboOrder.size()];
 
@@ -477,7 +479,7 @@ public final class KeyBindScreen extends Screen {
     public boolean mouseReleased(MouseButtonEvent event) {
         int button = event.button();
         if (this.step == 1 && this.pendingType == 1) {
-            this.comboDown.remove(MachBinds.mouseToken(button));
+            this.comboDown.remove(BindStore.mouseToken(button));
             if (this.comboDown.isEmpty() && !this.comboOrder.isEmpty()) {
                 int[] tokens = new int[this.comboOrder.size()];
 

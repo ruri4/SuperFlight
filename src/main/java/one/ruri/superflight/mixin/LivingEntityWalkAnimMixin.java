@@ -4,7 +4,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.render.ContrailRenderer;
+import one.ruri.superflight.client.render.RemotePilots;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +21,7 @@ public abstract class LivingEntityWalkAnimMixin {
         } else {
             if ((Object) this instanceof Player) {
                 LivingEntity self = (LivingEntity) (Object) this;
-                float swing = ContrailRenderer.remoteLimbSwing(self);
+                float swing = RemotePilots.remoteLimbSwing(self);
                 if (swing >= 0.0F) {
                     self.walkAnimation.update(swing, 0.4F, 1.0F);
                     ci.cancel();

@@ -11,6 +11,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.FreeLook;
 import one.ruri.superflight.mixin.EntitySharedFlagInvoker;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -100,7 +101,7 @@ public final class EffectEditMode {
             previewBaseNanos = System.nanoTime();
             previewOrbTicks = 0;
             previewVapourTicks = 0;
-            ContrailRenderer.reset();
+            LocalTrail.reset();
             savedPos = player.position();
             savedMotion = player.getDeltaMovement();
             savedNoGravity = player.isNoGravity();
@@ -111,8 +112,8 @@ public final class EffectEditMode {
             player.fallDistance = 0.0F;
             ((EntitySharedFlagInvoker) player).superflight$setSharedFlag(7, true);
             CameraController.setMode(1);
-            CameraController.setEditOrbit(true, 0.0F, -12.0F);
-            ContrailRenderer.reset();
+            FreeLook.setEditOrbit(true, 0.0F, -12.0F);
+            LocalTrail.reset();
             mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         }
     }
@@ -132,7 +133,7 @@ public final class EffectEditMode {
                 player.fallDistance = 0.0F;
             }
 
-            CameraController.setEditOrbit(false, 0.0F, 0.0F);
+            FreeLook.setEditOrbit(false, 0.0F, 0.0F);
             CameraController.setMode(savedMode);
             if (mc.options != null) {
                 mc.options.setCameraType(savedCamera);
@@ -166,13 +167,13 @@ public final class EffectEditMode {
 
                 if (previewActive() && "contrail".equals(effectId)) {
                     double nowTicks = (mc.level.getGameTime() & 16777215L) + 1.0;
-                    ContrailRenderer.previewTick(mc.player, nowTicks);
+                    LocalTrail.previewTick(mc.player, nowTicks);
                 }
 
                 if (previewActive() && "vapour".equals(effectId)) {
                     if (previewVapourTicks <= 0) {
                         previewVapourTicks = (int) Math.max(1.0, previewLoopSeconds("vapour") * 20.0);
-                        RawMeteorRenderer.triggerVapour(1.0F, (float) (previewLoopSeconds("vapour") * 0.82), (float)
+                        VapourBursts.triggerVapour(1.0F, (float) (previewLoopSeconds("vapour") * 0.82), (float)
                                 EffectOffsets.scale("vapour"));
                     } else {
                         previewVapourTicks--;

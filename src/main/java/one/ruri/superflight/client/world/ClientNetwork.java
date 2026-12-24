@@ -6,12 +6,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import one.ruri.superflight.client.audio.RemoteAudioCue;
 import one.ruri.superflight.client.audio.RemoteSonicBoom;
-import one.ruri.superflight.client.render.ContrailRenderer;
 import one.ruri.superflight.client.render.RemoteFxRenderer;
+import one.ruri.superflight.client.render.RemotePilotUpdates;
+import one.ruri.superflight.client.render.RemoteTrails;
 import one.ruri.superflight.client.survival.ClientFeedback;
 import one.ruri.superflight.client.survival.OperatorClientState;
 import one.ruri.superflight.client.survival.SurvivalClientState;
-import one.ruri.superflight.network.ContrailNetwork;
+import one.ruri.superflight.network.EffectPackets;
+import one.ruri.superflight.network.HeadPackets;
+import one.ruri.superflight.network.PeerPackets;
+import one.ruri.superflight.network.SamplePackets;
+import one.ruri.superflight.network.SoundPackets;
 import one.ruri.superflight.survival.OperatorMessage;
 import one.ruri.superflight.survival.PathHeights;
 import one.ruri.superflight.survival.SurvivalNetwork;
@@ -23,11 +28,11 @@ public final class ClientNetwork {
         registerSurvival();
         registerFlightEffects();
         ClientPlayNetworking.registerGlobalReceiver(
-                ContrailNetwork.S2CPeerReply.TYPE,
+                PeerPackets.S2CPeerReply.TYPE,
                 (reply, context) -> PeerServerBridge.acceptReply(
                         reply.seq(), reply.op(), reply.status(), reply.i1(), reply.i2(), reply.i3()));
         ClientPlayNetworking.registerGlobalReceiver(
-                ContrailNetwork.S2CPathHeights.TYPE, (heights, context) -> storePathHeights(heights));
+                PeerPackets.S2CPathHeights.TYPE, (heights, context) -> storePathHeights(heights));
     }
 
     private static void registerSurvival() {
@@ -48,18 +53,17 @@ public final class ClientNetwork {
     /** Contrails, effects and sounds of other pilots. */
     private static void registerFlightEffects() {
         ClientPlayNetworking.registerGlobalReceiver(
-                ContrailNetwork.S2CSamples.TYPE,
-                (samples, context) -> ContrailRenderer.acceptRemoteSamples(
+                SamplePackets.S2CSamples.TYPE,
+                (samples, context) -> RemoteTrails.acceptRemoteSamples(
                         samples.senderId(),
                         samples.points(),
                         samples.ages(),
                         samples.count(),
                         samples.senderTime(),
                         samples.lifetimeSeconds()));
+        ClientPlayNetworking.registerGlobalReceiver(HeadPackets.S2CHead.TYPE, (head, context) -> applyRemoteHead(head));
         ClientPlayNetworking.registerGlobalReceiver(
-                ContrailNetwork.S2CHead.TYPE, (head, context) -> applyRemoteHead(head));
-        ClientPlayNetworking.registerGlobalReceiver(
-                ContrailNetwork.S2CFxEvent.TYPE,
+                EffectPackets.S2CFxEvent.TYPE,
                 (fx, context) -> RemoteFxRenderer.acceptFxEvent(
                         fx.senderId(),
                         fx.event(),
@@ -73,15 +77,15 @@ public final class ClientNetwork {
                         fx.b(),
                         fx.c()));
         ClientPlayNetworking.registerGlobalReceiver(
-                ContrailNetwork.S2CSonicBoom.TYPE,
+                SoundPackets.S2CSonicBoom.TYPE,
                 (boom, context) -> RemoteSonicBoom.accept(boom.senderId(), boom.x(), boom.y(), boom.z(), boom.speed()));
         ClientPlayNetworking.registerGlobalReceiver(
-                ContrailNetwork.S2CAudioCue.TYPE,
+                SoundPackets.S2CAudioCue.TYPE,
                 (cue, context) -> RemoteAudioCue.play(cue.kind(), cue.x(), cue.y(), cue.z()));
     }
 
-    private static void applyRemoteHead(ContrailNetwork.S2CHead head) {
-        ContrailRenderer.applyRemoteHead(
+    private static void applyRemoteHead(HeadPackets.S2CHead head) {
+        RemotePilotUpdates.applyRemoteHead(
                 head.senderId(),
                 head.playerId(),
                 head.x(),
@@ -105,7 +109,7 @@ public final class ClientNetwork {
                 head.odCamDist());
     }
 
-    private static void storePathHeights(ContrailNetwork.S2CPathHeights heights) {
+    private static void storePathHeights(PeerPackets.S2CPathHeights heights) {
         for (int i = 0; i < heights.xs().length; i++) {
             PathHeights.offer(heights.xs()[i], heights.zs()[i], heights.hs()[i]);
         }

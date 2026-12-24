@@ -51,7 +51,7 @@ Reference for SuperFlight's mixin configuration, the full mixin registry, and th
 
 ### Input
 
-- `KeyboardHandlerMixin` — window-handle filtered -> `CameraController.onKeyInput`
+- `KeyboardHandlerMixin` — window-handle filtered -> `FreeLook.onKeyInput`
 - `MouseHandlerScrollMixin`
 - `KeyMappingAccessor`
 

@@ -5,7 +5,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
-import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.CameraLens;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,6 +27,6 @@ public class FogRendererMixin {
             return;
         }
         float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
-        CameraController.adjustFog(camera, partialTicks, fog);
+        CameraLens.adjustFog(camera, partialTicks, fog);
     }
 }

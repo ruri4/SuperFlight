@@ -7,13 +7,13 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 
-public final class ControlPanelPageFour {
+public final class FlightLogPage {
     private static final float LEFT_X = 14.0F;
     private static final float RIGHT_X = 366.0F;
     private static final float COL_W = 340.0F;
     private static final float TOP = 57.0F;
 
-    private ControlPanelPageFour() {}
+    private FlightLogPage() {}
 
     public static void render(GuiGraphicsExtractor graphics) {
         float y = 57.0F;
@@ -144,51 +144,51 @@ public final class ControlPanelPageFour {
     private static void header(float x, float top, float width, String label, String right) {
         float pixelSize = 6.5F;
         float tracking = 0.28F;
-        PanelDraw.text(label, x, top + pixelSize * 0.92F, pixelSize, PanelDraw.MUTED, tracking);
+        PanelDraw.text(label, x, top + pixelSize * 0.92F, pixelSize, PanelPalette.MUTED, tracking);
         float left = x + PanelDraw.textWidth(label, pixelSize, tracking) + 6.0F;
         float rightEdge = x + width - 4.0F;
         if (right != null) {
-            PanelDraw.textRight(right, x + width, top + 5.98F, 6.5F, PanelDraw.FAINT, 0.14F);
+            PanelDraw.textRight(right, x + width, top + 5.98F, 6.5F, PanelPalette.FAINT, 0.14F);
             rightEdge -= PanelDraw.textWidth(right, 6.5F, 0.14F) + 6.0F;
         }
 
         if (rightEdge > left) {
-            PanelDraw.hline(left, top + pixelSize * 0.55F, rightEdge - left, PanelDraw.LINE);
+            PanelShapes.hline(left, top + pixelSize * 0.55F, rightEdge - left, PanelPalette.LINE);
         }
     }
 
     private static void bigStat(float x, float top, float width, String label, String value, String unit) {
-        PanelDraw.box(x, top, width, 40.0F, 0.0F, PanelDraw.CARD, PanelDraw.LINE, 1.0F);
-        PanelDraw.text(label, x + 8.0F, top + 11.0F, 5.3F, PanelDraw.MUTED, 0.18F);
+        PanelShapes.box(x, top, width, 40.0F, 0.0F, PanelPalette.CARD, PanelPalette.LINE, 1.0F);
+        PanelDraw.text(label, x + 8.0F, top + 11.0F, 5.3F, PanelPalette.MUTED, 0.18F);
         float valueWidth = PanelDraw.textWidth(value, 16.0F, 0.02F);
-        PanelDraw.text(value, x + 8.0F, top + 32.0F, 16.0F, PanelDraw.INK, 0.02F);
+        PanelDraw.text(value, x + 8.0F, top + 32.0F, 16.0F, PanelPalette.INK, 0.02F);
         if (!unit.isEmpty()) {
-            PanelDraw.text(unit, x + 8.0F + valueWidth + 3.0F, top + 32.0F, 6.0F, PanelDraw.MUTED, 0.06F);
+            PanelDraw.text(unit, x + 8.0F + valueWidth + 3.0F, top + 32.0F, 6.0F, PanelPalette.MUTED, 0.06F);
         }
     }
 
     private static void logBar(float x, float top, float width, String label, String value, float ratio) {
-        PanelDraw.text(label, x, top + 6.0F, 5.9F, PanelDraw.MUTED, 0.05F);
-        PanelDraw.textRight(value, x + width, top + 6.0F, 6.2F, PanelDraw.INK2, 0.05F);
-        PanelDraw.fill(x, top + 10.0F, width, 3.0F, PanelDraw.TRACK_SOFT);
+        PanelDraw.text(label, x, top + 6.0F, 5.9F, PanelPalette.MUTED, 0.05F);
+        PanelDraw.textRight(value, x + width, top + 6.0F, 6.2F, PanelPalette.INK2, 0.05F);
+        PanelDraw.fill(x, top + 10.0F, width, 3.0F, PanelPalette.TRACK_SOFT);
         float clamped = Math.max(0.0F, Math.min(1.0F, ratio));
         if (clamped > 0.002F) {
-            PanelDraw.bar(
+            PanelShapes.bar(
                     x,
                     top + 10.0F,
                     width * clamped,
                     3.0F,
                     1.0F,
-                    PanelDraw.TRACK_SOFT,
-                    PanelDraw.BLUE_BRIGHT,
-                    PanelDraw.BLUE);
+                    PanelPalette.TRACK_SOFT,
+                    PanelPalette.BLUE_BRIGHT,
+                    PanelPalette.BLUE);
         }
     }
 
     private static void counterRow(float x, float top, float width, String label, String value) {
-        PanelDraw.text(label, x, top + 9.0F, 6.0F, PanelDraw.MUTED, 0.05F);
-        PanelDraw.textRight(value, x + width, top + 9.0F, 6.4F, PanelDraw.INK2, 0.05F);
-        dottedLine(x, top + 11.5F, width, PanelDraw.LINE);
+        PanelDraw.text(label, x, top + 9.0F, 6.0F, PanelPalette.MUTED, 0.05F);
+        PanelDraw.textRight(value, x + width, top + 9.0F, 6.4F, PanelPalette.INK2, 0.05F);
+        dottedLine(x, top + 11.5F, width, PanelPalette.LINE);
     }
 
     private static void dottedLine(float x, float y, float width, int color) {
@@ -204,11 +204,11 @@ public final class ControlPanelPageFour {
     }
 
     private static void note(float x, float top, float width, float height) {
-        PanelDraw.box(x, top, width, height, 0.0F, PanelDraw.CARD, PanelDraw.LINE, 1.0F);
-        PanelDraw.fill(x, top, 2.0F, height, PanelDraw.BLUE_BRIGHT);
-        PanelDraw.text("ABOUT THE LOG", x + 8.0F, top + 12.0F, 5.4F, PanelDraw.INK2, 0.2F);
+        PanelShapes.box(x, top, width, height, 0.0F, PanelPalette.CARD, PanelPalette.LINE, 1.0F);
+        PanelDraw.fill(x, top, 2.0F, height, PanelPalette.BLUE_BRIGHT);
+        PanelDraw.text("ABOUT THE LOG", x + 8.0F, top + 12.0F, 5.4F, PanelPalette.INK2, 0.2F);
         String body = "The log follows the pilot through death; on a server every pilot keeps their own.";
-        PanelDraw.text(body, x + 8.0F, top + 23.0F, 5.8F, PanelDraw.MUTED, 0.02F);
+        PanelDraw.text(body, x + 8.0F, top + 23.0F, 5.8F, PanelPalette.MUTED, 0.02F);
     }
 
     private static String count(int index) {

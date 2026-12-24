@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.YsmModelPose;
 import one.ruri.superflight.client.render.HoverPose;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,13 +37,13 @@ public abstract class PlayerModelPoseMixin {
         float limbSwing = state.walkAnimationPos;
         float limbSwingAmount = state.walkAnimationSpeed;
         float headPitch = state.xRot;
-        if (RealisticFlight.isYsmModelHandled() && RealisticFlight.isRealisticFlying(entity)) {
+        if (YsmModelPose.isYsmModelHandled() && RealisticFlight.isRealisticFlying(entity)) {
             HumanoidModelAccessor accessor = (HumanoidModelAccessor) this;
             flatten(accessor.superflight$rightArm());
             flatten(accessor.superflight$leftArm());
             flatten(accessor.superflight$rightLeg());
             flatten(accessor.superflight$leftLeg());
-        } else if (!RealisticFlight.isYsmModelHandled() && entity == Minecraft.getInstance().player) {
+        } else if (!YsmModelPose.isYsmModelHandled() && entity == Minecraft.getInstance().player) {
             float progress = Math.clamp(SelfModelFallback.poseBlendProgress(), 0.0F, 1.0F);
             if (!(progress <= 0.002F)) {
                 HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;

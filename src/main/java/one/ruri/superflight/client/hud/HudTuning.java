@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.StageSpeeds;
 import org.slf4j.Logger;
 
 public final class HudTuning {
@@ -23,7 +23,7 @@ public final class HudTuning {
     private HudTuning() {}
 
     public static double kmh(double blocksPerTick) {
-        return blocksPerTick * HudRenderer.kmhPerBlockTick();
+        return blocksPerTick * FlightSpeed.kmhPerBlockTick();
     }
 
     public static void tick() {
@@ -44,20 +44,20 @@ public final class HudTuning {
     }
 
     private static String build() {
-        double kmhPerTick = HudRenderer.kmhPerBlockTick();
-        double mach1Speed = DabrBoost.mach1Speed();
+        double kmhPerTick = FlightSpeed.kmhPerBlockTick();
+        double mach1Speed = StageSpeeds.mach1Speed();
         double mach1Kmh = mach1Speed * kmhPerTick;
-        double armSpeed = DabrBoost.overdriveArmSpeed();
-        double ceiling1 = DabrBoost.getStageCeiling(1);
-        double ceiling2 = DabrBoost.getStageCeiling(2);
-        double ceiling3 = DabrBoost.getStageCeiling(3);
+        double armSpeed = StageSpeeds.overdriveArmSpeed();
+        double ceiling1 = StageSpeeds.getStageCeiling(1);
+        double ceiling2 = StageSpeeds.getStageCeiling(2);
+        double ceiling3 = StageSpeeds.getStageCeiling(3);
         double absolute = FxConfig.SPEC.isLoaded() ? FxConfig.ABSOLUTE_SPEED_LIMIT.get() : 0.0;
         double redBandStart = 0.93;
-        double accelKmhPerSec = DabrBoost.overdriveAccelPerTick() * 20.0 * kmhPerTick;
+        double accelKmhPerSec = StageSpeeds.overdriveAccelPerTick() * 20.0 * kmhPerTick;
         int durationTicks = FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_DURATION.get() : 360;
         double burnSeconds = Math.max(0.0, (durationTicks - 60) / 20.0);
         double stage3FinalKmh = 2.05 * mach1Kmh + accelKmhPerSec * burnSeconds;
-        double odCap = DabrBoost.stage3Cap();
+        double odCap = StageSpeeds.stage3Cap();
         if (odCap > 0.0) {
             stage3FinalKmh = Math.min(stage3FinalKmh, odCap * kmhPerTick);
         }
@@ -65,7 +65,7 @@ public final class HudTuning {
         double stage3MinFinalKmh = 2.05 * mach1Kmh + 50.0 * burnSeconds;
         JsonObject o = new JsonObject();
         o.addProperty("kmhPerBlockTick", round(kmhPerTick));
-        o.addProperty("machPerBlockTick", round(HudRenderer.machPerBlockTick(), 6));
+        o.addProperty("machPerBlockTick", round(FlightSpeed.machPerBlockTick(), 6));
         o.addProperty("mach1Speed", round(mach1Speed));
         o.addProperty("mach1Kmh", round(mach1Kmh));
         o.addProperty("overdriveArmSpeed", round(armSpeed));

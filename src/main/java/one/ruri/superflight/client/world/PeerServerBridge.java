@@ -13,7 +13,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.network.ContrailNetwork;
+import one.ruri.superflight.network.PeerPackets;
 import org.slf4j.Logger;
 
 public final class PeerServerBridge implements ServerBridge {
@@ -113,7 +113,7 @@ public final class PeerServerBridge implements ServerBridge {
         int seq = nextSeq++;
 
         try {
-            ClientNetwork.sendToServer(new ContrailNetwork.C2SPeerRequest(seq, op, x, y, z, yaw, pitch, a, b));
+            ClientNetwork.sendToServer(new PeerPackets.C2SPeerRequest(seq, op, x, y, z, yaw, pitch, a, b));
         } catch (RuntimeException error) {
             LOG.debug("peer request send failed: {}", error.toString());
         }
@@ -123,7 +123,7 @@ public final class PeerServerBridge implements ServerBridge {
         int seq = nextSeq++;
 
         try {
-            ClientNetwork.sendToServer(new ContrailNetwork.C2SPeerRequest(seq, op, x, y, z, yaw, pitch, a, b));
+            ClientNetwork.sendToServer(new PeerPackets.C2SPeerRequest(seq, op, x, y, z, yaw, pitch, a, b));
             return seq;
         } catch (RuntimeException error) {
             LOG.debug("peer request send failed: {}", error.toString());
@@ -448,7 +448,7 @@ public final class PeerServerBridge implements ServerBridge {
             int count = Math.min(Math.min(xs.length, zs.length), 6);
             if (count > 0) {
                 ClientNetwork.sendToServer(
-                        new ContrailNetwork.C2SPathHeights(Arrays.copyOf(xs, count), Arrays.copyOf(zs, count)));
+                        new PeerPackets.C2SPathHeights(Arrays.copyOf(xs, count), Arrays.copyOf(zs, count)));
             }
         }
     }

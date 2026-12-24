@@ -9,25 +9,24 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.audio.HeatAlarm;
 import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.FreeLook;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
-import one.ruri.superflight.client.world.ChunkSkip;
 import org.joml.Vector3f;
 
 public final class VanillaHudRenderer {
     private static final int YELLOW = -11702;
     private static final int ORANGE = -25027;
     private static final int RED = -42422;
-    private static int WHITE = -1;
-    private static int GREY = -5592406;
+    static int WHITE = -1;
+    static int GREY = -5592406;
     private static int DIM = -7697782;
-    private static int GREEN = -8586116;
+    static int GREEN = -8586116;
     private static final int FULL_W = 352;
     private static final int FULL_H = 62;
     private static final int IDLE_W = 330;
@@ -114,38 +113,39 @@ public final class VanillaHudRenderer {
         backdrop(graphics, left, top, 352, 62);
         float pen = left + 8.0F;
         float row = top + 12.0F;
-        pen = seg(graphics, font, value(spec, "speed", player, ""), pen, row, 1.55F, WHITE);
-        pen = seg(graphics, font, " " + speedUnit(spec), pen, row, 0.85F, GREY);
+        pen = seg(graphics, font, VanillaHudText.value(spec, "speed", player, ""), pen, row, 1.55F, WHITE);
+        pen = seg(graphics, font, " " + VanillaHudText.speedUnit(spec), pen, row, 0.85F, GREY);
         pen = seg(graphics, font, "   MACH ", pen, row, 0.85F, GREY);
-        pen = seg(graphics, font, value(spec, "mach", player, "0.00"), pen, row, 1.15F, WHITE);
+        pen = seg(graphics, font, VanillaHudText.value(spec, "mach", player, "0.00"), pen, row, 1.15F, WHITE);
         pen = seg(graphics, font, "   ALT ", pen, row, 0.85F, GREY);
-        pen = seg(graphics, font, value(spec, "altitude", player, "0"), pen, row, 1.55F, WHITE);
+        pen = seg(graphics, font, VanillaHudText.value(spec, "altitude", player, "0"), pen, row, 1.55F, WHITE);
         pen = seg(graphics, font, " M   RALT ", pen, row, 0.85F, GREY);
-        pen = seg(graphics, font, value(spec, "altitude_real", player, "0"), pen, row, 1.15F, WHITE);
+        pen = seg(graphics, font, VanillaHudText.value(spec, "altitude_real", player, "0"), pen, row, 1.15F, WHITE);
         seg(graphics, font, " M", pen, row, 0.85F, GREY);
         pen = left + 8.0F;
         row = top + 27.0F;
         pen = seg(graphics, font, "STG ", pen, row, 0.85F, GREY);
-        pen = seg(graphics, font, value(spec, "stage", player, ""), pen, row, 1.0F, WHITE);
+        pen = seg(graphics, font, VanillaHudText.value(spec, "stage", player, ""), pen, row, 1.0F, WHITE);
         pen = seg(graphics, font, "   ", pen, row, 1.0F, GREY);
-        pen = seg(graphics, font, value(spec, "attitude_heading", player, ""), pen, row, 0.85F, GREY);
+        pen = seg(graphics, font, VanillaHudText.value(spec, "attitude_heading", player, ""), pen, row, 0.85F, GREY);
         pen = seg(graphics, font, "  ", pen, row, 1.0F, GREY);
-        pen = seg(graphics, font, value(spec, "attitude_slip", player, ""), pen, row, 0.85F, GREY);
+        pen = seg(graphics, font, VanillaHudText.value(spec, "attitude_slip", player, ""), pen, row, 0.85F, GREY);
         pen = seg(graphics, font, "  ", pen, row, 1.0F, GREY);
-        seg(graphics, font, value(spec, "vertical", player, ""), pen, row, 0.85F, DIM);
+        seg(graphics, font, VanillaHudText.value(spec, "vertical", player, ""), pen, row, 0.85F, DIM);
         row = top + 39.0F;
         double fuel = Math.max(0.0, Math.min(100.0, flight.tank().percent()));
-        int fuelColour =
-                fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
+        int fuelColour = fuel < 10.0
+                ? VanillaHudText.blink(-42422, time, 2.0, 0.3F)
+                : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
         pen = left + 8.0F;
         pen = seg(graphics, font, "FUEL", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 56.0F, 6.0F, (float) (fuel / 100.0), fuelColour);
         pen += 60.0F;
-        pen = seg(graphics, font, fuelPercentText(spec, player), pen, row, 0.85F, WHITE);
+        pen = seg(graphics, font, VanillaHudText.fuelPercentText(spec, player), pen, row, 0.85F, WHITE);
         pen += 14.0F;
         double heat = Math.max(0.0, Math.min(100.0, flight.tank().heatPercent()));
         int heatColour = flight.tank().heatCritical()
-                ? blink(-42422, time, 2.0, 0.35F)
+                ? VanillaHudText.blink(-42422, time, 2.0, 0.35F)
                 : (flight.tank().heatWarn() ? -25027 : -2528708);
         pen = seg(graphics, font, "HEAT", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 56.0F, 6.0F, (float) (heat / 100.0), heatColour);
@@ -153,20 +153,20 @@ public final class VanillaHudRenderer {
         pen = seg(graphics, font, String.format("%.0f%%", heat), pen, row, 0.85F, WHITE);
         pen += 14.0F;
         pen = seg(graphics, font, "OD", pen, row, 0.85F, GREY);
-        float odProgress = odProgress();
-        int odColour = odColour(time);
+        float odProgress = VanillaHudText.odProgress();
+        int odColour = VanillaHudText.odColour(time);
         drawBar(graphics, pen, row + 1.0F, 42.0F, 6.0F, odProgress, odColour);
         pen += 46.0F;
-        seg(graphics, font, odLabel(), pen, row, 0.78F, odTextColour(time));
+        seg(graphics, font, VanillaHudText.odLabel(), pen, row, 0.78F, VanillaHudText.odTextColour(time));
         row = top + 52.0F;
-        String warning = warningLine(player, spec, time);
-        int warningColour = warningColour(time);
+        String warning = VanillaHudText.warningLine(player, spec, time);
+        int warningColour = VanillaHudText.warningColour(time);
         pen = left + 8.0F;
         if (!warning.isEmpty()) {
             pen = seg(graphics, font, warning, pen, row, 0.85F, warningColour) + 12.0F;
         }
 
-        String extra = extraTags(player, spec);
+        String extra = VanillaHudText.extraTags(player, spec);
         if (!extra.isEmpty() && pen + font.width(extra) * 0.85F < left + 352 - 8.0F) {
             seg(graphics, font, extra, pen, row, 0.85F, GREEN);
         }
@@ -181,10 +181,10 @@ public final class VanillaHudRenderer {
             double time,
             Map<String, UiSpec.Element> spec) {
         FlightState flight = FlightState.current();
-        String stage = value(spec, "stage", player, "");
-        String alt = value(spec, "altitude", player, "0");
-        String ralt = value(spec, "altitude_real", player, "0");
-        String fuelPercent = fuelPercentText(spec, player);
+        String stage = VanillaHudText.value(spec, "stage", player, "");
+        String alt = VanillaHudText.value(spec, "altitude", player, "0");
+        String ralt = VanillaHudText.value(spec, "altitude_real", player, "0");
+        String fuelPercent = VanillaHudText.fuelPercentText(spec, player);
         String heatPercent = String.format("%.0f%%", flight.tank().heatPercent());
         float row1Width = 8.0F
                 + textWidth(font, "STG ", 0.85F)
@@ -220,8 +220,9 @@ public final class VanillaHudRenderer {
         row = top + 21.0F;
         pen = left + 8.0F;
         double fuel = Math.max(0.0, Math.min(100.0, flight.tank().percent()));
-        int fuelColour =
-                fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
+        int fuelColour = fuel < 10.0
+                ? VanillaHudText.blink(-42422, time, 2.0, 0.3F)
+                : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
         pen = seg(graphics, font, "FUEL", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 44.0F, 6.0F, (float) (fuel / 100.0), fuelColour);
         pen += 48.0F;
@@ -229,7 +230,7 @@ public final class VanillaHudRenderer {
         pen += 12.0F;
         double heat = Math.max(0.0, Math.min(100.0, flight.tank().heatPercent()));
         int heatColour = flight.tank().heatCritical()
-                ? blink(-42422, time, 2.0, 0.35F)
+                ? VanillaHudText.blink(-42422, time, 2.0, 0.35F)
                 : (flight.tank().heatWarn() ? -25027 : -2528708);
         pen = seg(graphics, font, "HEAT", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 44.0F, 6.0F, (float) (heat / 100.0), heatColour);
@@ -269,158 +270,11 @@ public final class VanillaHudRenderer {
         fill(graphics, left + width - 1, top, left + width, top + height, 1342177280);
     }
 
-    private static String value(Map<String, UiSpec.Element> spec, String name, LocalPlayer player, String fallback) {
-        UiSpec.Element element = spec.get(name);
-        if (element != null && element.visible) {
-            String value = UiSpecRenderer.resolve(element, player);
-            return value == null ? fallback : value;
-        } else {
-            return fallback;
-        }
-    }
-
-    private static String speedUnit(Map<String, UiSpec.Element> spec) {
-        UiSpec.Element element = spec.get("speed");
-        String suffix =
-                element != null && element.suffix != null && !element.suffix.isEmpty() ? element.suffix.trim() : "km/h";
-        if (FxConfig.usingMps() && suffix.contains("km/h")) {
-            suffix = suffix.replace("km/h", "m/s");
-        }
-
-        if (FxConfig.usingMph() && suffix.contains("km/h")) {
-            suffix = suffix.replace("km/h", "mph");
-        }
-
-        return suffix;
-    }
-
-    private static String fuelPercentText(Map<String, UiSpec.Element> spec, LocalPlayer player) {
-        String value = value(spec, "fuel_pct", player, "");
-        return value.isEmpty()
-                ? String.format("%.0f%%", FlightState.current().tank().percent())
-                : value;
-    }
-
-    private static String warningLine(LocalPlayer player, Map<String, UiSpec.Element> spec, double time) {
-        StringBuilder out = new StringBuilder();
-        appendWarning(out, terrainWarning(spec, player));
-        appendWarning(out, heatWarning());
-        if (ChunkSkip.isSkipping()) {
-            appendWarning(out, "CHUNK SKIP  HOVER TO LOAD");
-        } else if (ChunkSkip.isFallbackLoading()) {
-            appendWarning(out, "GROUND CONTACT  LOADING CHUNKS");
-        } else if (ChunkSkip.isLandingCountdownActive() || ChunkSkip.isTerrainLoading()) {
-            appendWarning(out, "CHUNK LOADING");
-        }
-
-        appendWarning(out, fuelWarning(spec, player));
-        return out.toString();
-    }
-
-    private static void appendWarning(StringBuilder out, String text) {
-        if (text != null && !text.isEmpty()) {
-            if (out.length() > 0) {
-                out.append("   ");
-            }
-
-            out.append(text);
-        }
-    }
-
-    private static int warningColour(double time) {
-        if (!terrainWarningText(player()).isEmpty()) {
-            return blink(-42422, time, 2.6, 0.2F);
-        } else if (HeatAlarm.active()) {
-            return blink(-42422, time, 2.2, 0.35F);
-        } else if (ChunkSkip.isSkipping()) {
-            return blink(-11702, time, 2.0, 0.35F);
-        } else {
-            return !ChunkSkip.isFallbackLoading()
-                            && !ChunkSkip.isLandingCountdownActive()
-                            && !ChunkSkip.isTerrainLoading()
-                    ? -25027
-                    : -11702;
-        }
-    }
-
-    private static LocalPlayer player() {
-        return Minecraft.getInstance().player;
-    }
-
-    private static String terrainWarning(Map<String, UiSpec.Element> spec, LocalPlayer player) {
-        return value(spec, "terrain_warning", player, terrainWarningText(player));
-    }
-
-    private static String terrainWarningText(LocalPlayer player) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) {
-            return "";
-        }
-
-        UiSpec.Element element = null;
-
-        for (UiSpec.Element candidate : UiSpec.elements()) {
-            if ("terrain_warning".equals(candidate.name)) {
-                element = candidate;
-                break;
-            }
-        }
-
-        if (element == null) {
-            return "";
-        }
-
-        String text = UiSpecRenderer.resolve(element, mc.player);
-        return text == null ? "" : text;
-    }
-
-    private static String heatWarning() {
-        if (HeatAlarm.active()) {
-            return "OVERHEAT";
-        } else {
-            return FlightState.current().overdrive().charging() ? "CHARGING" : "";
-        }
-    }
-
-    private static String fuelWarning(Map<String, UiSpec.Element> spec, LocalPlayer player) {
-        return value(spec, "fuel_warning", player, "");
-    }
-
-    private static String extraTags(LocalPlayer player, Map<String, UiSpec.Element> spec) {
-        FlightState flight = FlightState.current();
-        StringBuilder out = new StringBuilder();
-        if (flight.speedHold().locked()) {
-            out.append("S-LOCK ")
-                    .append(Math.round(FxConfig.displaySpeed(flight.speedHold().kmh())));
-        }
-
-        if (flight.autopilot().active()) {
-            if (out.length() > 0) {
-                out.append("   ");
-            }
-
-            out.append("AP ")
-                    .append(Math.round(flight.autopilot().targetAltitude()))
-                    .append(" M");
-        }
-
-        if (flight.borderDash().active()) {
-            if (out.length() > 0) {
-                out.append("   ");
-            }
-
-            String dash = value(spec, "dash_readout", player, "");
-            out.append(dash.isEmpty() ? "WARP" : dash);
-        }
-
-        return out.toString();
-    }
-
     private static void renderFpm(GuiGraphicsExtractor graphics, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player != null && (player.isFallFlying() || FlightState.current().hovering())) {
-            if (!CameraController.isFreeLooking() && !CameraController.isFlybyActive()) {
+            if (!FreeLook.isFreeLooking() && !CameraController.isFlybyActive()) {
                 Vec3 motion = player.getDeltaMovement();
                 double speed = motion.length();
                 if (!(speed < 0.08)) {
@@ -489,73 +343,6 @@ public final class VanillaHudRenderer {
                 fill(graphics, left, top, left + filled, bottom, colour);
                 fill(graphics, left, top, left + filled, top + 1, 1442840575);
             }
-        }
-    }
-
-    private static int blink(int colour, double time, double hz, float low) {
-        float phase = (float) (time * hz % 1.0);
-        float k = phase < 0.5F ? 1.0F : low;
-        int alpha = Math.round(255.0F * k);
-        return alpha << 24 | colour & 16777215;
-    }
-
-    private static boolean overdriveBurning() {
-        return FlightState.current().overdriveBurning();
-    }
-
-    private static float odProgress() {
-        FlightState flight = FlightState.current();
-        if (flight.overdrive().charging()) {
-            int total = FlightState.Overdrive.COUNTDOWN_TICKS;
-            return 1.0F - Math.min(1.0F, (float) flight.overdrive().countdownTicksLeft() / total);
-        } else if (overdriveBurning()) {
-            return 1.0F;
-        } else if (flight.overdrive().cooldownTicks() > 0) {
-            int total = FxConfig.SPEC.isLoaded() ? Math.max(1, FxConfig.STAGE3_COOLDOWN.get()) : 600;
-            return Math.min(1.0F, (float) flight.overdrive().cooldownTicks() / total);
-        } else {
-            return 0.0F;
-        }
-    }
-
-    private static int odColour(double time) {
-        FlightState flight = FlightState.current();
-        if (HeatAlarm.active()) {
-            return -42422;
-        } else if (overdriveBurning()) {
-            return blink(WHITE, time, 1.4, 0.6F);
-        } else if (flight.overdrive().charging()) {
-            return WHITE;
-        } else {
-            return flight.overdrive().cooldownTicks() > 0 ? -6503192 : GREEN;
-        }
-    }
-
-    private static String odLabel() {
-        FlightState flight = FlightState.current();
-        if (HeatAlarm.active()) {
-            return "OVERHEAT";
-        }
-
-        if (overdriveBurning()) {
-            return "OVERDRIVE";
-        }
-
-        if (flight.overdrive().charging()) {
-            return "CHARGING";
-        }
-
-        int cooldown = flight.overdrive().cooldownTicks();
-        return cooldown > 0 ? "COOLDOWN " + Math.max(0, (cooldown + 19) / 20) + "s" : "READY";
-    }
-
-    private static int odTextColour(double time) {
-        if (HeatAlarm.active()) {
-            return blink(-42422, time, 2.2, 0.35F);
-        } else if (overdriveBurning()) {
-            return blink(WHITE, time, 1.4, 0.55F);
-        } else {
-            return FlightState.current().overdrive().charging() ? WHITE : GREY;
         }
     }
 }

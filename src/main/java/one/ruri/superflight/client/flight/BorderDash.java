@@ -260,7 +260,7 @@ public final class BorderDash {
             double travelled = player == null ? 0.0 : Math.hypot(player.getX() - startX, player.getZ() - startZ);
             if (player != null) {
                 // A dash cut short must not carry its speed past the OVERDRIVE cap.
-                double limit = clampSpeed ? DabrBoost.getStageCeiling(2) : DabrBoost.stage3Cap();
+                double limit = clampSpeed ? StageSpeeds.getStageCeiling(2) : StageSpeeds.stage3Cap();
                 double speed = player.getDeltaMovement().length();
                 if (limit > 0.0 && speed > limit) {
                     player.setDeltaMovement(player.getDeltaMovement().scale(limit / speed));

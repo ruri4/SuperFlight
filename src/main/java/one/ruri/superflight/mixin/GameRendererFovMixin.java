@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
 import net.minecraft.client.Camera;
-import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.CameraLens;
 import one.ruri.superflight.client.camera.FovHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,7 +15,7 @@ public class GameRendererFovMixin {
         Camera camera = (Camera) (Object) this;
         float base = cir.getReturnValue();
         double fov = FovHandler.computeFov(camera, partialTicks, base);
-        fov = CameraController.computeFov(camera, partialTicks, fov);
+        fov = CameraLens.computeFov(camera, partialTicks, fov);
         if (fov != (double) base) {
             cir.setReturnValue((float) fov);
         }

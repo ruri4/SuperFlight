@@ -22,6 +22,7 @@ import one.ruri.superflight.client.audio.HeatAlarm;
 import one.ruri.superflight.client.audio.OverdriveSounds;
 import one.ruri.superflight.client.audio.SoundPreviews;
 import one.ruri.superflight.client.audio.VoiceCallout;
+import one.ruri.superflight.client.camera.AimReticle;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.DabrBoost;
@@ -37,12 +38,12 @@ import one.ruri.superflight.client.flight.SafeLanding;
 import one.ruri.superflight.client.flight.SpeedLock;
 import one.ruri.superflight.client.flight.SurvivalReporter;
 import one.ruri.superflight.client.flight.Throttle;
+import one.ruri.superflight.client.hud.FlightSpeed;
 import one.ruri.superflight.client.hud.HudAttitude;
 import one.ruri.superflight.client.hud.HudFpm;
 import one.ruri.superflight.client.hud.HudFuel;
 import one.ruri.superflight.client.hud.HudOd;
 import one.ruri.superflight.client.hud.HudPresence;
-import one.ruri.superflight.client.hud.HudRenderer;
 import one.ruri.superflight.client.hud.HudRing;
 import one.ruri.superflight.client.hud.HudShape;
 import one.ruri.superflight.client.hud.HudStageFx;
@@ -51,6 +52,7 @@ import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.RadarHudRenderer;
 import one.ruri.superflight.client.hud.RadarTracker;
 import one.ruri.superflight.client.render.AfterburnerFx;
+import one.ruri.superflight.client.render.AfterburnerPass;
 import one.ruri.superflight.client.render.ChargeOrbRenderer;
 import one.ruri.superflight.client.render.ClientFxHandler;
 import one.ruri.superflight.client.render.ContrailRenderer;
@@ -65,6 +67,7 @@ import one.ruri.superflight.client.render.PreloadMarkerRenderer;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
 import one.ruri.superflight.client.render.RawShockwaveRenderer;
 import one.ruri.superflight.client.render.RemoteFxRenderer;
+import one.ruri.superflight.client.render.SceneDepth;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import one.ruri.superflight.client.render.WornPack;
 import one.ruri.superflight.client.render.WornPackGlow;
@@ -113,7 +116,7 @@ public final class FabricClientBridge {
             // Published after every step that changes the flight, so later readers in this tick are never a tick
             // behind.
             FlightPublisher.publish();
-            HudRenderer.sampleSpeed();
+            FlightSpeed.sampleSpeed();
             RadarTracker.onClientTick();
             ContrailRenderer.onClientTick();
             CameraController.onClientTick();
@@ -170,10 +173,10 @@ public final class FabricClientBridge {
                     false);
             ContrailRenderer.onRenderAfterEntities(frame);
             SelfModelFallback.onRenderAfterEntities(frame);
-            CameraController.onCaptureCrosshairMatrices(frame);
-            AfterburnerFx.onRenderAfterEntities(frame);
+            AimReticle.onCaptureCrosshairMatrices(frame);
+            AfterburnerPass.onRenderAfterEntities(frame);
             EffectEditMode.onRenderAfterEntities(frame);
-            ContrailRenderer.onCaptureEffectDepth(frame);
+            SceneDepth.onCaptureEffectDepth(frame);
             WornPackGlow.drawOnly(context.submitNodeCollector());
         });
 
@@ -262,7 +265,7 @@ public final class FabricClientBridge {
         RemoteFxRenderer.onRenderAfterLevel(renderFrame);
         ChargeOrbRenderer.onRenderAfterLevel(renderFrame);
         WornPackGlow.onRenderAfterLevel(renderFrame);
-        AfterburnerFx.onRenderAfterLevel(renderFrame);
+        AfterburnerPass.onRenderAfterLevel(renderFrame);
         // Shifts the finished image, so anything drawn after it would stay still while the scene shakes.
         PostFxHandler.onRenderAfterLevel(renderFrame);
     }

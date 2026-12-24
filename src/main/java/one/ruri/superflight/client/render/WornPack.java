@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Entity;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.YsmModelPose;
 import one.ruri.superflight.item.MachDriveItem;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
@@ -60,8 +61,8 @@ public final class WornPack {
                     && motion.presence.building()
                     && !wasBuilding
                     && signal.reveal <= 0.02F
-                    && !RealisticFlight.isYsmModelHandled()) {
-                AfterburnerFx.playBuildSound();
+                    && !YsmModelPose.isYsmModelHandled()) {
+                ThrusterSounds.playBuildSound();
             }
         }
 
@@ -119,8 +120,8 @@ public final class WornPack {
         WornPackMesh.Look look = motion.look(partial, presence, state.bodyRot, age);
         boolean building = presence < 1.0F;
         RenderType solid = building
-                ? RenderTypes.entityCutoutDissolve(AfterburnerFx.JETPACK_TEXTURE, DISSOLVE_MASK)
-                : RenderTypes.entityCutout(AfterburnerFx.JETPACK_TEXTURE);
+                ? RenderTypes.entityCutoutDissolve(ThrusterRenderer.JETPACK_TEXTURE, DISSOLVE_MASK)
+                : RenderTypes.entityCutout(ThrusterRenderer.JETPACK_TEXTURE);
         poseStack.pushPose();
         model.body.translateAndRotate(poseStack);
         collector.submitCustomGeometry(
@@ -134,8 +135,8 @@ public final class WornPack {
 
     private static @Nullable WornPackMesh loadMesh() {
         if (mesh == null) {
-            float[] vertices = AfterburnerFx.packMesh();
-            float[] edges = AfterburnerFx.packEdges();
+            float[] vertices = ThrusterMesh.packMesh();
+            float[] edges = ThrusterMesh.packEdges();
             mesh = vertices == null || edges == null ? null : WornPackMesh.split(vertices, edges);
         }
 
@@ -180,12 +181,12 @@ public final class WornPack {
     }
 
     private static Signal remoteSignal(AbstractClientPlayer player) {
-        ContrailRenderer.RemotePack remote = ContrailRenderer.remotePack(player);
+        RemotePilots.RemotePack remote = RemotePilots.remotePack(player);
         if (remote == null) {
             return new Signal(MachDriveItem.isWorn(player), false, false, 0.0F, WornPackJet.Drive.IDLE);
         }
 
-        boolean hovering = ContrailRenderer.isRemoteHovering(player);
+        boolean hovering = RemotePilots.isRemoteHovering(player);
         boolean active =
                 hovering || remote.drive().inOverdrive() || remote.drive().powered() || remote.reveal() > 0.02F;
         boolean shown = remote.enabled() && (active || MachDriveItem.isWorn(player));

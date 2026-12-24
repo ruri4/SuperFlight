@@ -48,7 +48,7 @@ public final class SpeedLock {
         } else if (player != null && player.isFallFlying()) {
             locked = true;
             committed = true;
-            targetSpeed = Math.min(player.getDeltaMovement().length(), DabrBoost.getStageCeiling(2));
+            targetSpeed = Math.min(player.getDeltaMovement().length(), StageSpeeds.getStageCeiling(2));
             ignitePulseTicks = 12;
             lastTapMs = 0L;
             lockTapMs = 0L;
@@ -70,7 +70,7 @@ public final class SpeedLock {
                 ignitePulseTicks--;
             }
 
-            if (MachBinds.pressed(3)) {
+            if (BindInput.pressed(3)) {
                 toggle(mc.player);
             }
 
@@ -93,11 +93,11 @@ public final class SpeedLock {
     private static double maxAccelPerTick() {
         int stage = DabrBoost.getStage();
         if (stage == 3) {
-            return DabrBoost.thrustAccelPerTickSq(2);
+            return StageSpeeds.thrustAccelPerTickSq(2);
         } else if (stage != 0) {
-            return DabrBoost.thrustAccelPerTickSq(stage);
+            return StageSpeeds.thrustAccelPerTickSq(stage);
         } else {
-            return DabrBoost.cruiseAccel();
+            return StageSpeeds.cruiseAccel();
         }
     }
 
@@ -108,7 +108,7 @@ public final class SpeedLock {
             Vec3 motion = player.getDeltaMovement();
             double speed = motion.length();
             if (!(speed < 0.05) && !(targetSpeed < 0.05)) {
-                double fade = DabrBoost.gearFade(DabrBoost.getStage(), speed);
+                double fade = StageSpeeds.gearFade(DabrBoost.getStage(), speed);
                 double wanted = FlightHold.speed(speed, targetSpeed, maxAccelPerTick(), fade);
                 player.setDeltaMovement(motion.scale(wanted / speed));
             }

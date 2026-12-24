@@ -8,38 +8,38 @@ public final class FlightEffects implements FlightListener {
 
     @Override
     public void stageEntered(int stage) {
-        ClientFxHandler.cancelBurnoutFade();
+        FlightFov.cancelBurnoutFade();
         // The jetpack effect plays its own boom once the thrusters have opened.
         if (stage == 2 && AfterburnerFx.jetpackVisualsEnabled()) {
             AfterburnerFx.onBoostKeyPress();
-            ClientFxHandler.suppressMachCrossing(CROSSING_SUPPRESS_TICKS);
+            MachCrossing.suppressMachCrossing(CROSSING_SUPPRESS_TICKS);
         } else {
-            ClientFxHandler.triggerBoom(stage);
+            FlightBooms.triggerBoom(stage);
         }
     }
 
     @Override
     public void stageLowered() {
-        ClientFxHandler.cancelBurnoutFade();
+        FlightFov.cancelBurnoutFade();
     }
 
     @Override
     public void boostEnded() {
-        ClientFxHandler.cancelBurnoutFade();
+        FlightFov.cancelBurnoutFade();
     }
 
     @Override
     public void overdriveIgnited() {
-        ClientFxHandler.onStage3Ignition();
+        FlightBooms.onStage3Ignition();
     }
 
     @Override
     public void overdriveBurnedOut() {
-        ClientFxHandler.startBurnoutFade();
+        FlightFov.startBurnoutFade();
     }
 
     @Override
     public void overdriveReady() {
-        ClientFxHandler.playCooldownReady();
+        FlightBooms.playCooldownReady();
     }
 }

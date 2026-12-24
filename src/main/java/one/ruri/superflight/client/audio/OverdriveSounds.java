@@ -12,8 +12,8 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightListener;
-import one.ruri.superflight.client.render.ClientFxHandler;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.FlightWind;
 import one.ruri.superflight.config.ConfigSpec;
 import org.slf4j.Logger;
 
@@ -62,7 +62,7 @@ public final class OverdriveSounds implements FlightListener {
         windStarted = false;
         stopSounds();
         if (stage2Wind != null) {
-            ClientFxHandler.adoptWindLoop(stage2Wind);
+            FlightWind.adoptWindLoop(stage2Wind);
             stage2Wind = null;
         }
 

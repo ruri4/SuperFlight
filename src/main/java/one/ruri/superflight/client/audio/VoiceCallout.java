@@ -7,8 +7,8 @@ import net.minecraft.sounds.SoundEvent;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.StageSpeeds;
 import one.ruri.superflight.client.render.EffectEditMode;
 import org.slf4j.Logger;
 
@@ -86,7 +86,7 @@ public final class VoiceCallout {
             overdriveWasStage3 = stage == 3;
             boolean armed = flying
                     && stage == 2
-                    && mc.player.getDeltaMovement().length() >= DabrBoost.overdriveArmSpeed()
+                    && mc.player.getDeltaMovement().length() >= StageSpeeds.overdriveArmSpeed()
                     && flight.overdrive().available();
             if (armed && !odReadyWasArmed && now >= nextOdReadyMs) {
                 nextOdReadyMs = now + 5000L;

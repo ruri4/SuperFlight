@@ -55,8 +55,8 @@ final class TuningWidgets {
         float trackH = VISIBLE_BOTTOM - 2.0F - TRACK_TOP;
         float thumbH = Math.max(MIN_THUMB_H, trackH * (trackH / (trackH + maxScroll)));
         float thumbTop = TRACK_TOP + (trackH - thumbH) * (scrollY / maxScroll);
-        int track = PanelDraw.tone().scrollTrack();
-        int thumb = PanelDraw.tone().scrollThumb();
+        int track = PanelPalette.tone().scrollTrack();
+        int thumb = PanelPalette.tone().scrollThumb();
         PanelDraw.fill(SCROLLBAR_X, TRACK_TOP, SCROLLBAR_W, trackH, track);
         PanelDraw.fill(SCROLLBAR_X, thumbTop, SCROLLBAR_W, thumbH, thumb);
         hits.add(new PanelHit(SCROLLBAR_X - 4.0F, TRACK_TOP, SCROLLBAR_W + 8.0F, trackH, () -> scrollDragging = true));
@@ -133,23 +133,23 @@ final class TuningWidgets {
             String badge,
             Runnable resetAction,
             List<PanelHit> hits) {
-        PanelDraw.box(x, top, width, height, 0.0F, PanelDraw.CARD, PanelDraw.LINE, 1.0F);
+        PanelShapes.box(x, top, width, height, 0.0F, PanelPalette.CARD, PanelPalette.LINE, 1.0F);
         String heading = title.toUpperCase(Locale.ROOT);
-        PanelDraw.text(heading, x + 9.0F, top + 12.0F, 6.2F, PanelDraw.MUTED, 0.26F);
+        PanelDraw.text(heading, x + 9.0F, top + 12.0F, 6.2F, PanelPalette.MUTED, 0.26F);
         float ruleLeft = x + 9.0F + PanelDraw.textWidth(heading, 6.2F, 0.26F) + 6.0F;
         float ruleRight;
         if (resetAction != null) {
             float chipX = x + width - 9.0F - 34.0F;
-            chip(chipX, top + 3.0F, 34.0F, 11.0F, "RESET", 5.0F, PanelDraw.INK2, resetAction, hits);
+            chip(chipX, top + 3.0F, 34.0F, 11.0F, "RESET", 5.0F, PanelPalette.INK2, resetAction, hits);
             ruleRight = chipX - 6.0F;
         } else if (badge != null && !badge.isEmpty()) {
-            PanelDraw.textRight(badge, x + width - 9.0F, top + 11.5F, 5.2F, PanelDraw.WARN, 0.1F);
+            PanelDraw.textRight(badge, x + width - 9.0F, top + 11.5F, 5.2F, PanelPalette.WARN, 0.1F);
             ruleRight = x + width - 9.0F - PanelDraw.textWidth(badge, 5.2F, 0.1F) - 6.0F;
         } else {
             ruleRight = x + width - 9.0F;
         }
 
-        PanelDraw.hline(ruleLeft, top + 10.0F, Math.max(0.0F, ruleRight - ruleLeft), PanelDraw.LINE);
+        PanelShapes.hline(ruleLeft, top + 10.0F, Math.max(0.0F, ruleRight - ruleLeft), PanelPalette.LINE);
         return top + HEADER_H;
     }
 
@@ -163,7 +163,7 @@ final class TuningWidgets {
             int color,
             Runnable action,
             List<PanelHit> hits) {
-        PanelDraw.box(x, y, width, height, 2.0F, PanelDraw.SURFACE, PanelDraw.LINE_BLUE, 1.0F);
+        PanelShapes.box(x, y, width, height, 2.0F, PanelPalette.SURFACE, PanelPalette.LINE_BLUE, 1.0F);
         PanelDraw.textCenter(text, x + width * 0.5F, PanelDraw.centeredBaseline(y, height, size), size, color, 0.05F);
         hits.add(new PanelHit(x, y, width, height, () -> {
             PanelSounds.switchValue();
@@ -232,12 +232,12 @@ final class TuningWidgets {
             SliderInput.Target target,
             List<PanelHit> hits,
             boolean editable) {
-        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
+        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelPalette.INK2, 0.05F);
         float rightX = boxX + boxW - 9.0F;
         double value = target.getter().getAsDouble();
         String valueText = target.format().show(value);
         if (!editable) {
-            PanelDraw.textRight(valueText, rightX, rowTop + 12.5F, 6.0F, PanelDraw.MUTED, 0.04F);
+            PanelDraw.textRight(valueText, rightX, rowTop + 12.5F, 6.0F, PanelPalette.MUTED, 0.04F);
             if (SliderInput.isEditing(target.id())) {
                 SliderInput.cancel();
             }
@@ -254,7 +254,7 @@ final class TuningWidgets {
                 power,
                 target.setter(),
                 hits);
-        drawValue(valRight, rowTop, valueText, changed ? PanelDraw.BLUE_BRIGHT : PanelDraw.INK2, target, hits);
+        drawValue(valRight, rowTop, valueText, changed ? PanelPalette.BLUE_BRIGHT : PanelPalette.INK2, target, hits);
         chip(
                 rightX - DEF_W,
                 rowTop + 3.5F,
@@ -262,7 +262,7 @@ final class TuningWidgets {
                 12.0F,
                 "DEF",
                 4.4F,
-                PanelDraw.BLUE,
+                PanelPalette.BLUE,
                 () -> target.setter().accept(def),
                 hits);
     }
@@ -274,7 +274,7 @@ final class TuningWidgets {
         } else {
             float width = PanelDraw.textWidth(text, 6.0F, 0.04F);
             PanelDraw.textRight(text, right, rowTop + 12.5F, 6.0F, color, 0.04F);
-            PanelDraw.hline(right - width, rowTop + 14.5F, width, PanelDraw.LINE_BLUE);
+            PanelShapes.hline(right - width, rowTop + 14.5F, width, PanelPalette.LINE_BLUE);
         }
         hits.add(new PanelHit(right - VALUE_W, rowTop + 1.0F, VALUE_W, 17.0F, () -> SliderInput.begin(target)));
     }
@@ -293,9 +293,9 @@ final class TuningWidgets {
         double shaped = power > 1.0 ? Math.pow(norm, 1.0 / power) : norm;
         float ratio = (float) shaped;
         float trackY = rowTop + 9.5F;
-        PanelDraw.fill(left, trackY, TRACK_W, 2.0F, PanelDraw.TRACK_SOFT);
-        PanelDraw.fill(left, trackY, TRACK_W * ratio, 2.0F, PanelDraw.BLUE);
-        PanelDraw.box(left + TRACK_W * ratio - 4.0F, trackY - 3.0F, 8.0F, 8.0F, 4.0F, -1, PanelDraw.BLUE, 1.0F);
+        PanelDraw.fill(left, trackY, TRACK_W, 2.0F, PanelPalette.TRACK_SOFT);
+        PanelDraw.fill(left, trackY, TRACK_W * ratio, 2.0F, PanelPalette.BLUE);
+        PanelShapes.box(left + TRACK_W * ratio - 4.0F, trackY - 3.0F, 8.0F, 8.0F, 4.0F, -1, PanelPalette.BLUE, 1.0F);
         hits.add(new PanelHit(left - 4.0F, rowTop + 1.0F, TRACK_W + 8.0F, 17.0F, () -> {
             draggingSlider = true;
             sliderMin = min;
@@ -319,24 +319,24 @@ final class TuningWidgets {
         boolean on = cfg.get();
         boolean def = cfg.getDefault();
         boolean changed = on != def;
-        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
+        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelPalette.INK2, 0.05F);
         float rightX = boxX + boxW - 9.0F;
         float switchRight = editable && changed ? rightX - DEF_W - 6.0F : rightX;
         float switchX = switchRight - 24.0F;
         int stateColor = editable
-                ? (changed ? PanelDraw.INK2 : (on ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED))
-                : PanelDraw.MUTED;
+                ? (changed ? PanelPalette.INK2 : (on ? PanelPalette.BLUE_BRIGHT : PanelPalette.MUTED))
+                : PanelPalette.MUTED;
         PanelDraw.textRight(on ? "ON" : "OFF", switchX - 6.0F, rowTop + 12.5F, 5.6F, stateColor, 0.12F);
-        PanelDraw.box(
+        PanelShapes.box(
                 switchX,
                 rowTop + 6.0F,
                 24.0F,
                 12.0F,
                 0.0F,
-                on ? PanelDraw.BLUE : PanelDraw.SURFACE,
-                editable ? PanelDraw.LINE_BLUE : PanelDraw.LINE,
+                on ? PanelPalette.BLUE : PanelPalette.SURFACE,
+                editable ? PanelPalette.LINE_BLUE : PanelPalette.LINE,
                 1.0F);
-        PanelDraw.fill(switchX + (on ? 13.0F : 1.0F), rowTop + 7.0F, 8.0F, 10.0F, on ? -1 : PanelDraw.FAINT);
+        PanelDraw.fill(switchX + (on ? 13.0F : 1.0F), rowTop + 7.0F, 8.0F, 10.0F, on ? -1 : PanelPalette.FAINT);
         if (!editable) {
             return;
         }
@@ -347,31 +347,31 @@ final class TuningWidgets {
             FxConfig.saveClient();
         }));
         if (changed) {
-            chip(rightX - DEF_W, rowTop + 3.5F, DEF_W, 12.0F, "DEF", 4.4F, PanelDraw.BLUE, () -> cfg.set(def), hits);
+            chip(rightX - DEF_W, rowTop + 3.5F, DEF_W, 12.0F, "DEF", 4.4F, PanelPalette.BLUE, () -> cfg.set(def), hits);
         }
     }
 
     static void switchRow(
             float boxX, float boxW, float rowTop, String label, boolean on, Runnable action, List<PanelHit> hits) {
-        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
+        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelPalette.INK2, 0.05F);
         float switchX = boxX + boxW - 9.0F - 24.0F;
         PanelDraw.textRight(
                 on ? "ON" : "OFF",
                 switchX - 6.0F,
                 rowTop + 12.5F,
                 5.6F,
-                on ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED,
+                on ? PanelPalette.BLUE_BRIGHT : PanelPalette.MUTED,
                 0.12F);
-        PanelDraw.box(
+        PanelShapes.box(
                 switchX,
                 rowTop + 6.0F,
                 24.0F,
                 12.0F,
                 0.0F,
-                on ? PanelDraw.BLUE : PanelDraw.SURFACE,
-                PanelDraw.LINE_BLUE,
+                on ? PanelPalette.BLUE : PanelPalette.SURFACE,
+                PanelPalette.LINE_BLUE,
                 1.0F);
-        PanelDraw.fill(switchX + (on ? 13.0F : 1.0F), rowTop + 7.0F, 8.0F, 10.0F, on ? -1 : PanelDraw.FAINT);
+        PanelDraw.fill(switchX + (on ? 13.0F : 1.0F), rowTop + 7.0F, 8.0F, 10.0F, on ? -1 : PanelPalette.FAINT);
         hits.add(new PanelHit(boxX + 9.0F, rowTop + 1.0F, boxW - 18.0F, 17.0F, () -> {
             PanelSounds.switchValue();
             action.run();
@@ -388,26 +388,26 @@ final class TuningWidgets {
             List<PanelHit> hits,
             boolean editable) {
         E current = cfg.get();
-        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
+        PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelPalette.INK2, 0.05F);
         float chipW = 72.0F;
         float chipH = 12.0F;
         float chipX = boxX + boxW - 9.0F - chipW;
         float chipY = rowTop + 3.5F;
-        PanelDraw.box(
+        PanelShapes.box(
                 chipX,
                 chipY,
                 chipW,
                 chipH,
                 2.0F,
-                PanelDraw.SURFACE,
-                editable ? PanelDraw.LINE_BLUE : PanelDraw.LINE,
+                PanelPalette.SURFACE,
+                editable ? PanelPalette.LINE_BLUE : PanelPalette.LINE,
                 1.0F);
         PanelDraw.textCenter(
                 fmt.apply(current),
                 chipX + chipW * 0.5F,
                 PanelDraw.centeredBaseline(chipY, chipH, 5.0F),
                 5.0F,
-                editable ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED,
+                editable ? PanelPalette.BLUE_BRIGHT : PanelPalette.MUTED,
                 0.05F);
         if (!editable) {
             return;

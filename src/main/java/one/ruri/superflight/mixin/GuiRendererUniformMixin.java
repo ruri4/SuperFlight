@@ -8,7 +8,9 @@ import java.util.Map;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import one.ruri.superflight.client.render.MachRender;
+import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.HudQuads;
+import one.ruri.superflight.client.render.MachPipelines;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,7 +43,7 @@ public abstract class GuiRendererUniformMixin {
 
     @Inject(method = "addElementToMesh", at = @At("HEAD"))
     private void superflight$splitDrawForUniform(GuiElementRenderState elementState, CallbackInfo ci) {
-        boolean hasUniform = elementState instanceof MachRender.UniformGuiElementRenderState;
+        boolean hasUniform = elementState instanceof HudQuads.UniformGuiElementRenderState;
         if (hasUniform || this.superflight$prevHadUniform) {
             this.previousDraw = null;
         }
@@ -50,10 +52,10 @@ public abstract class GuiRendererUniformMixin {
 
     @Inject(method = "addElementToMesh", at = @At("TAIL"))
     private void superflight$recordDrawUniform(GuiElementRenderState elementState, CallbackInfo ci) {
-        if (elementState instanceof MachRender.UniformGuiElementRenderState uniformElement && !this.draws.isEmpty()) {
+        if (elementState instanceof HudQuads.UniformGuiElementRenderState uniformElement && !this.draws.isEmpty()) {
             byte[] bytes = uniformElement.superflight$uniformBytes();
             if (bytes != null && bytes.length > 0) {
-                GpuBufferSlice slice = MachRender.uploadUniform(bytes);
+                GpuBufferSlice slice = GpuUploads.uploadUniform(bytes);
                 this.superflight$drawUniforms.put(this.draws.getLast(), slice);
             }
         }
@@ -65,7 +67,7 @@ public abstract class GuiRendererUniformMixin {
     private void superflight$bindHudParamsUniform(@Coerce Object draw, RenderPass renderPass, CallbackInfo ci) {
         GpuBufferSlice slice = this.superflight$drawUniforms.get(draw);
         if (slice != null) {
-            renderPass.setUniform(MachRender.HUD_PARAMS_UNIFORM, slice);
+            renderPass.setUniform(MachPipelines.HUD_PARAMS_UNIFORM, slice);
         }
     }
 

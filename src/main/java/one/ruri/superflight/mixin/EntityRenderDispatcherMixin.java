@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
-import one.ruri.superflight.client.render.ContrailRenderer;
+import one.ruri.superflight.client.render.RemotePilotRenderer;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,7 +33,7 @@ public class EntityRenderDispatcherMixin {
                 Entity entity = mc.level.getEntity(avatarState.id);
                 if (entity != null
                         && (SelfModelFallback.suppressVanillaRender(entity)
-                                || ContrailRenderer.suppressVanillaRender(entity))) {
+                                || RemotePilotRenderer.suppressVanillaRender(entity))) {
                     ci.cancel();
                 }
             }

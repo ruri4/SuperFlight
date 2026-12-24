@@ -26,10 +26,10 @@ public final class ChargeOrbRenderer {
     private static final int ALPHA_OFFSET = ORB_OFFSET + MAX_TOTAL * 4;
     private static final int PARAM_FLOATS = ALPHA_OFFSET + MAX_TOTAL;
     private static final String UBO_NAME = "ChargeOrbParams";
-    private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout(UBO_NAME);
-    private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
-    private static final RenderPipeline PIPELINE = MachRender.createFullscreenDepthOverlayPipeline(
-            "charge_orb", "core/mach_charge_orb", UBO_LAYOUT, DEPTH_LAYOUT, MachRender.BLEND_ONE_ONE);
+    private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout(UBO_NAME);
+    private static final BindGroupLayout DEPTH_LAYOUT = MachPipelines.samplerLayout("uDepthTex");
+    private static final RenderPipeline PIPELINE = MachPipelines.createFullscreenDepthOverlayPipeline(
+            "charge_orb", "core/mach_charge_orb", UBO_LAYOUT, DEPTH_LAYOUT, MachPipelines.BLEND_ONE_ONE);
     private static boolean failed;
     private static final List<ChargeOrbRenderer.Orb> ORBS = new ArrayList<>();
     private static final Map<Integer, List<ChargeOrbRenderer.Orb>> REMOTE = new HashMap<>();
@@ -132,12 +132,12 @@ public final class ChargeOrbRenderer {
                 break;
             }
 
-            Vec3 anchor = ContrailRenderer.remoteChargeAnchor(
+            Vec3 anchor = RemotePilots.remoteChargeAnchor(
                     entry.getKey(), frame.partialTick().getGameTimeDeltaPartialTick(false));
-            if (anchor != null && !ContrailRenderer.lineOfSightBlocked(mc, camPos, anchor)) {
+            if (anchor != null && !TerrainSight.lineOfSightBlocked(mc, camPos, anchor)) {
                 double camDistance = anchor.distanceTo(camPos);
                 if (!(camDistance > 100000.0)) {
-                    double reference = Math.max(2.0, ContrailRenderer.remoteOdCamDist(entry.getKey()));
+                    double reference = Math.max(2.0, RemotePilots.remoteOdCamDist(entry.getKey()));
                     float gain = (float) Math.max(1.0, Math.min(10.0, camDistance / reference));
 
                     for (ChargeOrbRenderer.Orb orb : entry.getValue()) {
@@ -164,7 +164,7 @@ public final class ChargeOrbRenderer {
             return;
         }
 
-        GpuTextureView depthCopy = MachRender.copyMainDepth();
+        GpuTextureView depthCopy = SceneCopies.copyMainDepth();
         int sceneW = depthCopy != null ? depthCopy.getWidth(0) : 1;
         int sceneH = depthCopy != null ? depthCopy.getHeight(0) : 1;
         Matrix4f projection = FabricClientBridge.lastProjectionMatrix();
@@ -193,7 +193,7 @@ public final class ChargeOrbRenderer {
         System.arraycopy(alphas, 0, buf, ALPHA_OFFSET, MAX_TOTAL);
 
         MachRender.drawFullscreenDepthOverlay(
-                "Superflight ChargeOrb", PIPELINE, UBO_NAME, MachRender.packFloats(buf), "uDepthTex", depthCopy);
+                "Superflight ChargeOrb", PIPELINE, UBO_NAME, GpuUploads.packFloats(buf), "uDepthTex", depthCopy);
     }
 
     private static final class Orb {

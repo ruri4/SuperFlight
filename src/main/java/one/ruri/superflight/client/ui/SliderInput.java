@@ -140,11 +140,12 @@ final class SliderInput {
     }
 
     static void draw(float right, float rowTop, float width) {
-        PanelDraw.box(right - width, rowTop + 3.5F, width, 12.0F, 2.0F, PanelDraw.SURFACE, PanelDraw.BLUE, 1.0F);
+        PanelShapes.box(
+                right - width, rowTop + 3.5F, width, 12.0F, 2.0F, PanelPalette.SURFACE, PanelPalette.BLUE, 1.0F);
         float baseline = rowTop + 12.5F;
         float x = right - 3.0F;
         if (!unit.suffix().isEmpty()) {
-            PanelDraw.textRight(unit.suffix(), x, baseline, TEXT_SIZE, PanelDraw.MUTED, TRACKING);
+            PanelDraw.textRight(unit.suffix(), x, baseline, TEXT_SIZE, PanelPalette.MUTED, TRACKING);
             x -= PanelDraw.textWidth(unit.suffix(), TEXT_SIZE, TRACKING) + 2.0F;
         }
 
@@ -152,13 +153,13 @@ final class SliderInput {
         float numberRight = x - 1.5F;
         if (selected) {
             PanelDraw.fill(
-                    numberRight - numberWidth - 1.0F, rowTop + 5.5F, numberWidth + 2.0F, 8.0F, PanelDraw.TRACK_SOFT);
+                    numberRight - numberWidth - 1.0F, rowTop + 5.5F, numberWidth + 2.0F, 8.0F, PanelPalette.TRACK_SOFT);
         } else if (System.currentTimeMillis() / 500L % 2L == 0L) {
-            PanelDraw.fill(x - 1.0F, rowTop + 5.5F, 1.0F, 8.0F, PanelDraw.BLUE_BRIGHT);
+            PanelDraw.fill(x - 1.0F, rowTop + 5.5F, 1.0F, 8.0F, PanelPalette.BLUE_BRIGHT);
         }
 
-        PanelDraw.textRight(text, numberRight, baseline, TEXT_SIZE, PanelDraw.BLUE_BRIGHT, TRACKING);
+        PanelDraw.textRight(text, numberRight, baseline, TEXT_SIZE, PanelPalette.BLUE_BRIGHT, TRACKING);
         PanelDraw.textRight(
-                unit.prefix(), numberRight - numberWidth - 1.0F, baseline, TEXT_SIZE, PanelDraw.MUTED, TRACKING);
+                unit.prefix(), numberRight - numberWidth - 1.0F, baseline, TEXT_SIZE, PanelPalette.MUTED, TRACKING);
     }
 }

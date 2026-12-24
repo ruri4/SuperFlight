@@ -15,9 +15,9 @@ import org.slf4j.Logger;
 
 public class PostFxHandler {
     private static final Logger LOG = one.ruri.superflight.ModLog.forClass(PostFxHandler.class);
-    private static final BindGroupLayout SONIC_BOOM_UBO = MachRender.uboLayout("SonicBoomParams");
-    private static final RenderPipeline PIPELINE = MachRender.createFullscreenPostPipeline(
-            "sonic_boom", "post/mach_sonic_boom", SONIC_BOOM_UBO, MachRender.BLEND_OPAQUE);
+    private static final BindGroupLayout SONIC_BOOM_UBO = MachPipelines.uboLayout("SonicBoomParams");
+    private static final RenderPipeline PIPELINE = MachPipelines.createFullscreenPostPipeline(
+            "sonic_boom", "post/mach_sonic_boom", SONIC_BOOM_UBO, MachPipelines.BLEND_OPAQUE);
     private static boolean failed;
 
     public static void onRenderAfterLevel(LevelRenderFrame frame) {
@@ -28,7 +28,7 @@ public class PostFxHandler {
                 }
 
                 boolean active = ClientFxHandler.isOverStart();
-                float secondsSinceBoom = ClientFxHandler.getSecondsSinceBoom();
+                float secondsSinceBoom = FlightBooms.getSecondsSinceBoom();
                 boolean boomPhase = secondsSinceBoom >= 0.0F && secondsSinceBoom < 1.2F;
                 boolean charging = ClientFxHandler.getChargeProgress() > 0.001F;
                 if (!active && !boomPhase && !charging) {
@@ -71,20 +71,20 @@ public class PostFxHandler {
 
                         double ratio = defaultTop > 1.0E-4 ? configuredTop / defaultTop : 1.0;
                         shakeScale = (float) (stageBias * Math.max(0.0, ratio));
-                        if (stage >= 3 && !ClientFxHandler.odShakeEnabled()) {
+                        if (stage >= 3 && !FlightShake.odShakeEnabled()) {
                             shakeScale = 0.0F;
                         }
                     } else {
                         shakeScale = 0.0F;
                     }
 
-                    GpuTextureView sceneCopy = MachRender.copyMainColor();
+                    GpuTextureView sceneCopy = SceneCopies.copyMainColor();
                     if (sceneCopy == null) {
                         return;
                     }
 
-                    GpuBufferSlice ubo = MachRender.uploadUniform(
-                            MachRender.packFloats(throttle, ripple, time, takeoff, shakeScale, 0.0F, 0.0F, 0.0F));
+                    GpuBufferSlice ubo = GpuUploads.uploadUniform(
+                            GpuUploads.packFloats(throttle, ripple, time, takeoff, shakeScale, 0.0F, 0.0F, 0.0F));
                     try (RenderPass pass = MachRender.openMainColorPass("Superflight SonicBoom")) {
                         pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
                         pass.setUniform("InSampler", sceneCopy, MachRender.linearClampSampler());
