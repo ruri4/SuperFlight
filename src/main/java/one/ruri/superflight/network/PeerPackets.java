@@ -15,7 +15,7 @@ public final class PeerPackets {
 
     public static final class C2SPathHeights implements CustomPacketPayload {
         public static final Type<PeerPackets.C2SPathHeights> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_path_heights"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_path_heights"));
         public static final StreamCodec<FriendlyByteBuf, PeerPackets.C2SPathHeights> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), PeerPackets.C2SPathHeights::decode);
         private final int count;
@@ -28,6 +28,7 @@ public final class PeerPackets {
             this.zs = Arrays.copyOf(zs, this.count);
         }
 
+        @Override
         public Type<PeerPackets.C2SPathHeights> type() {
             return TYPE;
         }
@@ -61,7 +62,7 @@ public final class PeerPackets {
 
     public static final class C2SPeerRequest implements CustomPacketPayload {
         public static final Type<PeerPackets.C2SPeerRequest> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_peer_request"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_peer_request"));
         public static final StreamCodec<FriendlyByteBuf, PeerPackets.C2SPeerRequest> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), PeerPackets.C2SPeerRequest::decode);
         private final int seq;
@@ -86,6 +87,7 @@ public final class PeerPackets {
             this.b = b;
         }
 
+        @Override
         public Type<PeerPackets.C2SPeerRequest> type() {
             return TYPE;
         }
@@ -121,9 +123,11 @@ public final class PeerPackets {
         }
     }
 
+    // Arrays only carry packet data, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     public record S2CPathHeights(int[] xs, int[] zs, int[] hs) implements CustomPacketPayload {
         public static final Type<PeerPackets.S2CPathHeights> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_path_heights"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_path_heights"));
         public static final StreamCodec<FriendlyByteBuf, PeerPackets.S2CPathHeights> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), PeerPackets.S2CPathHeights::decode);
 
@@ -167,7 +171,7 @@ public final class PeerPackets {
 
     public record S2CPeerReply(int seq, int op, int status, int i1, int i2, int i3) implements CustomPacketPayload {
         public static final Type<PeerPackets.S2CPeerReply> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_peer_reply"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_peer_reply"));
         public static final StreamCodec<FriendlyByteBuf, PeerPackets.S2CPeerReply> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), PeerPackets.S2CPeerReply::decode);
 

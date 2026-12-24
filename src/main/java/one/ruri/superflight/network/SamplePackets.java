@@ -51,7 +51,7 @@ public final class SamplePackets {
 
     public static final class C2SSamples implements CustomPacketPayload {
         public static final Type<SamplePackets.C2SSamples> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_samples"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_samples"));
         public static final StreamCodec<FriendlyByteBuf, SamplePackets.C2SSamples> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SamplePackets.C2SSamples::decode);
         private final int count;
@@ -68,6 +68,7 @@ public final class SamplePackets {
             this.lifetimeSeconds = lifetimeSeconds;
         }
 
+        @Override
         public Type<SamplePackets.C2SSamples> type() {
             return TYPE;
         }
@@ -100,11 +101,13 @@ public final class SamplePackets {
         }
     }
 
+    // Arrays only carry packet data, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     public record S2CSamples(
             int senderId, int count, float[] points, float[] ages, double senderTime, float lifetimeSeconds)
             implements CustomPacketPayload {
         public static final Type<SamplePackets.S2CSamples> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_samples"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_samples"));
         public static final StreamCodec<FriendlyByteBuf, SamplePackets.S2CSamples> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SamplePackets.S2CSamples::decode);
 

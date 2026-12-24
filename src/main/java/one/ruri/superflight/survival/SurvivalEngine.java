@@ -8,7 +8,6 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import one.ruri.superflight.config.SurvivalConfig;
 import one.ruri.superflight.engine.survival.SurvivalRules;
@@ -188,7 +187,7 @@ public final class SurvivalEngine {
     }
 
     private static boolean coldBiome(ServerPlayer player) {
-        return ((Biome) player.level().getBiome(player.blockPosition()).value()).getBaseTemperature() < 0.15F;
+        return player.level().getBiome(player.blockPosition()).value().getBaseTemperature() < 0.15F;
     }
 
     private static boolean inPowderSnow(ServerPlayer player) {

@@ -14,7 +14,7 @@ public final class HeadPackets {
 
     public static final class C2SHead implements CustomPacketPayload {
         public static final Type<HeadPackets.C2SHead> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_head"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_head"));
         public static final StreamCodec<FriendlyByteBuf, HeadPackets.C2SHead> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), HeadPackets.C2SHead::decode);
         private final UUID playerId;
@@ -81,6 +81,7 @@ public final class HeadPackets {
             this.odCamDist = odCamDist;
         }
 
+        @Override
         public Type<HeadPackets.C2SHead> type() {
             return TYPE;
         }
@@ -204,7 +205,7 @@ public final class HeadPackets {
             float odCamDist)
             implements CustomPacketPayload {
         public static final Type<HeadPackets.S2CHead> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_head"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_head"));
         public static final StreamCodec<FriendlyByteBuf, HeadPackets.S2CHead> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), HeadPackets.S2CHead::decode);
 

@@ -6,8 +6,6 @@ import org.joml.Matrix3x2f;
 public final class UiScale {
     static final int HUD_STAGE_W = 854;
     static final int HUD_STAGE_H = 480;
-    private static final float STAGE_W = 960.0F;
-    private static final float STAGE_H = 540.0F;
 
     private UiScale() {}
 

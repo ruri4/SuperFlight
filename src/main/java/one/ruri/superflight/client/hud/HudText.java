@@ -33,7 +33,7 @@ public final class HudText {
 
     public static int drawScaled(
             GuiGraphicsExtractor graphics, Font font, String text, int x, int y, float scale, int color) {
-        int guiScale = Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
+        int guiScale = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
         int index = fontIndexFor(Math.max(4.0F, 8.0F * scale * guiScale));
         float runScale = 8.0F * scale / FONT_SIZES[index];
         Component component =
@@ -49,35 +49,12 @@ public final class HudText {
     }
 
     public static int measure(Font font, String text, float scale) {
-        int guiScale = Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
+        int guiScale = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
         int index = fontIndexFor(Math.max(4.0F, 8.0F * scale * guiScale));
         float runScale = 8.0F * scale / FONT_SIZES[index];
         Component component =
                 Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(FONTS[index])));
         return Math.round(font.width(component) * runScale);
-    }
-
-    private static int familyIndex(String family) {
-        if ("rajdhani".equalsIgnoreCase(family)) {
-            return 1;
-        } else {
-            return "ibmplexmono".equalsIgnoreCase(family) ? 2 : 0;
-        }
-    }
-
-    private static int specFontIndexFor(float target) {
-        int best = 0;
-        float diff = 3.4028235E38F;
-
-        for (int i = 0; i < SPEC_SIZES.length; i++) {
-            float d = Math.abs(SPEC_SIZES[i] - target);
-            if (d < diff) {
-                diff = d;
-                best = i;
-            }
-        }
-
-        return best;
     }
 
     public static int drawScaledFont(

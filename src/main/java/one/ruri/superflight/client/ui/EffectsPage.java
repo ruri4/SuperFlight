@@ -9,20 +9,9 @@ import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.SoundSettings;
 
 public final class EffectsPage {
-    private static final float LEFT_X = 14.0F;
-    private static final float RIGHT_X = 230.0F;
-    private static final float LIST_W = 206.0F;
-    private static final float RIGHT_W = 476.0F;
-    private static final float TOP = 57.0F;
-    private static final float ROW_H = 21.0F;
-    private static final float BOX_PAD_TOP = 4.0F;
-    private static final float HEADER_H = 12.0F;
-    private static final float PAD_X = 9.0F;
-    private static final float PAD_BOTTOM = 5.0F;
+
     static String selected = "afterburner";
-    private static final float VISIBLE_BOTTOM = 364.0F;
-    private static final float SCROLLBAR_X = 710.0F;
-    private static final float SCROLLBAR_W = 4.0F;
+
     private static float scrollY;
     private static float maxScroll;
     private static boolean scrollDragging;

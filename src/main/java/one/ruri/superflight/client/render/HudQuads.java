@@ -103,6 +103,8 @@ public final class HudQuads {
         byte[] superflight$uniformBytes();
     }
 
+    // The array only carries uniform bytes, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     public record UniformGuiQuadState(
             GuiPipeline pipeline,
             TextureSetup textureSetup,
@@ -142,6 +144,8 @@ public final class HudQuads {
         }
     }
 
+    // The array only carries uniform bytes, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     public record UniformGuiMeshState(
             GuiPipeline pipeline,
             TextureSetup textureSetup,

@@ -24,7 +24,7 @@ Keep internal developer docs under `docs/<title>.md`.
 Run commands via the repo Gradle wrapper:
 
 - `./gradlew spotlessApply` - Format all Java sources. `./gradlew build` fails on unformatted code.
-- `./gradlew compileJava` - Fast compile verification after edits.
+- `./gradlew compileJava` - Fast compile verification after edits. Runs Error Prone, and any new warning fails it. Fix the cause, or use a local `@SuppressWarnings("CheckName")` with a comment stating the reason. The first failing file can hide warnings in later ones.
 - `./gradlew test` - Unit tests for the `engine/` rules.
 - `./gradlew build` - Full build, resource expansion, and jar packaging.
 - `./gradlew runClient` - Launch a local Fabric test client (writes to gitignored `run/`).

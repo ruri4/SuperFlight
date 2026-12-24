@@ -93,8 +93,8 @@ final class HudBoxes {
                 Math.min(
                         512,
                         Math.round(rw
-                                * Math.max(1, (int)
-                                        Minecraft.getInstance().getWindow().getGuiScale())
+                                * Math.max(
+                                        1, Minecraft.getInstance().getWindow().getGuiScale())
                                 / 2.0F)));
 
         for (int i = 0; i < strips; i++) {

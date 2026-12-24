@@ -6,7 +6,7 @@ import one.ruri.superflight.client.theme.Theme;
 
 /** Stage label transitions, brake indicator, and flowing MSDF text rendering. */
 final class HudStages {
-    private static final float STAGE_LIFT = 38.0F;
+
     private static String stageSwapFrom;
     private static String stageSwapText;
     private static long stageSwapStart;

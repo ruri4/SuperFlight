@@ -9,12 +9,7 @@ import org.joml.Quaternionf;
 
 /** Tracks interpolated pose, attitude, and flight state for a synced remote player. */
 final class RemotePilot {
-    private static final float REMOTE_POSE_BLEND_IN_SECONDS = 0.28F;
-    private static final float REMOTE_POSE_BLEND_OUT_SECONDS = 0.36F;
-    private static final long REMOTE_ATTITUDE_HOLD_MS = 400L;
-    private static final long BODY_YAW_MOVE_HOLD_MS = 250L;
-    private static final float BODY_YAW_EASE_PER_TICK = 0.3F;
-    private static final float BODY_YAW_MAX_LEAD = 50.0F;
+
     final Entity entity;
     final int id;
     final boolean isGhost;
@@ -327,10 +322,6 @@ final class RemotePilot {
                     this.chronoX(k1),
                     this.chronoX(k2),
                     this.chronoX(k3),
-                    t0,
-                    t1,
-                    t2,
-                    t3,
                     g0,
                     g1,
                     span,
@@ -343,10 +334,6 @@ final class RemotePilot {
                     this.chronoY(k1),
                     this.chronoY(k2),
                     this.chronoY(k3),
-                    t0,
-                    t1,
-                    t2,
-                    t3,
                     g0,
                     g1,
                     span,
@@ -359,10 +346,6 @@ final class RemotePilot {
                     this.chronoZ(k1),
                     this.chronoZ(k2),
                     this.chronoZ(k3),
-                    t0,
-                    t1,
-                    t2,
-                    t3,
                     g0,
                     g1,
                     span,
@@ -378,10 +361,6 @@ final class RemotePilot {
             double p1,
             double p2,
             double p3,
-            double t0,
-            double t1,
-            double t2,
-            double t3,
             double g0,
             double g1,
             double span,

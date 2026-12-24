@@ -121,22 +121,6 @@ public final class FlightBooms {
                 1.0F);
     }
 
-    private static void sendSonicBoomToOthers(LocalPlayer player, double speed) {
-        Minecraft mc = Minecraft.getInstance();
-        if (player != null
-                && mc.getConnection() != null
-                && mc.getConnection().getOnlinePlayers().size() > 1) {
-            if (GeneralSettings.ENABLE_SOUND.get()) {
-                try {
-                    ClientNetwork.sendToServer(new SoundPackets.C2SSonicBoom(
-                            player.getX(), player.getY() + 0.35, player.getZ(), (float) speed));
-                } catch (RuntimeException error) {
-                    LOG.debug("sonic boom broadcast failed: {}", error.toString());
-                }
-            }
-        }
-    }
-
     static void sendObserverCue(int kind) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null

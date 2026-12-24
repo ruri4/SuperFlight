@@ -2,6 +2,7 @@ package one.ruri.superflight.client.audio;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
 import one.ruri.superflight.ModLog;
@@ -13,19 +14,7 @@ import org.slf4j.Logger;
 
 public final class ThrusterEngineAudio {
     private static final Logger LOG = ModLog.forClass(ThrusterEngineAudio.class);
-    private static final float BED_VOLUME = 1.0F;
-    private static final float BED_FLOOR = 0.35F;
-    private static final float BED_TRACK = 0.25F;
-    private static final float BED_FADE_IN = 0.45F;
-    private static final float SMOOTH_VOLUME = 0.42F;
-    private static final float BOOST_VOLUME = 0.5F;
-    private static final float SMOOTH_DOWN_START = 0.08F;
-    private static final float SMOOTH_DOWN_RAMP = 0.4F;
-    private static final float SMOOTH_COOLDOWN = 0.5F;
-    private static final float SHUTDOWN_BED_FADE = 0.3F;
-    private static final float SHUTDOWN_SMOOTH_FADE = 0.12F;
-    private static final float DECLICK_SECONDS = 0.008F;
-    private static final float MOVE_EPSILON = 0.004F;
+
     private static float smoothSeconds = 2.6F;
     private static boolean timingLoaded;
     private static EngineClip bed;
@@ -202,7 +191,7 @@ public final class ThrusterEngineAudio {
                         while ((line = reader.readLine()) != null) {
                             int eq = line.indexOf(61);
                             if (eq > 0) {
-                                String key = line.substring(0, eq).trim().toLowerCase();
+                                String key = line.substring(0, eq).trim().toLowerCase(Locale.ROOT);
 
                                 float value;
                                 try {

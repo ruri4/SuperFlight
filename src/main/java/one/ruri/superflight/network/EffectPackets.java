@@ -13,7 +13,7 @@ public final class EffectPackets {
 
     public static final class C2SFxEvent implements CustomPacketPayload {
         public static final Type<EffectPackets.C2SFxEvent> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_fx_event"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_fx_event"));
         public static final StreamCodec<FriendlyByteBuf, EffectPackets.C2SFxEvent> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), EffectPackets.C2SFxEvent::decode);
         private final int type;
@@ -41,6 +41,7 @@ public final class EffectPackets {
             this.c = c;
         }
 
+        @Override
         public Type<EffectPackets.C2SFxEvent> type() {
             return TYPE;
         }
@@ -104,7 +105,7 @@ public final class EffectPackets {
             float c)
             implements CustomPacketPayload {
         public static final Type<EffectPackets.S2CFxEvent> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_fx_event"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_fx_event"));
         public static final StreamCodec<FriendlyByteBuf, EffectPackets.S2CFxEvent> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), EffectPackets.S2CFxEvent::decode);
 

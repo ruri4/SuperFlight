@@ -10,11 +10,7 @@ import one.ruri.superflight.engine.survival.SurvivalTick;
 import one.ruri.superflight.item.MachDriveItem;
 
 public final class MachCoreData {
-    private static final String FUEL = "MachFuel";
-    private static final String HEAT = "MachHeat";
-    private static final String OFFLINE = "MachOffline";
-    private static final String BURST_FUEL = "MachBurstFuel";
-    private static final String BURST_HEAT = "MachBurstHeat";
+
     public static final double UNSET = -1.0;
 
     private MachCoreData() {}
@@ -28,7 +24,7 @@ public final class MachCoreData {
     }
 
     private static CompoundTag copyTag(ItemStack core) {
-        return ((CustomData) core.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag();
+        return core.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
     }
 
     private static void storeTag(ItemStack core, CompoundTag tag) {

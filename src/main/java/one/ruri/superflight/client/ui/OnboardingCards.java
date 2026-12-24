@@ -19,6 +19,8 @@ final class OnboardingCards {
     }
 
     void drawStyleCard(GuiGraphicsExtractor g, int index, int x, int y, float alpha, float hoverAmount, long now) {
+        // Card index matches the UiStyle declaration order.
+        @SuppressWarnings("EnumOrdinal")
         HudSettings.UiStyle style = HudSettings.UiStyle.values()[index];
         boolean selected = this.screen.styleChoice == style;
         float lift = hoverAmount * 3.0F;

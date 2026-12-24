@@ -54,6 +54,8 @@ public final class OperatorControls {
         return setCheat(player, cheat, !active(player, cheat));
     }
 
+    // Ordinal is the cheat index sent in the feedback payload.
+    @SuppressWarnings("EnumOrdinal")
     static SurvivalFeedback setCheat(ServerPlayer player, OperatorCheat cheat, boolean enabled) {
         EnumSet<OperatorCheat> cheats =
                 ACTIVE.computeIfAbsent(player.getUUID(), id -> EnumSet.noneOf(OperatorCheat.class));

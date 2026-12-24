@@ -22,6 +22,8 @@ public enum OperatorCheat {
         return this.title;
     }
 
+    // Ordinal is the bit index in the cheat bitmask.
+    @SuppressWarnings("EnumOrdinal")
     public int mask() {
         return 1 << this.ordinal();
     }

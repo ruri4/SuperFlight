@@ -20,11 +20,6 @@ public final class AimReticle {
     private static final Matrix4f CROSSHAIR_VIEW = new Matrix4f();
     private static final Matrix4f CROSSHAIR_PROJ = new Matrix4f();
     private static boolean crosshairMatricesReady;
-    private static Vec3 aimPointCur;
-    private static Vec3 aimPointPrev;
-    private static boolean aimPointValid;
-    private static final double AIM_REACH = 5.0;
-    private static final double AIM_FAR = 64.0;
 
     private AimReticle() {}
 
@@ -42,13 +37,6 @@ public final class AimReticle {
             int x = (int) Math.round(cx + Math.cos(angle) * radius);
             int y = (int) Math.round(cy + Math.sin(angle) * radius);
             hud.fill(x, y, x + 1, y + 1, -1);
-        }
-    }
-
-    private static void drawAimCross(GuiGraphicsExtractor hud, int cx, int cy, int radius) {
-        for (int i = -radius; i <= radius; i++) {
-            hud.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, -1);
-            hud.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, -1);
         }
     }
 
@@ -103,33 +91,6 @@ public final class AimReticle {
             return new double[] {sx, sy, 1.0};
         } else {
             return new double[] {cx, cy, 1.0};
-        }
-    }
-
-    private static void updateAimPoint(Minecraft mc) {
-        aimPointPrev = aimPointCur;
-        LocalPlayer player = mc.player;
-        if (player != null && mc.level != null && CameraController.mode == 1) {
-            Vec3 eye = player.getEyePosition(1.0F);
-            Vec3 look = player.getViewVector(1.0F);
-            if (look.lengthSqr() < 1.0E-6) {
-                aimPointValid = false;
-            } else {
-                look = look.normalize();
-                Vec3 traceEnd = eye.add(look.scale(64.0));
-                BlockHitResult blockHit =
-                        mc.level.clip(new ClipContext(eye, traceEnd, Block.OUTLINE, Fluid.NONE, player));
-                aimPointCur = blockHit == null ? traceEnd : blockHit.getLocation();
-                if (aimPointPrev == null) {
-                    aimPointPrev = aimPointCur;
-                }
-
-                aimPointValid = true;
-            }
-        } else {
-            aimPointCur = null;
-            aimPointPrev = null;
-            aimPointValid = false;
         }
     }
 }

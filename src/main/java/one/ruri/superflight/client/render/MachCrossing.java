@@ -3,7 +3,6 @@ package one.ruri.superflight.client.render;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
@@ -24,7 +23,6 @@ public final class MachCrossing {
     private static boolean machArmed = true;
     private static long lastMachBoomTick = -9223372036854775808L;
     private static long lastPreFlashTick = -9223372036854775808L;
-    private static final float IGNITION_CROSSING_GUARD = 0.5F;
 
     private MachCrossing() {}
 
@@ -47,8 +45,7 @@ public final class MachCrossing {
             if (!SurvivalGate.supersonicAllowed()) {
                 machArmed = true;
             } else {
-                double machOne = 17.15;
-                double releaseBelow = 15.5;
+
                 if (speed < 15.5) {
                     machArmed = true;
                 }
@@ -59,7 +56,7 @@ public final class MachCrossing {
                     machArmed = false;
                     lastMachBoomTick = now;
                 } else {
-                    double machPre = 16.978499999999997;
+
                     if (inScope && machArmed && previous < 16.978499999999997 && speed >= 16.978499999999997) {
                         float sinceIgnition = FlightBooms.getSecondsSinceBoom();
                         boolean quiet = sinceIgnition < 0.0F || sinceIgnition >= 0.5F;
@@ -83,9 +80,7 @@ public final class MachCrossing {
                             if (lastMachBoomTick == -9223372036854775808L || now - lastMachBoomTick >= 60L) {
                                 machArmed = false;
                                 lastMachBoomTick = now;
-                                Vec3 look = player.getLookAngle();
-                                Vec3 origin =
-                                        player.position().add(0.0, 0.35, 0.0).add(look.scale(2.5));
+
                                 VapourBursts.triggerVapour(1.0F, 0.22F, 1.0F);
                                 if (GeneralSettings.ENABLE_SOUND.get()) {
                                     FlightBooms.playBoom(

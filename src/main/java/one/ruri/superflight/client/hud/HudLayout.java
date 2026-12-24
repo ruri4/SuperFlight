@@ -44,7 +44,7 @@ public final class HudLayout {
                     List<String> legacy = new ArrayList<>();
 
                     for (String line : Files.readAllLines(file(), StandardCharsets.UTF_8)) {
-                        if (!parseLine(line, screenWidth, screenHeight)) {
+                        if (!parseLine(line)) {
                             legacy.add(line);
                         }
                     }
@@ -107,10 +107,10 @@ public final class HudLayout {
         return entry;
     }
 
-    private static boolean parseLine(String line, int w, int h) {
+    private static boolean parseLine(String line) {
         String trimmed = line.trim();
         if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
-            String[] parts = trimmed.split(";");
+            String[] parts = trimmed.split(";", 0);
             if (parts.length < 6) {
                 return false;
             }
@@ -139,7 +139,7 @@ public final class HudLayout {
     private static void migrateV1(String line, int w, int h) {
         String trimmed = line.trim();
         if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
-            String[] parts = trimmed.split(";");
+            String[] parts = trimmed.split(";", 0);
             if (parts.length >= 5) {
                 HudLayout.Element element =
                         HudLayout.Element.byId(parts[0].trim().toLowerCase(Locale.ROOT));
@@ -347,7 +347,7 @@ public final class HudLayout {
                 int h = Minecraft.getInstance().getWindow().getGuiScaledHeight();
 
                 for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
-                    if (!parseLine(line, w, h)) {
+                    if (!parseLine(line)) {
                         migrateV1(line, w, h);
                     }
                 }

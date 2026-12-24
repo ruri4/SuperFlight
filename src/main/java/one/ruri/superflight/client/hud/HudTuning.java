@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 public final class HudTuning {
     private static final Logger LOG = ModLog.forClass(HudTuning.class);
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("superflight-tuning.json");
-    private static final long REFRESH_MS = 1000L;
+
     public static final double RED_BAND_START = 0.93;
     public static final double RED_BAND_RAMP = 0.3;
     private static long lastCheckMs;

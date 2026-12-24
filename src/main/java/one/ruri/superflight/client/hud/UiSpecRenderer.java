@@ -20,7 +20,6 @@ public class UiSpecRenderer {
     private static long hudTimingSum = 0L;
     private static long hudTimingCount = 0L;
     private static long hudTimingWindowStart = 0L;
-    private static final float OD_LIFT_PX = 25.0F;
 
     public static void onRenderHotbarPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         if (!UiSkin.vanilla()) {
@@ -335,16 +334,13 @@ public class UiSpecRenderer {
                                                                             graphics, x, baseline, width, pixelSize,
                                                                             sizeRatio);
                                                                 } else if (("brake_flash".equals(element.effect)
-                                                                                || "chunk_state".equals(element.effect)
-                                                                                || "vertical_state"
-                                                                                        .equals(element.effect)
-                                                                                || "fuel_warning".equals(element.effect)
-                                                                                || "terrain_warning"
-                                                                                        .equals(element.effect)
-                                                                                || "lock_state".equals(element.effect)
-                                                                                        && !"speed_lock_value"
-                                                                                                .equals(element.name))
-                                                                        && !text.isEmpty()) {
+                                                                        || "chunk_state".equals(element.effect)
+                                                                        || "vertical_state".equals(element.effect)
+                                                                        || "fuel_warning".equals(element.effect)
+                                                                        || "terrain_warning".equals(element.effect)
+                                                                        || "lock_state".equals(element.effect)
+                                                                                && !"speed_lock_value"
+                                                                                        .equals(element.name))) {
                                                                     HudChips.drawStatusChip(
                                                                             graphics, element, player, x, baseline,
                                                                             width, pixelSize, sizeRatio, color, w, h);

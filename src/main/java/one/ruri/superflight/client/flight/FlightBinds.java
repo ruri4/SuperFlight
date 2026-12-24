@@ -8,12 +8,7 @@ public final class FlightBinds {
     public static final int YAW = 2;
     public static final int THROTTLE = 3;
     public static final int AXIS_COUNT = 4;
-    private static final float DIGITAL_IMPULSE = 7.0F;
-    private static final float WHEEL_IMPULSE = 2.0F;
-    private static final double YAW_MOUSE_GAIN = 0.2;
-    private static final float YAW_WHEEL_IMPULSE = 0.5F;
-    private static final double THROTTLE_MOUSE_SCALE = 0.02;
-    private static final double THROTTLE_WHEEL_STEP = 0.1;
+
     private static final double[] mouseAccum = new double[4];
 
     private FlightBinds() {}
@@ -109,10 +104,10 @@ public final class FlightBinds {
 
     private static String mouseSpec(int axis) {
         return switch (axis) {
-            case 0 -> (String) HotkeySettings.BIND_PITCH_MOUSE.get();
-            case 1 -> (String) HotkeySettings.BIND_ROLL_MOUSE.get();
-            case 2 -> (String) HotkeySettings.BIND_YAW_MOUSE.get();
-            default -> (String) HotkeySettings.BIND_THROTTLE_MOUSE.get();
+            case 0 -> HotkeySettings.BIND_PITCH_MOUSE.get();
+            case 1 -> HotkeySettings.BIND_ROLL_MOUSE.get();
+            case 2 -> HotkeySettings.BIND_YAW_MOUSE.get();
+            default -> HotkeySettings.BIND_THROTTLE_MOUSE.get();
         };
     }
 }

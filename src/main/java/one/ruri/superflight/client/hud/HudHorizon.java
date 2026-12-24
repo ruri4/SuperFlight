@@ -45,6 +45,8 @@ final class HudHorizon {
     }
 
     /** Camera angles in radians: nose up, right bank and clockwise from north are positive. */
+    // The array only carries per-frame regions, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     private record View(
             float centreX,
             float centreY,

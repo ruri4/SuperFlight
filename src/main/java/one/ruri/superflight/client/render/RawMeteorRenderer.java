@@ -13,29 +13,25 @@ import org.joml.Vector3f;
 public final class RawMeteorRenderer {
     static boolean failed;
     static float fxRamp;
-    private static final int FX_HOLD_FRAMES = 5;
-    private static final int HANDOVER_START_TICKS = 297;
+
     private static float burnoutHandover;
     private static float airflowWhiten = 1.0F;
     private static float stageTanHalf = 0.0F;
     static float stage3Ramp;
-    private static final boolean OD_METEOR_ARCHIVED = false;
+
     private static float odRamp;
     private static float odExit = -1.0F;
     private static float odDim;
     private static float odTimeBase;
     private static boolean odWasBurning;
-    private static final float OD_EXIT_SECONDS = 0.55F;
-    private static final boolean OD_EXIT_ANIMATION = false;
-    private static final float OD_FADE_IN_SECONDS = 0.7F;
-    private static final float OD_FADE_OUT_SECONDS = 0.9F;
+
     private static float fade;
     private static float scale = 1.0F;
     private static float whiten;
     private static Vec3 smoothAxis;
     private static Vec3 lastFlameHead = Vec3.ZERO;
     private static Vec3 lastFlameAxis = new Vec3(0.0, 0.0, 1.0);
-    private static final double AXIS_SMOOTHING = 0.45;
+
     private static final float[] KEY_T = new float[] {0.0F, 0.06F, 0.17F, 0.38F, 0.66F, 1.0F};
     private static final float[] KEY_SIZE = new float[] {0.16F, 0.6F, 1.0F, 0.7F, 0.36F, 0.12F};
     private static final float[] KEY_ALPHA = new float[] {0.0F, 0.66F, 1.0F, 0.55F, 0.2F, 0.0F};

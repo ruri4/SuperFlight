@@ -41,6 +41,8 @@ final class LocalPlayerSync {
     private volatile ResourceKey<Level> resumeDimension;
     private int resumeWaitTicks;
 
+    // Only the client thread writes syncRequested, the server thread reads it.
+    @SuppressWarnings("NonAtomicVolatileUpdate")
     boolean request(LocalPlayer player) {
         MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null || player == null) {

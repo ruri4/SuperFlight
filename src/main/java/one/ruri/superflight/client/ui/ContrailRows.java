@@ -6,9 +6,7 @@ import one.ruri.superflight.config.client.EffectSettings;
 
 /** Contrail duration slider row and drag state for page three. */
 final class ContrailRows {
-    private static final double CONTRAIL_MIN = 20.0;
-    private static final double CONTRAIL_MAX = 300.0;
-    private static final double CONTRAIL_DEFAULT = 90.0;
+
     static boolean draggingContrail;
     private static float contrailLeft;
     private static float contrailWidth;
@@ -70,7 +68,7 @@ final class ContrailRows {
     }
 
     private static void setContrailLifetime(double seconds) {
-        double clamped = Math.max(20.0, Math.min(300.0, Math.round(seconds)));
+        double clamped = Math.max(20.0, Math.min(300.0, (double) Math.round(seconds)));
         ConfigStore.set(EffectSettings.CONTRAIL_LIFETIME_SECONDS, clamped);
     }
 

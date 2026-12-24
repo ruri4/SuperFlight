@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Stores tracked remote pilots and exposes their synced poses and effect states. */
 public final class RemotePilots {
-    private static final long MAP_POSE_DELAY_MS = 160L;
+
     static final Map<Integer, RemotePilot> DRIVEN = new HashMap<>();
     private static boolean trackedPoseLogged;
     static long lastRemoteFxLogMs;
@@ -92,7 +92,7 @@ public final class RemotePilots {
 
     public static List<UUID> drivenPlayerIds() {
         if (DRIVEN.isEmpty()) {
-            return Collections.emptyList();
+            return new ArrayList<>();
         }
 
         List<UUID> ids = new ArrayList<>(DRIVEN.size());
@@ -113,7 +113,7 @@ public final class RemotePilots {
                         && driven.playerId.equals(playerId)
                         && RemoteHeadSync.isFresh(driven.id)
                         && !driven.entity.isRemoved()) {
-                    double[] pose = driven.poseAt(nowMs - 160L);
+                    double[] pose = driven.poseAt((double) (nowMs - 160L));
                     if (pose != null) {
                         return pose;
                     }

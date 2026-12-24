@@ -6,9 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 
 public class WindLoopSound extends AbstractTickableSoundInstance {
-    private static final float FADE_IN_STEP = 0.09F;
-    private static final float FADE_OUT_STEP = 0.025F;
-    private static final float SMOOTHING = 0.2F;
+
     private float fadeStep = 0.025F;
     private final SoundEvent event;
     private float targetVolume;
@@ -29,6 +27,7 @@ public class WindLoopSound extends AbstractTickableSoundInstance {
         return this.event == other;
     }
 
+    @Override
     public void tick() {
         if (this.stopping) {
             this.volume = this.volume - this.fadeStep;

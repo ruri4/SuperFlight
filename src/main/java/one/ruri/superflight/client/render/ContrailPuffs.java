@@ -5,16 +5,7 @@ import net.minecraft.world.level.Level;
 
 /** Expands contrail point histories into billboard puff buffers. */
 final class ContrailPuffs {
-    private static final double HEAD_FADE_BLOCKS = 30.0;
-    private static final double TAIL_FADE_START = 0.5;
-    private static final double CORE_BASE = 2.0;
-    private static final double FLUFF_BASE = 2.8;
-    private static final double GROWTH = 0.16;
-    private static final double GROW_POW = 0.62;
-    private static final float CORE_ALPHA = 0.55F;
-    private static final float FLUFF_ALPHA = 0.2F;
-    private static final int PUFFS_NEAR = 4;
-    private static final int MAX_PUFFS = 6000;
+
     static int occlusionHold;
     static int occlusionTick;
     static final float[] PUFF_X = new float[6000];
@@ -153,10 +144,7 @@ final class ContrailPuffs {
                                             pz,
                                             (float) coreHalf,
                                             hash(seed, 3) * 3.141592653589793 * 2.0,
-                                            (float) coreAlpha,
-                                            camX,
-                                            camY,
-                                            camZ);
+                                            (float) coreAlpha);
 
                                     for (int j = 1; j < keep; j++) {
                                         double ang = hash(seed, 10 + j) * 3.141592653589793 * 2.0;
@@ -169,16 +157,7 @@ final class ContrailPuffs {
                                                 (sizeAt(2.8, ageSec) * (0.7 + 0.55 * hash(seed, 30 + j)) * widthScale);
                                         float alpha = (float)
                                                 (0.20000000298023224 * envelope * (0.55 + 0.7 * hash(seed, 40 + j)));
-                                        addPuff(
-                                                cx,
-                                                cy,
-                                                cz,
-                                                half,
-                                                hash(seed, 50 + j) * 3.141592653589793 * 2.0,
-                                                alpha,
-                                                camX,
-                                                camY,
-                                                camZ);
+                                        addPuff(cx, cy, cz, half, hash(seed, 50 + j) * 3.141592653589793 * 2.0, alpha);
                                     }
                                 }
                             }
@@ -189,16 +168,7 @@ final class ContrailPuffs {
         }
     }
 
-    private static void addPuff(
-            double x,
-            double y,
-            double z,
-            float half,
-            double rotation,
-            float alpha,
-            double camX,
-            double camY,
-            double camZ) {
+    private static void addPuff(double x, double y, double z, float half, double rotation, float alpha) {
         if (puffCount < 6000 && !(alpha <= 0.004F) && !(half <= 1.0E-4F)) {
             PUFF_X[puffCount] = (float) x;
             PUFF_Y[puffCount] = (float) y;

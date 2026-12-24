@@ -10,7 +10,7 @@ final class HudInstruments {
     static float stickPhase;
     static float stickSpeedSmooth;
     private static final int ATTITUDE_SKY = 0xFF7FC9FF;
-    private static final float IDLE_PULSE_SECONDS = 1.1F;
+
     static final float IDLE_RING_HALF = 21.6F;
 
     private HudInstruments() {}
@@ -271,5 +271,5 @@ final class HudInstruments {
         }
     }
 
-    private record FuelRing(float x, float y, float halfW, float halfH) {}
+    record FuelRing(float x, float y, float halfW, float halfH) {}
 }

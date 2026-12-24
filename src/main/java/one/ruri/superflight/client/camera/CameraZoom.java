@@ -13,12 +13,10 @@ public final class CameraZoom {
     private static double distanceZoomTarget = 1.0;
     private static long zoomSmoothLastNanos;
     private static long zoomHudLastChangeMs;
-    private static final long ZOOM_HUD_LINGER_MS = 3000L;
+
     private static boolean zoomLevelLoaded;
     private static boolean zoomLevelDirty;
     private static int zoomLevelIdleTicks;
-    private static final double ZOOM_DEFAULT = 1.0;
-    private static final double ZOOM_HARD_MAX = 12.0;
 
     private CameraZoom() {}
 
@@ -74,15 +72,6 @@ public final class CameraZoom {
         zoomHudLastChangeMs = System.currentTimeMillis();
         zoomLevelDirty = true;
         zoomLevelIdleTicks = 0;
-    }
-
-    private static void resetZoom() {
-        ensureZoomLevel();
-        distanceZoomTarget = 1.0;
-        zoomHudLastChangeMs = System.currentTimeMillis();
-        zoomLevelDirty = true;
-        zoomLevelIdleTicks = 0;
-        CameraNotice.showNotice("CAMERA ×1.00 DEFAULT");
     }
 
     static void flushZoomLevelIfIdle(boolean anyHeld) {

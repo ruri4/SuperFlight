@@ -19,7 +19,7 @@ public class DabrBoost {
     public static final int STAGE3 = 3;
     static volatile int stage = 0;
     private static volatile int ignitePulseTicks;
-    private static final long DOUBLE_PRESS_MS = 300L;
+
     private static long lastBoostPressMs;
     private static long lastThrottleTick = -2305843009213693952L;
     private static int stage3TicksLeft;
@@ -29,13 +29,8 @@ public class DabrBoost {
     public static final int DENY_NONE = 0;
     public static final int DENY_FUEL = 1;
     public static final int DENY_HEAT = 2;
-    private static final int DENY_PULSE_TICKS = 24;
+
     private static int readyFlashTicks;
-    private static final int COOLDOWN_TICKS = 400;
-    private static final double STAGE2_FALLBACK_SPEED = 16.292499999999997;
-    private static final int CANCEL_COOLDOWN_TICKS = 100;
-    private static final int DEFAULT_COOLDOWN_TICKS = 1200;
-    private static final double STAGE3_ARM_MACH = 4.75;
 
     public static boolean consumeSupersonicBoost() {
         boolean pending = supersonicBoostPending;
@@ -75,6 +70,8 @@ public class DabrBoost {
         return ignitePulseTicks;
     }
 
+    // Only the client thread writes the pulse counters.
+    @SuppressWarnings("NonAtomicVolatileUpdate")
     public static void onClientTick() {
         if (ignitePulseTicks > 0) {
             ignitePulseTicks--;

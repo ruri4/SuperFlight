@@ -18,7 +18,7 @@ import org.joml.Quaternionf;
 
 /** Renders synced remote pilot models with interpolated attitudes and pose state. */
 public final class RemotePilotRenderer {
-    private static final long MODEL_DELAY_MS = 50L;
+
     private static long lastDrivenFrameNanos;
     private static boolean renderingDrivenInternally;
     private static RemotePilot poseProbeDriven;

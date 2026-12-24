@@ -11,6 +11,8 @@ import one.ruri.superflight.survival.*;
 final class TuningSystemBoxes {
     private TuningSystemBoxes() {}
 
+    // Ordinal is the row index and the offset from TOGGLE_CHEAT for the action code.
+    @SuppressWarnings("EnumOrdinal")
     static float cheats(List<PanelHit> hits, float top) {
         float height = TuningWidgets.boxHeight(TuningPage.CHEAT_ROWS);
         if (!PanelDraw.pushBlock(PanelDraw.pageBlock(0.01F, 0.18F), 8.0F)) {

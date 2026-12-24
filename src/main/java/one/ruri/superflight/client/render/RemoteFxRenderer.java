@@ -18,11 +18,7 @@ import org.slf4j.Logger;
 
 public final class RemoteFxRenderer {
     private static final Logger LOG = one.ruri.superflight.ModLog.forClass(RemoteFxRenderer.class);
-    private static final double MAX_EFFECT_DISTANCE = 500000.0;
-    private static final double NEAR_EFFECT_DISTANCE = 320.0;
-    private static final double REAL_DISTANCE = 320.0;
-    private static final int MAX_REMOTES = 8;
-    private static final int MAX_VAPOURS = 12;
+
     private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout("RemoteFxParams");
     private static final BindGroupLayout DEPTH_LAYOUT = MachPipelines.samplerLayout("uDepthTex");
     private static final RenderPipeline PIPELINE = MachPipelines.createFullscreenDepthOverlayPipeline(

@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 
 public final class BorderDash {
     private static final Logger LOG = ModLog.forClass(BorderDash.class);
-    private static final double BORDER_HIT_RANGE = 64.0;
+
     private static boolean active;
     private static boolean armed;
     private static float lockedYaw;

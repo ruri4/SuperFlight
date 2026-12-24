@@ -14,7 +14,7 @@ public final class FlightWind {
     private static final Logger LOG = ModLog.forClass(FlightWind.class);
     private static WindLoopSound flameRoar;
     static WindLoopSound windSound;
-    private static int windPitchVersion = -1;
+
     static int windDelayTicks = 0;
     private static final double MACH_ONE = 17.15;
     private static final double FAST_WIND_RELEASE = 15.5;

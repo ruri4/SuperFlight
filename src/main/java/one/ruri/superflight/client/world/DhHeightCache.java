@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 /** Stores a fixed-size open-addressed cache of LOD surface heights. */
 final class DhHeightCache {
-    private static final int HEIGHT_CACHE_SIZE = 16384;
+
     private static final long[] HEIGHT_KEYS = new long[16384];
     static final double[] HEIGHT_VALUES = new double[16384];
     static final long[] HEIGHT_TIMES = new long[16384];

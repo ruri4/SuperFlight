@@ -241,6 +241,8 @@ final class WornPackMesh {
         WING
     }
 
+    // Arrays only carry mesh data, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     private record Piece(Kind kind, int side, int ring, float[] vertices, float[] edges) {}
 
     /** Where the engines sit and how far the wings are out. */

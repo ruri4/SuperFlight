@@ -28,8 +28,8 @@ public final class PathSurfaceProbe {
                 && zs != null
                 && xs.length != 0
                 && server.isSingleplayer()) {
-            int[] reqX = (int[]) xs.clone();
-            int[] reqZ = (int[]) zs.clone();
+            int[] reqX = xs.clone();
+            int[] reqZ = zs.clone();
             server.execute(() -> compute(server, dimension, reqX, reqZ));
         }
     }

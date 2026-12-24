@@ -8,10 +8,6 @@ import one.ruri.superflight.client.flight.FlightState;
 
 /** Status chip frames and boost denial callout rendering. */
 final class HudChips {
-    private static final float CHIP_PAD_X = 5.0F;
-    private static final float CHIP_PAD_Y = 2.2F;
-    private static final float CHIP_RADIUS = 3.5F;
-    private static final float CHIP_BORDER = 1.2F;
 
     private HudChips() {}
 

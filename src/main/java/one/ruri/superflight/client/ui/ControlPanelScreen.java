@@ -14,17 +14,7 @@ import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.survival.SurvivalFeedback;
 
 public final class ControlPanelScreen extends Screen {
-    private static final float HEAD_H = 46.0F;
-    private static final float FOOT_TOP = 368.0F;
-    private static final float CONTENT_X = 14.0F;
-    private static final float CONTENT_TOP = 57.0F;
-    private static final float COL_UP_X = 14.0F;
-    private static final float COL_UP_W = 202.0F;
-    private static final float COL_CORE_X = 228.0F;
-    private static final float COL_CORE_W = 214.0F;
-    private static final float COL_SYS_X = 454.0F;
-    private static final float COL_SYS_W = 252.0F;
-    private static final float LADDER_ROW = 29.0F;
+
     private final List<PanelHit> hits = new ArrayList<>();
     private final PanelButtons buttons = new PanelButtons(this.hits);
     private final PanelHeader header = new PanelHeader(this, this.buttons);
@@ -49,10 +39,12 @@ public final class ControlPanelScreen extends Screen {
         return open;
     }
 
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
 
+    @Override
     protected void init() {
         super.init();
         open = true;
@@ -61,6 +53,7 @@ public final class ControlPanelScreen extends Screen {
         PanelSounds.open();
     }
 
+    @Override
     public void removed() {
         SliderInput.cancel();
         ConfigStore.resumeSaves();
@@ -68,6 +61,7 @@ public final class ControlPanelScreen extends Screen {
         super.removed();
     }
 
+    @Override
     public void onClose() {
         open = false;
         PanelSounds.close();
@@ -280,6 +274,7 @@ public final class ControlPanelScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.page == 2) {
             SettingsPage.scrollBy(scrollY);

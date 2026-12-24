@@ -1,6 +1,5 @@
 package one.ruri.superflight.client.ui;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Item;
@@ -54,7 +53,7 @@ final class PanelParts {
             boolean warn,
             int startColor,
             int endColor) {
-        int valueColor = warn ? PanelPalette.HEAT : PanelPalette.INK2;
+
         PanelDraw.text(label, x, top + 5.2F, 6.0F, PanelPalette.MUTED, 0.16F);
         PanelDraw.textRight(
                 PanelText.percent(percent),
@@ -100,25 +99,6 @@ final class PanelParts {
                     Math.max(1.0F, PanelDraw.scale()) / PanelDraw.scale(),
                     color);
         }
-    }
-
-    private static float note(float x, float top, float width, boolean measureOnly) {
-        float inner = width - 18.0F;
-        List<PanelParts.Seg> body = new ArrayList<>();
-        body.add(new PanelParts.Seg(
-                "Upgrades need you landed and wearing the core; materials come from your inventory. Physics values are config only.",
-                PanelPalette.MUTED));
-        float bodyHeight = measureParagraph(inner, 5.8F, 0.02F, body);
-        float height = 14.0F + bodyHeight + 5.0F;
-        if (measureOnly) {
-            return height;
-        }
-
-        PanelShapes.box(x, top, width, height, 0.0F, PanelPalette.CARD, PanelPalette.LINE, 1.0F);
-        PanelDraw.fill(x, top, 2.0F, height, PanelPalette.BLUE_BRIGHT);
-        PanelDraw.text("UPGRADE RULES", x + 8.0F, top + 12.0F, 5.4F, PanelPalette.INK2, 0.2F);
-        paragraph(x + 8.0F, top + 15.0F, inner, 5.8F, 0.02F, body);
-        return height;
     }
 
     static float paragraph(

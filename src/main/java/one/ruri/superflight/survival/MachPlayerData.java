@@ -6,31 +6,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 
 public final class MachPlayerData {
-    private static final String ROOT = "SuperflightPilot";
-    private static final String MK = "Mk";
-    private static final String TRACKS = "Tracks";
-    private static final String MILEAGE = "MileageKm";
-    private static final String LAST_X = "LastX";
-    private static final String LAST_Z = "LastZ";
-    private static final String LAST_DIM = "LastDim";
-    private static final String FLIGHT_TICKS = "FlightTicks";
-    private static final String DISTANCE = "DistanceKm";
-    private static final String MAX_SPEED = "MaxSpeedKmh";
-    private static final String MAX_ALTITUDE = "MaxAltitude";
-    private static final String OVERDRIVE_BURNS = "OverdriveBurns";
-    private static final String BORDER_JUMPS = "BorderJumps";
-    private static final String OVERHEATS = "Overheats";
-    private static final String CRASHES = "Crashes";
-    private static final String CHARGES = "Charges";
-    private static final String UPGRADES = "Upgrades";
-    private static final String CORES_LOST = "CoresLost";
-    private static final String FUEL_CHARGED = "FuelCharged";
-    private static final String FIRST_FLIGHT_DAY = "FirstFlightDay";
-    private static final String STAGE_TICKS = "StageTicks";
-    private static final String SESSION_TICKS = "SessionTicks";
-    private static final String MAX_SESSION_TICKS = "MaxSessionTicks";
-    private static final String FUEL_BURNED = "FuelBurned";
-    private static final double PLAUSIBLE_TOP_KMH = 15120.0;
 
     private MachPlayerData() {}
 

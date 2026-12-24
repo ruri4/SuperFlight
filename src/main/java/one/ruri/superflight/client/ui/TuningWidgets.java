@@ -378,6 +378,8 @@ final class TuningWidgets {
         }));
     }
 
+    // Ordinal cycles to the next constant in the enum's declaration order.
+    @SuppressWarnings("EnumOrdinal")
     static <E extends Enum<E>> void enumRow(
             float boxX,
             float boxW,

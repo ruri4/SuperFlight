@@ -87,20 +87,6 @@ public final class DhTuning {
         }
     }
 
-    private static Object enumConstant(String className, String name) {
-        try {
-            for (Object constant : Class.forName(className).getEnumConstants()) {
-                if (constant.toString().equals(name)) {
-                    return constant;
-                }
-            }
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
-            LOG.debug("could not resolve enum constant {} on {}: {}", name, className, error.toString());
-        }
-
-        return null;
-    }
-
     public static void setOverdraw(float percent) {
         if (init()) {
             try {

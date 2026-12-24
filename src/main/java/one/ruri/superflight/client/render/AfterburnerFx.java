@@ -8,18 +8,7 @@ import one.ruri.superflight.client.flight.*;
 import one.ruri.superflight.config.client.EffectSettings;
 
 public final class AfterburnerFx {
-    private static final double CIRCLE_DRAW_UP = 0.09090909090909091;
-    private static final double CIRCLE_DRAW_DOWN = 0.11904761904761904;
-    private static final double PLUME_RISE = 0.3;
-    private static final double PLUME_FALL = 0.05;
-    private static final double THRUSTER_MACH_ON = 0.75;
-    private static final double THRUSTER_BUILD_SECONDS = 0.5;
-    private static final double THRUSTER_BOOST_SECONDS = 0.18;
-    private static final double THRUSTER_FOLD_SECONDS = 0.45;
-    private static final double THRUSTER_RISE = 0.1;
-    private static final double THRUSTER_RISE_BOOST = 0.2777777777777778;
-    private static final double THRUSTER_FALL = 0.1111111111111111;
-    private static final double THRUSTER_FLAME_RISE = 0.075;
+
     static double thrusterScale = 0.85;
     private static boolean thrusterBuildSounded;
     private static boolean thrusterStowSounded;
@@ -27,7 +16,7 @@ public final class AfterburnerFx {
     private static boolean boostFired;
     private static int boostSequenceTicks;
     private static int boostBurstDelayTicks;
-    private static final int BOOST_BURST_DELAY_TICKS = 3;
+
     private static int boostFlameTicks;
     static double reveal;
     static double draw;

@@ -5,6 +5,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 
 public interface ServerBridge {
+    // NoServer is only reached through this field, so two threads cannot initialize the pair in opposite order.
+    @SuppressWarnings("ClassInitializationDeadlock")
     ServerBridge NONE = new NoServer();
 
     boolean local();

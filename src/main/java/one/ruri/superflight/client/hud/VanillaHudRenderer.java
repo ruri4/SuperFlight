@@ -18,18 +18,12 @@ import one.ruri.superflight.config.client.HudSettings;
 import org.joml.Vector3f;
 
 public final class VanillaHudRenderer {
-    private static final int YELLOW = -11702;
-    private static final int ORANGE = -25027;
-    private static final int RED = -42422;
+
     static int WHITE = -1;
     static int GREY = -5592406;
     private static int DIM = -7697782;
     static int GREEN = -8586116;
-    private static final int FULL_W = 352;
-    private static final int FULL_H = 62;
-    private static final int IDLE_W = 330;
-    private static final int IDLE_H = 34;
-    private static final int BLOCK_MARGIN_BOTTOM = 52;
+
     private static final float POP_CENTRE_Y = 400.0F;
 
     public static void onRenderHotbarPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

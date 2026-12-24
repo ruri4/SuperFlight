@@ -11,8 +11,7 @@ import one.ruri.superflight.config.client.OverdriveSettings;
 public class RingOverlay {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath("superflight", "textures/effect/shockwave_ring.png");
-    private static final int TEX_SIZE = 512;
-    private static final float DURATION_SECONDS = 0.55F;
+
     private static volatile long startTick = -1L;
     private static volatile int startStage = 0;
 

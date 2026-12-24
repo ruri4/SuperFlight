@@ -3,7 +3,7 @@ package one.ruri.superflight.server.world.skip;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class PathHeights {
-    private static final long TTL_MS = 3000L;
+
     private static final ConcurrentHashMap<Long, long[]> CACHE = new ConcurrentHashMap<>();
 
     private PathHeights() {}

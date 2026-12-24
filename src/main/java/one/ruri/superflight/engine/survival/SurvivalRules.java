@@ -1,5 +1,7 @@
 package one.ruri.superflight.engine.survival;
 
+// Shared rule tables are only read.
+@SuppressWarnings("MutablePublicArray")
 public final class SurvivalRules {
     public static final int TRACK_HEAT = 0;
     public static final int TRACK_COOL = 1;
@@ -114,17 +116,16 @@ public final class SurvivalRules {
     }
 
     public static double fuelEfficiency(boolean hover, int stage, double speedBpt, int mk, int fuelLevel) {
-        double mkFactor = mkEfficiency(MK_EARLY_FUEL, MK_HIGH_FUEL, hover, stage, speedBpt, mk);
+        double mkFactor = mkEfficiency(MK_EARLY_FUEL, MK_HIGH_FUEL, hover, stage, mk);
         return mkFactor * fuelTankEfficiency(fuelLevel);
     }
 
     public static double heatEfficiency(boolean hover, int stage, double speedBpt, int mk, int heatLevel) {
-        double mkFactor = mkEfficiency(MK_EARLY_HEAT, MK_HIGH_HEAT, hover, stage, speedBpt, mk);
+        double mkFactor = mkEfficiency(MK_EARLY_HEAT, MK_HIGH_HEAT, hover, stage, mk);
         return mkFactor * (1.0 - HEAT_EFFICIENCY_PER_TRACK_LEVEL * clampTrack(heatLevel));
     }
 
-    private static double mkEfficiency(
-            double[] early, double[] high, boolean hover, int stage, double speedBpt, int mk) {
+    private static double mkEfficiency(double[] early, double[] high, boolean hover, int stage, int mk) {
         int index = clampMk(mk);
         return !hover && stage > 1 ? high[index] : early[index];
     }

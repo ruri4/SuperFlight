@@ -77,6 +77,8 @@ final class WornPackRings {
     }
 
     /** One frame of the rings: gap widths from the cap down, and how hot the core is from 0 to 1. */
+    // The array only carries frame data, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     record Opening(float[] widths, float heat) {
         boolean visible() {
             for (float width : this.widths) {

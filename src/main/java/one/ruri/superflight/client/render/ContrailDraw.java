@@ -17,10 +17,9 @@ import net.minecraft.resources.Identifier;
 final class ContrailDraw {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath("superflight", "textures/effect/contrail_puff.png");
-    private static final float FAR_EXTENDED = 100000.0F;
-    private static final float NEAR_EXTENDED = 0.05F;
+
     static final float[] RAW = new float[252000];
-    private static final int RAW_FLOATS_PER_VERTEX = 7;
+
     static int rawVertexCount;
     static float brightness = 1.0F;
     private static double depthAlpha = 1.0;

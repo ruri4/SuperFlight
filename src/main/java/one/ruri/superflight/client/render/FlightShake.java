@@ -8,13 +8,11 @@ import one.ruri.superflight.config.client.*;
 /** Computes camera shake amplitude, buzz, crossing punch, and overdrive release shake. */
 public final class FlightShake {
     private static volatile float shakeAmplitude = 0.0F;
-    private static final float OD_BUZZ_MULT = 2.2F;
+
     static volatile float shakePunch = 0.0F;
     private static volatile float odReleaseShake = 0.0F;
     static int odReleaseShakeTicks;
-    private static final int OD_RELEASE_SHAKE_TICKS = 60;
-    private static final float OD_RELEASE_SHAKE_HIGH = 2.4F;
-    private static final float OD_RELEASE_SHAKE_LOW = 0.45F;
+
     static volatile float crossingPunch = 0.0F;
     private static volatile float shakeSpeed = 1.0F;
 
@@ -77,14 +75,6 @@ public final class FlightShake {
         }
     }
 
-    private static double stageBuzzDegrees(int stage) {
-        if (stage >= 3) {
-            return StageFxSettings.OVERDRIVE_BUZZ_DEG.get();
-        } else {
-            return stage >= 2 ? StageFxSettings.MAX_BUZZ_DEG.get() : StageFxSettings.PUSH_BUZZ_DEG.get();
-        }
-    }
-
     private static double stageBuzzFrequency(int stage) {
         if (stage >= 3) {
             return StageFxSettings.OVERDRIVE_BUZZ_FREQ.get();
@@ -93,6 +83,8 @@ public final class FlightShake {
         }
     }
 
+    // Only the client thread writes the shake values.
+    @SuppressWarnings("NonAtomicVolatileUpdate")
     static void updateShake(boolean active, boolean overStart, float intensity, int stage, double speed) {
         float target = 0.0F;
         if (active && overStart && GeneralSettings.ENABLE_SHAKE.get()) {

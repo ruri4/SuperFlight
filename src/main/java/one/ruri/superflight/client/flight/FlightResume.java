@@ -20,11 +20,7 @@ public final class FlightResume {
     private static final Logger LOG = ModLog.forClass(FlightResume.class);
     private static final Path LEGACY_FILE =
             FabricLoader.getInstance().getConfigDir().resolve("superflight-flight-resume.txt");
-    private static final long MAX_AGE_MS = 43200000L;
-    private static final long WRITE_INTERVAL_NS = 1000000000L;
-    private static final int RESTORE_TIMEOUT_TICKS = 400;
-    private static final double MIN_RESTORE_DISTANCE = 32.0;
-    private static final String MAGIC = "v2";
+
     private static boolean staleLastTick;
     private static ClientLevel lastLevel;
     private static long lastWriteNs;
@@ -180,36 +176,36 @@ public final class FlightResume {
         }
 
         if (++restoreTicks > 400) {
-            finish("timed out waiting for the world or the peer bridge");
+            finish();
             return true;
         }
 
         if (System.currentTimeMillis() - saved.savedAt > 43200000L) {
-            finish("snapshot too old");
+            finish();
             return true;
         }
 
         if (mc.level != null && player.level() != null) {
             String dimension = player.level().dimension().identifier().toString();
             if (!dimension.equals(saved.dimension)) {
-                finish("dimension changed");
+                finish();
                 return true;
             }
 
             if (saved.kind == FlightResume.Kind.SP) {
                 if (mc.getSingleplayerServer() == null) {
-                    finish("not the same single player world");
+                    finish();
                     return true;
                 }
 
                 if (!saved.worldKey.equals(
                         mc.getSingleplayerServer().getWorldData().getLevelName())) {
-                    finish("world changed");
+                    finish();
                     return true;
                 }
             } else {
                 if (mc.getSingleplayerServer() != null) {
-                    finish("single player now");
+                    finish();
                     return true;
                 }
 
@@ -223,7 +219,7 @@ public final class FlightResume {
                 }
 
                 if (!Integer.toString(hash).equals(saved.worldKey)) {
-                    finish("world changed");
+                    finish();
                     return true;
                 }
             }
@@ -232,13 +228,13 @@ public final class FlightResume {
             double dy = player.getY() - saved.y;
             double dz = player.getZ() - saved.z;
             if (dx * dx + dy * dy + dz * dz < 1024.0) {
-                finish("already at the flight position");
+                finish();
                 return true;
             } else {
                 ServerBridge bridge = ServerBridge.current(mc);
                 if (bridge != null
                         && bridge.resumeFlightAt(player, saved.x, saved.y, saved.z, saved.yaw, saved.pitch)) {
-                    finish(null);
+                    finish();
                     return true;
                 } else {
                     return false;
@@ -249,7 +245,7 @@ public final class FlightResume {
         }
     }
 
-    private static void finish(String reason) {
+    private static void finish() {
         pending = null;
         if (pendingFile != null) {
             deleteQuietly(pendingFile);

@@ -13,9 +13,7 @@ import org.slf4j.Logger;
 
 public final class ShoulderAim {
     private static final Logger LOG = ModLog.forClass(ShoulderAim.class);
-    private static final long FRESH_NANOS = 1000000000L;
-    private static final double CAMERA_REACH = 128.0;
-    private static final double CAMERA_ENTITY_REACH = 64.0;
+
     private static volatile Vec3 shotDirection;
     private static volatile UUID shotPlayer;
     private static volatile long shotNanos;
@@ -34,7 +32,7 @@ public final class ShoulderAim {
         if (player == null || !inShoulder(mc)) {
             shotDirection = null;
         } else if (player.isUsingItem() && player.getUseItem().getItem() instanceof BowItem) {
-            Vec3 direction = aimDirection(mc, player);
+            Vec3 direction = aimDirection(player);
             if (direction != null) {
                 shotDirection = direction;
                 shotPlayer = player.getUUID();
@@ -43,7 +41,7 @@ public final class ShoulderAim {
         }
     }
 
-    private static Vec3 aimDirection(Minecraft mc, LocalPlayer player) {
+    private static Vec3 aimDirection(LocalPlayer player) {
         Vec3 look = player.getViewVector(1.0F);
         return look.lengthSqr() < 1.0E-6 ? null : look.normalize();
     }

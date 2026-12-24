@@ -4,7 +4,6 @@ import java.util.*;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.audio.RemoteFlightLoop;
-import one.ruri.superflight.client.audio.RemotePassSound;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.config.client.CountdownSettings;
 import one.ruri.superflight.config.client.SoundSettings;
@@ -18,19 +17,8 @@ public final class RemotePilotSounds {
     private static final double[] FLIGHT_BAND_METERS_SUPER = new double[] {300.0, 900.0, 2500.0, 5500.0, 10000.0};
     private static final String[] FLIGHT_BANDS_OD = new String[] {"near", "low", "mid", "far", "vfar", "vfar2"};
     private static final double[] FLIGHT_BAND_METERS_OD = new double[] {300.0, 900.0, 2500.0, 5500.0, 10000.0, 20000.0};
-    private static final double[] FLIGHT_CLASS_MACH = new double[] {0.3, 1.2, 2.2};
-    private static final double[] FLIGHT_CLASS_GAIN = new double[] {1.0, 1.0, 1.0};
-    private static final double FLIGHT_GAIN_CRUISE = 0.4;
-    private static final double FLIGHT_GAIN_PUSH = 0.6;
-    private static final double FLIGHT_GAIN_MAX = 1.0;
-    private static final double FLIGHT_GAIN_OD = 1.0;
+
     public static final double THIRD_PERSON_MASTER_VOLUME = 0.5;
-    private static final long REMOTE_ACTIVE_MS = 500L;
-    private static final double OD_WIND_START_SECONDS = 4.0;
-    private static final double FLIGHT_AIR_RANGE = 150.0;
-    private static final double FLIGHT_SUPER_RANGE = 10000.0;
-    private static final double FLIGHT_OD_RANGE = 20000.0;
-    private static final double FLIGHT_MAX_RANGE = 50000.0;
 
     private RemotePilotSounds() {}
 
@@ -128,11 +116,7 @@ public final class RemotePilotSounds {
                         }
                     }
 
-                    if (targets.size() > 0) {
-                        RemoteFlightLoop.apply(driven.id, targets, pose[0], pose[1], pose[2], (float) doppler);
-                    } else {
-                        RemoteFlightLoop.apply(driven.id, targets, pose[0], pose[1], pose[2], (float) doppler);
-                    }
+                    RemoteFlightLoop.apply(driven.id, targets, pose[0], pose[1], pose[2], (float) doppler);
 
                     if (probe.length() < 220) {
                         probe.append(" id=")
@@ -195,57 +179,6 @@ public final class RemotePilotSounds {
 
         out[centres.length - 1] = 1.0;
         return out;
-    }
-
-    private static void tickRemotePassSounds() {
-        if (!RemotePilots.DRIVEN.isEmpty()) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) {
-                double machOne = 343.0;
-                double sonicMaxDistance = 10000.0;
-                long nowMs = System.currentTimeMillis();
-
-                for (RemotePilot driven : RemotePilots.DRIVEN.values()) {
-                    if (!RemoteHeadSync.isFresh(driven.id)) {
-                        driven.passSeen = false;
-                        driven.passLastClosing = 0.0;
-                    } else {
-                        double[] pose = driven.renderPose(nowMs);
-                        double dx = pose[0] - mc.player.getX();
-                        double dy = pose[1] - mc.player.getY();
-                        double dz = pose[2] - mc.player.getZ();
-                        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                        double speed = Math.sqrt(driven.fxVelX * driven.fxVelX
-                                + driven.fxVelY * driven.fxVelY
-                                + driven.fxVelZ * driven.fxVelZ);
-                        boolean supersonic = speed >= 343.0 && speed <= 2500.0;
-                        boolean overdrive = (driven.fxFlags & 4) != 0;
-                        if (!overdrive && supersonic && !(distance > 10000.0) && !(distance < 0.001)) {
-                            double closing = -(driven.fxVelX * dx + driven.fxVelY * dy + driven.fxVelZ * dz) / distance;
-                            long nowBoom = System.currentTimeMillis();
-                            boolean boomAllowed = nowBoom - driven.lastBoomMs > 10000L;
-                            if (!driven.passSeen) {
-                                boolean firstSeen = RemotePassSound.isImmediate(distance, closing);
-                                boolean atPass = driven.passLastClosing > 0.0 && closing <= 0.0;
-                                if (firstSeen || atPass) {
-                                    if (boomAllowed) {
-                                        RemotePassSound.playPass(pose[0], pose[1], pose[2], distance);
-                                        driven.lastBoomMs = nowBoom;
-                                    }
-
-                                    driven.passSeen = true;
-                                }
-                            }
-
-                            driven.passLastClosing = closing;
-                        } else {
-                            driven.passSeen = false;
-                            driven.passLastClosing = 0.0;
-                        }
-                    }
-                }
-            }
-        }
     }
 
     static void tickRemoteChargeOrbs() {

@@ -76,7 +76,7 @@ final class SettingsWidgets {
         PanelDraw.text(labelName(key), labelX, rowTop + 14.0F, 6.9F, PanelPalette.INK2, 0.08F);
         float after = labelX + PanelDraw.textWidth(labelName(key), 6.9F, 0.08F) + 6.0F;
         if (chip != null) {
-            keyChip(after, rowTop, chip, PanelPalette.BLUE);
+            keyChip(after, rowTop, chip);
         }
 
         painter.paint(0);
@@ -121,7 +121,7 @@ final class SettingsWidgets {
         };
     }
 
-    private static void keyChip(float x, float rowTop, String text, int color) {
+    private static void keyChip(float x, float rowTop, String text) {
         float width = PanelDraw.textWidth(text, 5.2F, 0.06F) + 6.0F;
         PanelShapes.box(x, rowTop + 6.5F, width, 9.0F, 0.0F, 0, PanelPalette.LINE, 1.0F);
         PanelDraw.text(text, x + 3.0F, rowTop + 13.5F, 5.2F, PanelPalette.FAINT, 0.06F);
@@ -195,28 +195,6 @@ final class SettingsWidgets {
                 PanelShapes.vline(x, top, 16.0F, PanelPalette.LINE_BLUE);
             }
         }
-    }
-
-    private static void button(
-            float rightX, float rowTop, String label, List<PanelHit> hits, Runnable action, float width) {
-        float height = 16.0F;
-        float x = rightX - width;
-        float y = rowTop + 2.5F;
-        boolean hover = PanelDraw.inside(x, y, width, height);
-        PanelShapes.box(
-                x,
-                y,
-                width,
-                height,
-                0.0F,
-                hover ? PanelPalette.PALE : PanelPalette.SURFACE,
-                PanelPalette.LINE_BLUE,
-                1.0F);
-        PanelDraw.textCenter(label, x + width * 0.5F, y + 10.5F, 5.8F, PanelPalette.BLUE, 0.08F);
-        hits.add(new PanelHit(x, y, width, height, () -> {
-            PanelSounds.click();
-            action.run();
-        }));
     }
 
     static void previewMini(float x, float rowTop, List<PanelHit> hits, Runnable preview) {

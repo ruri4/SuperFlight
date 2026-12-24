@@ -33,10 +33,9 @@ public class SelfModelFallback {
     private static final Quaternionf lastFlightQuat = new Quaternionf();
     private static boolean hasLastFlightQuat;
     private static long flightPoseHoldUntil;
-    private static final int POSE_HOLD_TICKS = 4;
+
     private static boolean poseBlending;
-    private static final float POSE_BLEND_IN_SECONDS = 0.28F;
-    private static final float POSE_BLEND_OUT_SECONDS = 0.36F;
+
     private static long poseBlendLastFrameNanos;
     private static boolean poseBlendLiveActive;
     private static int poseBlendLiveFrames;

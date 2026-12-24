@@ -15,9 +15,7 @@ import org.slf4j.Logger;
 
 public final class CruiseEdgeAudio {
     private static final Logger LOG = ModLog.forClass(CruiseEdgeAudio.class);
-    private static final int STABLE_TICKS = 3;
-    private static final long RATE_MS = 1500L;
-    private static final int NONE = -2147483648;
+
     private static int committedTarget = -2147483648;
     private static int pendingTarget = -2147483648;
     private static int pendingTicks;

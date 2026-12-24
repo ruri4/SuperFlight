@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 /** Projects player model bounds into screen-space contrail occluders. */
 final class ContrailOccluders {
     private static final Logger LOG = ModLog.forClass(ContrailOccluders.class);
-    private static final int MAX_OCCLUDERS = 8;
+
     static final double[] OCC_X = new double[8];
     static final double[] OCC_Y = new double[8];
     static final double[] OCC_R = new double[8];

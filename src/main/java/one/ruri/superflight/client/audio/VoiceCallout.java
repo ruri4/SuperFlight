@@ -14,8 +14,7 @@ import org.slf4j.Logger;
 
 public final class VoiceCallout {
     private static final Logger LOG = ModLog.forClass(VoiceCallout.class);
-    private static final long CRITICAL_GAP_MS = 4000L;
-    private static final long OD_READY_GAP_MS = 5000L;
+
     private static boolean bingoFired;
     private static boolean lowFired;
     private static boolean refuelLatch = true;
@@ -27,7 +26,6 @@ public final class VoiceCallout {
     private static int heatVoiceDelay = -1;
     private static long nextCriticalMs;
     private static long nextOdReadyMs;
-    private static final float VOICE_VOLUME_FALLBACK = 1.0F;
 
     public static void onClientTick() {
         FlightState flight = FlightState.current();

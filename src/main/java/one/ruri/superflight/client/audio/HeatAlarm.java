@@ -25,8 +25,7 @@ public final class HeatAlarm {
     public static final double WARM_OFF_RATIO = 0.66;
     public static final double CRITICAL_RATIO = 0.9;
     public static final double CRITICAL_OFF_RATIO = 0.87;
-    private static final int REPEAT_TICKS = 20;
-    private static final float BEEP_VOLUME = 0.5F;
+
     private static boolean active;
     private static boolean warm;
     private static boolean critical;

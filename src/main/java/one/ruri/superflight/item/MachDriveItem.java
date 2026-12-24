@@ -24,9 +24,7 @@ import one.ruri.superflight.config.client.PhysicsSettings;
 import one.ruri.superflight.survival.MachCoreData;
 
 public class MachDriveItem extends Item {
-    private static final double ARMOR_POINTS = 10.0;
-    private static final double ARMOR_TOUGHNESS = 5.0;
-    private static final int ENCHANTMENT_VALUE = 12;
+
     private static final Identifier ARMOR_MODIFIER_ID =
             Identifier.fromNamespaceAndPath("superflight", "mach_drive_armor");
     private static final Identifier TOUGHNESS_MODIFIER_ID =

@@ -12,24 +12,25 @@ import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.render.EffectOffsets;
 
 public final class EffectWheelScreen extends Screen {
-    private static final float RADIUS = 112.0F;
-    private static final float DISC = 152.0F;
-    private static final float LABEL_HIT = 34.0F;
+
     private final long openedAt = System.currentTimeMillis();
 
     public EffectWheelScreen() {
         super(Component.literal("Effect offsets"));
     }
 
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
 
+    @Override
     protected void init() {
         super.init();
         PanelSounds.open();
     }
 
+    @Override
     public void onClose() {
         PanelSounds.close();
         Minecraft.getInstance().gui.setScreen(null);

@@ -13,13 +13,6 @@ import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;
 
 public final class RemotePassSound {
-    private static final double MACH_ONE = 343.0;
-    private static final double MAX_DISTANCE = 30000.0;
-    private static final double IMMEDIATE_DISTANCE = 4000.0;
-    private static final float SONIC_BASE_VOLUME = 0.85F;
-    private static final double BAND_NEAR = 3000.0;
-    private static final double BAND_MID = 10000.0;
-    private static final double BAND_FAR = 20000.0;
 
     private RemotePassSound() {}
 

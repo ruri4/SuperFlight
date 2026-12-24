@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 /** Applies incoming remote player head updates to real or ghost entities. */
 public final class RemotePilotUpdates {
     private static final Logger LOG = ModLog.forClass(RemotePilotUpdates.class);
-    private static final double BODY_YAW_MIN_STEP = 0.05;
+
     static final Set<Integer> headLoggedIds = new HashSet<>();
 
     private RemotePilotUpdates() {}

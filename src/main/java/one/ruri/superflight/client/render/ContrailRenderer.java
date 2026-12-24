@@ -15,8 +15,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class ContrailRenderer {
-    private static final double MIN_HALF_PIXEL = 1.15;
-    private static final double REMOTE_RENDER_DELAY_TICKS = 1.5;
+
     private static double frameRightX;
     private static double frameRightY;
     private static double frameRightZ;
@@ -30,8 +29,6 @@ public final class ContrailRenderer {
     static int frameWidth;
     static int frameHeight;
     static boolean frameOccludeTerrain;
-    private static float projectionNear = 0.05F;
-    private static float projectionFar = 1000.0F;
 
     public static void onClientTick() {
         LocalTrail.tick++;
@@ -175,12 +172,6 @@ public final class ContrailRenderer {
         CAPTURE_VIEW.set(new Matrix4f().rotation(new Quaternionf(camRot).conjugate()));
         Matrix4f levelProjection = frame.projectionMatrix();
         CAPTURE_PROJECTION.set(levelProjection);
-        float p22 = levelProjection.m22();
-        float p32 = levelProjection.m32();
-        if (Math.abs(p22 - 1.0F) > 1.0E-4F && Math.abs(p22 + 1.0F) > 1.0E-4F) {
-            projectionNear = p32 / (p22 - 1.0F);
-            projectionFar = p32 / (p22 + 1.0F);
-        }
 
         ContrailDraw.updateDepthRemap(mc);
         CAPTURE_VIEW.get(VIEW_FLOATS);

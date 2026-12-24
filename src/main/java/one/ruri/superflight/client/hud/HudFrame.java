@@ -11,8 +11,7 @@ import org.slf4j.Logger;
 /** Per-frame HUD effect state, overdrive phases, and stage transitions. */
 public final class HudFrame {
     private static final Logger LOG = ModLog.forClass(HudFrame.class);
-    private static final float ALARM_SHAKE_PX = 1.75F;
-    private static final float TAU = 6.2831855F;
+
     static float stickProgress;
     private static float flowPhase;
     private static float flowSpeedSmooth = 1.15F;
@@ -21,24 +20,10 @@ public final class HudFrame {
     static float frameRed;
     static float frameGlitch;
     static float warpGrade;
-    private static final int OD_HIDDEN = 0;
-    private static final int OD_READY = 1;
-    private static final int OD_CHARGE = 2;
-    private static final int OD_RELEASE = 3;
-    private static final int OD_OVERHEAT = 4;
-    private static final int OD_COOLDOWN = 5;
-    private static final float OD_EXPAND_START = 0.12F;
-    private static final float OD_EXPAND_SECONDS = 0.4F;
-    private static final float OD_FILL_START = 0.52F;
-    private static final float OD_RETRACT_SECONDS = 0.55F;
-    private static final float OD_FOLD_SECONDS = 0.35F;
-    private static final float OD_DROP_SECONDS = 0.45F;
-    private static final float OD_HEAT_BLINK_HZ = 9.0F;
-    private static final float HEAT_WARM_TINT = 1.0F;
-    private static final float HEAT_SHAKE_SCALE = 0.55F;
+
     static float frameHeat;
     static float frameHeatAlpha = 1.0F;
-    private static final float OFFLINE_BLINK_SECONDS = 1.0F;
+
     static int odState = 0;
     static float odPhaseTime;
     static float odLift;
@@ -59,9 +44,8 @@ public final class HudFrame {
     private static long lastFxDiagMs;
     static float hudPush;
     private static float hudVel;
-    private static final float IDLE_PULSE_PERIOD = 2.6F;
+
     static boolean brakeHeld;
-    private static final float BRAKE_BLINK_HZ = 5.0F;
 
     private HudFrame() {}
 

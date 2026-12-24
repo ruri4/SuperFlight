@@ -192,7 +192,7 @@ public final class RadarHudRenderer {
         if (range >= 1000.0F) {
             rangeText = String.format(Locale.ROOT, "%.1fKM", (double) range / 1000.0D);
         } else {
-            rangeText = (int) Math.round(range / 10.0F) * 10 + "M";
+            rangeText = Math.round(range / 10.0F) * 10 + "M";
         }
         MsdfEffects.setOutlined(true);
         float rangeY = cy + radius + (RadarSettings.RADAR_COORDINATES.get() ? 20.0F : 10.5F);

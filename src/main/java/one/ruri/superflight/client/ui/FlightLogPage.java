@@ -8,10 +8,6 @@ import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.config.client.HudSettings;
 
 public final class FlightLogPage {
-    private static final float LEFT_X = 14.0F;
-    private static final float RIGHT_X = 366.0F;
-    private static final float COL_W = 340.0F;
-    private static final float TOP = 57.0F;
 
     private FlightLogPage() {}
 
@@ -91,7 +87,8 @@ public final class FlightLogPage {
 
             for (int i = 0; i < counters.length; i++) {
                 float x = 366.0F + i % 2 * columnWidth;
-                float rowTop = rightY + i / 2 * 12.0F;
+                int row = i / 2;
+                float rowTop = rightY + row * 12.0F;
                 counterRow(x, rowTop, columnWidth - 10.0F, counters[i][0], counters[i][1]);
             }
 
@@ -197,18 +194,6 @@ public final class FlightLogPage {
         for (float cursor = 0.0F; cursor < width; cursor += step) {
             PanelDraw.fill(x + cursor, y, Math.min(1.5F, width - cursor), 0.6F, color);
         }
-    }
-
-    private static float noteHeight() {
-        return 37.0F;
-    }
-
-    private static void note(float x, float top, float width, float height) {
-        PanelShapes.box(x, top, width, height, 0.0F, PanelPalette.CARD, PanelPalette.LINE, 1.0F);
-        PanelDraw.fill(x, top, 2.0F, height, PanelPalette.BLUE_BRIGHT);
-        PanelDraw.text("ABOUT THE LOG", x + 8.0F, top + 12.0F, 5.4F, PanelPalette.INK2, 0.2F);
-        String body = "The log follows the pilot through death; on a server every pilot keeps their own.";
-        PanelDraw.text(body, x + 8.0F, top + 23.0F, 5.8F, PanelPalette.MUTED, 0.02F);
     }
 
     private static String count(int index) {

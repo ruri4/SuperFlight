@@ -7,8 +7,7 @@ import one.ruri.superflight.config.client.EffectSettings;
 
 /** Stores and prunes contrail point ring buffers received from remote players. */
 public final class RemoteTrails {
-    private static final int REMOTE_POINTS = 8000;
-    private static final int MAX_REMOTE_TRAILS = 8;
+
     static final Map<Integer, RemoteTrail> REMOTE_TRAILS = new HashMap<>();
 
     private RemoteTrails() {}
@@ -92,7 +91,7 @@ public final class RemoteTrails {
 
         void append(double x, double y, double z, double birthTick) {
             double step = 0.0;
-            boolean newSection = false;
+
             if (this.count > 0) {
                 int newest = (this.head - 1 + 8000) % 8000;
                 double dx = x - this.px[newest];
@@ -102,7 +101,7 @@ public final class RemoteTrails {
                 if (step > 512.0) {
                     double gap = birthTick - this.birth[newest];
                     if (gap > 6.0) {
-                        newSection = true;
+
                         step = 0.0;
                     } else {
                         this.head = 0;

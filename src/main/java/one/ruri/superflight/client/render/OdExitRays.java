@@ -21,9 +21,7 @@ public final class OdExitRays {
     public static final float RAY_WIDTH = 6.0F;
     public static final float RAY_LEN = 200.0F;
     public static final float RAY_DUR = 1.2F;
-    private static final float RAY_BRIGHT_SCALE = 0.8F;
-    private static final int MAX_RAYS = 96;
-    private static final int FLOATS_PER_VERTEX = 9;
+
     private static final int UBO_FLOATS = 32;
     private static final VertexFormat FORMAT = VertexFormat.builder(0)
             .addAttribute("aPos", GpuFormat.RGB32_FLOAT)

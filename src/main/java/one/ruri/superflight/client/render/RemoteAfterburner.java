@@ -11,23 +11,14 @@ import org.jspecify.annotations.Nullable;
 public final class RemoteAfterburner {
     private static @Nullable GpuTextureView remoteDepthView;
     private static boolean remotePassActive;
-    private static int remoteSavedProgram;
-    private static int remoteSavedVao;
-    private static boolean remoteSavedDepth;
-    private static boolean remoteSavedBlend;
-    private static boolean remoteSavedCull;
-    private static boolean remoteSavedDepthMask;
-    private static int remoteSavedActiveTexture;
-    private static int remoteSavedTexture0;
-    private static int remoteSavedTexture1;
-    private static int remoteSceneDepth = -1;
+
     private static int remoteSceneWidth = 1;
     private static int remoteSceneHeight = 1;
 
     private RemoteAfterburner() {}
 
     public static void setRemoteSceneDepth(int texture, int width, int height) {
-        remoteSceneDepth = texture;
+
         remoteSceneWidth = Math.max(1, width);
         remoteSceneHeight = Math.max(1, height);
     }

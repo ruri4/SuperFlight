@@ -9,14 +9,12 @@ import org.slf4j.Logger;
 
 public final class SpeedLock {
     private static final Logger LOG = ModLog.forClass(SpeedLock.class);
-    private static final long DOUBLE_TAP_MS = 280L;
+
     private static boolean locked;
     private static double targetSpeed;
-    private static boolean forwardWasDown;
-    private static long lastTapMs;
+
     private static boolean committed;
-    private static long lockTapMs;
-    private static long commitAtMs;
+
     private static int ignitePulseTicks;
 
     static boolean isLocked() {
@@ -35,14 +33,12 @@ public final class SpeedLock {
         locked = false;
         committed = false;
         targetSpeed = 0.0;
-        lockTapMs = 0L;
-        commitAtMs = 0L;
     }
 
     public static boolean toggle(Player player) {
         if (locked) {
             reset();
-            lastTapMs = 0L;
+
             LOG.debug("speed lock released from the quick menu");
             return false;
         } else if (player != null && player.isFallFlying()) {
@@ -50,9 +46,7 @@ public final class SpeedLock {
             committed = true;
             targetSpeed = Math.min(player.getDeltaMovement().length(), StageSpeeds.getStageCeiling(2));
             ignitePulseTicks = 12;
-            lastTapMs = 0L;
-            lockTapMs = 0L;
-            commitAtMs = 0L;
+
             LOG.debug(
                     "speed lock engaged from the quick menu at {}/t ({} km/h)",
                     String.format("%.2f", targetSpeed),

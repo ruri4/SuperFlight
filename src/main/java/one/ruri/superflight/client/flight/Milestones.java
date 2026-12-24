@@ -13,9 +13,6 @@ import org.slf4j.Logger;
 
 public final class Milestones {
     private static final Logger LOG = ModLog.forClass(Milestones.class);
-    private static final String SONIC_BARRIER = "break_sound_barrier";
-    private static final String BECOME_A_METEOR = "become_a_meteor";
-    private static final String TRANSCEND_TIME = "transcend_time";
 
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();

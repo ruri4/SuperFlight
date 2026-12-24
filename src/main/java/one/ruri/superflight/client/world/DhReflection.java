@@ -24,7 +24,7 @@ final class DhReflection {
     static Field hitPos;
     private static Object softCache;
     private static final ThreadLocal<Object> THREAD_SOFT_CACHE = new ThreadLocal<>();
-    private static boolean columnTried;
+
     private static boolean columnReady;
     static Method getColumnData;
     static Field blockStateWrapperField;
@@ -45,7 +45,6 @@ final class DhReflection {
         }
 
         nextColumnRetryMs = now + 1000L;
-        columnTried = true;
 
         try {
             if (!init()) {

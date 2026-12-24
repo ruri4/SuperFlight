@@ -4,6 +4,8 @@ import java.util.Locale;
 import java.util.function.DoubleFunction;
 
 /** How a slider value is shown, and the unit it is typed in. */
+// Only the client thread initializes these types.
+@SuppressWarnings("ClassInitializationDeadlock")
 @FunctionalInterface
 interface SliderFormat {
     double BLOCKS_PER_TICK_PER_MACH = 17.15;

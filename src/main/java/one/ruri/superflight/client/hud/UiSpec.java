@@ -12,7 +12,7 @@ import org.slf4j.Logger;
 public final class UiSpec {
     private static final Logger LOG = ModLog.forClass(UiSpec.class);
     static List<UiSpec.Element> elements = new ArrayList<>();
-    private static final int SPEC_VERSION = 2;
+
     private static final List<float[]> BASE = new ArrayList<>();
     private static float appliedOffsetX = 0.0F;
     private static float appliedOffsetY = 0.0F;

@@ -13,7 +13,7 @@ public final class SoundPackets {
 
     public static final class C2SAudioCue implements CustomPacketPayload {
         public static final Type<SoundPackets.C2SAudioCue> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_audio_cue"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_audio_cue"));
         public static final StreamCodec<FriendlyByteBuf, SoundPackets.C2SAudioCue> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SoundPackets.C2SAudioCue::decode);
         private final int kind;
@@ -28,6 +28,7 @@ public final class SoundPackets {
             this.z = z;
         }
 
+        @Override
         public Type<SoundPackets.C2SAudioCue> type() {
             return TYPE;
         }
@@ -51,7 +52,7 @@ public final class SoundPackets {
 
     public static final class C2SSonicBoom implements CustomPacketPayload {
         public static final Type<SoundPackets.C2SSonicBoom> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_sonic_boom"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_sonic_boom"));
         public static final StreamCodec<FriendlyByteBuf, SoundPackets.C2SSonicBoom> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SoundPackets.C2SSonicBoom::decode);
         private final double x;
@@ -66,6 +67,7 @@ public final class SoundPackets {
             this.speed = speed;
         }
 
+        @Override
         public Type<SoundPackets.C2SSonicBoom> type() {
             return TYPE;
         }
@@ -88,7 +90,7 @@ public final class SoundPackets {
 
     public record S2CAudioCue(int senderId, int kind, double x, double y, double z) implements CustomPacketPayload {
         public static final Type<SoundPackets.S2CAudioCue> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_audio_cue"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_audio_cue"));
         public static final StreamCodec<FriendlyByteBuf, SoundPackets.S2CAudioCue> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SoundPackets.S2CAudioCue::decode);
 
@@ -113,7 +115,7 @@ public final class SoundPackets {
 
     public record S2CSonicBoom(int senderId, double x, double y, double z, float speed) implements CustomPacketPayload {
         public static final Type<SoundPackets.S2CSonicBoom> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_sonic_boom"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_sonic_boom"));
         public static final StreamCodec<FriendlyByteBuf, SoundPackets.S2CSonicBoom> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SoundPackets.S2CSonicBoom::decode);
 

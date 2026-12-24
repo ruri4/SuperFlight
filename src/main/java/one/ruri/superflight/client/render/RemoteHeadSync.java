@@ -5,7 +5,7 @@ import java.util.Map;
 import net.minecraft.world.entity.Entity;
 
 public final class RemoteHeadSync {
-    private static final long FRESH_MS = 3000L;
+
     private static final Map<Integer, Long> LAST = new HashMap<>();
 
     public static void mark(int entityId) {

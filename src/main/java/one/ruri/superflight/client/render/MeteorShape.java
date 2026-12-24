@@ -60,10 +60,6 @@ public final class MeteorShape {
         return TrailSettings.GRAIN.get().floatValue();
     }
 
-    private static float blueFlame() {
-        return TrailSettings.BLUE_FLAME.get() ? 1.0F : 0.0F;
-    }
-
     static float blueFlameR() {
         return Theme.r();
     }

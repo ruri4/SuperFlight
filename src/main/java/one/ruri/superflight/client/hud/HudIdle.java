@@ -10,18 +10,6 @@ import one.ruri.superflight.client.theme.Theme;
 
 /** Ground/hover compact HUD slot placement and idle chrome rendering. */
 final class HudIdle {
-    private static final float IDLE_RING_SIZE = 43.2F;
-    private static final float IDLE_TEXT_SIZE = 19.8F;
-    private static final float IDLE_PCT_SIZE = 11.7F;
-    private static final float IDLE_GAP = 10.8F;
-    private static final float IDLE_SUFFIX_SIZE = 8.55F;
-    private static final float IDLE_CENTER_DROP = 133.6F;
-    private static final float IDLE_PCT_BASELINE = 3.98F;
-    private static final float IDLE_STAGE_SIZE = 10.8F;
-    private static final float IDLE_STAGE_LIFT = 36.0F;
-    private static final float IDLE_REFUEL_SIZE = 6.75F;
-    private static final float IDLE_REFUEL_DROP = 36.0F;
-    private static final float IDLE_CHROME_FADE = 2.5F;
 
     private HudIdle() {}
 

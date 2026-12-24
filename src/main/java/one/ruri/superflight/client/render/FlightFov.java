@@ -12,8 +12,7 @@ public final class FlightFov {
     private static final Logger LOG = ModLog.forClass(FlightFov.class);
     static volatile float fovMultiplier = 1.0F;
     static volatile float fovMultiplierPrev = 1.0F;
-    private static final int OD_FOV_TICKS = 100;
-    private static final double OD_FOV_PEAK = 2.1;
+
     private static boolean wasBurningFov;
     private static float odFovFrom = 1.0F;
     static int fovReleaseTick = -1;
@@ -78,14 +77,8 @@ public final class FlightFov {
         }
     }
 
-    private static double stageFov(int stage) {
-        if (stage >= 3) {
-            return StageFxSettings.OVERDRIVE_FOV.get();
-        } else {
-            return stage >= 2 ? StageFxSettings.MAX_FOV.get() : StageFxSettings.PUSH_FOV.get();
-        }
-    }
-
+    // Only the client thread writes fovMultiplier.
+    @SuppressWarnings("NonAtomicVolatileUpdate")
     static void updateFov(boolean active, boolean overStart, float intensity, int stage, double speed) {
         FlightState flight = FlightState.current();
         fovMultiplierPrev = fovMultiplier;

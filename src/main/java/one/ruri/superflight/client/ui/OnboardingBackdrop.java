@@ -77,12 +77,12 @@ final class OnboardingBackdrop {
             }
         }
 
-        this.renderGrid(g, warp, (float) warpAbs * darkness * 0.55F + darkness * 0.18F);
+        this.renderGrid(g, (float) warpAbs * darkness * 0.55F + darkness * 0.18F);
         g.fillGradient(0, 0, 960, Math.max(60, 135), -1275068416, 0);
         g.fillGradient(0, 540 - Math.max(80, 135), 960, 540, 0, -1073741824);
     }
 
-    private void renderGrid(GuiGraphicsExtractor g, float warp, float alpha) {
+    private void renderGrid(GuiGraphicsExtractor g, float alpha) {
         if (!(alpha <= 0.01F)) {
             int cx = 480;
             int horizon = 334;
@@ -130,7 +130,7 @@ final class OnboardingBackdrop {
         long now = Util.getMillis();
         float drift = (float) Math.sin(now / 9000.0);
         float breathe = 1.03F + 0.02F * (float) Math.sin(now / 5200.0);
-        float fit = Math.max(0.75F, 0.75F) * breathe;
+        float fit = 0.75F * breathe;
         int dw = Math.max(1, (int) (1280.0F * fit));
         int dh = Math.max(1, (int) (720.0F * fit));
         int x = (960 - dw) / 2 + (int) (drift * 9.0F);

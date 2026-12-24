@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.CountdownOverlay;
@@ -14,12 +13,7 @@ import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.HudSettings;
 
 public class HudRenderer {
-    private static final int COLUMN_SPACING = 130;
-    private static final float BIG_SCALE = 1.6F;
-    private static final float UNIT_SCALE = 0.8F;
-    private static final float SMALL_SCALE = 0.8F;
-    private static final int SMALL_ROW = 23;
-    private static final int BAR_WIDTH = 170;
+
     private static int lastBarX;
     private static int lastBarY;
     private static int lastBarWidth;
@@ -51,7 +45,7 @@ public class HudRenderer {
                             if (ElytraPhysics.wearingUnit(player)) {
                                 int stage = FlightState.current().stage();
                                 if (stage != 0 || !HudSettings.HUD_ONLY_IN_OVERDRIVE.get()) {
-                                    Vec3 motion = player.getDeltaMovement();
+
                                     double blocksPerTick = FlightSpeed.measuredSpeed;
                                     double kmh = blocksPerTick * 72.0;
                                     double mach = blocksPerTick * 0.05830903790087463;
@@ -73,7 +67,7 @@ public class HudRenderer {
                                     boolean blink = stage >= 3 && HudSettings.HUD_BLINK.get();
                                     int color = blink
                                             ? (((int) (time / 2.0) & 1) == 0 ? colorBlinkA() : colorBlinkB())
-                                            : baseColor(stage);
+                                            : baseColor();
                                     int smallColor = blink ? color : colorSmall();
                                     Font font = mc.font;
                                     int screenWidth =
@@ -281,7 +275,7 @@ public class HudRenderer {
         }
     }
 
-    private static int baseColor(int stage) {
+    private static int baseColor() {
         return colorBig();
     }
 }

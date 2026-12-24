@@ -64,7 +64,7 @@ public final class SurvivalNetwork {
 
     public static final class Action implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.Action> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/action"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "survival/action"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.Action> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Action::decode);
         private final int action;
@@ -73,6 +73,7 @@ public final class SurvivalNetwork {
             this.action = action;
         }
 
+        @Override
         public Type<SurvivalNetwork.Action> type() {
             return TYPE;
         }
@@ -108,7 +109,7 @@ public final class SurvivalNetwork {
 
     public record Feedback(SurvivalFeedback feedback) implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.Feedback> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/feedback"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "survival/feedback"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.Feedback> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Feedback::decode);
 
@@ -139,7 +140,7 @@ public final class SurvivalNetwork {
 
     public static final class FlightReport implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.FlightReport> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/flight_report"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "survival/flight_report"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.FlightReport> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.FlightReport::decode);
         private final int stage;
@@ -170,6 +171,7 @@ public final class SurvivalNetwork {
             this.boostIgnition = boostIgnition;
         }
 
+        @Override
         public Type<SurvivalNetwork.FlightReport> type() {
             return TYPE;
         }
@@ -211,6 +213,8 @@ public final class SurvivalNetwork {
         }
     }
 
+    // Arrays only carry packet data, and this record is never compared or used as a key.
+    @SuppressWarnings("ArrayRecordComponent")
     public record StateMessage(
             boolean active,
             boolean creative,
@@ -238,7 +242,7 @@ public final class SurvivalNetwork {
             long[] counters)
             implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.StateMessage> TYPE =
-                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/state"));
+                new Type<>(Identifier.fromNamespaceAndPath("superflight", "survival/state"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.StateMessage> CODEC =
                 StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.StateMessage::decode);
 

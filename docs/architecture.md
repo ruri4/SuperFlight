@@ -12,6 +12,8 @@ Technical reference for the SuperFlight Fabric mod (`superflight`, group `one.ru
   - `version=0.1.0+mc26.4.1`, `group=one.ruri.superflight`, output jar `build/libs/superflight.jar`
 - Commands: `./gradlew compileJava`, `./gradlew test`, `./gradlew build`, `./gradlew runClient`.
 - `engineCheck` (part of `build`) compiles `engine/` with an empty classpath, so a reference to Minecraft, Fabric or any other mod package fails the build.
+- Error Prone runs inside every compile, and any warning from it or from `javac` fails the build. Deprecated API use only prints a note. Mixins are excluded from Error Prone, because their handlers and shadow fields look unused to it. Disabled checks are listed in `build.gradle`.
+
 - `processResources` expands `${version}` into `src/main/resources/fabric.mod.json`.
 
 ## Initialization & Entrypoints

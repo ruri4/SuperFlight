@@ -33,20 +33,20 @@ public final class BindStore {
 
     private static String spec(int action) {
         return switch (action) {
-            case 0 -> (String) HotkeySettings.BIND_PANEL.get();
-            case 1 -> (String) HotkeySettings.BIND_BOOST.get();
-            case 2 -> (String) HotkeySettings.BIND_AUTOPILOT.get();
-            default -> (String) HotkeySettings.BIND_SPEED_LOCK.get();
-            case 4 -> (String) HotkeySettings.BIND_CAM_DISTANCE.get();
-            case 5 -> (String) HotkeySettings.BIND_PITCH_POS.get();
-            case 6 -> (String) HotkeySettings.BIND_PITCH_NEG.get();
-            case 7 -> (String) HotkeySettings.BIND_ROLL_POS.get();
-            case 8 -> (String) HotkeySettings.BIND_ROLL_NEG.get();
-            case 9 -> (String) HotkeySettings.BIND_YAW_POS.get();
-            case 10 -> (String) HotkeySettings.BIND_YAW_NEG.get();
-            case 11 -> (String) HotkeySettings.BIND_THROTTLE_POS.get();
-            case 12 -> (String) HotkeySettings.BIND_THROTTLE_NEG.get();
-            case 13 -> (String) HotkeySettings.BIND_DOWNSHIFT.get();
+            case 0 -> HotkeySettings.BIND_PANEL.get();
+            case 1 -> HotkeySettings.BIND_BOOST.get();
+            case 2 -> HotkeySettings.BIND_AUTOPILOT.get();
+            default -> HotkeySettings.BIND_SPEED_LOCK.get();
+            case 4 -> HotkeySettings.BIND_CAM_DISTANCE.get();
+            case 5 -> HotkeySettings.BIND_PITCH_POS.get();
+            case 6 -> HotkeySettings.BIND_PITCH_NEG.get();
+            case 7 -> HotkeySettings.BIND_ROLL_POS.get();
+            case 8 -> HotkeySettings.BIND_ROLL_NEG.get();
+            case 9 -> HotkeySettings.BIND_YAW_POS.get();
+            case 10 -> HotkeySettings.BIND_YAW_NEG.get();
+            case 11 -> HotkeySettings.BIND_THROTTLE_POS.get();
+            case 12 -> HotkeySettings.BIND_THROTTLE_NEG.get();
+            case 13 -> HotkeySettings.BIND_DOWNSHIFT.get();
         };
     }
 
@@ -118,7 +118,7 @@ public final class BindStore {
                 String body = value.substring(2);
                 switch (kind) {
                     case 'C':
-                        String[] parts = body.split("\\+");
+                        String[] parts = body.split("\\+", 0);
                         int[] keys = new int[parts.length];
 
                         for (int i = 0; i < parts.length; i++) {

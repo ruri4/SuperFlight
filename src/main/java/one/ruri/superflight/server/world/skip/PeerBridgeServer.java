@@ -246,10 +246,6 @@ public final class PeerBridgeServer {
         }
     }
 
-    private static void reply(ServerPlayer player, int seq, int op, int status, int chunkX, int chunkZ) {
-        ContrailNetwork.sendPeerReply(player, seq, op, status, chunkX, chunkZ, 0);
-    }
-
     static void reply(ServerPlayer player, int seq, int op, int status, int chunkX, int chunkZ, int flag) {
         ContrailNetwork.sendPeerReply(player, seq, op, status, chunkX, chunkZ, flag);
     }

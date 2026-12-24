@@ -10,12 +10,10 @@ import one.ruri.superflight.config.client.GeneralSettings;
 import org.slf4j.Logger;
 
 public class FovHandler {
-    private static final double MAX_PROJECTED_FOV = 150.0;
-    private static final double REFERENCE_FOV = 70.0;
-    private static final double FOV_SMOOTH_SECONDS = 0.09;
+
     private static float displayed = 1.0F;
     private static long lastNanos;
-    private static final double BASE_SMOOTH_SECONDS = 0.18;
+
     private static float baseDisplayed = 0.0F / 0.0F;
     private static float lastAppliedFov = 0.0F / 0.0F;
     private static long lastFovJumpNanos;

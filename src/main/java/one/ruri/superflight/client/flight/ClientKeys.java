@@ -1,14 +1,13 @@
 package one.ruri.superflight.client.flight;
 
 import java.util.IdentityHashMap;
-import java.util.Map;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
 public final class ClientKeys {
     public static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("superflight", "general"));
-    private static final Map<KeyMapping, Boolean> WAS_DOWN = new IdentityHashMap<>();
+    private static final IdentityHashMap<KeyMapping, Boolean> WAS_DOWN = new IdentityHashMap<>();
 
     public static boolean pressed(KeyMapping mapping) {
         boolean hadClick = false;

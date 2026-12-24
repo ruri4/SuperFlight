@@ -8,17 +8,7 @@ import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.config.client.GeneralSettings;
 
 public final class FlightFeel {
-    private static final double ROLL_SIGN = 1.0;
-    private static final double PITCH_SIGN = 1.0;
-    private static final double YAW_SIGN = 1.0;
-    private static final double BANK_TURN_SIGN = 1.0;
-    private static final double MAX_PITCH_RATE = 2.4;
-    private static final double MAX_YAW_RATE = 2.2;
-    private static final double MAX_ROLL_RATE = 15.0;
-    private static final double RESPONSE = 0.32;
-    private static final double ROLL_GAIN = 1.35;
-    private static final double BANK_TURN_GAIN = 0.85;
-    private static final float MAX_PITCH = 85.0F;
+
     private static double pendingPitch;
     private static double pendingYaw;
     private static double appliedPitchRate;
@@ -140,47 +130,6 @@ public final class FlightFeel {
 
     private static double aimSensitivity() {
         return GeneralSettings.AIM_TURN_SENSITIVITY.get();
-    }
-
-    private static void tickManeuver(LocalPlayer player) {
-        float rollStep = (float) (pendingYaw * 1.35 * 1.0);
-        pendingYaw = 0.0;
-        if (rollStep > 15.0) {
-            rollStep = 15.0F;
-        } else if (rollStep < -15.0) {
-            rollStep = -15.0F;
-        }
-
-        roll += rollStep;
-        rollTarget = roll;
-        probeLastRollStep = rollStep;
-        double wantedPitchRate = Math.max(-2.4, Math.min(2.4, pendingPitch * 0.32 * 2.0));
-        appliedPitchRate = appliedPitchRate + (wantedPitchRate - appliedPitchRate) * 0.32;
-        double pitchStep = Math.max(-Math.abs(pendingPitch), Math.min(Math.abs(pendingPitch), appliedPitchRate));
-        pendingPitch -= pitchStep;
-        if (Math.abs(pendingPitch) < 1.0E-4) {
-            pendingPitch = 0.0;
-        }
-
-        double yawInput = 0.0;
-        if (player.input.getMoveVector().x > 0.0F) {
-            yawInput++;
-        }
-
-        if (player.input.getMoveVector().x < 0.0F) {
-            yawInput--;
-        }
-
-        double wantedYawRate = yawInput * 2.2;
-        appliedYawRate = appliedYawRate + (wantedYawRate - appliedYawRate) * 0.32;
-        double bankTurn = 0.85 * Math.sin(Math.toRadians(roll)) * (pitchStep / 2.4);
-        double yawStep = appliedYawRate + bankTurn;
-        float newPitch = (float) (player.getXRot() + 1.0 * pitchStep);
-        newPitch = Math.max(-85.0F, Math.min(85.0F, newPitch));
-        player.setXRot(newPitch);
-        player.setYRot((float) (player.getYRot() + 1.0 * yawStep));
-        probeLastYawStep = yawStep;
-        probeLastPitchStep = pitchStep;
     }
 
     public static float getCameraRoll() {

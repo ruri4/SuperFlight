@@ -35,8 +35,6 @@ public final class ElytraPhysics {
     private static int cruiseLaunchReasserts;
     private static int strayGlideTicks;
     private static int glideReasserts;
-    private static final int GLIDE_REASSERT_LIMIT = 200;
-    private static final double REASSERT_MIN_SPEED = 1.5;
 
     public static boolean wearingUnit(LocalPlayer player) {
         if (player == null) {
@@ -440,10 +438,6 @@ public final class ElytraPhysics {
 
     private static double axis(KeyMapping positive, KeyMapping negative) {
         return (positive.isDown() ? 1.0 : 0.0) - (negative.isDown() ? 1.0 : 0.0);
-    }
-
-    private static boolean thrustHeld() {
-        return Throttle.engaged();
     }
 
     private ElytraPhysics() {}

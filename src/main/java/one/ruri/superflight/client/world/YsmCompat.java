@@ -13,11 +13,10 @@ public final class YsmCompat {
     private static final Logger LOG = ModLog.forClass(YsmCompat.class);
     private static final Path CLIENT_CONFIG =
             FabricLoader.getInstance().getConfigDir().resolve("yes_steve_model-client.toml");
-    private static final long REREAD_MS = 1000L;
+
     private static long lastCheckMs;
     private static long lastModified = -1L;
     private static boolean selfModelDisabled;
-    private static boolean previousDisabled;
 
     private YsmCompat() {}
 

@@ -9,20 +9,7 @@ import one.ruri.superflight.config.client.EffectSettings;
 import org.joml.Matrix3x2fStack;
 
 public class SpeedLinesOverlay {
-    private static final int COUNT = 110;
-    private static final float LEN_PCT = 18.0F;
-    private static final float WIDTH = 1.6F;
-    private static final float SPEED = 3.4F;
-    private static final float HOLE_PCT = 46.0F;
-    private static final float JITTER = 0.6F;
-    private static final float GLOW = 0.6F;
-    private static final float BRIGHT = 1.0F;
-    private static final int HERO_EVERY = 7;
-    private static final float CENTER_Y_PCT = 42.0F;
-    private static final int RGB = 16773858;
-    private static final float FADE_IN_SECONDS = 0.6F;
-    private static final float FADE_OUT_SECONDS = 0.55F;
-    private static final int MAX_LINES = 400;
+
     private static final float[] ANGLES = new float[400];
     private static final float[] OFFSETS = new float[400];
     private static final float[] LENGTHS = new float[400];
@@ -118,7 +105,7 @@ public class SpeedLinesOverlay {
 
     private static void fillGradientLine(
             GuiGraphicsExtractor graphics, float from, float to, float thick, float alpha) {
-        int segments = 5;
+
         float span = to - from;
         if (!(span <= 0.0F)) {
             float half = Math.max(0.5F, thick * 0.5F);

@@ -74,7 +74,7 @@ final class VanillaHudText {
     }
 
     static int warningColour(double time) {
-        if (!terrainWarningText(player()).isEmpty()) {
+        if (!terrainWarningText().isEmpty()) {
             return blink(-42422, time, 2.6, 0.2F);
         } else if (HeatAlarm.active()) {
             return blink(-42422, time, 2.2, 0.35F);
@@ -85,15 +85,11 @@ final class VanillaHudText {
         }
     }
 
-    private static LocalPlayer player() {
-        return Minecraft.getInstance().player;
-    }
-
     private static String terrainWarning(Map<String, UiSpec.Element> spec, LocalPlayer player) {
-        return value(spec, "terrain_warning", player, terrainWarningText(player));
+        return value(spec, "terrain_warning", player, terrainWarningText());
     }
 
-    private static String terrainWarningText(LocalPlayer player) {
+    private static String terrainWarningText() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return "";

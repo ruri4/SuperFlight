@@ -9,8 +9,6 @@ import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;
 
 public final class PanelSounds {
-    private static final float VOLUME = 0.55F;
-    private static final float HOVER_VOLUME = 0.22F;
 
     private PanelSounds() {}
 

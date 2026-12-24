@@ -12,10 +12,7 @@ import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;
 
 public final class RemoteSonicBoom {
-    private static final double SOUND_SPEED = 2500.0;
-    private static final double MAX_DISTANCE = 30000.0;
-    private static final double MAX_DELAY_SECONDS = 4.0;
-    private static final double EDGE_VOLUME = 0.1;
+
     private static long lastBoomMs;
 
     public static boolean recentlyScheduled(long windowMs) {

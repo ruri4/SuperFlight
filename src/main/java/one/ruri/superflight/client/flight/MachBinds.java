@@ -20,10 +20,9 @@ public final class MachBinds {
     public static final int TYPE_SINGLE = 0;
     public static final int TYPE_COMBO = 1;
     public static final int TYPE_MULTI = 2;
-    private static final int MOUSE_BASE = 1000;
+
     public static final int WHEEL_UP = 2000;
     public static final int WHEEL_DOWN = 2001;
-    private static final int WHEEL_BASE_START = 2000;
 
     private MachBinds() {}
 
@@ -75,7 +74,7 @@ public final class MachBinds {
 
     public static int[] keys(int action) {
         BindStore.ensureLoaded();
-        return (int[]) BindStore.KEYS[action].clone();
+        return BindStore.KEYS[action].clone();
     }
 
     public static boolean isSingle(int action, int token) {

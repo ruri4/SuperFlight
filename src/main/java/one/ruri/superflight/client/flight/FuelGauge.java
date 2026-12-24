@@ -12,16 +12,7 @@ import org.slf4j.Logger;
 public final class FuelGauge {
     private static final Logger LOG = ModLog.forClass(FuelGauge.class);
     public static final double TANK_SECONDS = 3600.0;
-    private static final double LIMIT_RATE = 1.0;
-    private static final double PUSH_FACTOR = 0.25;
-    private static final double CRUISE_FACTOR = 0.1;
-    private static final double HOVER_FACTOR = 0.1;
-    private static final double OVERDRIVE_FACTOR = 40.0;
-    private static final double GROUND_REFUEL_TANK_PER_SECOND = 0.0033333333333333335;
-    private static final double LOW_FUEL_SECONDS = 5.0;
-    private static final double EMPTY_THRESHOLD = 0.1;
-    private static final double MIN_ENGAGE_SECONDS = 10.0;
-    private static final double TICKS_PER_SECOND = 20.0;
+
     private static double fuelSeconds = 3600.0;
     private static double distanceBlocks;
     private static boolean wasFlying;

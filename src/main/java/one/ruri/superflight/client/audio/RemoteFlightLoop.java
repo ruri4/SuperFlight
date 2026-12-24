@@ -16,14 +16,19 @@ import org.slf4j.Logger;
 
 public final class RemoteFlightLoop extends AbstractTickableSoundInstance {
     private static final Logger LOG = ModLog.forClass(RemoteFlightLoop.class);
+    // Shared lookup tables are only read.
+    @SuppressWarnings("MutablePublicArray")
     public static final String[] BANDS = new String[] {"near", "low", "mid", "far", "vfar"};
+
+    @SuppressWarnings("MutablePublicArray")
     public static final String[] BANDS_OD = new String[] {"near", "low", "mid", "far", "vfar", "vfar2"};
+
+    @SuppressWarnings("MutablePublicArray")
     public static final String[] CLASSES = new String[] {"air", "super", "od"};
+
     private static final Map<String, SoundEvent> EVENTS = new HashMap<>();
     private static final Map<String, RemoteFlightLoop> ACTIVE = new ConcurrentHashMap<>();
-    private static final long STALE_MS = 340L;
-    private static final float EASE_IN = 0.45F;
-    private static final float EASE_OUT = 0.15F;
+
     private final String key;
     private long lastUpdateMs;
     private float targetVolume;
@@ -121,6 +126,8 @@ public final class RemoteFlightLoop extends AbstractTickableSoundInstance {
         return ACTIVE.size();
     }
 
+    // ACTIVE is a ConcurrentHashMap, which supports removal during iteration.
+    @SuppressWarnings("ModifyCollectionInEnhancedForLoop")
     public static void prune(Set<Integer> liveOwners) {
         Minecraft mc = Minecraft.getInstance();
 
@@ -157,6 +164,7 @@ public final class RemoteFlightLoop extends AbstractTickableSoundInstance {
         this.fadingOut = true;
     }
 
+    @Override
     public void tick() {
         long now = System.currentTimeMillis();
         if (!this.fadingOut && now - this.lastUpdateMs > 340L) {

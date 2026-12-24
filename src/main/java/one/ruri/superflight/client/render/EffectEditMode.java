@@ -17,7 +17,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public final class EffectEditMode {
-    private static final double FAKE_SPEED = 1.6;
+
     private static boolean active;
     private static Vec3 anchor = Vec3.ZERO;
     private static Vec3 savedPos = Vec3.ZERO;

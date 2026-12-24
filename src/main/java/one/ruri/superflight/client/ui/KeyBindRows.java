@@ -10,7 +10,6 @@ import one.ruri.superflight.config.client.HotkeySettings;
 
 /** Key binding and flight axis rows for the settings page. */
 final class KeyBindRows {
-    private static final String[] AXIS_MIRROR = new String[] {"mousePitch", "mouseRoll", "mouseYaw", "mouseThrottle"};
 
     private KeyBindRows() {}
 
@@ -28,7 +27,8 @@ final class KeyBindRows {
         for (int i = 0; i < actions.length; i++) {
             int action = actions[i];
             float x = boxX + i % 3 * columnWidth;
-            float rowTop = top + i / 3 * 18.0F;
+            int row = i / 3;
+            float rowTop = top + row * 18.0F;
             PanelDraw.text(BindLabels.name(action), x + 9.0F, rowTop + 13.0F, 6.0F, PanelPalette.INK2, 0.05F);
             String text = BindLabels.describe(action);
             float chipWidth = Math.max(52.0F, PanelDraw.textWidth(text, 5.4F, 0.06F) + 12.0F);
@@ -173,10 +173,10 @@ final class KeyBindRows {
 
     private static String mouseAxis(int axis) {
         return switch (axis) {
-            case 0 -> (String) HotkeySettings.BIND_PITCH_MOUSE.get();
-            case 1 -> (String) HotkeySettings.BIND_ROLL_MOUSE.get();
-            case 2 -> (String) HotkeySettings.BIND_YAW_MOUSE.get();
-            default -> (String) HotkeySettings.BIND_THROTTLE_MOUSE.get();
+            case 0 -> HotkeySettings.BIND_PITCH_MOUSE.get();
+            case 1 -> HotkeySettings.BIND_ROLL_MOUSE.get();
+            case 2 -> HotkeySettings.BIND_YAW_MOUSE.get();
+            default -> HotkeySettings.BIND_THROTTLE_MOUSE.get();
         };
     }
 

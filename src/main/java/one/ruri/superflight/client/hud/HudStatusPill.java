@@ -8,12 +8,11 @@ import one.ruri.superflight.config.client.CountdownSettings;
 
 /** Draws the overdrive charge, cooldown, and overheat status pill. */
 final class HudStatusPill {
-    private static final float TAG_SCALE = 0.62F;
+
     private static float statusOpen;
     private static long statusFrameNanos;
     private static float chargeVis;
     private static boolean wasCharging;
-    private static final float PILL_OPEN = 0.07F;
 
     private HudStatusPill() {}
 

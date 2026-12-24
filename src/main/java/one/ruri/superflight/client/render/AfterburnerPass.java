@@ -17,11 +17,11 @@ import org.joml.Vector3f;
 
 /** Drives the per-frame local afterburner render passes and circle overlay. */
 public final class AfterburnerPass {
-    private static final double CIRCLE_RADIUS = 0.14;
+
     private static final BindGroupLayout CIRCLE_UBO = MachPipelines.uboLayout("AbCircleParams");
     private static final RenderPipeline CIRCLE_PIPELINE = MachPipelines.createFullscreenOverlayPipeline(
             "ab_circle", "core/mach_ab_circle", CIRCLE_UBO, MachPipelines.BLEND_ONE_ONE);
-    private static final boolean SHOW_MAGIC_CIRCLE = false;
+
     private static final float MODEL_ANCHOR_LIMIT = (float) Math.toRadians(25.0);
     private static long lastDrawnFrameStamp = -9223372036854775808L;
 

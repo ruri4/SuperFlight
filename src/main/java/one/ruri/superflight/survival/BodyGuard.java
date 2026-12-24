@@ -13,8 +13,7 @@ import org.slf4j.Logger;
 
 public final class BodyGuard {
     private static final Logger LOG = ModLog.forClass(BodyGuard.class);
-    private static final int LEASE_TICKS = 200;
-    private static final int SWEEP_INTERVAL_TICKS = 20;
+
     private static final Map<UUID, Long> PROTECTED_UNTIL = new HashMap<>();
     private static final Map<UUID, Long> DAMAGE_ONLY_UNTIL = new HashMap<>();
     private static final Map<UUID, Boolean> PREVIOUS_NO_GRAVITY = new HashMap<>();
@@ -136,7 +135,7 @@ public final class BodyGuard {
                         }
                     }
 
-                    DAMAGE_ONLY_UNTIL.entrySet().removeIf(entry -> (Long) entry.getValue() <= serverTicks);
+                    DAMAGE_ONLY_UNTIL.entrySet().removeIf(entry -> entry.getValue() <= serverTicks);
                 }
             }
         }

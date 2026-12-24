@@ -5,7 +5,6 @@ import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 
 public final class VoidLimits {
-    private static final double DEFAULT_OFFSET = 1.0;
 
     private VoidLimits() {}
 

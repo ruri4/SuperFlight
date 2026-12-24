@@ -11,17 +11,16 @@ public final class DhCompat {
     private static long nextPrimeLogMs;
     private static final Logger LOG = ModLog.forClass(DhCompat.class);
     private static Object cachedLevelWrapper;
-    private static long cachedLevelWrapperMs;
+
     private static Level cachedClientLevel;
     private static long dhBusyUntilMs;
-    private static final long HEIGHT_NAN_TTL_MS = 2000L;
+
     private static final ExecutorService LOD_HEIGHT_LOOKUP = Executors.newFixedThreadPool(2, r -> {
         Thread t = new Thread(r, "superflight-dh-height");
         t.setDaemon(true);
         return t;
     });
     private static final ConcurrentHashMap<Long, Boolean> LOD_HEIGHT_PENDING = new ConcurrentHashMap<>();
-    private static final int LOD_HEIGHT_PENDING_LIMIT = 512;
 
     private DhCompat() {}
 
@@ -130,7 +129,7 @@ public final class DhCompat {
             double height = 0.0 / 0.0;
 
             try {
-                Object levelWrapper = resolveLevelWrapper(now);
+                Object levelWrapper = resolveLevelWrapper();
                 if (levelWrapper != null) {
                     Object result = DhReflection.getColumnData.invoke(
                             DhReflection.terrainRepo, levelWrapper, x, z, DhReflection.softCacheForThread());
@@ -217,7 +216,7 @@ public final class DhCompat {
                 }
 
                 cachedLevelWrapper = wrapper;
-                cachedLevelWrapperMs = System.currentTimeMillis();
+
                 long stamp = System.currentTimeMillis();
                 if (stamp >= nextPrimeLogMs) {
                     nextPrimeLogMs = stamp + 5000L;
@@ -248,7 +247,7 @@ public final class DhCompat {
                 return "no-level";
             }
 
-            Object levelWrapper = resolveLevelWrapper(System.currentTimeMillis());
+            Object levelWrapper = resolveLevelWrapper();
             if (levelWrapper == null) {
                 return "no-wrapper";
             }
@@ -296,14 +295,14 @@ public final class DhCompat {
         }
     }
 
-    private static Object resolveLevelWrapper(long now) throws ReflectiveOperationException {
+    private static Object resolveLevelWrapper() throws ReflectiveOperationException {
         if (cachedLevelWrapper != null) {
             return cachedLevelWrapper;
         } else {
             Minecraft mc = Minecraft.getInstance();
             if (mc != null && mc.isSameThread()) {
                 cachedLevelWrapper = DhReflection.getSinglePlayerLevel.invoke(DhReflection.worldProxy);
-                cachedLevelWrapperMs = now;
+
                 return cachedLevelWrapper;
             } else {
                 return null;

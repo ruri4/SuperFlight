@@ -38,10 +38,12 @@ public final class KeyBindScreen extends Screen {
         }
     }
 
+    @Override
     public boolean isPauseScreen() {
         return true;
     }
 
+    @Override
     public void onClose() {
         Minecraft.getInstance().gui.setScreen(this.parent);
     }
@@ -460,6 +462,7 @@ public final class KeyBindScreen extends Screen {
         }
     }
 
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.step == 1 && this.pendingType == 0 && scrollY != 0.0) {
             MachBinds.bindSingle(this.action, scrollY > 0.0 ? 2000 : 2001);

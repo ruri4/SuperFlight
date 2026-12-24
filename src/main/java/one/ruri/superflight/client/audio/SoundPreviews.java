@@ -12,8 +12,7 @@ import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;
 
 public final class SoundPreviews {
-    private static final int LOOP_PREVIEW_TICKS = 34;
-    private static final int STAGED_TICKS = 18;
+
     private static WindLoopSound loop;
     private static int loopTicks;
     private static Runnable staged;

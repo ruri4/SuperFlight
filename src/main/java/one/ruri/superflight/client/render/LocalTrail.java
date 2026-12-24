@@ -12,13 +12,7 @@ import one.ruri.superflight.network.SamplePackets;
 
 /** Manages the local player's contrail point ring buffer and outbound sample batches. */
 public final class LocalTrail {
-    private static final int MAX_POINTS = 8000;
-    private static final double SAMPLE_SPACING = 2.0;
-    private static final double MIN_SPEED = 1.2;
-    private static final double TELEPORT_DIST = 512.0;
-    private static final double MAX_INTERPOLATE_DIST = 448.0;
-    private static final double MAX_INTERPOLATE_TICKS = 6.0;
-    private static final double MAX_TRAIL_BLOCKS = 15000.0;
+
     static final double[] PX = new double[8000];
     static final double[] PY = new double[8000];
     static final double[] PZ = new double[8000];

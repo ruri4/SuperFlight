@@ -14,11 +14,9 @@ import one.ruri.superflight.config.client.HudSettings;
 
 /** HUD text resolution, numeric binding lookup, layout sizing, and editor bounding boxes. */
 public final class HudReadouts {
-    static final Map<UiSpec.Element, float[]> EDIT_BOXES = new IdentityHashMap<>();
-    private static final double VERTICAL_DEADZONE = 5.0;
-    private static final double VERTICAL_STEP = 5.0;
+    static final IdentityHashMap<UiSpec.Element, float[]> EDIT_BOXES = new IdentityHashMap<>();
+
     private static long lastPullUpVoiceMs;
-    private static final long PULL_UP_VOICE_COOLDOWN_MS = 2500L;
 
     private HudReadouts() {}
 

@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.Locale;
 
 final class YamlIO {
     private static final String INDENT = "  ";
@@ -164,7 +165,7 @@ final class YamlIO {
         if (Character.isWhitespace(text.charAt(0)) || Character.isWhitespace(text.charAt(text.length() - 1))) {
             return true;
         }
-        String lower = text.toLowerCase();
+        String lower = text.toLowerCase(Locale.ROOT);
         if (lower.equals("true")
                 || lower.equals("false")
                 || lower.equals("null")

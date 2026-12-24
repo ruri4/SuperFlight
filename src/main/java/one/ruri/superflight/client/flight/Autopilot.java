@@ -9,14 +9,10 @@ public final class Autopilot {
     private static boolean active;
     private static double targetY;
     private static float targetYaw;
-    private static boolean bothStrafeDown;
-    private static boolean leftWasDown;
-    private static boolean rightWasDown;
-    private static long gestureBlockUntil;
+
     private static long lastPilotInputMs;
     private static boolean pilotWarning;
-    private static final long DRAG_RELEASE_MS = 350L;
-    private static final long WARNING_VOICE_COOLDOWN_MS = 3000L;
+
     private static long lastWarningVoiceMs;
 
     private Autopilot() {}

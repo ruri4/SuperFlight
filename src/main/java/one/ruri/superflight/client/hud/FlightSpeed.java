@@ -7,8 +7,7 @@ import one.ruri.superflight.client.flight.FlightState;
 
 /** Tracks player speed and vertical motion per tick for HUD display. */
 public final class FlightSpeed {
-    private static final double KMH_PER_BLOCK_PER_TICK = 72.0;
-    private static final double MACH_PER_BLOCK_PER_TICK = 0.05830903790087463;
+
     private static Vec3 lastSamplePos;
     private static long lastSampleTick = -1L;
     static double measuredSpeed;

@@ -107,7 +107,7 @@ final class ThrusterMesh {
                 while ((line = reader.readLine()) != null) {
                     String text = line.trim();
                     if (!text.isEmpty() && text.charAt(0) != '#') {
-                        String[] parts = text.split("\\s+");
+                        String[] parts = text.split("\\s+", 0);
                         if (text.charAt(0) == 'v' && parts.length >= 13) {
                             for (int i = 1; i <= 12; i++) {
                                 sv.add(Float.parseFloat(parts[i]));

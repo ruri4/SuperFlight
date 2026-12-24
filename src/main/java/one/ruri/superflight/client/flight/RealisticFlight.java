@@ -30,18 +30,11 @@ public final class RealisticFlight {
     static float camYawDeg;
     static float camPitchDeg;
     static float camRollDeg;
-    private static float rollContinuous;
-    private static float lastRawRoll;
-    private static float playerYawCont;
-    private static float playerPitchCont;
-    private static float lastFlipRawYaw;
-    private static boolean playerFlipped;
+
     private static boolean hasPlayerAngles;
     private static float prevTickYaw;
     private static float prevTickPitch;
-    private static boolean flippedEuler;
-    private static boolean hasRawYaw;
-    private static float lastRawYaw;
+
     static float renderYawDeg;
     static float renderPitchDeg;
     static float renderRollDeg;
@@ -145,10 +138,9 @@ public final class RealisticFlight {
             }
 
             if (!active) {
-                flippedEuler = false;
+
                 RenderAttitude.renderAttitudeInit = false;
-                hasRawYaw = false;
-                lastRawYaw = 0.0F;
+
                 wasActive = false;
                 FlightBinds.reset();
                 FlightProbes.OMEGA.set(0.0F, 0.0F, 0.0F);
@@ -206,9 +198,7 @@ public final class RealisticFlight {
         PREV_ATTITUDE.set(ATTITUDE);
         RenderAttitude.poleInitialised = false;
         RenderAttitude.frontPoleInitialised = false;
-        playerYawCont = player.getYRot();
-        playerPitchCont = player.getXRot();
-        playerFlipped = false;
+
         hasPlayerAngles = false;
         handFlipHideTicks = 0;
         RenderAttitude.renderAttitudeInit = false;

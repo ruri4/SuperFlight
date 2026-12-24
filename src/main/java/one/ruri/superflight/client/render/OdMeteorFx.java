@@ -28,21 +28,11 @@ public final class OdMeteorFx {
     private static long prevAxisNanos;
     private static double heldYawRate;
     private static double heldPitchRate;
-    private static final double EDITOR_CAMERA_DISTANCE = 104.7;
-    private static final double GAME_FRAMING = 1.0;
-    private static final double INNER_CAMERA_DISTANCE = 0.75;
-    private static final float INNER_CAMERA_FADE = 0.5F;
+
     private static final float EDITOR_TAN_HALF_FOV = (float) Math.tan(Math.toRadians(35.0));
-    private static final double SCALE_MIN = 0.01;
-    private static final double SCALE_MAX = 8.0;
+
     private static final String WHEEL_ID = "odmeteor";
-    private static final double EDITOR_LEN = 90.0;
-    private static final double BEND_MAX_SLIP_DEG = 40.0;
-    private static final double BEND_GAIN = 1.0;
-    private static final float BEND_POW = 1.8F;
-    private static final float BEND_TAIL = 0.0F;
-    private static final double TURN_LAG_SECONDS = 0.25;
-    private static final double SLIP_WEIGHT = 0.5;
+
     static final String UBO_NAME = "OdMeteorParams";
     private static final BindGroupLayout UBO_LAYOUT = MachPipelines.uboLayout(UBO_NAME);
     private static final BindGroupLayout DEPTH_LAYOUT = MachPipelines.samplerLayout("uDepthTex");

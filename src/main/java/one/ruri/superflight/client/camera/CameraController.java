@@ -18,7 +18,7 @@ import one.ruri.superflight.client.hud.*;
 import one.ruri.superflight.config.client.*;
 
 public final class CameraController {
-    private static final int FLYBY_REARM_KEY = 88;
+
     private static boolean flybyRearmWasDown;
     public static final int OFF = 0;
     public static final int SHOULDER = 1;
@@ -31,7 +31,6 @@ public final class CameraController {
     private static long lastFrameNanos;
     static double lastCameraDistance;
     private static final Identifier CROSSHAIR_SPRITE = Identifier.fromNamespaceAndPath("minecraft", "hud/crosshair");
-    private static final float VANILLA_CHIP_TEXT_SCALE = 0.9F;
 
     public static int getMode() {
         return mode;
@@ -96,7 +95,7 @@ public final class CameraController {
             return null;
         }
 
-        double[] pose = computeRawCamera(camera, entity, partialTicks);
+        double[] pose = computeRawCamera(entity, partialTicks);
         if (pose == null) {
             return null;
         }
@@ -135,7 +134,7 @@ public final class CameraController {
         return lastCameraDistance > 8.0 && (mode == 1 || mode == 2);
     }
 
-    private static double[] computeRawCamera(Camera camera, Entity entity, float partialTicks) {
+    private static double[] computeRawCamera(Entity entity, float partialTicks) {
         if (entity instanceof LocalPlayer player && player == Minecraft.getInstance().player) {
             boolean realistic = RealisticFlight.isRealisticFlying(player);
             if (mode == 0 && !realistic) {

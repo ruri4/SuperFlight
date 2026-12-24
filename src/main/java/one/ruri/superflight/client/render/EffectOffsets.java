@@ -27,43 +27,22 @@ public final class EffectOffsets {
             new EffectOffsets.Entry("orb", "Charge orbs"));
     private static final Map<String, double[]> VALUES = new LinkedHashMap<>();
     private static final Map<String, Boolean> VISIBLE = new LinkedHashMap<>();
-    private static final double STEP = 0.02;
-    private static final double FINE = 0.005;
-    private static final double SCALE_STEP = 0.05;
-    private static final double SCALE_FINE = 0.01;
-    private static final double SCALE_MIN = 0.06;
-    private static final double SCALE_MAX = 2.5;
-    private static final double METEOR_SCALE_MIN = 0.05;
-    private static final double METEOR_SCALE_MAX = 6.0;
-    private static final double METEOR_SCALE_STEP = 0.1;
-    private static final double METEOR_SCALE_FINE = 0.02;
-    private static final double LENGTH_STEP = 0.05;
-    private static final double LENGTH_FINE = 0.01;
-    private static final double LENGTH_MIN = 0.25;
-    private static final double LENGTH_MAX = 3.0;
-    private static final double THRUSTER_DEFAULT_SCALE = 0.85;
-    private static final double AFTERBURNER_DEFAULT_SCALE = 0.292;
-    private static final double METEOR_DEFAULT_SCALE = 0.402;
-    private static final double SPACING_STEP = 0.02;
-    private static final double SPACING_FINE = 0.005;
-    private static final double SPACING_MIN = 0.0;
-    private static final double SPACING_MAX = 2.5;
+
     private static final double[] JETPACK_SHELL = new double[] {-0.011, 0.888, 0.109};
     private static final double[] JETPACK_PLUME = new double[] {-0.011, 0.648, 0.348};
-    private static final double JETPACK_SPACING = 0.949;
+
     private static final double[] AIRFLOW_DEFAULT = new double[] {0.0, 0.949, -0.197};
     private static final double[] VAPOUR_DEFAULT = new double[] {0.0, 0.0, -0.607};
     private static final double[] ORB_DEFAULT = new double[] {0.0, -0.112, -0.026};
     private static Path file;
     private static boolean loaded;
     private static boolean editing;
-    private static long previewUntil;
+
     private static String current = "afterburner";
     private static boolean dirty;
-    private static final long PREVIEW_MS = 15000L;
+
     public static final double COMPONENT_MIN = -8.0;
     public static final double COMPONENT_MAX = 8.0;
-    private static final String LAYOUT_MARKER = "# layout 2: x lateral, y towards the head, z out of the back";
 
     private static boolean meteor(String id) {
         return "odmeteor".equals(id);
@@ -305,7 +284,7 @@ public final class EffectOffsets {
                             int eq = line.indexOf(61);
                             if (eq > 0) {
                                 String id = line.substring(0, eq).trim();
-                                String[] parts = line.substring(eq + 1).split(",");
+                                String[] parts = line.substring(eq + 1).split(",", 0);
                                 if (parts.length >= 3 && parts.length <= 7) {
                                     double[] v = VALUES.computeIfAbsent(id, EffectOffsets::fresh);
                                     v[0] = Double.parseDouble(parts[0].trim());

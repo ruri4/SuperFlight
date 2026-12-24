@@ -8,7 +8,6 @@ import one.ruri.superflight.config.client.CompatSettings;
 import one.ruri.superflight.survival.MachCoreData;
 
 public final class CoreGate {
-    private static final String NEED_CORE = "item.superflight.mach_drive.need_core";
 
     private CoreGate() {}
 

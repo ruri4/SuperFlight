@@ -6,10 +6,6 @@ import one.ruri.superflight.client.theme.Theme;
 
 /** Color, tinting, blending, and pulse helpers for HUD elements. */
 final class HudColors {
-    private static final int OD_READY_RGB = 15398655;
-    private static final int OD_CHARGE_RGB = 10279167;
-    private static final int OD_COOLDOWN_RGB = 16747068;
-    private static final int OD_HEAT_RGB = 16734490;
 
     private HudColors() {}
 

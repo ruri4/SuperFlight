@@ -12,35 +12,19 @@ import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.*;
 
 public final class SettingsPage {
-    private static final float COL_A_X = 14.0F;
-    private static final float COL_B_X = 366.0F;
-    private static final float COL_W = 340.0F;
-    private static final float CONTENT_TOP = 57.0F;
-    private static final float ROW_H = 21.0F;
-    private static final float COMPACT_ROW = 18.0F;
-    private static final float BOX_PAD_TOP = 4.0F;
-    private static final float HEADER_H = 12.0F;
-    private static final float PAD_X = 9.0F;
-    private static final float PAD_BOTTOM = 5.0F;
-    private static final double STICK_MIN = 0.03;
-    private static final double STICK_MAX = 1.0;
-    private static final double STICK_DEFAULT = 0.22;
-    private static final float VISIBLE_BOTTOM = 364.0F;
-    private static final float SCROLLBAR_X = 710.0F;
-    private static final float SCROLLBAR_W = 4.0F;
+
     private static float scrollY;
     private static float maxScroll;
     private static boolean scrollDragging;
-    private static float scrollGrabOffset = -1.0F;
 
     private SettingsPage() {}
 
     static void render(GuiGraphicsExtractor graphics, List<PanelHit> hits) {
-        float displayTop = 57.0F;
+
         float colorTop = 57.0F + SettingsWidgets.boxHeight(8) + 6.0F;
         float settingsTop = colorTop + SettingsWidgets.boxHeight(0) + 6.0F;
         float keysTop = settingsTop + SettingsWidgets.boxHeight(1) + 6.0F;
-        float audioTop = 57.0F;
+
         float flightTop = keysTop + SettingsWidgets.compactBoxHeight(2) + 6.0F;
         float contentBottom = Math.max(
                 Math.max(
@@ -59,7 +43,7 @@ public final class SettingsPage {
         }
 
         try {
-            renderBody(graphics, hits);
+            renderBody(hits);
         } finally {
             if (clipped) {
                 graphics.pose().popMatrix();
@@ -73,11 +57,11 @@ public final class SettingsPage {
                 hits.set(i, new PanelHit(hit.x(), hit.y() - scrollY, hit.width(), hit.height(), hit.action()));
             }
 
-            drawScrollbar(graphics, hits);
+            drawScrollbar(hits);
         }
     }
 
-    private static void drawScrollbar(GuiGraphicsExtractor graphics, List<PanelHit> hits) {
+    private static void drawScrollbar(List<PanelHit> hits) {
         float trackTop = 51.0F;
         float trackH = 364.0F - trackTop;
         float thumbH = Math.max(30.0F, trackH * (trackH / (trackH + maxScroll)));
@@ -114,11 +98,13 @@ public final class SettingsPage {
         scrollDragging = false;
     }
 
-    private static void renderBody(GuiGraphicsExtractor graphics, List<PanelHit> hits) {
-        float displayTop = 57.0F;
+    // HorizonGuide ordinal is the segmented control option index matching its labels.
+    @SuppressWarnings("EnumOrdinal")
+    private static void renderBody(List<PanelHit> hits) {
+
         float colorTop = 57.0F + SettingsWidgets.boxHeight(8) + 6.0F;
         float settingsTop = colorTop + SettingsWidgets.boxHeight(0) + 6.0F;
-        float audioTop = 57.0F;
+
         float keysTop = settingsTop + SettingsWidgets.boxHeight(1) + 6.0F;
         if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.02F, 0.18F), 8.0F)) {
             SettingsWidgets.box(14.0F, 57.0F, 340.0F, SettingsWidgets.boxHeight(8), "display");

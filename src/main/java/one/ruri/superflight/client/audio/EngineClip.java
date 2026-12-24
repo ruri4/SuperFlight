@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 
 public final class EngineClip extends AbstractTickableSoundInstance {
-    private static final float MIN_RUNNING_VOLUME = 0.01F;
+
     private float target;
     private float fadeSeconds;
     private boolean stopping;
@@ -45,6 +45,7 @@ public final class EngineClip extends AbstractTickableSoundInstance {
         return Math.abs(this.volume - this.target) > 0.01F;
     }
 
+    @Override
     public void tick() {
         float delta = this.target - this.volume;
         float step = this.step();

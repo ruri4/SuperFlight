@@ -3,9 +3,6 @@ package one.ruri.superflight.client.hud;
 public final class HudFx {
     private static float offline;
     private static float fade = 1.0F;
-    private static final int OFFLINE_R = 255;
-    private static final int OFFLINE_G = 8;
-    private static final int OFFLINE_B = 4;
 
     private HudFx() {}
 

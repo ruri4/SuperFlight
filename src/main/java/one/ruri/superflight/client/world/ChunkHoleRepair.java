@@ -12,13 +12,7 @@ import org.slf4j.Logger;
 
 public final class ChunkHoleRepair {
     private static final Logger LOG = ModLog.forClass(ChunkHoleRepair.class);
-    private static final int MAX_RADIUS = 8;
-    private static final int MAX_PEER_RADIUS = 4;
-    private static final int CHECKS_PER_TICK = 24;
-    private static final int SCAN_COOLDOWN_TICKS = 20;
-    private static final int PUSH_INTERVAL_TICKS = 5;
-    private static final long RETRY_MS = 3000L;
-    private static final int STABLE_TICKS_BEFORE_SCAN = 40;
+
     private static Object lastLevel;
     private static int[] offsets = new int[0];
     private static int cursor;
@@ -27,7 +21,6 @@ public final class ChunkHoleRepair {
     private static int stableTicks;
     private static final Map<Long, Long> lastPushMs = new HashMap<>();
     private static final Map<Long, Integer> pushAttempts = new HashMap<>();
-    private static final int MAX_PUSH_ATTEMPTS = 3;
 
     private ChunkHoleRepair() {}
 

@@ -33,12 +33,12 @@ public class CountdownOverlay {
     private static final RenderPipeline ADD_PIPELINE = MachPipelines.createFullscreenPostPipeline(
             "countdown_add", "core/mach_countdown", UBO_LAYOUT, MachPipelines.BLEND_ONE_ONE);
     private static int impactFrames;
-    private static float burstSpin;
+
     private static long lastGateLog;
-    private static int frameCounter;
+
     private static boolean failed;
     private static int flashTicks;
-    private static final float IMPACT_VISUAL_TIME_SCALE = 0.5F;
+
     private static int impactTicks;
     private static int chargeOrbCooldown;
     private static float chargeLevel;
@@ -46,8 +46,7 @@ public class CountdownOverlay {
     private static final Random ORB_RANDOM = new Random();
     private static final Matrix4f levelProjection = new Matrix4f();
     private static final Quaternionf levelRotation = new Quaternionf();
-    private static Vec3 levelCamPos = Vec3.ZERO;
-    private static boolean levelCaptured;
+
     private static boolean probed;
     private static float smoothFocusU = 0.5F;
     private static float smoothFocusV = 0.5F;
@@ -64,8 +63,6 @@ public class CountdownOverlay {
                 Camera camera = mc.gameRenderer.mainCamera();
                 levelProjection.set(FabricClientBridge.lastProjectionMatrix());
                 levelRotation.set(camera.rotation());
-                levelCamPos = camera.position();
-                levelCaptured = true;
             }
         }
     }
@@ -241,7 +238,6 @@ public class CountdownOverlay {
                                 impactFrames++;
                             }
 
-                            frameCounter++;
                             if (impactTicks <= 0) {
                                 drawPass(ALPHA_PIPELINE, u, 0, flash, MachRender.dummyTextureView());
                             }
@@ -330,7 +326,7 @@ public class CountdownOverlay {
             return stage;
         }
 
-        double base = ((Integer) mc.options.fov().get()).intValue();
+        double base = mc.options.fov().get().intValue();
         float multiplier = FlightFov.getFovMultiplier();
         if ((GeneralSettings.FOV_IN_FIRST_PERSON.get()
                         || !mc.options.getCameraType().isFirstPerson())
@@ -343,16 +339,8 @@ public class CountdownOverlay {
         return (float) Math.tan(Math.toRadians(effective * 0.5));
     }
 
-    private static float arcIntensity() {
-        return CountdownSettings.ARC_INTENSITY.get().floatValue();
-    }
-
     private static float focusVignette() {
         return CountdownSettings.FOCUS_VIGNETTE.get().floatValue();
-    }
-
-    private static boolean arcsEnabled() {
-        return EffectSettings.ENABLE_ARCS.get();
     }
 
     private static boolean invertEnabled() {

@@ -6,8 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public final class FlightLimbAnim {
-    private static final float SWING_MAX = 0.65F;
-    private static final float SLEW = 0.06F;
+
     private static float current = -1.0F;
 
     public static void onClientTick() {

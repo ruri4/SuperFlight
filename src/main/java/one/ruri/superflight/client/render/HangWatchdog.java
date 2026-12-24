@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.ModLog;
@@ -43,7 +44,7 @@ final class HangWatchdog {
         try {
             StringBuilder out = new StringBuilder(65536);
             out.append("=== superflight hang dump ")
-                    .append(LocalDateTime.now())
+                    .append(LocalDateTime.now(ZoneId.systemDefault()))
                     .append(" stalled_ms=")
                     .append(stalledMs)
                     .append(" ===\n");

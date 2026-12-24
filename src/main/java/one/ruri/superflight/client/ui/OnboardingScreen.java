@@ -14,28 +14,8 @@ import one.ruri.superflight.client.hud.UiSkin;
 import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.*;
 
-public class OnboardingScreen extends Screen {
-    private static final int LOGO_W = 1024;
-    private static final int LOGO_H = 591;
-    private static final int NEBULA_W = 1280;
-    private static final int NEBULA_H = 720;
-    private static final int INK = -1510657;
-    private static final int DIM = -7362876;
-    private static final int FAINT = -11638132;
-    private static final int LINE = -13877412;
-    private static final int ACCENT = -13058568;
-    private static final int GOLD = -673470;
-    private static final int OK_GREEN = -11020636;
-    private static final int PANEL = -234154976;
-    private static final int PANEL_HOVER = -233166016;
-    private static final long BOOT_MS = 5200L;
-    private static final long BOOM_MS = 1200L;
-    private static final long OPEN_MS = 430L;
-    private static final long CLOSE_MS = 320L;
-    private static final float BOOM_SOUND_AT = 0.58F;
-    private static final int SW = 960;
-    private static final int SH = 540;
-    private static final int STAR_COUNT = 190;
+public final class OnboardingScreen extends Screen {
+
     Boolean skipChoice;
     long choiceAt = -1L;
     private int setupPage;
@@ -46,7 +26,7 @@ public class OnboardingScreen extends Screen {
     private long closingAt = -1L;
     private boolean continueClicked;
     private long boomAt = -1L;
-    private boolean boomPlayed;
+
     private float uiScale = 1.0F;
     private float originX;
     private float originY;
@@ -66,6 +46,7 @@ public class OnboardingScreen extends Screen {
         super(Component.literal("Superflight"));
     }
 
+    @Override
     protected void init() {
         this.texts = new OnboardingText(this.font);
         this.gap = Math.max(14, 18);
@@ -82,7 +63,7 @@ public class OnboardingScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor g) {
         int mouseX = g.mouseX();
         int mouseY = g.mouseY();
-        float partialTick = g.partialTicks();
+
         this.uiScale = Math.min(this.width / 960.0F, this.height / 540.0F);
         this.originX = (this.width - 960.0F * this.uiScale) * 0.5F;
         this.originY = (this.height - 540.0F * this.uiScale) * 0.5F;
@@ -92,14 +73,13 @@ public class OnboardingScreen extends Screen {
         g.pose().scale(this.uiScale, this.uiScale);
 
         try {
-            this.renderStage(
-                    g, (mouseX - this.originX) / this.uiScale, (mouseY - this.originY) / this.uiScale, partialTick);
+            this.renderStage(g, (mouseX - this.originX) / this.uiScale, (mouseY - this.originY) / this.uiScale);
         } finally {
             g.pose().popMatrix();
         }
     }
 
-    private void renderStage(GuiGraphicsExtractor g, float mouseX, float mouseY, float partialTick) {
+    private void renderStage(GuiGraphicsExtractor g, float mouseX, float mouseY) {
         if (this.bootStart < 0L) {
             if (this.minecraft.gui.overlay() != null) {
                 g.fill(0, 0, 960, 540, -16579061);
@@ -249,11 +229,13 @@ public class OnboardingScreen extends Screen {
         if (this.bootRunning()) {
             this.bootStart = Util.getMillis() - 5200L;
             this.openedAt = Util.getMillis();
-            this.boomPlayed = true;
+
             this.boomAt = -1L;
         }
     }
 
+    // Card index matches the UiStyle declaration order.
+    @SuppressWarnings("EnumOrdinal")
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mouseX = event.x();
@@ -268,7 +250,7 @@ public class OnboardingScreen extends Screen {
             this.openedAt = Util.getMillis();
             this.sounds.playClick();
             this.sounds.stopWind();
-            this.boomPlayed = true;
+
             this.boomAt = Util.getMillis();
             this.sounds.playBoom();
             return true;
@@ -306,6 +288,7 @@ public class OnboardingScreen extends Screen {
         }
     }
 
+    @Override
     public void mouseMoved(double mouseX, double mouseY) {
         if (this.continueClicked && this.closingAt < 0L) {
             boolean selectable = this.setupPage == 0 || this.styleChoice == null;
@@ -375,7 +358,7 @@ public class OnboardingScreen extends Screen {
                 this.openedAt = Util.getMillis();
                 this.sounds.playClick();
                 this.sounds.stopWind();
-                this.boomPlayed = true;
+
                 this.boomAt = Util.getMillis();
                 this.sounds.playBoom();
             }
@@ -384,10 +367,12 @@ public class OnboardingScreen extends Screen {
         }
     }
 
+    @Override
     public void onClose() {
         this.beginClose();
     }
 
+    @Override
     public void removed() {
         this.sounds.stopWind();
         super.removed();

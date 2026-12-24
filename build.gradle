@@ -1,6 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'com.diffplug.spotless' version "${spotless_version}"
+	id 'net.ltgt.errorprone' version "${errorprone_plugin_version}"
 }
 
 version = project.version
@@ -17,6 +18,8 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	errorprone "com.google.errorprone:error_prone_core:${project.errorprone_version}"
 
 	testImplementation platform("org.junit:junit-bom:${project.junit_version}")
 	testImplementation "org.junit.jupiter:junit-jupiter"
@@ -43,7 +46,25 @@ jar {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = "UTF-8"
-	it.options.compilerArgs.addAll(['-Xmaxerrs', '5000', '-Xmaxwarns', '5000', '-Xlint:all,-classfile'])
+	// Deprecated API use prints a javac note, because -Werror would fail on the warning.
+	it.options.compilerArgs.addAll(['-Xmaxerrs', '5000', '-Xmaxwarns', '5000', '-Xlint:all,-classfile,-deprecation', '-Werror'])
+	it.options.errorprone {
+		// Mixin handlers and shadow fields are referenced only by the generated code.
+		excludedPaths = '.*/mixin/.*'
+		// Levels, players, connections and registry keys are compared by identity on purpose.
+		disable('ReferenceEquality')
+		// Style only.
+		disable(
+			'AssignmentExpression',
+			'BadImport',
+			'BooleanLiteral',
+			'IfChainToSwitch',
+			'OperatorPrecedence',
+			'PatternMatchingInstanceof',
+			'StatementSwitchToExpressionSwitch',
+			'UnnecessaryParentheses'
+		)
+	}
 }
 
 test {

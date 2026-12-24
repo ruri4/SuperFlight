@@ -39,10 +39,12 @@ public final class EffectEditScreen extends Screen {
         }
     }
 
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
 
+    @Override
     protected void init() {
         super.init();
         this.current = pendingId;
@@ -73,13 +75,15 @@ public final class EffectEditScreen extends Screen {
         for (int i = 0; i < EffectOffsets.EFFECTS.size(); i++) {
             EffectOffsets.Entry entry = EffectOffsets.EFFECTS.get(i);
             float x = cardX + 8.0F + i % 2 * (bw + 6.0F);
-            float y = cardY + 54.0F + i / 2 * 21.0F;
+            int row = i / 2;
+            float y = cardY + 54.0F + row * 21.0F;
             this.effectButtons.add(
                     new EffectEditScreen.EffectBtn(entry.id(), EffectEditEntries.name(entry.id()), x, y, bw, 18.0F));
         }
 
         List<Integer> components = EffectEditEntries.components(this.current);
-        float rowY = cardY + 54.0F + (EffectOffsets.EFFECTS.size() + 1) / 2 * 21.0F + 8.0F;
+        int rows = (EffectOffsets.EFFECTS.size() + 1) / 2;
+        float rowY = cardY + 54.0F + rows * 21.0F + 8.0F;
 
         for (int component : components) {
             float min = (float) EffectOffsets.componentMin(this.current, component);
@@ -464,6 +468,7 @@ public final class EffectEditScreen extends Screen {
         }
     }
 
+    @Override
     public void onClose() {
         this.exitEditing();
     }
