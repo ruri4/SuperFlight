@@ -85,7 +85,7 @@ final class WornPackMesh {
                 lightUp(box);
             }
 
-            return new Piece(Kind.SPINE, 1, WornPackRings.ringOf(minZ, maxZ), box, edges);
+            return new Piece(Kind.SPINE, 1, WornPackRings.ringOf(minZ, maxZ), toQuads(box), edges);
         }
 
         int side = minX + maxX > 0.0F ? 1 : -1;
@@ -96,7 +96,20 @@ final class WornPackMesh {
             finishEngine(box, side);
         }
 
-        return new Piece(kind, side, WornPackRings.ringOf(minZ, maxZ), box, edges);
+        return new Piece(kind, side, WornPackRings.ringOf(minZ, maxZ), toQuads(box), edges);
+    }
+
+    /** Every face is stored as the triangles 0 1 2 and 0 2 3, while the entity format draws quads. */
+    private static float[] toQuads(float[] box) {
+        int face = 6 * STRIDE;
+        int quad = 4 * STRIDE;
+        float[] quads = new float[box.length / face * quad];
+        for (int from = 0, to = 0; from < box.length; from += face, to += quad) {
+            System.arraycopy(box, from, quads, to, 3 * STRIDE);
+            System.arraycopy(box, from + 5 * STRIDE, quads, to + 3 * STRIDE, STRIDE);
+        }
+
+        return quads;
     }
 
     /** Pulls every corner slightly inside its texture tile so neighbouring tiles cannot bleed in as thin lines. */
@@ -162,12 +175,8 @@ final class WornPackMesh {
         Matrix3f normalMatrix = matrix.normal(new Matrix3f());
         int shade = Math.round(255.0F * Math.clamp(look.glow, 0.0F, 1.0F));
         int glowColor = shade << 16 | shade << 8 | shade;
-        for (int corner = 0; corner < box.length / STRIDE; corner++) {
-            writeVertex(box, corner * STRIDE, matrix, normalMatrix, out, glowColor, look.presence, light, overlay);
-            // The entity format draws quads, so every triangle repeats its last corner.
-            if (corner % 3 == 2) {
-                writeVertex(box, corner * STRIDE, matrix, normalMatrix, out, glowColor, look.presence, light, overlay);
-            }
+        for (int at = 0; at < box.length; at += STRIDE) {
+            writeVertex(box, at, matrix, normalMatrix, out, glowColor, look.presence, light, overlay);
         }
     }
 
