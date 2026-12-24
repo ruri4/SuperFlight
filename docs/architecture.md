@@ -58,7 +58,7 @@ All under `config/`:
 - `superflight/config.yml` — unified YAML file.
   - `client:` (`FxConfig`): sections `general`, `speed`, `physics`, `chunkSkip`, `probe`, `cruise`, `maneuver`, `stagefx`, `cockpit`, `trail`, `countdown`, `impact`, `sound`, `hotkeys`, `overdrive`, `hud`, `radar`, `effects`, `compat`, `internal`.
   - `server:` (`SurvivalConfig`): `survival.*` and `multiplayer.peerChunkSkip`.
-- `FxConfig.internal.configRevision` (currently `25`) drives selective default migration in `FxConfig.migrateDefaults()` without overwriting user edits.
+- `FxConfig.internal.configRevision` (currently `26`) drives selective default migration in `FxConfig.migrateDefaults()` without overwriting user edits.
 - `superflight-ui.json` — HUD layout/spec file seeded from `/superflight-ui-default.json` (`UiSpec` v2, live reload via `tickReload`).
 - `superflight-onboarding.done` — first-launch onboarding completion marker (`OnboardingHandler`).
 - `superflight-flight-resume-<uuid>.txt` — per-player v2 flight position checkpoint (`FlightResume`, 12 h max age).
@@ -80,8 +80,8 @@ All under `config/`:
 
 ### Flight control
 
-- `ElytraPhysics`: hover over land/water/lava (`tickHoverState`, double-tap jump ignition) and standard elytra flight physics; delegates to `RealisticFlight` when `MANEUVER` mode is active.
-- `RealisticFlight` & `FlightFeel`: two control styles, `MANEUVER` (realistic attitude/omega stick flight) vs `AIM` (direct look steering).
+- `ElytraPhysics`: hover over land/water/lava (`tickHoverState`, double-tap jump ignition) and standard elytra flight physics; delegates to `RealisticFlight`.
+- `RealisticFlight` & `FlightFeel`: `MANEUVER` (realistic attitude/omega stick flight) is the only control style. `AIM` was removed, and `RealisticFlight` resets a saved `AIM` setting to `MANEUVER`.
 - `Throttle` (0..1 smoothed lever), `Autopilot` (PI-style altitude and heading hold), `SpeedLock` (double-tap forward within 280 ms or optional bind), `BorderDash` (world-border leap), `ShoulderAim` (third-person bow aim), `SafeLanding` (chunk pre-request).
 
 ### Keybinds
