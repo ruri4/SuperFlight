@@ -1,4 +1,4 @@
-package one.ruri.superflight.network;
+package one.ruri.superflight.server.world.skip;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -10,6 +10,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.mixin.ServerMoveBookkeepingAccessor;
+import one.ruri.superflight.network.ContrailNetwork;
 import one.ruri.superflight.survival.PassengerSync;
 import org.slf4j.Logger;
 
@@ -20,7 +21,7 @@ final class PeerAnchorPump {
 
     private PeerAnchorPump() {}
 
-    static void pumpAnchor(ServerPlayer player, PeerBridgeServer.PeerState state) {
+    static void pumpAnchor(ServerPlayer player, PeerState state) {
         if (state.anchorPending) {
             if (++state.anchorWait > 600) {
                 state.anchorPending = false;
@@ -33,7 +34,7 @@ final class PeerAnchorPump {
                 int chunkZ = blockZ >> 4;
                 LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
                 if (chunk == null) {
-                    PeerBridgeServer.ticket(level, chunkX, chunkZ);
+                    PeerTickets.request(level, chunkX, chunkZ);
                 } else {
                     int seq = state.anchorSeq;
 
@@ -82,7 +83,7 @@ final class PeerAnchorPump {
         }
     }
 
-    static void pumpResume(ServerPlayer player, PeerBridgeServer.PeerState state) {
+    static void pumpResume(ServerPlayer player, PeerState state) {
         if (state.resumePending) {
             if (++state.resumeWait > 600) {
                 state.resumePending = false;
@@ -94,7 +95,7 @@ final class PeerAnchorPump {
                 int chunkX = Mth.floor(state.rx) >> 4;
                 int chunkZ = Mth.floor(state.rz) >> 4;
                 if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) {
-                    PeerBridgeServer.ticket(level, chunkX, chunkZ);
+                    PeerTickets.request(level, chunkX, chunkZ);
                 } else {
                     state.resumePending = false;
 
@@ -127,7 +128,7 @@ final class PeerAnchorPump {
         }
     }
 
-    static void pumpSurfaces(ServerPlayer player, PeerBridgeServer.PeerState state) {
+    static void pumpSurfaces(ServerPlayer player, PeerState state) {
         int budget = 2;
         ServerLevel level = player.level();
 
@@ -141,7 +142,7 @@ final class PeerAnchorPump {
             int chunkZ = blockZ >> 4;
             LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
             if (chunk == null) {
-                PeerBridgeServer.ticket(level, chunkX, chunkZ);
+                PeerTickets.request(level, chunkX, chunkZ);
                 if (wait < 200) {
                     probe[3] = wait + 1;
                     state.surfaces.addLast(probe);

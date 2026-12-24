@@ -10,10 +10,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import one.ruri.superflight.item.MachDriveItem;
-import one.ruri.superflight.network.PeerBridgeServer;
+import one.ruri.superflight.server.world.skip.PeerBridgeServer;
+import one.ruri.superflight.server.world.skip.SurfaceRescue;
 import one.ruri.superflight.survival.BodyGuard;
 import one.ruri.superflight.survival.ServerAbilitiesGuard;
-import one.ruri.superflight.survival.SurfaceRescue;
 import one.ruri.superflight.survival.SurvivalCommand;
 import one.ruri.superflight.survival.SurvivalEvents;
 

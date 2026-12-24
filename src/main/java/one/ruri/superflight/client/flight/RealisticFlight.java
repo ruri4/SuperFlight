@@ -10,7 +10,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.skip.ChunkSkip;
+import one.ruri.superflight.client.world.skip.LandingFlare;
 import one.ruri.superflight.config.client.EffectSettings;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.ManeuverSettings;
@@ -328,11 +329,10 @@ public final class RealisticFlight {
     }
 
     private static void move(LocalPlayer player, Vec3 steered) {
-        Vec3 velocity = ChunkSkip.guardLowSpeedTerrain(player, steered);
+        Vec3 velocity = steered;
         boolean skipCollision;
-        if (!(skipCollision =
-                ChunkSkip.shouldSkipCollision(player, Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z)))) {
-            velocity = ChunkSkip.landingFlare(player, velocity);
+        if (!(skipCollision = ChunkSkip.shouldSkipCollision(player))) {
+            velocity = LandingFlare.soften(player, velocity);
         }
 
         velocity = Autopilot.apply(player, velocity);

@@ -11,7 +11,7 @@ import one.ruri.superflight.client.audio.VoiceCallout;
 import one.ruri.superflight.client.flight.FlightProbes;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.survival.SurvivalClientState;
-import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.HudSettings;
 
 /** HUD text resolution, numeric binding lookup, layout sizing, and editor bounding boxes. */

@@ -13,7 +13,7 @@ Guidelines and invariants for coding agents working in this repository.
 
 - `README.md` - Lean, user-facing documentation for players. Do not put internal architecture, Java symbols, mixins, or build commands here.
 - `docs/architecture.md` - Entrypoints, package layout, flight physics, survival engine, HUD/radar, rendering, audio, and build setup.
-- `docs/world-and-networking.md` - `ChunkSkip`, `ServerBridge`, `PeerBridgeServer` opcodes, network payloads, and optional mod compatibility.
+- `docs/world-and-networking.md` - Chunk Skip (`client/world/skip/`, `server/world/skip/`), `ServerBridge` (`LocalServerBridge`, `PeerServerBridge`), `PeerBridgeServer` opcodes, network payloads, and optional mod compatibility.
 - `docs/mixins-and-invariants.md` - Mixin catalog (`superflight.mixins.json`) and runtime thread/state invariants.
 - `docs/modpack-api.md` - client `compat` switches and `SuperflightApi` reference.
 
@@ -45,8 +45,9 @@ Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradl
   - `api/` (`SuperflightApi`)
   - `engine/` (game rules as plain Java: numbers in, numbers out. No Minecraft, Fabric, config or other mod packages, enforced by the `engineCheck` task)
   - `item/` (`ModItems`, `MachDriveItem`)
-  - `network/` (`ContrailNetwork`, `PeerBridgeServer`)
+  - `network/` (`ContrailNetwork`, packet payload classes)
   - `survival/` (progression, fuel/heat engine, commands, guards, persistence)
+  - `server/world/skip/` (server side of Chunk Skip: remote player requests, surface rescue, terrain heights, pilot view distance)
   - `mixin/` (all common and client mixins)
   - `client/{audio,camera,flight,hud,render,survival,ui,world}/`
 - **Formatting**: 4-space indentation for Java source, 2-space indentation for JSON and YAML files.
@@ -59,9 +60,9 @@ Unit tests cover only `engine/`. Always run `./gradlew compileJava` (or `./gradl
 ## Critical Runtime Invariants
 
 - **Network thread safety in packet mixins**: Client packet hooks (`ClientPacketListenerMotionMixin`, `ClientPacketListenerEntitySyncMixin`) execute on the Netty network thread as well as the main thread. Always guard `Minecraft.getInstance().isSameThread()` before touching `mc.level`, `mc.player`, or client flight state.
-- **Server thread marshaling**: `ServerBridge.Local` must schedule all server mutations via `server.execute(...)`. `PeerBridgeServer` must preserve per-tick chunk/surface budgets, queue caps, and `MachCoreData.hasCore(player)` gating.
+- **Server thread marshaling**: `LocalServerBridge` must schedule all server mutations via `server.execute(...)`. `PeerBridgeServer` must preserve per-tick chunk/surface budgets, queue caps, and `MachCoreData.hasCore(player)` gating.
 - **Mixin registration**: Register every mixin in `src/main/resources/superflight.mixins.json` under `mixins` (common/server) or `client` (client-only). `defaultRequire` is `1`; use `require = 0` only for genuinely optional hooks. Avoid `@Redirect` when `@Inject` works (`PilotIntegratedServerMixin` is the only redirect).
 - **Render thread & GUI uniforms**: `GuiRendererUniformMixin` manages per-draw `GpuBufferSlice` bindings and draw splits on the render thread. Route new pipelines through `MachPipelines` and uniform uploads through `GpuUploads`.
 - **Sound replay guard**: `SoundEngineMixin` uses `ThreadLocal` `SUPERFLIGHT_REPLAY` to prevent infinite recursion when replaying wrapped/scaled sounds. Preserve this guard on any audio interception change.
 - **Distant Horizons config backup**: Any DH setting changed by `DhTuning` must be backed up to `config/superflight-dh-original.txt` and restored on cleanup or crash recovery.
-- **Chunk Skip exit hysteresis**: Keep `ChunkSkip` auto-disengage speed clamped below `SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN` (`6.5` b/t) so skip mode does not oscillate around the packet speed limit.
+- **Chunk Skip exit hysteresis**: Keep `SkipDecision` auto-disengage speed clamped below `SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN` (`6.5` b/t) so skip mode does not oscillate around the packet speed limit.

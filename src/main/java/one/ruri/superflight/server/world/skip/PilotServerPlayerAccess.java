@@ -1,4 +1,4 @@
-package one.ruri.superflight.client.world;
+package one.ruri.superflight.server.world.skip;
 
 public interface PilotServerPlayerAccess {
     int superflight$getRequestedViewDistance();

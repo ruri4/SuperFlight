@@ -2,32 +2,92 @@
 
 Internal technical reference for chunk streaming, networking protocols, and soft third-party compatibility in SuperFlight.
 
-## Chunk Skip (`client/world/ChunkSkip.java`)
+## Chunk Skip (`client/world/skip/`, `server/world/skip/`)
 
-A client/server tick state machine with phases `0..3` (normal, skip, handoff, surface-tp) that sustains supersonic and Overdrive speeds past normal chunk loading limits.
+A client tick state machine that sustains supersonic and Overdrive speeds past normal chunk loading limits. `ChunkSkip` is the entry point for client ticks and queries from HUD and flight code. `SkipState` holds the current `SkipPhase` and is the only place that changes it, through `SkipState.enter(phase, reason)`.
 
-### Engagement
+### Phases
 
-Engagement requires `bridge.canReanchor()` and a pressure condition held for `PRESSURE_CONFIRM_TICKS = 2` ticks:
+| Phase | Meaning | Position held |
+|---|---|---|
+| `NORMAL` | server position live | no |
+| `SKIPPING` | fast flight, position held on the client | yes |
+| `COASTING` | skip ended, position still held until terrain and server are ready | yes |
+| `HANDBACK` | server player moved to the client position, settling | no |
+| `RESCUING` | terrain near the hull, waiting for ground data | yes |
+| `TELEPORTING` | server moves the player to a safe surface | yes |
 
-- `packetPressure`: fall-flying with total speed `> SAFE_PACKET_SPEED` (7.0 blocks/tick).
-- `chunkPressure`: chunks ahead missing with safety margin, above exit band, `canDropCollisionNow`, and no real terrain block within 1.5 ticks.
+The position is held in every phase except `NORMAL` and `HANDBACK`.
 
-### Auto-disengage
+### Components
+
+- `SkipDecision`: entry and exit speeds, hysteresis.
+- `TerrainContact`: scan along the flight path.
+- `TerrainProbe`, `NetherProbe`, `LodHeights`, `LodRay`: height sources (`TerrainProbe.radarAltitude`).
+- `TerrainRescue`, `SurfaceTeleport`, `RoofCatch`: rescue paths.
+- `Handback`: position handover.
+- `MovementHold`: suppresses movement packets (`MovementHold.suppressed`).
+- `ServerFlightView`, `ClientFlightView`, `RenderDistanceOption`, `GroundViewRamp`, `ViewCenter`: view distance.
+- `LandingFlare`: speed limit before touchdown.
+- `TerrainLoad`: loading state for the HUD.
+- `ServerClock`: server tick health.
+
+### Engagement (`SkipDecision`)
+
+Engagement requires `bridge.canReanchor()`, no terrain block within `ENTRY_BLOCK_HORIZON_TICKS = 1.5` ticks, and one of:
+
+- `packetPressure`: fall-flying with total speed `> SAFE_PACKET_SPEED` (`7.0` blocks/tick). Engages immediately without waiting for `PRESSURE_CONFIRM_TICKS`.
+- `chunkPressure`: chunks ahead missing at `LOOKAHEAD_SECONDS` (`0.5`, `1.0`), above exit band, `canDropCollisionNow` true, and not in post-exit restore (`reengageCooldown`, `chunkPressureGraceTicks`, `HANDBACK`, pending sync, shrunk client view, or local resync). Held for `PRESSURE_CONFIRM_TICKS = 2` consecutive ticks.
+
+### Auto-disengage (`SkipDecision`)
 
 - Exit speed: `ChunkSkipSettings.CHUNK_SKIP_EXIT_SPEED` (default `5.0`, range `0..6.5`), clamped to `SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN = 6.5` blocks/tick max.
-- Disengages automatically when total speed (`getDeltaMovement().length()`) stays `<=` the clamped exit for `ChunkSkipSettings.CHUNK_SKIP_EXIT_HOLD_TICKS` consecutive ticks (default `20` = 1 s, range `0..200`), while fall-flying and outside surface-tp/rescue/landing-hold.
+- Disengages automatically when total speed (`getDeltaMovement().length()`) stays `<=` the clamped exit for `ChunkSkipSettings.CHUNK_SKIP_EXIT_HOLD_TICKS` consecutive ticks (default `20` = 1 s, range `0..200`), while fall-flying and outside `TELEPORTING` and `RESCUING`.
+
+### Surface teleport (`SurfaceTeleport`)
+
+Requests a surface rescue from the bridge and re-requests it every `40` ticks (`RETRY_INTERVAL_TICKS`). Gives up after `600` ticks (`MAX_WAIT_TICKS`) and enters `COASTING` with a `200`-tick fail cooldown (`FAIL_COOLDOWN_TICKS`). A failed `RescueResult` triggers the same cooldown and exits to `COASTING`. A landed `RescueResult` returns to `NORMAL` with a `100`-tick settle cooldown (`SETTLE_COOLDOWN_TICKS`). Void rescues bypass and clear both cooldowns.
 
 ### Tuning and guard constants
 
+From `SkipDecision`:
+
 | Constant | Value |
 |---|---|
-| `SAFE_LOOKAHEAD_SECONDS` | `1.0` |
-| `FLIGHT_VIEW_DISTANCE` | `2` |
+| `SAFE_PACKET_SPEED` | `7.0` |
+| `EXIT_HYSTERESIS_MARGIN` | `0.5` |
+| `PRESSURE_CONFIRM_TICKS` | `2` |
 | `REENGAGE_COOLDOWN_TICKS` | `20` |
 | `EXIT_CHUNK_GRACE_TICKS` | `80` |
-| `SERVER_LAG_TICK_MS` | `70` |
-| `CLIENT_LAG_TICK_MS` | `100` |
+| `ENTRY_BLOCK_HORIZON_TICKS` | `1.5` |
+| `LOOKAHEAD_SECONDS` | `{0.5, 1.0}` |
+| `MIN_LOOKAHEAD_HSPEED` | `0.05` |
+| `MIN_LOOKAHEAD_DISTANCE` | `8.0` |
+| `DROP_MIN_CLEARANCE` | `20.0` |
+| `DROP_STEEP_VY` | `-0.15` |
+| `DROP_STEEP_MIN_CLEARANCE` | `80.0` |
+
+From `SurfaceTeleport`:
+
+| Constant | Value |
+|---|---|
+| `RETRY_INTERVAL_TICKS` | `40` |
+| `MAX_WAIT_TICKS` | `600` |
+| `SETTLE_COOLDOWN_TICKS` | `100` |
+| `FAIL_COOLDOWN_TICKS` | `200` |
+| `VOID_RETRY_LEAD_TICKS` | `36` |
+| `LANDED_SETTLE_TICKS` | `2` |
+| `BURROW_TRIGGER_TICKS` | `10` |
+| `SOLID_STUCK_TRIGGER_TICKS` | `20` |
+
+From `ServerFlightView` and `ServerClock`:
+
+| Constant | Value |
+|---|---|
+| `MIN_VIEW_DISTANCE` | `2` |
+| `SLOW_SERVER_TICK_MS` | `60` |
+| `SETTLED_TICK_MS` | `120` |
+| `SETTLED_AGE_MS` | `150` |
 
 ### Per-dimension toggles
 
@@ -58,20 +118,21 @@ Players logging out mid-skip can recover safely on rejoin.
 
 ### ServerBridge resolution
 
-`ServerBridge.current(mc)` resolves to one of:
+`ServerBridge` is an interface in `client/world/`. `ServerBridge.current(mc)` resolves to one of:
 
-- `ServerBridge.Local` — integrated server
-- `PeerServerBridge.INSTANCE` — dedicated server with peer bridge enabled
+- `LocalServerBridge` (with `LocalPlayerSync` and `LocalViewDistance`) for an integrated server
+- `PeerServerBridge.INSTANCE` (with `PeerChunkCache`) for a dedicated server with peer bridge enabled
 - `NONE`
 
-`ServerBridge.Local` marshals all server-side chunk, ticket, teleport, and view-distance operations onto the server thread via `server.execute(...)`, checks `.mca` region headers for `chunkExistsOnDisk`, adjusts view distance (skipping global changes while other players are present), widens the client chunk cache (`12..64`), and resets server movement bookkeeping via `ServerMoveBookkeepingAccessor`.
+`LocalServerBridge` marshals all server-side chunk, ticket, teleport, and view-distance operations onto the server thread via `server.execute(...)`, adjusts view distance (skipping global changes while other players are present), and resets server movement bookkeeping via `ServerMoveBookkeepingAccessor`. `RescueResult` is the result of a surface teleport.
 
 ### Ground view ramp
 
 Chunk skip lowers the server view distance to 2 in flight. After landing, or when a flight ends early through death or losing the drive, `GroundViewRamp` raises it by 2 chunks at a time up to the player's render distance. Each step waits until the current radius has loaded on the client, for 10 to 100 ticks. The ramp pauses while movement packets are held back or a position sync is pending, and stops when other players join or the render distance setting changes. With Distant Horizons installed the full distance is restored in one step.
 
-### PilotViewDistanceServer + PilotChunkRadius
+### PilotViewDistanceServer + PilotChunkRadius (`server/world/skip/`)
 
+- Lives in `server/world/skip/` alongside `PilotChunkTrackingInvoker`, `PilotServerPlayerAccess`, and `PilotTicketState`.
 - Tracks the per-player active radius (minimum 2).
 - Registers custom chunk tickets:
   - `superflight:pilot_load` (`FLAG_LOADING`)
@@ -97,7 +158,7 @@ Seven C2S/S2C pairs under `superflight:contrail/*`:
 | `peer_request` / `s2c_peer_reply` | Peer Bridge RPC stream |
 | `path_heights` | surface height probes along flight path |
 
-### Peer Bridge (`PeerBridgeServer`)
+### Peer Bridge (`PeerBridgeServer`, `server/world/skip/`)
 
 Server-side handler for `C2SPeerRequest` / `S2CPeerReply` (`seq, op, x, y, z, yaw, pitch, a, b`), gated by `SurvivalConfig.PEER_CHUNK_SKIP`. Ops `1..9`, `11`, and `14..16` additionally require `MachCoreData.hasCore(player)`.
 
@@ -113,7 +174,7 @@ Server-side handler for `C2SPeerRequest` / `S2CPeerReply` (`seq, op, x, y, z, ya
 | `12` | status | last tick ms, tick age, pending count |
 | `13` | `BodyGuard` protection | on/off |
 | `14` | flight resume teleport | |
-| `15` | `SurfaceRescue` request | |
+| `15` | `SurfaceRescue` request | replies `1` landed or `0` failed, drops requests not refreshed for 100 server ticks |
 | `16` | anchor cancel | |
 
 Forced tickets are released on logout. Pumps execute from `FabricServerBridge` `END_SERVER_TICK`.

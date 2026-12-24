@@ -5,8 +5,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.audio.RemoteFlightLoop;
 import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.ClientNetwork;
+import one.ruri.superflight.client.world.skip.TerrainProbe;
 import one.ruri.superflight.config.client.EffectSettings;
 import one.ruri.superflight.network.SamplePackets;
 
@@ -73,7 +73,7 @@ public final class LocalTrail {
     }
 
     private static double radarAltitude(LocalPlayer player) {
-        return ChunkSkip.radarAltitude(player);
+        return TerrainProbe.radarAltitude(player);
     }
 
     static Vec3 samplePoint(LocalPlayer player, float partialTicks) {

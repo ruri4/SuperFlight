@@ -1,15 +1,11 @@
 package one.ruri.superflight.client.render;
 
-import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.hud.HudLayout;
-import one.ruri.superflight.client.hud.HudText;
-import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.config.client.EffectSettings;
 
 public class TerrainLoadOverlay {
@@ -20,63 +16,6 @@ public class TerrainLoadOverlay {
     private static int pulse(float r, float g, float b) {
         float pulse = 0.75F + 0.25F * (float) Math.sin(System.nanoTime() / 1.0E8);
         return 0xFF000000 | (int) (r * pulse) << 16 | (int) (g * pulse) << 8 | (int) (b * pulse);
-    }
-
-    private static void drawMarkerIndicator(GuiGraphicsExtractor hud, Minecraft mc) {
-        Camera camera = mc.gameRenderer.mainCamera();
-        Vec3 cam = camera.position();
-        double dx = ChunkSkip.getPreloadMarkX() - cam.x;
-        double dy = ChunkSkip.getPreloadMarkY() - cam.y;
-        double dz = ChunkSkip.getPreloadMarkZ() - cam.z;
-        Vec3 forward = new Vec3(camera.forwardVector());
-        Vec3 up = new Vec3(camera.upVector());
-        Vec3 right = new Vec3(camera.leftVector()).scale(-1.0);
-        double z = dx * forward.x + dy * forward.y + dz * forward.z;
-        double tanHalf = Math.tan(Math.toRadians(((Integer) mc.options.fov().get()).intValue()) * 0.5);
-        int width = mc.getWindow().getGuiScaledWidth();
-        int height = mc.getWindow().getGuiScaledHeight();
-        double aspect = (double) width / Math.max(1, height);
-        double ndcX = z > 0.05 ? (dx * right.x + dy * right.y + dz * right.z) / (z * tanHalf * aspect) : 0.0;
-        double ndcY = z > 0.05 ? (dx * up.x + dy * up.y + dz * up.z) / (z * tanHalf) : -1.0;
-        int seconds = ChunkSkip.getMarkerTimeoutSeconds();
-        if (seconds >= 0) {
-            HudText.drawHudString(hud, "Marker despawns in " + seconds + "s", 8, 22, -6301441);
-        }
-
-        boolean onScreen = z > 0.05 && Math.abs(ndcX) < 0.92 && Math.abs(ndcY) < 0.92;
-        if (!onScreen) {
-            double dirX = ndcX;
-            double dirY = -ndcY;
-            if (z <= 0.05) {
-                dirX = 0.0;
-                dirY = 1.0;
-            }
-
-            double len = Math.sqrt(dirX * dirX + dirY * dirY);
-            if (len < 1.0E-4) {
-                dirX = 0.0;
-                dirY = 1.0;
-                len = 1.0;
-            }
-
-            dirX /= len;
-            dirY /= len;
-            double limitX = width * 0.5 - 34.0;
-            double limitY = height * 0.5 - 34.0;
-            double t = Math.min(limitX / Math.max(1.0E-4, Math.abs(dirX)), limitY / Math.max(1.0E-4, Math.abs(dirY)));
-            int ax = (int) (width * 0.5 + dirX * t);
-            int ay = (int) (height * 0.5 + dirY * t);
-            float degrees = (float) Math.toDegrees(Math.atan2(dirY, dirX));
-            hud.pose().pushMatrix();
-            hud.pose().translate((float) (ax), (float) (ay));
-            hud.pose().rotate((float) Math.toRadians(degrees));
-            int colour = -868443137;
-            hud.fill(-16, -3, 2, 3, colour);
-            hud.fill(2, -7, 7, 7, colour);
-            hud.fill(7, -5, 11, 5, colour);
-            hud.fill(11, -3, 14, 3, colour);
-            hud.pose().popMatrix();
-        }
     }
 
     public static boolean hideVanillaCrosshair() {

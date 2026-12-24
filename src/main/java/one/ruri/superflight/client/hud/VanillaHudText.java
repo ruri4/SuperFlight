@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.client.audio.HeatAlarm;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.CountdownSettings;
 import one.ruri.superflight.config.client.HudSettings;
 
@@ -53,9 +53,9 @@ final class VanillaHudText {
         appendWarning(out, heatWarning());
         if (ChunkSkip.isSkipping()) {
             appendWarning(out, "CHUNK SKIP  HOVER TO LOAD");
-        } else if (ChunkSkip.isFallbackLoading()) {
+        } else if (ChunkSkip.isSurfaceTpPending()) {
             appendWarning(out, "GROUND CONTACT  LOADING CHUNKS");
-        } else if (ChunkSkip.isLandingCountdownActive() || ChunkSkip.isTerrainLoading()) {
+        } else if (ChunkSkip.isTerrainLoading()) {
             appendWarning(out, "CHUNK LOADING");
         }
 
@@ -81,11 +81,7 @@ final class VanillaHudText {
         } else if (ChunkSkip.isSkipping()) {
             return blink(-11702, time, 2.0, 0.35F);
         } else {
-            return !ChunkSkip.isFallbackLoading()
-                            && !ChunkSkip.isLandingCountdownActive()
-                            && !ChunkSkip.isTerrainLoading()
-                    ? -25027
-                    : -11702;
+            return !ChunkSkip.isSurfaceTpPending() && !ChunkSkip.isTerrainLoading() ? -25027 : -11702;
         }
     }
 

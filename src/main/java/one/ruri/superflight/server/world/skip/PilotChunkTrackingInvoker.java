@@ -1,4 +1,4 @@
-package one.ruri.superflight.client.world;
+package one.ruri.superflight.server.world.skip;
 
 import net.minecraft.server.level.ServerPlayer;
 

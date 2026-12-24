@@ -22,7 +22,8 @@ import one.ruri.superflight.client.flight.FlightAxes;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.flight.YsmModelPose;
-import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.skip.ChunkSkip;
+import one.ruri.superflight.client.world.skip.MovementHold;
 import one.ruri.superflight.config.client.ManeuverSettings;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -156,7 +157,7 @@ public class SelfModelFallback {
             boolean culled = !player.shouldRender(cameraPos.x, cameraPos.y, cameraPos.z);
             boolean unitFlight = ElytraPhysics.wearingUnit(player)
                     && (player.isFallFlying() || FlightState.current().hovering());
-            boolean flightish = unitFlight || ChunkSkip.isSkipping() || ChunkSkip.shouldSuppressMovement();
+            boolean flightish = unitFlight || ChunkSkip.isSkipping() || MovementHold.suppressed();
             boolean farCamera = CameraController.farCameraActive();
             if (flightish || chunkMissing || culled || farCamera) {
                 takeoverLatched = true;

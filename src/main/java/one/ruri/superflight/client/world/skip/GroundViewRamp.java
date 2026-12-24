@@ -1,4 +1,4 @@
-package one.ruri.superflight.client.world;
+package one.ruri.superflight.client.world.skip;
 
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.server.level.ChunkTrackingView;

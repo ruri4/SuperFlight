@@ -1,4 +1,4 @@
-package one.ruri.superflight.network;
+package one.ruri.superflight.server.world.skip;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -24,7 +24,7 @@ final class PeerChunkPump {
 
     private PeerChunkPump() {}
 
-    static void pumpChunks(ServerPlayer player, PeerBridgeServer.PeerState state) {
+    static void pumpChunks(ServerPlayer player, PeerState state) {
         int budget = 8;
         ServerLevel level = player.level();
 
@@ -40,8 +40,7 @@ final class PeerChunkPump {
         }
     }
 
-    private static void processChunkJob(
-            ServerPlayer player, ServerLevel level, PeerBridgeServer.PeerState state, int[] job) {
+    private static void processChunkJob(ServerPlayer player, ServerLevel level, PeerState state, int[] job) {
         int op = job[0];
         int chunkX = job[1];
         int chunkZ = job[2];
@@ -79,7 +78,7 @@ final class PeerChunkPump {
                 ChunkPos pos = new ChunkPos(chunkX, chunkZ);
                 level.getChunkSource().addTicketWithRadius(TicketType.FORCED, pos, 0);
             } else {
-                PeerBridgeServer.ticket(level, chunkX, chunkZ);
+                PeerTickets.request(level, chunkX, chunkZ);
             }
 
             if (wait < 200) {

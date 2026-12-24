@@ -1,23 +1,17 @@
-package one.ruri.superflight.network;
+package one.ruri.superflight.server.world.skip;
 
-import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
-import net.minecraft.world.level.ChunkPos;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.network.ContrailNetwork;
 import one.ruri.superflight.survival.BodyGuard;
 import one.ruri.superflight.survival.MachCoreData;
-import one.ruri.superflight.survival.PathSurfaceProbe;
-import one.ruri.superflight.survival.SurfaceRescue;
 import one.ruri.superflight.survival.SurvivalConfig;
 import org.slf4j.Logger;
 
@@ -25,12 +19,8 @@ public final class PeerBridgeServer {
     private static final Logger LOG = ModLog.forClass(PeerBridgeServer.class);
     private static final int MAX_CHUNK_QUEUE = 256;
     private static final int MAX_SURFACE_QUEUE = 16;
-    private static final int CHUNK_BUDGET_PER_TICK = 8;
-    private static final int SURFACE_BUDGET_PER_TICK = 2;
-    private static final int JOB_TIMEOUT_TICKS = 200;
-    private static final int ANCHOR_TIMEOUT_TICKS = 600;
-    private static final int MAX_CHUNK_COORD = 2000000;
-    private static final Map<UUID, PeerBridgeServer.PeerState> PEERS = new HashMap<>();
+    private static final long MAX_CHUNK_COORD = 2000000L;
+    private static final Map<UUID, PeerState> PEERS = new HashMap<>();
     private static volatile long lastTickEndNs;
     private static volatile long lastTickMs;
 
@@ -52,7 +42,7 @@ public final class PeerBridgeServer {
                 }
             } else if (!PEERS.isEmpty()) {
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                    PeerBridgeServer.PeerState state = PEERS.get(player.getUUID());
+                    PeerState state = PEERS.get(player.getUUID());
                     if (state != null) {
                         if (!player.hasDisconnected() && !player.isRemoved()) {
                             try {
@@ -105,7 +95,7 @@ public final class PeerBridgeServer {
 
     public static void onLogout(ServerPlayer player) {
         if (player != null) {
-            releaseForced(player.level(), PEERS.remove(player.getUUID()));
+            PeerTickets.releaseForced(player.level(), PEERS.remove(player.getUUID()));
         }
     }
 
@@ -165,8 +155,7 @@ public final class PeerBridgeServer {
                         BodyGuard.protect(from, a != 0);
                     }
                 } else if (MachCoreData.hasCore(from)) {
-                    PeerBridgeServer.PeerState state =
-                            PEERS.computeIfAbsent(from.getUUID(), key -> new PeerBridgeServer.PeerState());
+                    PeerState state = PEERS.computeIfAbsent(from.getUUID(), key -> new PeerState());
                     switch (op) {
                         case 1:
                             state.anchorPending = true;
@@ -192,7 +181,7 @@ public final class PeerBridgeServer {
                                 return;
                             }
 
-                            if (state.chunks.size() >= 256) {
+                            if (state.chunks.size() >= MAX_CHUNK_QUEUE) {
                                 state.chunks.pollFirst();
                             }
 
@@ -200,7 +189,7 @@ public final class PeerBridgeServer {
                             break;
                         case 8:
                             if (validChunk(a >> 4, b >> 4)) {
-                                if (state.surfaces.size() >= 16) {
+                                if (state.surfaces.size() >= MAX_SURFACE_QUEUE) {
                                     state.surfaces.pollFirst();
                                 }
 
@@ -246,27 +235,15 @@ public final class PeerBridgeServer {
                             state.resumePitch = pitch;
                             state.resumeWait = 0;
                             break;
-                        case 15:
-                            try {
-                                SurfaceRescue.request(
-                                        from.level().getServer(),
-                                        from.getUUID(),
-                                        from.level().dimension(),
-                                        x,
-                                        y,
-                                        z,
-                                        a);
-                            } catch (RuntimeException error) {
-                                LOG.debug(
-                                        "peer surface rescue request failed for {}: {}",
-                                        from.getName().getString(),
-                                        error.toString());
-                            }
+                        case PeerRescue.OP:
+                            PeerRescue.request(from, seq, x, y, z, a);
                             break;
                         case 16:
                             state.anchorPending = false;
                             state.anchorWait = 0;
                     }
+                } else if (op == PeerRescue.OP) {
+                    PeerRescue.reject(from, seq);
                 }
             }
         }
@@ -280,21 +257,8 @@ public final class PeerBridgeServer {
         ContrailNetwork.sendPeerReply(player, seq, op, status, chunkX, chunkZ, flag);
     }
 
-    static void ticket(ServerLevel level, int chunkX, int chunkZ) {
-        try {
-            if (level.getChunkSource().hasChunk(chunkX, chunkZ)) {
-                return;
-            }
-
-            ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-            level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, pos, 0);
-        } catch (RuntimeException error) {
-            LOG.debug("peer chunk ticket failed for chunk {},{}: {}", chunkX, chunkZ, error.toString());
-        }
-    }
-
     private static boolean validChunk(int chunkX, int chunkZ) {
-        return Math.abs((long) chunkX) <= 2000000L && Math.abs((long) chunkZ) <= 2000000L;
+        return Math.abs((long) chunkX) <= MAX_CHUNK_COORD && Math.abs((long) chunkZ) <= MAX_CHUNK_COORD;
     }
 
     private static long serverTickAgeMs() {
@@ -309,41 +273,5 @@ public final class PeerBridgeServer {
             LOG.debug("peer pending chunk tasks lookup failed: {}", error.toString());
             return -1;
         }
-    }
-
-    private static void releaseForced(ServerLevel level, PeerBridgeServer.PeerState state) {
-        if (state != null && !state.forced.isEmpty() && level != null) {
-            for (long key : state.forced) {
-                try {
-                    ChunkPos pos = ChunkPos.unpack(key);
-                    level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, pos, 0);
-                } catch (RuntimeException error) {
-                    LOG.debug("peer forced ticket release failed: {}", error.toString());
-                }
-            }
-
-            state.forced.clear();
-        }
-    }
-
-    static final class PeerState {
-        boolean anchorPending;
-        int anchorSeq;
-        double ax;
-        double ay;
-        double az;
-        float anchorYaw;
-        float anchorPitch;
-        int anchorWait;
-        boolean resumePending;
-        double rx;
-        double ry;
-        double rz;
-        float resumeYaw;
-        float resumePitch;
-        int resumeWait;
-        final ArrayDeque<int[]> chunks = new ArrayDeque<>();
-        final ArrayDeque<int[]> surfaces = new ArrayDeque<>();
-        final Set<Long> forced = new HashSet<>();
     }
 }

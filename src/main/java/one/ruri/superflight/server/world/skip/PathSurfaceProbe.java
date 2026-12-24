@@ -1,4 +1,4 @@
-package one.ruri.superflight.survival;
+package one.ruri.superflight.server.world.skip;
 
 import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.loader.api.FabricLoader;

@@ -17,8 +17,8 @@ import one.ruri.superflight.network.HeadPackets;
 import one.ruri.superflight.network.PeerPackets;
 import one.ruri.superflight.network.SamplePackets;
 import one.ruri.superflight.network.SoundPackets;
+import one.ruri.superflight.server.world.skip.PathHeights;
 import one.ruri.superflight.survival.OperatorMessage;
-import one.ruri.superflight.survival.PathHeights;
 import one.ruri.superflight.survival.SurvivalNetwork;
 
 public final class ClientNetwork {

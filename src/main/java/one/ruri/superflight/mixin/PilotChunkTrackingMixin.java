@@ -2,7 +2,7 @@ package one.ruri.superflight.mixin;
 
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerPlayer;
-import one.ruri.superflight.client.world.PilotChunkTrackingInvoker;
+import one.ruri.superflight.server.world.skip.PilotChunkTrackingInvoker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 

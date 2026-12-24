@@ -69,9 +69,9 @@ Reference for SuperFlight's mixin configuration, the full mixin registry, and th
 
 4. **Integrated server view-distance sync.** `PilotIntegratedServerMixin` redirects `OptionInstance.get()` at ordinal 0 in `tickServer` while `PilotChunkRadius.isSuppressIntegratedViewSync()` is true. Verify the bytecode ordinal whenever updating Minecraft versions.
 
-5. **Chunk skip hysteresis.** `ChunkSkip` clamps its auto-disengage speed to `SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN` (`6.5` b/t) and requires consecutive ticks below threshold (`chunkSkipExitHoldTicks`) to avoid rapid engage/disengage oscillation.
+5. **Chunk skip hysteresis.** `SkipDecision` clamps its auto-disengage speed to `SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN` (`6.5` b/t) and requires consecutive ticks below threshold (`chunkSkipExitHoldTicks`) to avoid rapid engage/disengage oscillation.
 
-6. **Server thread & core gating.** `ServerBridge.Local` must marshal server work via `server.execute(...)`; `PeerBridgeServer` enforces queue caps, per-tick budgets, and `MachCoreData.hasCore(player)` on privileged opcodes.
+6. **Server thread & core gating.** `LocalServerBridge` must marshal server work via `server.execute(...)`, and `PeerBridgeServer` enforces queue caps, per-tick budgets, and `MachCoreData.hasCore(player)` on privileged opcodes.
 
 7. **Config revision migration.** Changing a client default requires bumping `CURRENT_CONFIG_REVISION` (currently 26) and adding a targeted migration in `ConfigMigrations.migrateDefaults()` so existing player configs migrate selectively without wiping custom values.
 

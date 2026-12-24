@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.MinecraftServer;
-import one.ruri.superflight.client.world.PilotChunkRadius;
+import one.ruri.superflight.server.world.skip.PilotChunkRadius;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;

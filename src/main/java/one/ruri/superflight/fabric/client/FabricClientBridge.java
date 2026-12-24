@@ -63,7 +63,6 @@ import one.ruri.superflight.client.render.FlightEffects;
 import one.ruri.superflight.client.render.HoverPose;
 import one.ruri.superflight.client.render.LevelRenderFrame;
 import one.ruri.superflight.client.render.PostFxHandler;
-import one.ruri.superflight.client.render.PreloadMarkerRenderer;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
 import one.ruri.superflight.client.render.RawShockwaveRenderer;
 import one.ruri.superflight.client.render.RemoteFxRenderer;
@@ -74,8 +73,8 @@ import one.ruri.superflight.client.render.WornPackGlow;
 import one.ruri.superflight.client.survival.OperatorClientState;
 import one.ruri.superflight.client.ui.ControlPanelKey;
 import one.ruri.superflight.client.ui.PanelRing;
-import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.ClientNetwork;
+import one.ruri.superflight.client.world.skip.ChunkSkip;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
@@ -256,7 +255,6 @@ public final class FabricClientBridge {
                 frame.tickCounter(),
                 frame.world(),
                 false);
-        PreloadMarkerRenderer.onRenderAfterLevel(renderFrame);
         ContrailRenderer.onRenderAfterLevel(renderFrame);
         SelfModelFallback.onRenderAfterLevel(renderFrame);
         RawMeteorRenderer.onRenderAfterLevel(renderFrame);

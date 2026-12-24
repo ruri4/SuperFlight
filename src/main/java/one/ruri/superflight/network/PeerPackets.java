@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import one.ruri.superflight.server.world.skip.PeerBridgeServer;
 
 /** Peer bridge request, reply, and path height payload types. */
 public final class PeerPackets {

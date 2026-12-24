@@ -16,32 +16,17 @@ public final class ChunkSkipSettings {
                     "High speed chunk skip. Above the threshold speed the aircraft ignores terrain collision entirely, so a missing chunk and "
                             + "late terrain can neither drop it through the world nor stop it dead. Below the threshold the chunk under the player is "
                             + "generated and the aircraft is lifted onto the surface if it ended up inside terrain. Generation uses the integrated "
-                            + "server, so it is single player only; in multiplayer only the collision part applies.")
+                            + "server in single player and the server's own copy of the mod in multiplayer. Without it on the server, only the "
+                            + "collision part applies.")
             .define("enableChunkSkip", true);
-    public static final ConfigSpec.DoubleValue CHUNK_SKIP_SPEED = SECTION.comment(
-                    "Ceiling of the adaptive chunk skip threshold, in blocks per tick of HORIZONTAL speed: vertical motion does not "
-                            + "cross chunks, so a vertical dive keeps normal collision and is caught by the ground. The real threshold starts at "
-                            + "12 and learns: it drops just under the horizontal speed where the server started to struggle and climbs back "
-                            + "while the server comfortably keeps up. This value only caps that learning. The threshold never limits the "
-                            + "aircraft speed; it only decides when terrain collision is dropped.")
-            .defineInRange("chunkSkipSpeedBlocksPerTick", 40.0, 7.0, 100.0);
     public static final ConfigSpec.BooleanValue ENABLE_CHUNK_SKIP_OVERWORLD = SECTION.comment(
                     "Chunk skip in the overworld. Auto selected by dimension: the overworld, nether and end "
-                            + "each read their own switch and speed ceiling.")
+                            + "each read their own switch.")
             .define("enableChunkSkipOverworld", true);
     public static final ConfigSpec.BooleanValue ENABLE_CHUNK_SKIP_NETHER =
             SECTION.comment("Chunk skip in the nether (the roof travel route).").define("enableChunkSkipNether", true);
     public static final ConfigSpec.BooleanValue ENABLE_CHUNK_SKIP_END =
             SECTION.comment("Chunk skip in the end.").define("enableChunkSkipEnd", true);
-    public static final ConfigSpec.DoubleValue CHUNK_SKIP_SPEED_OVERWORLD = SECTION.comment(
-                    "Overworld chunk skip threshold ceiling, blocks per tick of horizontal speed (7 to 100). Lower = drop collision earlier.")
-            .defineInRange("chunkSkipSpeedOverworld", 40.0, 7.0, 100.0);
-    public static final ConfigSpec.DoubleValue CHUNK_SKIP_SPEED_NETHER = SECTION.comment(
-                    "Nether chunk skip threshold ceiling, blocks per tick of horizontal speed (7 to 100).")
-            .defineInRange("chunkSkipSpeedNether", 40.0, 7.0, 100.0);
-    public static final ConfigSpec.DoubleValue CHUNK_SKIP_SPEED_END = SECTION.comment(
-                    "End chunk skip threshold ceiling, blocks per tick of horizontal speed (7 to 100).")
-            .defineInRange("chunkSkipSpeedEnd", 40.0, 7.0, 100.0);
     public static final ConfigSpec.DoubleValue CHUNK_SKIP_EXIT_SPEED = SECTION.comment(
                     "Speed in blocks per tick at or below which chunk skip automatically disengages mid-flight so normal chunks reload around you (0 disables auto-exit and keeps skip on until flight ends). Kept below the 7.0 b/t packet-margin engage line for clean hysteresis. Default 5.0 (~360 km/h).")
             .defineInRange("chunkSkipExitSpeedBlocksPerTick", 5.0, 0.0, 6.5);
@@ -64,37 +49,15 @@ public final class ChunkSkipSettings {
                             + "when Distant Horizons is present: without DH the mod always uses the vanilla 12. Applied on the next world join.")
             .defineInRange("serverViewDistance", 12, 2, 32);
     public static final ConfigSpec.BooleanValue ENABLE_LANDING_RITUAL = SECTION.comment(
-                    "Landing load ritual. During a descent the mod computes the predicted landing point and pre-generates exactly one "
-                            + "chunk there, just enough to catch the aircraft before it reaches missing terrain. The rest of the terrain is not "
-                            + "touched until the aircraft is down; after touchdown a countdown is shown and only then the load starts, so the "
-                            + "hitch is expected instead of surprising. Off: the old behaviour that starts prefetching during the descent and "
-                            + "loads right after landing without a countdown.")
+                    "Shrink the server chunk tracking radius while chunk skip is active and restore it after the flight, so the "
+                            + "server tracks fewer chunks in the air. Off: the radius stays at serverViewDistance.")
             .define("enableLandingRitual", true);
-    public static final ConfigSpec.IntValue LANDING_RITUAL_SECONDS = SECTION.comment(
-                    "Seconds the landing load waits after being caught. 0 (default) loads immediately, which makes an already generated "
-                            + "area appear almost instantly; 1 to 10 shows a countdown in the HUD first so the hitch is expected.")
-            .defineInRange("landingRitualDelaySeconds", 0, 0, 10);
-    public static final ConfigSpec.BooleanValue PRELOAD_BEFORE_LANDING = SECTION.comment(
-                    "Option B, off by default. On: pull the landing terrain in during the descent so the real ground is visible before "
-                            + "the touchdown, at the cost of a 0.5 to 1.2 second client stall per chunk delivery in this mod pack (Distant "
-                            + "Horizons + shaders). Off: the flight is completely smooth, the aircraft is caught by a temporary floor and the "
-                            + "terrain loads right after the catch.")
-            .define("preloadTerrainBeforeLanding", false);
-    public static final ConfigSpec.BooleanValue CATCH_UP_WHEN_SLOW = SECTION.comment(
-                    "Once the horizontal speed stays below the skip threshold for about two seconds, re-anchor the server player and "
-                            + "restore the configured view distance so chunk loading catches up while still in the air. That one re-anchor is a "
-                            + "chunk tracking update (a short hitch). Off keeps the gate closed until landing.")
-            .define("catchUpWhenSlow", true);
     public static final ConfigSpec.BooleanValue SKIP_SMART_LOD_PROBE = SECTION.comment(
                     "Chunk-skip LOD collision master switch (default ON; greyed out when neither Distant Horizons "
                             + "nor Voxy is installed). ON: distant terrain stops the aircraft while chunks are skipped. "
                             + "OFF: no LOD collision at all; chunk skip still uses the real-terrain guard and void fallback. "
                             + "Existing configs are migrated to ON once in 1.1.12; a later manual OFF is kept.")
             .define("skipSmartLodProbe", true);
-    public static final ConfigSpec.IntValue PRELOAD_PATCH_RADIUS = SECTION.comment(
-                    "Radius of the landing patch the manual preload key prepares, in chunks: 1 is 3x3, 2 is 5x5, 3 is "
-                            + "7x7. A bigger patch catches more reliably but takes longer to prepare.")
-            .defineInRange("preloadPatchRadius", 2, 1, 4);
     public static final ConfigSpec.BooleanValue BORDER_DASH = SECTION.comment(
                     "Border dash (experiment): an overdrive locks the current heading and altitude and solves its own "
                             + "acceleration so the burn ends at the world border. Real flight, no teleport - the coordinates fly past. "
@@ -154,25 +117,6 @@ public final class ChunkSkipSettings {
         }
 
         return ENABLE_CHUNK_SKIP.get();
-    }
-
-    public static double chunkSkipSpeed(Level level) {
-        if (level != null) {
-            ResourceKey<Level> dim = level.dimension();
-            if (dim == Level.OVERWORLD) {
-                return CHUNK_SKIP_SPEED_OVERWORLD.get();
-            }
-
-            if (dim == Level.NETHER) {
-                return CHUNK_SKIP_SPEED_NETHER.get();
-            }
-
-            if (dim == Level.END) {
-                return CHUNK_SKIP_SPEED_END.get();
-            }
-        }
-
-        return CHUNK_SKIP_SPEED.get();
     }
 
     public static void setChunkSkipForAll(boolean enabled) {

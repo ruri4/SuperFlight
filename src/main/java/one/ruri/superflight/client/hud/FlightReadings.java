@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.flight.FlightAxes;
-import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.skip.TerrainProbe;
 
 /** Flight telemetry calculations for heading, angle of attack, slip, vertical speed, and altitude. */
 final class FlightReadings {
@@ -61,6 +61,6 @@ final class FlightReadings {
     }
 
     static double radarAltitude(LocalPlayer player) {
-        return ChunkSkip.radarAltitude(player);
+        return TerrainProbe.radarAltitude(player);
     }
 }

@@ -10,7 +10,7 @@ import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.CountdownOverlay;
-import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.HudSettings;
 
 public class HudRenderer {
@@ -136,11 +136,7 @@ public class HudRenderer {
                                         } else if (ChunkSkip.isSurfaceTpPending()) {
                                             chunkLabel = "TP RESCUE";
                                             chunkSubLabel = "WAITING FOR SURFACE";
-                                        } else if (ChunkSkip.isFallbackLoading()) {
-                                            chunkLabel = "GROUND CONTACT";
-                                            chunkSubLabel = "LOADING CHUNKS";
-                                        } else if (ChunkSkip.isLandingCountdownActive()
-                                                || ChunkSkip.isTerrainLoading()) {
+                                        } else if (ChunkSkip.isTerrainLoading()) {
                                             chunkLabel = "CHUNK LOADING";
                                         }
 
