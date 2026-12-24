@@ -26,6 +26,7 @@ final class WornPackMesh {
     private static final float WING_HIDDEN = 0.05F;
     /** Centre of the glowing tile in the pack texture. */
     private static final float GLOW_UV = 24.0F / 128.0F;
+
     private static final float GLOW_KIND = 3.0F;
     private static final float MODEL_SCALE = 0.9375F;
     private static final float MODEL_HEIGHT = 1.501F;
@@ -179,8 +180,17 @@ final class WornPackMesh {
         for (int at = 0; at < box.length; at += STRIDE) {
             boolean glowing = box[at + 11] > 2.5F;
             int color = WornPackWire.solidity(box[at + 2], look.presence) << 24 | (glowing ? glowColor : 0xFFFFFF);
-            this.vertices.add(box[at], box[at + 1], box[at + 2], box[at + 3], box[at + 4], box[at + 5], color, box[at + 9], box[at + 10],
-                glowing ? LightCoordsUtil.FULL_BRIGHT : light);
+            this.vertices.add(
+                    box[at],
+                    box[at + 1],
+                    box[at + 2],
+                    box[at + 3],
+                    box[at + 4],
+                    box[at + 5],
+                    color,
+                    box[at + 9],
+                    box[at + 10],
+                    glowing ? LightCoordsUtil.FULL_BRIGHT : light);
         }
     }
 
@@ -207,7 +217,9 @@ final class WornPackMesh {
 
     /** The end of one engine, with the exhaust leaving along +z. */
     static Matrix4f nozzle(Matrix4f torso, Look look, int side) {
-        return new Transforms(torso, look, side).axis(side).translate(0.0F, 0.0F, NOZZLE_Z + look.rings.shift(WornPackRings.NOZZLE));
+        return new Transforms(torso, look, side)
+                .axis(side)
+                .translate(0.0F, 0.0F, NOZZLE_Z + look.rings.shift(WornPackRings.NOZZLE));
     }
 
     /** The layout offsets are in blocks from the feet, while the torso starts at the neck in model units and points down. */
@@ -218,7 +230,7 @@ final class WornPackMesh {
         float y = MODEL_HEIGHT - (float) offset.y / MODEL_SCALE;
         float z = (float) offset.z / MODEL_SCALE;
         Matrix4f meshToTorso =
-            new Matrix4f(-scale, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, scale, 0.0F, 0.0F, scale, 0.0F, 0.0F, x, y, z, 1.0F);
+                new Matrix4f(-scale, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, scale, 0.0F, 0.0F, scale, 0.0F, 0.0F, x, y, z, 1.0F);
         return new Matrix4f(pose.pose()).mul(meshToTorso);
     }
 
@@ -239,13 +251,24 @@ final class WornPackMesh {
         static final Shape FLIGHT = new Shape(ENGINE_X, ENGINE_BACK, 0.0F, 1.0F, 1.0F, 0.0F);
 
         Shape blend(Shape to, float amount) {
-            return new Shape(Mth.lerp(amount, this.x, to.x), Mth.lerp(amount, this.back, to.back), Mth.lerp(amount, this.slide, to.slide),
-                Mth.lerp(amount, this.scale, to.scale), Mth.lerp(amount, this.wing, to.wing), Mth.lerp(amount, this.splay, to.splay));
+            return new Shape(
+                    Mth.lerp(amount, this.x, to.x),
+                    Mth.lerp(amount, this.back, to.back),
+                    Mth.lerp(amount, this.slide, to.slide),
+                    Mth.lerp(amount, this.scale, to.scale),
+                    Mth.lerp(amount, this.wing, to.wing),
+                    Mth.lerp(amount, this.splay, to.splay));
         }
     }
 
     /** One frame of the pack. The gimbal turns the engines in mesh axes, presence runs from gone to solid. */
-    record Look(Shape shape, Quaternionf gimbal, float glow, float presence, WornPackRings.Opening rings, WornPackJet.Flame flame) {}
+    record Look(
+            Shape shape,
+            Quaternionf gimbal,
+            float glow,
+            float presence,
+            WornPackRings.Opening rings,
+            WornPackJet.Flame flame) {}
 
     private static final class Transforms {
         private final Matrix4f spine;
@@ -258,29 +281,29 @@ final class WornPackMesh {
             Shape shape = look.shape;
             this.spine = torso;
             this.engine = new Matrix4f(torso)
-                              .translate(side * shape.x, shape.back, MOUNT_Z)
-                              .rotate(look.gimbal)
-                              .rotateY(side * shape.splay)
-                              .translate(0.0F, 0.0F, shape.slide - MOUNT_Z)
-                              .scale(shape.scale)
-                              .translate(-side * ENGINE_X, -ENGINE_BACK, 0.0F);
+                    .translate(side * shape.x, shape.back, MOUNT_Z)
+                    .rotate(look.gimbal)
+                    .rotateY(side * shape.splay)
+                    .translate(0.0F, 0.0F, shape.slide - MOUNT_Z)
+                    .scale(shape.scale)
+                    .translate(-side * ENGINE_X, -ENGINE_BACK, 0.0F);
             for (int ring = 0; ring < this.rings.length; ring++) {
                 this.rings[ring] = new Matrix4f(this.engine).translate(0.0F, 0.0F, look.rings.shift(ring));
             }
 
             this.wing = new Matrix4f(this.engine)
-                            .translate(side * ENGINE_X, 0.0F, 0.0F)
-                            .scale(Math.max(shape.wing, WING_HIDDEN), 1.0F, 1.0F)
-                            .translate(-side * ENGINE_X, 0.0F, 0.0F);
+                    .translate(side * ENGINE_X, 0.0F, 0.0F)
+                    .scale(Math.max(shape.wing, WING_HIDDEN), 1.0F, 1.0F)
+                    .translate(-side * ENGINE_X, 0.0F, 0.0F);
             // The strut keeps its root on the spine and stretches to wherever the engine is.
             float reach = Math.max((shape.x - ENGINE_X) / STRUT_LENGTH + 1.0F, 0.02F);
             float slope = (shape.back - ENGINE_BACK) / STRUT_LENGTH;
             Matrix4f shear = new Matrix4f().m01(side * slope).m31(-slope * STRUT_ROOT);
             this.strut = new Matrix4f(torso)
-                             .translate(side * STRUT_ROOT, 0.0F, 0.0F)
-                             .scale(reach, 1.0F, 1.0F)
-                             .translate(-side * STRUT_ROOT, 0.0F, 0.0F)
-                             .mul(shear);
+                    .translate(side * STRUT_ROOT, 0.0F, 0.0F)
+                    .scale(reach, 1.0F, 1.0F)
+                    .translate(-side * STRUT_ROOT, 0.0F, 0.0F)
+                    .mul(shear);
         }
 
         private Matrix4f of(Piece piece) {

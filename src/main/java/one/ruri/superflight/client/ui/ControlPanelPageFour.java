@@ -1,11 +1,11 @@
 package one.ruri.superflight.client.ui;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.survival.SurvivalClientState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.survival.SurvivalClientState;
 
 public final class ControlPanelPageFour {
     private static final float LEFT_X = 14.0F;
@@ -25,12 +25,21 @@ public final class ControlPanelPageFour {
         float statsTop = y + 16.0F;
         if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.06F, 0.18F), 8.0F)) {
             bigStat(14.0F, statsTop, 166.0F, "TOTAL TIME", duration(SurvivalClientState.flightTicks()), "");
+            bigStat(188.0F, statsTop, 166.0F, "TOTAL DISTANCE", PanelText.num(SurvivalClientState.distanceKm()), "km");
             bigStat(
-                188.0F, statsTop, 166.0F, "TOTAL DISTANCE", PanelText.num(SurvivalClientState.distanceKm()), "km");
-            bigStat(14.0F, statsTop + 46.0F, 166.0F, "TOP SPEED",
-                PanelText.num(FxConfig.displaySpeed(SurvivalClientState.maxSpeedKmh())), FxConfig.speedUnitLabel());
-            bigStat(188.0F, statsTop + 46.0F, 166.0F, "TOP ALTITUDE",
-                PanelText.num(SurvivalClientState.maxAltitude()), "m");
+                    14.0F,
+                    statsTop + 46.0F,
+                    166.0F,
+                    "TOP SPEED",
+                    PanelText.num(FxConfig.displaySpeed(SurvivalClientState.maxSpeedKmh())),
+                    FxConfig.speedUnitLabel());
+            bigStat(
+                    188.0F,
+                    statsTop + 46.0F,
+                    166.0F,
+                    "TOP ALTITUDE",
+                    PanelText.num(SurvivalClientState.maxAltitude()),
+                    "m");
             PanelDraw.popBlock();
         }
 
@@ -45,8 +54,13 @@ public final class ControlPanelPageFour {
 
             for (int i = 0; i < 6; i++) {
                 long ticks = SurvivalClientState.stageTicks(i);
-                logBar(14.0F, stageTop + 16.0F + i * 23.0F, 340.0F, PanelText.stage(i), duration(ticks),
-                    longest <= 0L ? 0.0F : (float) ticks / (float) longest);
+                logBar(
+                        14.0F,
+                        stageTop + 16.0F + i * 23.0F,
+                        340.0F,
+                        PanelText.stage(i),
+                        duration(ticks),
+                        longest <= 0L ? 0.0F : (float) ticks / (float) longest);
             }
 
             PanelDraw.popBlock();
@@ -55,17 +69,24 @@ public final class ControlPanelPageFour {
         float rightY = 73.0F;
         if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.08F, 0.18F), 8.0F)) {
             header(366.0F, 57.0F, 340.0F, "COUNTERS", null);
-            String[][] counters = new String[][] {{"OVERDRIVE", count(0)},
-                {"BORDER JUMPS", count(1)}, {"OVERHEATS", count(2)},
-                {"CRASHES", count(3)}, {"UPGRADES", count(4)},
-                {"CORES LOST", count(5)}, {"CHARGES", count(6)},
+            String[][] counters = new String[][] {
+                {"OVERDRIVE", count(0)},
+                {"BORDER JUMPS", count(1)},
+                {"OVERHEATS", count(2)},
+                {"CRASHES", count(3)},
+                {"UPGRADES", count(4)},
+                {"CORES LOST", count(5)},
+                {"CHARGES", count(6)},
                 {"FLIGHTS", count(7)},
-                {"FUEL CHARGED",
-                    PanelText.num(SurvivalClientState.fuelCharged()) + " END."},
+                {"FUEL CHARGED", PanelText.num(SurvivalClientState.fuelCharged()) + " END."},
                 {"FUEL BURNED", PanelText.num(SurvivalClientState.fuelBurned()) + " END."},
                 {"LONGEST FLIGHT", duration(SurvivalClientState.maxSessionTicks())},
-                {"AVERAGE SPEED",
-                    PanelText.num(FxConfig.displaySpeed(SurvivalClientState.averageSpeedKmh())) + " " + FxConfig.speedUnitLabel()}};
+                {
+                    "AVERAGE SPEED",
+                    PanelText.num(FxConfig.displaySpeed(SurvivalClientState.averageSpeedKmh())) + " "
+                            + FxConfig.speedUnitLabel()
+                }
+            };
             float columnWidth = 170.0F;
 
             for (int i = 0; i < counters.length; i++) {
@@ -83,12 +104,15 @@ public final class ControlPanelPageFour {
             long firstDay = SurvivalClientState.firstFlightDay();
             String first = firstDay < 0L ? "NEVER" : "DAY " + (firstDay / 24000L + 1L);
             int stageIndex = currentStageIndex();
-            String[][] records = new String[][] {{"FIRST FLIGHT", first},
+            String[][] records = new String[][] {
+                {"FIRST FLIGHT", first},
                 {"CURRENT MK", PanelText.mk(SurvivalClientState.displayMk())},
                 {"CURRENT STAGE", PanelText.stage(stageIndex)},
-                {"CORE",
-                    SurvivalClientState.hasCore() ? (SurvivalClientState.offline() ? "OFFLINE" : "ONLINE")
-                                                  : "NOT WORN"}};
+                {
+                    "CORE",
+                    SurvivalClientState.hasCore() ? (SurvivalClientState.offline() ? "OFFLINE" : "ONLINE") : "NOT WORN"
+                }
+            };
 
             for (int i = 0; i < records.length; i++) {
                 counterRow(366.0F, recordTop + 16.0F + i * 13.0F, 340.0F, records[i][0], records[i][1]);
@@ -149,7 +173,15 @@ public final class ControlPanelPageFour {
         PanelDraw.fill(x, top + 10.0F, width, 3.0F, PanelDraw.TRACK_SOFT);
         float clamped = Math.max(0.0F, Math.min(1.0F, ratio));
         if (clamped > 0.002F) {
-            PanelDraw.bar(x, top + 10.0F, width * clamped, 3.0F, 1.0F, PanelDraw.TRACK_SOFT, PanelDraw.BLUE_BRIGHT, PanelDraw.BLUE);
+            PanelDraw.bar(
+                    x,
+                    top + 10.0F,
+                    width * clamped,
+                    3.0F,
+                    1.0F,
+                    PanelDraw.TRACK_SOFT,
+                    PanelDraw.BLUE_BRIGHT,
+                    PanelDraw.BLUE);
         }
     }
 

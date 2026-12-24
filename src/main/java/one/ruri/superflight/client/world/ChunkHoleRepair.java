@@ -1,8 +1,5 @@
 package one.ruri.superflight.client.world;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -12,6 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.flight.ElytraPhysics;
 import org.slf4j.Logger;
 
 public final class ChunkHoleRepair {
@@ -52,8 +51,13 @@ public final class ChunkHoleRepair {
                 reset();
             }
 
-            boolean stable = !player.isSpectator() && !player.isPassenger() && !player.isFallFlying() && ElytraPhysics.wearingUnit(player)
-                && !ChunkSkip.isSkipping() && !ChunkSkip.isSurfaceTpPending() && !ChunkSkip.isPositionStale();
+            boolean stable = !player.isSpectator()
+                    && !player.isPassenger()
+                    && !player.isFallFlying()
+                    && ElytraPhysics.wearingUnit(player)
+                    && !ChunkSkip.isSkipping()
+                    && !ChunkSkip.isSurfaceTpPending()
+                    && !ChunkSkip.isPositionStale();
             if (!stable) {
                 stableTicks = 0;
             } else if (stableTicks < 40) {

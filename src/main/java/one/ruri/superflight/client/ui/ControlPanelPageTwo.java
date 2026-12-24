@@ -1,5 +1,10 @@
 package one.ruri.superflight.client.ui;
 
+import java.util.List;
+import java.util.function.DoubleConsumer;
+import java.util.function.IntConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.audio.PanelSounds;
@@ -12,11 +17,6 @@ import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.LodTerrain;
 import one.ruri.superflight.client.world.ServerBridge;
 import one.ruri.superflight.config.ConfigSpec;
-import java.util.List;
-import java.util.function.DoubleConsumer;
-import java.util.function.IntConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class ControlPanelPageTwo {
     private static final float COL_A_X = 14.0F;
@@ -66,15 +66,16 @@ public final class ControlPanelPageTwo {
         float keysTop = settingsTop + boxHeight(1) + 6.0F;
         float audioTop = 57.0F;
         float flightTop = keysTop + compactBoxHeight(2) + 6.0F;
-        float contentBottom =
-            Math.max(Math.max(keysTop + compactBoxHeight(2), flightTop + compactBoxHeight(8)), 57.0F + compactBoxHeight(15));
+        float contentBottom = Math.max(
+                Math.max(keysTop + compactBoxHeight(2), flightTop + compactBoxHeight(8)), 57.0F + compactBoxHeight(15));
         maxScroll = Math.max(0.0F, contentBottom - 364.0F);
         scrollY = Math.max(0.0F, Math.min(maxScroll, scrollY));
         int firstHit = hits.size();
         boolean clipped = maxScroll > 0.0F;
         if (clipped) {
             graphics.enableScissor(
-                (int) PanelDraw.sx(0.0F), (int) PanelDraw.sy(49.0F), (int) PanelDraw.sx(720.0F), (int) PanelDraw.sy(364.0F));
+                    (int) PanelDraw.sx(0.0F), (int) PanelDraw.sy(49.0F), (int) PanelDraw.sx(720.0F), (int)
+                            PanelDraw.sy(364.0F));
             graphics.pose().pushMatrix();
             graphics.pose().translate(0.0F, -scrollY * PanelDraw.scale());
         }
@@ -144,30 +145,78 @@ public final class ControlPanelPageTwo {
         if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.02F, 0.18F), 8.0F)) {
             box(14.0F, 57.0F, 340.0F, boxHeight(8), "display");
             float rowTop = 57.0F + boxRowStart();
-            row(14.0F, 340.0F, rowTop, "hud", null,
-                painters
-                -> toggle(345.0F, rowTop, FxConfig.ENABLE_HUD.get(), true, hits,
-                    () -> setBoolean(FxConfig.ENABLE_HUD, !FxConfig.ENABLE_HUD.get())));
-            row(14.0F, 340.0F, rowTop + 21.0F, "hideHand", null,
-                painters
-                -> toggle(345.0F, rowTop + 21.0F, FxConfig.HIDE_HAND_FIRST_PERSON.get(), true, hits,
-                    () -> setBoolean(FxConfig.HIDE_HAND_FIRST_PERSON, !FxConfig.HIDE_HAND_FIRST_PERSON.get())));
-            row(14.0F, 340.0F, rowTop + 42.0F, "unit", null,
-                painters
-                -> segmented(345.0F, rowTop + 42.0F, new String[] {"KPH", "MPH", "M/S"},
-                    FxConfig.usingMps() ? 2 : (FxConfig.usingMph() ? 1 : 0), hits, index -> {
-                        FxConfig.setValue(FxConfig.SPEED_UNIT,
-                            index == 2 ? FxConfig.SpeedUnit.MPS : (index == 1 ? FxConfig.SpeedUnit.MPH : FxConfig.SpeedUnit.KPH));
-                        FxConfig.saveClient();
-                    }));
-            row(14.0F, 340.0F, rowTop + 63.0F, "jetpack", null,
-                painters
-                -> toggle(345.0F, rowTop + 63.0F, FxConfig.JETPACK_ENABLED.get(), true, hits,
-                    () -> setBoolean(FxConfig.JETPACK_ENABLED, !FxConfig.JETPACK_ENABLED.get())));
-            row(14.0F, 340.0F, rowTop + 84.0F, "contrail", null,
-                painters
-                -> toggle(345.0F, rowTop + 84.0F, FxConfig.ENABLE_CONTRAIL.get(), true, hits,
-                    () -> setBoolean(FxConfig.ENABLE_CONTRAIL, !FxConfig.ENABLE_CONTRAIL.get())));
+            row(
+                    14.0F,
+                    340.0F,
+                    rowTop,
+                    "hud",
+                    null,
+                    painters -> toggle(
+                            345.0F,
+                            rowTop,
+                            FxConfig.ENABLE_HUD.get(),
+                            true,
+                            hits,
+                            () -> setBoolean(FxConfig.ENABLE_HUD, !FxConfig.ENABLE_HUD.get())));
+            row(
+                    14.0F,
+                    340.0F,
+                    rowTop + 21.0F,
+                    "hideHand",
+                    null,
+                    painters -> toggle(
+                            345.0F,
+                            rowTop + 21.0F,
+                            FxConfig.HIDE_HAND_FIRST_PERSON.get(),
+                            true,
+                            hits,
+                            () -> setBoolean(FxConfig.HIDE_HAND_FIRST_PERSON, !FxConfig.HIDE_HAND_FIRST_PERSON.get())));
+            row(
+                    14.0F,
+                    340.0F,
+                    rowTop + 42.0F,
+                    "unit",
+                    null,
+                    painters -> segmented(
+                            345.0F,
+                            rowTop + 42.0F,
+                            new String[] {"KPH", "MPH", "M/S"},
+                            FxConfig.usingMps() ? 2 : (FxConfig.usingMph() ? 1 : 0),
+                            hits,
+                            index -> {
+                                FxConfig.setValue(
+                                        FxConfig.SPEED_UNIT,
+                                        index == 2
+                                                ? FxConfig.SpeedUnit.MPS
+                                                : (index == 1 ? FxConfig.SpeedUnit.MPH : FxConfig.SpeedUnit.KPH));
+                                FxConfig.saveClient();
+                            }));
+            row(
+                    14.0F,
+                    340.0F,
+                    rowTop + 63.0F,
+                    "jetpack",
+                    null,
+                    painters -> toggle(
+                            345.0F,
+                            rowTop + 63.0F,
+                            FxConfig.JETPACK_ENABLED.get(),
+                            true,
+                            hits,
+                            () -> setBoolean(FxConfig.JETPACK_ENABLED, !FxConfig.JETPACK_ENABLED.get())));
+            row(
+                    14.0F,
+                    340.0F,
+                    rowTop + 84.0F,
+                    "contrail",
+                    null,
+                    painters -> toggle(
+                            345.0F,
+                            rowTop + 84.0F,
+                            FxConfig.ENABLE_CONTRAIL.get(),
+                            true,
+                            hits,
+                            () -> setBoolean(FxConfig.ENABLE_CONTRAIL, !FxConfig.ENABLE_CONTRAIL.get())));
             row(14.0F, 340.0F, rowTop + 105.0F, "chunkSkip", null, painters -> {
                 Minecraft mc = Minecraft.getInstance();
                 boolean on = mc.level != null && FxConfig.chunkSkipEnabled(mc.level);
@@ -180,21 +229,36 @@ public final class ControlPanelPageTwo {
                     }
                 });
             });
-            row(14.0F, 340.0F, rowTop + 126.0F, "chunkSkipLod", LodTerrain.isInstalled() ? null : "NO LOD", painters -> {
-                boolean lod = LodTerrain.isInstalled();
-                toggle(345.0F, rowTop + 126.0F, lod && FxConfig.SKIP_SMART_LOD_PROBE.get(), lod, hits, () -> {
-                    if (lod) {
-                        setBoolean(FxConfig.SKIP_SMART_LOD_PROBE, !FxConfig.SKIP_SMART_LOD_PROBE.get());
-                    }
-                });
-            });
-            row(14.0F, 340.0F, rowTop + 147.0F, "horizonGuide", null,
-                painters
-                -> segmented(345.0F, rowTop + 147.0F, new String[] {"OFF", "FAINT", "SUBTLE", "STRONG"},
-                    FxConfig.horizonGuide().ordinal(), hits, index -> {
-                        FxConfig.setValue(FxConfig.HORIZON_GUIDE, FxConfig.HorizonGuide.values()[index]);
-                        FxConfig.saveClient();
-                    }));
+            row(
+                    14.0F,
+                    340.0F,
+                    rowTop + 126.0F,
+                    "chunkSkipLod",
+                    LodTerrain.isInstalled() ? null : "NO LOD",
+                    painters -> {
+                        boolean lod = LodTerrain.isInstalled();
+                        toggle(345.0F, rowTop + 126.0F, lod && FxConfig.SKIP_SMART_LOD_PROBE.get(), lod, hits, () -> {
+                            if (lod) {
+                                setBoolean(FxConfig.SKIP_SMART_LOD_PROBE, !FxConfig.SKIP_SMART_LOD_PROBE.get());
+                            }
+                        });
+                    });
+            row(
+                    14.0F,
+                    340.0F,
+                    rowTop + 147.0F,
+                    "horizonGuide",
+                    null,
+                    painters -> segmented(
+                            345.0F,
+                            rowTop + 147.0F,
+                            new String[] {"OFF", "FAINT", "SUBTLE", "STRONG"},
+                            FxConfig.horizonGuide().ordinal(),
+                            hits,
+                            index -> {
+                                FxConfig.setValue(FxConfig.HORIZON_GUIDE, FxConfig.HorizonGuide.values()[index]);
+                                FxConfig.saveClient();
+                            }));
             PanelDraw.popBlock();
         }
 
@@ -209,11 +273,22 @@ public final class ControlPanelPageTwo {
             double stick = FxConfig.MANEUVER_STICK_SENSITIVITY.get();
             double stickRatio = (1.0 - stick) / 0.97;
             PanelDraw.text(labelName("sensitivity"), 23.0F, rowTop + 13.0F, 6.2F, PanelDraw.INK2, 0.06F);
-            slider(14.0F, 340.0F, rowTop, hits, "sensitivity", stickRatio, 0.0, 1.0, String.format("%.0f%%", stickRatio * 100.0), ratio -> {
-                double cfg = 1.0 - ratio * 0.97;
-                FxConfig.setValue(FxConfig.MANEUVER_STICK_SENSITIVITY, cfg);
-                FxConfig.saveClient();
-            }, 0.8041237113402062);
+            slider(
+                    14.0F,
+                    340.0F,
+                    rowTop,
+                    hits,
+                    "sensitivity",
+                    stickRatio,
+                    0.0,
+                    1.0,
+                    String.format("%.0f%%", stickRatio * 100.0),
+                    ratio -> {
+                        double cfg = 1.0 - ratio * 0.97;
+                        FxConfig.setValue(FxConfig.MANEUVER_STICK_SENSITIVITY, cfg);
+                        FxConfig.saveClient();
+                    },
+                    0.8041237113402062);
             PanelDraw.popBlock();
         }
 
@@ -221,38 +296,159 @@ public final class ControlPanelPageTwo {
             box(366.0F, 57.0F, 340.0F, compactBoxHeight(15), "audio", 42.0F);
             previewChip(697.0F, 57.0F, hits);
             float firstRow = 57.0F + boxRowStart();
-            volumeRow(366.0F, 340.0F, firstRow, hits, "volMaster", FxConfig.MASTER_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.MASTER_VOLUME, v), SoundPreviews::master);
-            volumeRow(366.0F, 340.0F, firstRow + 18.0F, hits, "volWindPush", FxConfig.WIND_PUSH_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.WIND_PUSH_VOLUME, v), SoundPreviews::windPush);
-            volumeRow(366.0F, 340.0F, firstRow + 36.0F, hits, "volWindMax", FxConfig.WIND_MAX_VOLUME_MULT.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.WIND_MAX_VOLUME_MULT, v), SoundPreviews::windMax);
-            volumeRow(366.0F, 340.0F, firstRow + 54.0F, hits, "volWindOd", FxConfig.WIND_OD_VOLUME_MULT.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.WIND_OD_VOLUME_MULT, v), SoundPreviews::windOverdrive);
-            volumeRow(366.0F, 340.0F, firstRow + 72.0F, hits, "volBoostBoom", FxConfig.BOOST_BOOM_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.BOOST_BOOM_VOLUME, v), SoundPreviews::boostBoom);
-            volumeRow(366.0F, 340.0F, firstRow + 90.0F, hits, "volCrossing", FxConfig.CROSSING_BOOM_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.CROSSING_BOOM_VOLUME, v), SoundPreviews::crossingBoom);
-            volumeRow(366.0F, 340.0F, firstRow + 108.0F, hits, "voice", FxConfig.VOICE_VOLUME.get(), 6.0,
-                v -> FxConfig.setValue(FxConfig.VOICE_VOLUME, v), VoiceCallout::previewVoice);
-            volumeRow(366.0F, 340.0F, firstRow + 126.0F, hits, "alarm", FxConfig.ALARM_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.ALARM_VOLUME, v), HeatAlarm::previewAlarm);
-            volumeRow(366.0F, 340.0F, firstRow + 144.0F, hits, "cruiseEdge", FxConfig.CRUISE_EDGE_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.CRUISE_EDGE_VOLUME, v), SoundPreviews::cruiseEdge);
-            volumeRow(366.0F, 340.0F, firstRow + 162.0F, hits, "odBoom", FxConfig.OD_IGNITION_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.OD_IGNITION_VOLUME, v), SoundPreviews::overdriveBoom);
-            volumeRow(366.0F, 340.0F, firstRow + 180.0F, hits, "cooldown", FxConfig.COOLDOWN_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.COOLDOWN_VOLUME, v), SoundPreviews::cooldown);
-            volumeRow(366.0F, 340.0F, firstRow + 198.0F, hits, "panel", FxConfig.PANEL_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.PANEL_VOLUME, v), SoundPreviews::panel);
-            volumeRow(366.0F, 340.0F, firstRow + 216.0F, hits, "engine", FxConfig.ENGINE_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.ENGINE_VOLUME, v), SoundPreviews::engine);
-            volumeRow(366.0F, 340.0F, firstRow + 234.0F, hits, "jetpackBuild", FxConfig.JETPACK_BUILD_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.JETPACK_BUILD_VOLUME, v), SoundPreviews::jetpackBuild);
-            row(366.0F, 340.0F, firstRow + 252.0F, "sonic", null,
-                painters
-                -> toggle(697.0F, firstRow + 252.0F, FxConfig.ENABLE_SOUND.get(), true, hits,
-                    () -> setBoolean(FxConfig.ENABLE_SOUND, !FxConfig.ENABLE_SOUND.get())));
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow,
+                    hits,
+                    "volMaster",
+                    FxConfig.MASTER_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.MASTER_VOLUME, v),
+                    SoundPreviews::master);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 18.0F,
+                    hits,
+                    "volWindPush",
+                    FxConfig.WIND_PUSH_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.WIND_PUSH_VOLUME, v),
+                    SoundPreviews::windPush);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 36.0F,
+                    hits,
+                    "volWindMax",
+                    FxConfig.WIND_MAX_VOLUME_MULT.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.WIND_MAX_VOLUME_MULT, v),
+                    SoundPreviews::windMax);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 54.0F,
+                    hits,
+                    "volWindOd",
+                    FxConfig.WIND_OD_VOLUME_MULT.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.WIND_OD_VOLUME_MULT, v),
+                    SoundPreviews::windOverdrive);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 72.0F,
+                    hits,
+                    "volBoostBoom",
+                    FxConfig.BOOST_BOOM_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.BOOST_BOOM_VOLUME, v),
+                    SoundPreviews::boostBoom);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 90.0F,
+                    hits,
+                    "volCrossing",
+                    FxConfig.CROSSING_BOOM_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.CROSSING_BOOM_VOLUME, v),
+                    SoundPreviews::crossingBoom);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 108.0F,
+                    hits,
+                    "voice",
+                    FxConfig.VOICE_VOLUME.get(),
+                    6.0,
+                    v -> FxConfig.setValue(FxConfig.VOICE_VOLUME, v),
+                    VoiceCallout::previewVoice);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 126.0F,
+                    hits,
+                    "alarm",
+                    FxConfig.ALARM_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.ALARM_VOLUME, v),
+                    HeatAlarm::previewAlarm);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 144.0F,
+                    hits,
+                    "cruiseEdge",
+                    FxConfig.CRUISE_EDGE_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.CRUISE_EDGE_VOLUME, v),
+                    SoundPreviews::cruiseEdge);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 162.0F,
+                    hits,
+                    "odBoom",
+                    FxConfig.OD_IGNITION_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.OD_IGNITION_VOLUME, v),
+                    SoundPreviews::overdriveBoom);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 180.0F,
+                    hits,
+                    "cooldown",
+                    FxConfig.COOLDOWN_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.COOLDOWN_VOLUME, v),
+                    SoundPreviews::cooldown);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 198.0F,
+                    hits,
+                    "panel",
+                    FxConfig.PANEL_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.PANEL_VOLUME, v),
+                    SoundPreviews::panel);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 216.0F,
+                    hits,
+                    "engine",
+                    FxConfig.ENGINE_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.ENGINE_VOLUME, v),
+                    SoundPreviews::engine);
+            volumeRow(
+                    366.0F,
+                    340.0F,
+                    firstRow + 234.0F,
+                    hits,
+                    "jetpackBuild",
+                    FxConfig.JETPACK_BUILD_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.JETPACK_BUILD_VOLUME, v),
+                    SoundPreviews::jetpackBuild);
+            row(
+                    366.0F,
+                    340.0F,
+                    firstRow + 252.0F,
+                    "sonic",
+                    null,
+                    painters -> toggle(
+                            697.0F,
+                            firstRow + 252.0F,
+                            FxConfig.ENABLE_SOUND.get(),
+                            true,
+                            hits,
+                            () -> setBoolean(FxConfig.ENABLE_SOUND, !FxConfig.ENABLE_SOUND.get())));
             PanelDraw.popBlock();
         }
 
@@ -342,10 +538,18 @@ public final class ControlPanelPageTwo {
         }
     }
 
-    private static void axisChip(float x, float y, float width, String label, boolean selected, List<PanelHit> hits, Runnable action) {
+    private static void axisChip(
+            float x, float y, float width, String label, boolean selected, List<PanelHit> hits, Runnable action) {
         boolean hover = PanelDraw.inside(x, y, width, 15.0F);
-        PanelDraw.box(x, y, width, 15.0F, 2.0F, selected ? PanelDraw.BLUE : (hover ? PanelDraw.PALE : PanelDraw.SURFACE),
-            selected ? PanelDraw.BLUE : PanelDraw.LINE_BLUE, 1.0F);
+        PanelDraw.box(
+                x,
+                y,
+                width,
+                15.0F,
+                2.0F,
+                selected ? PanelDraw.BLUE : (hover ? PanelDraw.PALE : PanelDraw.SURFACE),
+                selected ? PanelDraw.BLUE : PanelDraw.LINE_BLUE,
+                1.0F);
         PanelDraw.textCenter(label, x + width * 0.5F, y + 10.5F, 5.0F, selected ? -1 : PanelDraw.INK2, 0.04F);
         hits.add(new PanelHit(x, y, width, 15.0F, () -> {
             PanelSounds.click();
@@ -496,7 +700,13 @@ public final class ControlPanelPageTwo {
         };
     }
 
-    private static void row(float boxX, float boxWidth, float rowTop, String key, String chip, ControlPanelPageTwo.ControlPainter painter) {
+    private static void row(
+            float boxX,
+            float boxWidth,
+            float rowTop,
+            String key,
+            String chip,
+            ControlPanelPageTwo.ControlPainter painter) {
         float labelX = boxX + 9.0F;
         PanelDraw.text(labelName(key), labelX, rowTop + 14.0F, 6.9F, PanelDraw.INK2, 0.08F);
         float after = labelX + PanelDraw.textWidth(labelName(key), 6.9F, 0.08F) + 6.0F;
@@ -552,14 +762,27 @@ public final class ControlPanelPageTwo {
         PanelDraw.text(text, x + 3.0F, rowTop + 13.5F, 5.2F, PanelDraw.FAINT, 0.06F);
     }
 
-    private static void toggle(float rightX, float rowTop, boolean on, boolean enabled, List<PanelHit> hits, Runnable action) {
+    private static void toggle(
+            float rightX, float rowTop, boolean on, boolean enabled, List<PanelHit> hits, Runnable action) {
         String state = on ? "ON" : "OFF";
         PanelDraw.textRight(
-            state, rightX - 32.0F, rowTop + 14.0F, 5.6F, enabled ? (on ? PanelDraw.BLUE : PanelDraw.FAINT) : PanelDraw.FAINT, 0.12F);
+                state,
+                rightX - 32.0F,
+                rowTop + 14.0F,
+                5.6F,
+                enabled ? (on ? PanelDraw.BLUE : PanelDraw.FAINT) : PanelDraw.FAINT,
+                0.12F);
         float boxX = rightX - 24.0F;
         float boxY = rowTop + 6.0F;
         PanelDraw.box(
-            boxX, boxY, 24.0F, 12.0F, 0.0F, on ? PanelDraw.BLUE : PanelDraw.SURFACE, enabled ? PanelDraw.LINE_BLUE : PanelDraw.LINE, 1.0F);
+                boxX,
+                boxY,
+                24.0F,
+                12.0F,
+                0.0F,
+                on ? PanelDraw.BLUE : PanelDraw.SURFACE,
+                enabled ? PanelDraw.LINE_BLUE : PanelDraw.LINE,
+                1.0F);
         PanelDraw.fill(boxX + (on ? 13.0F : 1.0F), boxY + 1.0F, 8.0F, 10.0F, on ? -1 : PanelDraw.FAINT);
         if (enabled) {
             hits.add(new PanelHit(boxX - 34.0F, boxY - 4.0F, 58.0F, 20.0F, () -> {
@@ -569,7 +792,8 @@ public final class ControlPanelPageTwo {
         }
     }
 
-    private static void segmented(float rightX, float rowTop, String[] labels, int active, List<PanelHit> hits, IntConsumer onPick) {
+    private static void segmented(
+            float rightX, float rowTop, String[] labels, int active, List<PanelHit> hits, IntConsumer onPick) {
         float cellWidthsTotal = 0.0F;
         float[] widths = new float[labels.length];
 
@@ -588,7 +812,13 @@ public final class ControlPanelPageTwo {
                 PanelDraw.fill(x, top, widths[i], 16.0F, PanelDraw.BLUE);
             }
 
-            PanelDraw.textCenter(labels[i], x + widths[i] * 0.5F, top + 10.5F, 5.8F, i == active ? PanelDraw.tone().onAccent() : PanelDraw.MUTED, 0.08F);
+            PanelDraw.textCenter(
+                    labels[i],
+                    x + widths[i] * 0.5F,
+                    top + 10.5F,
+                    5.8F,
+                    i == active ? PanelDraw.tone().onAccent() : PanelDraw.MUTED,
+                    0.08F);
             if (i != active) {
                 hits.add(new PanelHit(x, top, widths[i], 16.0F, () -> {
                     PanelSounds.switchValue();
@@ -603,7 +833,8 @@ public final class ControlPanelPageTwo {
         }
     }
 
-    private static void button(float rightX, float rowTop, String label, List<PanelHit> hits, Runnable action, float width) {
+    private static void button(
+            float rightX, float rowTop, String label, List<PanelHit> hits, Runnable action, float width) {
         float height = 16.0F;
         float x = rightX - width;
         float y = rowTop + 2.5F;
@@ -616,8 +847,18 @@ public final class ControlPanelPageTwo {
         }));
     }
 
-    private static void slider(float boxX, float boxWidth, float rowTop, List<PanelHit> hits, String key, double value, double min,
-        double max, String valueText, DoubleConsumer setter, double defaultValue) {
+    private static void slider(
+            float boxX,
+            float boxWidth,
+            float rowTop,
+            List<PanelHit> hits,
+            String key,
+            double value,
+            double min,
+            double max,
+            String valueText,
+            DoubleConsumer setter,
+            double defaultValue) {
         float rightX = boxX + boxWidth - 9.0F;
         float chip = 26.0F;
         float valueWidth = 40.0F;
@@ -650,21 +891,60 @@ public final class ControlPanelPageTwo {
         });
     }
 
-    static void thirdPersonVolumeRow(float boxX, float boxWidth, float rowTop, List<PanelHit> hits, String key, double value, double max,
-        DoubleConsumer setter, Runnable preview) {
+    static void thirdPersonVolumeRow(
+            float boxX,
+            float boxWidth,
+            float rowTop,
+            List<PanelHit> hits,
+            String key,
+            double value,
+            double max,
+            DoubleConsumer setter,
+            Runnable preview) {
         volumeRow(boxX, boxWidth, rowTop, hits, key, value, max, setter, preview);
     }
 
-    private static void volumeRow(float boxX, float boxWidth, float rowTop, List<PanelHit> hits, String key, double value, double max,
-        DoubleConsumer setter, Runnable preview) {
-        sliderWithPreview(boxX, boxWidth, rowTop, hits, key, value, 0.0, max, String.format("%.2f", value), v -> {
-            setter.accept(v);
-            FxConfig.saveClient();
-        }, 1.0, preview);
+    private static void volumeRow(
+            float boxX,
+            float boxWidth,
+            float rowTop,
+            List<PanelHit> hits,
+            String key,
+            double value,
+            double max,
+            DoubleConsumer setter,
+            Runnable preview) {
+        sliderWithPreview(
+                boxX,
+                boxWidth,
+                rowTop,
+                hits,
+                key,
+                value,
+                0.0,
+                max,
+                String.format("%.2f", value),
+                v -> {
+                    setter.accept(v);
+                    FxConfig.saveClient();
+                },
+                1.0,
+                preview);
     }
 
-    private static void sliderWithPreview(float boxX, float boxWidth, float rowTop, List<PanelHit> hits, String key, double value,
-        double min, double max, String valueText, DoubleConsumer setter, double defaultValue, Runnable preview) {
+    private static void sliderWithPreview(
+            float boxX,
+            float boxWidth,
+            float rowTop,
+            List<PanelHit> hits,
+            String key,
+            double value,
+            double min,
+            double max,
+            String valueText,
+            DoubleConsumer setter,
+            double defaultValue,
+            Runnable preview) {
         float labelX = boxX + 9.0F;
         PanelDraw.text(labelName(key), labelX, rowTop + 13.0F, 6.2F, PanelDraw.INK2, 0.06F);
         float rightX = boxX + boxWidth - 9.0F;
@@ -808,9 +1088,16 @@ public final class ControlPanelPageTwo {
             float gap = 6.0F;
             float cellWidth = (innerWidth - gap) * 0.5F;
             themeChoice(
-                innerX, rowTop, cellWidth, "MAIN", UiSkin.mainRgb(), colorTarget == 0, hits, () -> colorTarget = 0);
-            themeChoice(innerX + cellWidth + gap, rowTop, cellWidth, "TEXT", UiSkin.textRgb(), colorTarget == 1, hits,
-                () -> colorTarget = 1);
+                    innerX, rowTop, cellWidth, "MAIN", UiSkin.mainRgb(), colorTarget == 0, hits, () -> colorTarget = 0);
+            themeChoice(
+                    innerX + cellWidth + gap,
+                    rowTop,
+                    cellWidth,
+                    "TEXT",
+                    UiSkin.textRgb(),
+                    colorTarget == 1,
+                    hits,
+                    () -> colorTarget = 1);
             float sliderTop = rowTop + 21.0F;
             themeSlider(sliderTop, 0, "HUE", hits);
             themeSlider(sliderTop + 21.0F, 1, "SATURATION", hits);
@@ -819,13 +1106,36 @@ public final class ControlPanelPageTwo {
     }
 
     private static void themeChoice(
-        float x, float rowTop, float width, String label, int rgb, boolean active, List<PanelHit> hits, Runnable action) {
+            float x,
+            float rowTop,
+            float width,
+            String label,
+            int rgb,
+            boolean active,
+            List<PanelHit> hits,
+            Runnable action) {
         float y = rowTop + 2.5F;
         float height = 16.0F;
-        PanelDraw.box(x, y, width, height, 0.0F, active ? PanelDraw.BLUE : PanelDraw.SURFACE, PanelDraw.LINE_BLUE, 1.0F);
-        PanelDraw.box(x + 5.0F, y + 3.0F, 18.0F, 10.0F, 2.0F, 0xFF000000 | rgb & 16777215, active ? -1 : PanelDraw.LINE, 1.0F);
-        PanelDraw.text(label, x + 29.0F, y + 10.5F, 6.2F, active ? PanelDraw.tone().onAccent() : PanelDraw.BLUE, 0.1F);
-        PanelDraw.textRight(String.format("%06X", rgb & 16777215), x + width - 5.0F, y + 10.5F, 5.2F, active ? PanelDraw.tone().onAccent() : PanelDraw.FAINT, 0.03F);
+        PanelDraw.box(
+                x, y, width, height, 0.0F, active ? PanelDraw.BLUE : PanelDraw.SURFACE, PanelDraw.LINE_BLUE, 1.0F);
+        PanelDraw.box(
+                x + 5.0F,
+                y + 3.0F,
+                18.0F,
+                10.0F,
+                2.0F,
+                0xFF000000 | rgb & 16777215,
+                active ? -1 : PanelDraw.LINE,
+                1.0F);
+        PanelDraw.text(
+                label, x + 29.0F, y + 10.5F, 6.2F, active ? PanelDraw.tone().onAccent() : PanelDraw.BLUE, 0.1F);
+        PanelDraw.textRight(
+                String.format("%06X", rgb & 16777215),
+                x + width - 5.0F,
+                y + 10.5F,
+                5.2F,
+                active ? PanelDraw.tone().onAccent() : PanelDraw.FAINT,
+                0.03F);
         hits.add(new PanelHit(x, y, width, height, () -> {
             PanelSounds.switchValue();
             action.run();
@@ -833,7 +1143,15 @@ public final class ControlPanelPageTwo {
     }
 
     private static void themeSwatch(float x, float y, int rgb, boolean active) {
-        PanelDraw.box(x, y, 15.0F, 9.0F, 2.0F, 0xFF000000 | rgb & 16777215, active ? PanelDraw.BLUE : PanelDraw.LINE, active ? 2.0F : 1.0F);
+        PanelDraw.box(
+                x,
+                y,
+                15.0F,
+                9.0F,
+                2.0F,
+                0xFF000000 | rgb & 16777215,
+                active ? PanelDraw.BLUE : PanelDraw.LINE,
+                active ? 2.0F : 1.0F);
     }
 
     private static void syncThemeFields() {
@@ -901,7 +1219,8 @@ public final class ControlPanelPageTwo {
         float trackY = rowTop + 10.0F;
         PanelDraw.fill(trackLeft, trackY, trackWidth, 2.0F, PanelDraw.TRACK_SOFT);
         PanelDraw.fill(trackLeft, trackY, trackWidth * clamped, 2.0F, PanelDraw.BLUE);
-        PanelDraw.box(trackLeft + trackWidth * clamped - 4.0F, trackY - 3.0F, 8.0F, 8.0F, 4.0F, -1, PanelDraw.BLUE, 1.0F);
+        PanelDraw.box(
+                trackLeft + trackWidth * clamped - 4.0F, trackY - 3.0F, 8.0F, 8.0F, 4.0F, -1, PanelDraw.BLUE, 1.0F);
         PanelDraw.textRight(valueText, right, rowTop + 14.0F, 6.6F, PanelDraw.INK2, 0.04F);
         float fLeft = trackLeft;
         float fWidth = trackWidth;

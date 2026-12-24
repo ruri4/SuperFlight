@@ -1,14 +1,6 @@
 package one.ruri.superflight.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.flight.CoreGate;
-import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.hud.UiSkin;
-import one.ruri.superflight.client.render.EffectEditMode;
-import one.ruri.superflight.client.render.EffectOffsets;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -17,6 +9,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.audio.PanelSounds;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.flight.CoreGate;
+import one.ruri.superflight.client.hud.MsdfFont;
+import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.EffectOffsets;
 
 public final class EffectEditScreen extends Screen {
     private static String pendingId = "afterburner";
@@ -74,7 +74,9 @@ public final class EffectEditScreen extends Screen {
     }
 
     private static boolean locked(String id) {
-        return !"afterburner".equals(id) && !"thruster".equals(id) ? false : FxConfig.SPEC.isLoaded() && !FxConfig.JETPACK_ENABLED.get();
+        return !"afterburner".equals(id) && !"thruster".equals(id)
+                ? false
+                : FxConfig.SPEC.isLoaded() && !FxConfig.JETPACK_ENABLED.get();
     }
 
     private String name(String id) {
@@ -143,7 +145,15 @@ public final class EffectEditScreen extends Screen {
             float trackLeft = cardX + 96.0F;
             float trackW = cardW - 96.0F - 54.0F;
             this.sliders.add(new EffectEditScreen.Slider(
-                trackLeft - 4.0F, rowY - 2.0F, trackW + 8.0F, 16.0F, component, min, Math.max(1.0E-4F, max - min), trackLeft, trackW));
+                    trackLeft - 4.0F,
+                    rowY - 2.0F,
+                    trackW + 8.0F,
+                    16.0F,
+                    component,
+                    min,
+                    Math.max(1.0E-4F, max - min),
+                    trackLeft,
+                    trackW));
             this.sliderResets.add(new EffectEditScreen.SliderReset(cardX + 8.0F, rowY, 24.0F, 13.0F, component));
             rowY += 19.0F;
         }
@@ -153,7 +163,7 @@ public final class EffectEditScreen extends Screen {
         }
 
         this.buttons.add(
-            new EffectEditScreen.Btn(cardX + 8.0F, rowY + 6.0F, 100.0F, 18.0F, "EXIT EDIT", this::exitEditing));
+                new EffectEditScreen.Btn(cardX + 8.0F, rowY + 6.0F, 100.0F, 18.0F, "EXIT EDIT", this::exitEditing));
     }
 
     private void select(String id) {
@@ -169,7 +179,9 @@ public final class EffectEditScreen extends Screen {
     }
 
     private float textWidth(String text, float size) {
-        return !vanilla() && MsdfFont.supports(text, size) ? MsdfFont.width(text, size) : this.font.width(text) * size / 8.0F;
+        return !vanilla() && MsdfFont.supports(text, size)
+                ? MsdfFont.width(text, size)
+                : this.font.width(text) * size / 8.0F;
     }
 
     private void drawText(GuiGraphicsExtractor graphics, String text, float x, float baseline, float size, int color) {
@@ -210,7 +222,8 @@ public final class EffectEditScreen extends Screen {
         return vanilla() ? -1 : -8530948;
     }
 
-    private static void vanillaButton(GuiGraphicsExtractor graphics, float x, float y, float w, float h, boolean hover, boolean active) {
+    private static void vanillaButton(
+            GuiGraphicsExtractor graphics, float x, float y, float w, float h, boolean hover, boolean active) {
         int fill = active ? -7631989 : (hover ? -6250336 : -9539986);
         graphics.fill((int) x, (int) y, (int) (x + w), (int) (y + h), fill);
         int light = !hover && !active ? -4144960 : -1;
@@ -245,12 +258,20 @@ public final class EffectEditScreen extends Screen {
         this.drawText(graphics, "EDIT EFFECT", cardX + 10.0F, cardY + 26.0F, 10.0F, this.titleColor());
         if ("odmeteor".equals(this.current)) {
             float noteX = cardX + 10.0F;
-            float noteY = this.sliders.isEmpty() ? (this.buttons.isEmpty() ? cardY + 240.0F : this.buttons.get(0).y() - 20.0F)
-                                                 : this.sliders.get(this.sliders.size() - 1).y() + 24.0F;
-            this.drawText(graphics, "FOR PRESENTATION, OD HIDES THE PLAYER MODEL,",
-                noteX, noteY, 6.0F, this.subColor());
-            this.drawText(graphics, "SO NO EFFECT IS SHOWN; ONLY THE ANCHOR IS SAVED.", noteX,
-                noteY + 13.0F, 6.0F, this.subColor());
+            float noteY = this.sliders.isEmpty()
+                    ? (this.buttons.isEmpty()
+                            ? cardY + 240.0F
+                            : this.buttons.get(0).y() - 20.0F)
+                    : this.sliders.get(this.sliders.size() - 1).y() + 24.0F;
+            this.drawText(
+                    graphics, "FOR PRESENTATION, OD HIDES THE PLAYER MODEL,", noteX, noteY, 6.0F, this.subColor());
+            this.drawText(
+                    graphics,
+                    "SO NO EFFECT IS SHOWN; ONLY THE ANCHOR IS SAVED.",
+                    noteX,
+                    noteY + 13.0F,
+                    6.0F,
+                    this.subColor());
         }
 
         for (EffectEditScreen.EffectBtn btn : this.effectButtons) {
@@ -260,16 +281,32 @@ public final class EffectEditScreen extends Screen {
             boolean hidden = !EffectOffsets.visible(btn.id());
             if (vanilla) {
                 vanillaButton(graphics, btn.x(), btn.y(), btn.w(), btn.h(), hover, hot);
-                this.drawText(graphics, btn.label(), btn.x() + 7.0F, btn.y() + 12.5F, 5.6F, locked ? -10855846 : (hidden ? -7697782 : -1));
+                this.drawText(
+                        graphics,
+                        btn.label(),
+                        btn.x() + 7.0F,
+                        btn.y() + 12.5F,
+                        5.6F,
+                        locked ? -10855846 : (hidden ? -7697782 : -1));
             } else {
-                graphics.fill((int) btn.x(), (int) btn.y(), (int) (btn.x() + btn.w()), (int) (btn.y() + btn.h()),
-                    locked ? -15722980 : (hot ? -14861481 : (hover ? -15192001 : -15588561)));
+                graphics.fill(
+                        (int) btn.x(),
+                        (int) btn.y(),
+                        (int) (btn.x() + btn.w()),
+                        (int) (btn.y() + btn.h()),
+                        locked ? -15722980 : (hot ? -14861481 : (hover ? -15192001 : -15588561)));
                 if (hot) {
-                    graphics.fill((int) btn.x(), (int) btn.y(), (int) btn.x() + 2, (int) (btn.y() + btn.h()), -13058568);
+                    graphics.fill(
+                            (int) btn.x(), (int) btn.y(), (int) btn.x() + 2, (int) (btn.y() + btn.h()), -13058568);
                 }
 
-                MsdfFont.draw(graphics, btn.label(), btn.x() + 7.0F, btn.y() + 12.5F, 5.6F,
-                    locked ? -12300196 : (hidden ? -10851464 : (hot ? -8530948 : -4599068)));
+                MsdfFont.draw(
+                        graphics,
+                        btn.label(),
+                        btn.x() + 7.0F,
+                        btn.y() + 12.5F,
+                        5.6F,
+                        locked ? -12300196 : (hidden ? -10851464 : (hot ? -8530948 : -4599068)));
             }
 
             if (locked) {
@@ -286,7 +323,12 @@ public final class EffectEditScreen extends Screen {
         for (EffectEditScreen.SliderReset reset : this.sliderResets) {
             boolean resetHover = inside(mouseX, mouseY, reset.x(), reset.y(), reset.w(), reset.h());
             int chipBg = resetHover ? (vanilla ? -11908534 : -14861481) : (vanilla ? -14013910 : -15588561);
-            graphics.fill((int) reset.x(), (int) reset.y(), (int) (reset.x() + reset.w()), (int) (reset.y() + reset.h()), chipBg);
+            graphics.fill(
+                    (int) reset.x(),
+                    (int) reset.y(),
+                    (int) (reset.x() + reset.w()),
+                    (int) (reset.y() + reset.h()),
+                    chipBg);
             if (vanilla) {
                 this.drawText(graphics, "DEF", reset.x() + 4.0F, reset.y() + 9.5F, 4.4F, -3881788);
             } else {
@@ -300,11 +342,25 @@ public final class EffectEditScreen extends Screen {
             float trackY = slider.y() + 7.0F;
             float knobX = slider.trackLeft() + slider.trackW() * (float) ratio;
             if (vanilla) {
-                this.drawText(graphics, componentLabel(slider.component()), cardX + 36.0F, slider.y() + 12.0F, 5.6F, -3881788);
-                graphics.fill((int) slider.trackLeft() - 1, (int) trackY - 1, (int) (slider.trackLeft() + slider.trackW()) + 1,
-                    (int) trackY + 3, -16777216);
+                this.drawText(
+                        graphics,
+                        componentLabel(slider.component()),
+                        cardX + 36.0F,
+                        slider.y() + 12.0F,
+                        5.6F,
+                        -3881788);
                 graphics.fill(
-                    (int) slider.trackLeft(), (int) trackY, (int) (slider.trackLeft() + slider.trackW()), (int) trackY + 2, -12961222);
+                        (int) slider.trackLeft() - 1,
+                        (int) trackY - 1,
+                        (int) (slider.trackLeft() + slider.trackW()) + 1,
+                        (int) trackY + 3,
+                        -16777216);
+                graphics.fill(
+                        (int) slider.trackLeft(),
+                        (int) trackY,
+                        (int) (slider.trackLeft() + slider.trackW()),
+                        (int) trackY + 2,
+                        -12961222);
                 int fillColor = this.accentColor();
                 graphics.fill((int) slider.trackLeft(), (int) trackY, (int) knobX, (int) trackY + 2, fillColor);
                 graphics.fill((int) slider.trackLeft(), (int) trackY, (int) knobX, (int) trackY + 1, 1442840575);
@@ -313,15 +369,31 @@ public final class EffectEditScreen extends Screen {
                 graphics.fill((int) knobX - 4, (int) trackY + 4, (int) knobX + 4, (int) trackY + 5, -11908534);
                 outline(graphics, knobX - 4.0F, trackY - 3.0F, 8.0F, 8.0F, -16777216);
             } else {
-                MsdfFont.draw(graphics, componentLabel(slider.component()), cardX + 36.0F, slider.y() + 12.0F, 5.6F, -3876632);
+                MsdfFont.draw(
+                        graphics,
+                        componentLabel(slider.component()),
+                        cardX + 36.0F,
+                        slider.y() + 12.0F,
+                        5.6F,
+                        -3876632);
                 graphics.fill(
-                    (int) slider.trackLeft(), (int) trackY, (int) (slider.trackLeft() + slider.trackW()), (int) trackY + 2, -14138537);
+                        (int) slider.trackLeft(),
+                        (int) trackY,
+                        (int) (slider.trackLeft() + slider.trackW()),
+                        (int) trackY + 2,
+                        -14138537);
                 graphics.fill((int) slider.trackLeft(), (int) trackY, (int) knobX, (int) trackY + 2, -13058568);
                 graphics.fill((int) knobX - 4, (int) trackY - 3, (int) knobX + 4, (int) trackY + 5, -1);
             }
 
             String text = slider.component() <= 2 ? String.format("%+.2f", value) : String.format("%.2f", value);
-            this.drawText(graphics, text, cardX + cardW - 8.0F - this.textWidth(text, 5.6F), slider.y() + 12.0F, 5.6F, this.titleColor());
+            this.drawText(
+                    graphics,
+                    text,
+                    cardX + cardW - 8.0F - this.textWidth(text, 5.6F),
+                    slider.y() + 12.0F,
+                    5.6F,
+                    this.titleColor());
         }
 
         for (EffectEditScreen.Btn btn : this.buttons) {
@@ -330,17 +402,25 @@ public final class EffectEditScreen extends Screen {
                 vanillaButton(graphics, btn.x(), btn.y(), btn.w(), btn.h(), hover, false);
                 float labelWidth = this.textWidth(btn.label(), 6.0F);
                 this.drawText(
-                    graphics, btn.label(), btn.x() + btn.w() / 2.0F - labelWidth / 2.0F, btn.y() + btn.h() / 2.0F + 5.0F, 6.0F, -1);
+                        graphics,
+                        btn.label(),
+                        btn.x() + btn.w() / 2.0F - labelWidth / 2.0F,
+                        btn.y() + btn.h() / 2.0F + 5.0F,
+                        6.0F,
+                        -1);
             } else {
                 graphics.fill(
-                    (int) btn.x(), (int) btn.y(), (int) (btn.x() + btn.w()), (int) (btn.y() + btn.h()), hover ? -14861481 : -15588561);
+                        (int) btn.x(),
+                        (int) btn.y(),
+                        (int) (btn.x() + btn.w()),
+                        (int) (btn.y() + btn.h()),
+                        hover ? -14861481 : -15588561);
                 graphics.fill((int) btn.x(), (int) btn.y(), (int) (btn.x() + btn.w()), (int) btn.y() + 1, -12620660);
                 MsdfFont.draw(graphics, btn.label(), btn.x() + 7.0F, btn.y() + 12.5F, 5.4F, this.buttonTextColor());
             }
         }
 
-        this.drawText(graphics, "ESC EXIT · DRAG TO TUNE", cardX + 10.0F, cardY + cardH - 10.0F,
-            4.6F, this.subColor());
+        this.drawText(graphics, "ESC EXIT · DRAG TO TUNE", cardX + 10.0F, cardY + cardH - 10.0F, 4.6F, this.subColor());
     }
 
     private static boolean inside(double mouseX, double mouseY, float x, float y, float w, float h) {
@@ -370,7 +450,9 @@ public final class EffectEditScreen extends Screen {
         for (EffectEditScreen.SliderReset reset : this.sliderResets) {
             if (inside(mouseX, mouseY, reset.x(), reset.y(), reset.w(), reset.h())) {
                 EffectOffsets.setComponent(
-                    this.current, reset.component(), EffectOffsets.componentDefault(this.current, reset.component()));
+                        this.current,
+                        reset.component(),
+                        EffectOffsets.componentDefault(this.current, reset.component()));
                 EffectOffsets.flush();
                 PanelSounds.ok();
                 return true;
@@ -396,7 +478,9 @@ public final class EffectEditScreen extends Screen {
             this.dragLastX = mouseX;
             if (delta != 0.0) {
                 EffectOffsets.setComponent(
-                    this.current, slider.component(), EffectOffsets.component(this.current, slider.component()) + delta);
+                        this.current,
+                        slider.component(),
+                        EffectOffsets.component(this.current, slider.component()) + delta);
             }
         }
     }
@@ -425,7 +509,8 @@ public final class EffectEditScreen extends Screen {
             this.dragTo(mouseX);
             return true;
         } else if (this.orbiting) {
-            CameraController.nudgeEditOrbit((float) (mouseX - this.orbitLastX) * 0.45F, (float) (mouseY - this.orbitLastY) * 0.45F);
+            CameraController.nudgeEditOrbit(
+                    (float) (mouseX - this.orbitLastX) * 0.45F, (float) (mouseY - this.orbitLastY) * 0.45F);
             this.orbitLastX = mouseX;
             this.orbitLastY = mouseY;
             return true;
@@ -466,7 +551,16 @@ public final class EffectEditScreen extends Screen {
 
     private record EffectBtn(String id, String label, float x, float y, float w, float h) {}
 
-    private record Slider(float x, float y, float w, float h, int component, double min, double span, float trackLeft, float trackW) {}
+    private record Slider(
+            float x,
+            float y,
+            float w,
+            float h,
+            int component,
+            double min,
+            double span,
+            float trackLeft,
+            float trackW) {}
 
     private record SliderReset(float x, float y, float w, float h, int component) {}
 }

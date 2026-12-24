@@ -8,7 +8,10 @@ public final class HoverMining {
     private static final float AIRBORNE_PENALTY = 5.0F;
 
     public static float adjustBreakSpeed(Player player, float speed) {
-        if (player instanceof LocalPlayer local && !local.onGround() && MachDriveItem.isWorn(local) && ElytraPhysics.isHovering(local)) {
+        if (player instanceof LocalPlayer local
+                && !local.onGround()
+                && MachDriveItem.isWorn(local)
+                && ElytraPhysics.isHovering(local)) {
             return speed * AIRBORNE_PENALTY;
         }
 

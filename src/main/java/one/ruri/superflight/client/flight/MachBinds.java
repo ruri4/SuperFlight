@@ -460,7 +460,8 @@ public final class MachBinds {
                     WAS_KEY_DOWN[action] = down;
                     if (down && !was) {
                         long now = System.currentTimeMillis();
-                        boolean insideWindow = MULTI_HITS[action] > 0 && now - MULTI_LAST_MS[action] <= INTERVAL[action];
+                        boolean insideWindow =
+                                MULTI_HITS[action] > 0 && now - MULTI_LAST_MS[action] <= INTERVAL[action];
                         MULTI_HITS[action] = insideWindow ? MULTI_HITS[action] + 1 : 1;
                         MULTI_LAST_MS[action] = now;
                         if (MULTI_HITS[action] >= PRESSES[action]) {
@@ -506,8 +507,9 @@ public final class MachBinds {
 
         if (token >= 1000) {
             int button = token - 1000;
-            return button >= 1 && button <= 31
-                && (SDLMouse.SDL_GetMouseState((FloatBuffer) null, (FloatBuffer) null) & (1 << (button - 1))) != 0;
+            return button >= 1
+                    && button <= 31
+                    && (SDLMouse.SDL_GetMouseState((FloatBuffer) null, (FloatBuffer) null) & (1 << (button - 1))) != 0;
         }
 
         return InputConstants.isKeyDown(token);

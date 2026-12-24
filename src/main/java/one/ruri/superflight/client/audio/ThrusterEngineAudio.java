@@ -108,7 +108,9 @@ public final class ThrusterEngineAudio {
         if (!FxConfig.SPEC.isLoaded()) {
             return 1.0F;
         } else {
-            return !FxConfig.ENABLE_SOUND.get() ? 0.0F : (float) (FxConfig.ENGINE_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
+            return !FxConfig.ENABLE_SOUND.get()
+                    ? 0.0F
+                    : (float) (FxConfig.ENGINE_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
         }
     }
 
@@ -196,12 +198,13 @@ public final class ThrusterEngineAudio {
             timingLoaded = true;
 
             try {
-            label88:
+                label88:
                 {
-                    try (InputStream in =
-                             ThrusterEngineAudio.class.getResourceAsStream("/assets/superflight/sounds/thruster_engine_timing.txt")) {
+                    try (InputStream in = ThrusterEngineAudio.class.getResourceAsStream(
+                            "/assets/superflight/sounds/thruster_engine_timing.txt")) {
                         if (in != null) {
-                            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+                            BufferedReader reader =
+                                    new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
 
                             String line;
                             while ((line = reader.readLine()) != null) {
@@ -211,7 +214,8 @@ public final class ThrusterEngineAudio {
 
                                     float value;
                                     try {
-                                        value = Float.parseFloat(line.substring(eq + 1).trim());
+                                        value = Float.parseFloat(
+                                                line.substring(eq + 1).trim());
                                     } catch (NumberFormatException e) {
                                         continue;
                                     }

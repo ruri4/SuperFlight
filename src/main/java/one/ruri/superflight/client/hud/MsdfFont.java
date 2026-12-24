@@ -1,11 +1,8 @@
 package one.ruri.superflight.client.hud;
 
-import one.ruri.superflight.FxConfig;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.render.MachRender;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -24,12 +21,16 @@ import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.render.MachRender;
 import org.joml.Matrix3x2f;
 import org.slf4j.Logger;
 
 public final class MsdfFont {
     private static final Logger LOG = ModLog.forClass(MsdfFont.class);
-    private static final GuiPipeline PIPELINE = MachRender.createHudPipeline("msdf_text", "core/mach_msdf_text", true, false);
+    private static final GuiPipeline PIPELINE =
+            MachRender.createHudPipeline("msdf_text", "core/mach_msdf_text", true, false);
     private static final int[] ASCII_SIZES = new int[] {32, 64, 90, 128, 192, 256};
     private static final Map<String, MsdfFont.Atlas> ATLASES = new HashMap<>();
     private static final Set<String> FAILED_ATLASES = new HashSet<>();
@@ -93,7 +94,8 @@ public final class MsdfFont {
         }
 
         try {
-            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(atlasJson(family, size));
+            Optional<Resource> resource =
+                    Minecraft.getInstance().getResourceManager().getResource(atlasJson(family, size));
             if (resource.isEmpty()) {
                 return null;
             }
@@ -136,13 +138,23 @@ public final class MsdfFont {
             JsonObject plane = glyph.getAsJsonObject("planeBounds");
             JsonObject box = glyph.getAsJsonObject("atlasBounds");
             if (plane != null && box != null) {
-                target.put(glyph.get("unicode").getAsInt(),
-                    new MsdfFont.Glyph(glyph.get("advance").getAsFloat(), plane.get("left").getAsFloat(), plane.get("bottom").getAsFloat(),
-                        plane.get("right").getAsFloat(), plane.get("top").getAsFloat(), box.get("left").getAsFloat(),
-                        box.get("bottom").getAsFloat(), box.get("right").getAsFloat(), box.get("top").getAsFloat()));
+                target.put(
+                        glyph.get("unicode").getAsInt(),
+                        new MsdfFont.Glyph(
+                                glyph.get("advance").getAsFloat(),
+                                plane.get("left").getAsFloat(),
+                                plane.get("bottom").getAsFloat(),
+                                plane.get("right").getAsFloat(),
+                                plane.get("top").getAsFloat(),
+                                box.get("left").getAsFloat(),
+                                box.get("bottom").getAsFloat(),
+                                box.get("right").getAsFloat(),
+                                box.get("top").getAsFloat()));
             } else if (glyph.has("advance")) {
-                target.put(glyph.get("unicode").getAsInt(),
-                    new MsdfFont.Glyph(glyph.get("advance").getAsFloat(), 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+                target.put(
+                        glyph.get("unicode").getAsInt(),
+                        new MsdfFont.Glyph(
+                                glyph.get("advance").getAsFloat(), 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
             }
         }
     }
@@ -213,12 +225,19 @@ public final class MsdfFont {
         }
     }
 
-    public static boolean draw(GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
+    public static boolean draw(
+            GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
         return drawInternal(graphics, text, x, baselineY, size, color, 0.0F, 0.0F, 0.0F, fxTime, 300.0F);
     }
 
     public static boolean drawTracked(
-        GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color, float trackingEm) {
+            GuiGraphicsExtractor graphics,
+            String text,
+            float x,
+            float baselineY,
+            float size,
+            int color,
+            float trackingEm) {
         trackedEm = trackingEm;
 
         try {
@@ -228,7 +247,8 @@ public final class MsdfFont {
         }
     }
 
-    public static boolean drawTintFree(GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
+    public static boolean drawTintFree(
+            GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
         fxTintSuppressed = true;
 
         try {
@@ -238,7 +258,8 @@ public final class MsdfFont {
         }
     }
 
-    public static boolean drawFlowFree(GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
+    public static boolean drawFlowFree(
+            GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
         fxFlowSuppressed = true;
 
         try {
@@ -248,7 +269,8 @@ public final class MsdfFont {
         }
     }
 
-    public static boolean drawPlain(GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
+    public static boolean drawPlain(
+            GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color) {
         fxSuppressed = true;
 
         try {
@@ -299,8 +321,9 @@ public final class MsdfFont {
             lastFxDiagMs = now;
             boolean superUniform = true;
             boolean redUniform = true;
-            LOG.debug("[msdf] t={} super={} red={} uniforms(super={}, red={})",
-                new Object[] {Math.round(flowTime * 100.0F) / 100.0F, fxFlow, fxRedness, superUniform, redUniform});
+            LOG.debug(
+                    "[msdf] t={} super={} red={} uniforms(super={}, red={})",
+                    new Object[] {Math.round(flowTime * 100.0F) / 100.0F, fxFlow, fxRedness, superUniform, redUniform});
         }
     }
 
@@ -332,8 +355,16 @@ public final class MsdfFont {
         return STAGE_ATLAS_H > 0 ? STAGE_ATLAS_H : 1024;
     }
 
-    public static boolean drawStage(GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color,
-        float level, float pulse, boolean soft) {
+    public static boolean drawStage(
+            GuiGraphicsExtractor graphics,
+            String text,
+            float x,
+            float baselineY,
+            float size,
+            int color,
+            float level,
+            float pulse,
+            boolean soft) {
         stageFxEnabled = true;
         stageFxLevel = level;
         stageFxPulse = pulse;
@@ -347,13 +378,34 @@ public final class MsdfFont {
         return drawn;
     }
 
-    public static boolean drawFlow(GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color,
-        float flowAmount, float marqueeAmount, float rimAmount, float flowTime, float flowScale) {
-        return drawInternal(graphics, text, x, baselineY, size, color, flowAmount, marqueeAmount, rimAmount, flowTime, flowScale);
+    public static boolean drawFlow(
+            GuiGraphicsExtractor graphics,
+            String text,
+            float x,
+            float baselineY,
+            float size,
+            int color,
+            float flowAmount,
+            float marqueeAmount,
+            float rimAmount,
+            float flowTime,
+            float flowScale) {
+        return drawInternal(
+                graphics, text, x, baselineY, size, color, flowAmount, marqueeAmount, rimAmount, flowTime, flowScale);
     }
 
-    private static boolean drawInternal(GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color,
-        float flowAmount, float marqueeAmount, float rimAmount, float flowTime, float flowScale) {
+    private static boolean drawInternal(
+            GuiGraphicsExtractor graphics,
+            String text,
+            float x,
+            float baselineY,
+            float size,
+            int color,
+            float flowAmount,
+            float marqueeAmount,
+            float rimAmount,
+            float flowTime,
+            float flowScale) {
         if (broken || text == null || text.isEmpty()) {
             return false;
         }
@@ -364,27 +416,83 @@ public final class MsdfFont {
         boolean plain = fxSuppressed;
         float slideX = plain ? 0.0F : fxSlideX * poseScale;
         float slideY = plain ? 0.0F : fxSlideY * poseScale;
-        byte[] uniformBytes =
-            hudUniforms(color, flowTime, flowAmount, marqueeAmount, rimAmount, flowScale, 0.0F, 0.0F, outlineWidth(size, poseScale), grid,
-                slideX, slideY);
+        byte[] uniformBytes = hudUniforms(
+                color,
+                flowTime,
+                flowAmount,
+                marqueeAmount,
+                rimAmount,
+                flowScale,
+                0.0F,
+                0.0F,
+                outlineWidth(size, poseScale),
+                grid,
+                slideX,
+                slideY);
         diagFx(flowTime);
         return drawPenRuns(graphics, uniformBytes, text, x, baselineY, renderEm, grid, slideX, slideY);
     }
 
-    private static byte[] hudUniforms(int color, float flowTime, float flowAmount, float marqueeAmount, float rimAmount, float flowScale,
-        float effectMode, float effectSeed, float outlineWidth, float pixelScale, float slideX, float slideY) {
+    private static byte[] hudUniforms(
+            int color,
+            float flowTime,
+            float flowAmount,
+            float marqueeAmount,
+            float rimAmount,
+            float flowScale,
+            float effectMode,
+            float effectSeed,
+            float outlineWidth,
+            float pixelScale,
+            float slideX,
+            float slideY) {
         boolean plain = fxSuppressed;
         boolean noFlow = plain || fxTintSuppressed;
-        return MachRender.packFloats((color >>> 16 & 0xFF) / 255.0F, (color >>> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F,
-            (color >>> 24 & 0xFF) / 255.0F, slideX, slideY, fxWipeX0, fxWipeX1, flowTime, Math.max(0.0F, Math.min(1.0F, flowAmount)),
-            Math.max(0.0F, Math.min(1.0F, marqueeAmount)), Math.max(0.0F, Math.min(1.0F, rimAmount)), Math.max(1.0F, flowScale), effectMode,
-            effectSeed, stageFxEnabled ? 1.0F : 0.0F, stageFxLevel, stageFxPulse, stageFxSoft, outlineWidth, pixelScale,
-            !noFlow && !fxFlowSuppressed ? fxFlow : 0.0F, fxFlowPhase, fxWarp, fxHeat, fxHeatAlpha, fxOffline, noFlow ? 0.0F : fxGlitch,
-            plain ? 0.0F : fxRedness, plain ? 1.0F : fxWipe, plain ? 0.0F : fxWipeFlash, 0.0F);
+        return MachRender.packFloats(
+                (color >>> 16 & 0xFF) / 255.0F,
+                (color >>> 8 & 0xFF) / 255.0F,
+                (color & 0xFF) / 255.0F,
+                (color >>> 24 & 0xFF) / 255.0F,
+                slideX,
+                slideY,
+                fxWipeX0,
+                fxWipeX1,
+                flowTime,
+                Math.max(0.0F, Math.min(1.0F, flowAmount)),
+                Math.max(0.0F, Math.min(1.0F, marqueeAmount)),
+                Math.max(0.0F, Math.min(1.0F, rimAmount)),
+                Math.max(1.0F, flowScale),
+                effectMode,
+                effectSeed,
+                stageFxEnabled ? 1.0F : 0.0F,
+                stageFxLevel,
+                stageFxPulse,
+                stageFxSoft,
+                outlineWidth,
+                pixelScale,
+                !noFlow && !fxFlowSuppressed ? fxFlow : 0.0F,
+                fxFlowPhase,
+                fxWarp,
+                fxHeat,
+                fxHeatAlpha,
+                fxOffline,
+                noFlow ? 0.0F : fxGlitch,
+                plain ? 0.0F : fxRedness,
+                plain ? 1.0F : fxWipe,
+                plain ? 0.0F : fxWipeFlash,
+                0.0F);
     }
 
-    private static boolean drawPenRuns(GuiGraphicsExtractor graphics, byte[] uniformBytes, String text, float x, float baselineY,
-        float renderEm, float grid, float slideX, float slideY) {
+    private static boolean drawPenRuns(
+            GuiGraphicsExtractor graphics,
+            byte[] uniformBytes,
+            String text,
+            float x,
+            float baselineY,
+            float renderEm,
+            float grid,
+            float slideX,
+            float slideY) {
         boolean any = false;
         float pen = Math.round(x * grid);
         float baselinePhysical = Math.round(baselineY * grid);
@@ -406,7 +514,8 @@ public final class MsdfFont {
                 }
 
                 String run = text.substring(start, index);
-                any |= drawRun(graphics, uniformBytes, run, runAtlas, pen, baselinePhysical, renderEm, grid, slideX, slideY);
+                any |= drawRun(
+                        graphics, uniformBytes, run, runAtlas, pen, baselinePhysical, renderEm, grid, slideX, slideY);
                 float advance = 0.0F;
 
                 for (int i = 0; i < run.length(); i++) {
@@ -424,7 +533,7 @@ public final class MsdfFont {
     }
 
     public static boolean drawDemo(
-        GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color, float time) {
+            GuiGraphicsExtractor graphics, String text, float x, float baselineY, float size, int color, float time) {
         if (broken || text == null || text.isEmpty()) {
             return false;
         }
@@ -445,9 +554,29 @@ public final class MsdfFont {
                 MsdfFont.Glyph glyph = atlas.glyphs().get(Integer.valueOf(ch));
                 if (glyph != null) {
                     byte[] uniformBytes = hudUniforms(
-                        color, time, 1.0F, 0.0F, 0.0F, 300.0F, i + 1, i, outlineWidth(size, poseScale), grid, slideX, slideY);
-                    any |=
-                        drawRun(graphics, uniformBytes, String.valueOf(ch), atlas, pen, baselinePhysical, renderEm, grid, slideX, slideY);
+                            color,
+                            time,
+                            1.0F,
+                            0.0F,
+                            0.0F,
+                            300.0F,
+                            i + 1,
+                            i,
+                            outlineWidth(size, poseScale),
+                            grid,
+                            slideX,
+                            slideY);
+                    any |= drawRun(
+                            graphics,
+                            uniformBytes,
+                            String.valueOf(ch),
+                            atlas,
+                            pen,
+                            baselinePhysical,
+                            renderEm,
+                            grid,
+                            slideX,
+                            slideY);
                     pen += glyph.advance() * renderEm;
                 }
             }
@@ -456,9 +585,19 @@ public final class MsdfFont {
         return any;
     }
 
-    private static boolean drawRun(GuiGraphicsExtractor graphics, byte[] uniformBytes, String run, MsdfFont.Atlas atlas, float pen,
-        float baselinePhysical, float renderEm, float grid, float slideX, float slideY) {
-        TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(atlasPng(atlas.family(), atlas.emSize()));
+    private static boolean drawRun(
+            GuiGraphicsExtractor graphics,
+            byte[] uniformBytes,
+            String run,
+            MsdfFont.Atlas atlas,
+            float pen,
+            float baselinePhysical,
+            float renderEm,
+            float grid,
+            float slideX,
+            float slideY) {
+        TextureHandle texture =
+                Minecraft.getInstance().getTextureManager().getTexture(atlasPng(atlas.family(), atlas.emSize()));
         TextureSetup setup = TextureSetup.singleTexture(texture.textureView(), MachRender.linearClampSampler());
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         List<float[]> quads = new ArrayList<>();
@@ -472,14 +611,21 @@ public final class MsdfFont {
             if (glyph != null) {
                 if (!(glyph.planeRight() <= glyph.planeLeft()) && !(glyph.planeTop() <= glyph.planeBottom())) {
                     float wantPad = Math.max(stageFxPad, 0.0F);
-                    float atlasPad = wantPad > 0.0F ? Math.min(3.0F, wantPad * grid * atlas.emSize() / Math.max(1.0F, renderEm)) : 0.0F;
+                    float atlasPad = wantPad > 0.0F
+                            ? Math.min(3.0F, wantPad * grid * atlas.emSize() / Math.max(1.0F, renderEm))
+                            : 0.0F;
                     float pad = atlasPad * renderEm / (grid * atlas.emSize());
                     if (stageFxEnabled) {
-                        STAGE_GLYPHS.add(new float[] {(pen + glyph.planeLeft() * renderEm) / grid,
-                            (baselinePhysical - glyph.planeTop() * renderEm) / grid, (pen + glyph.planeRight() * renderEm) / grid,
-                            (baselinePhysical - glyph.planeBottom() * renderEm) / grid, glyph.atlasLeft() / atlas.width(),
-                            1.0F - glyph.atlasTop() / atlas.height(), glyph.atlasRight() / atlas.width(),
-                            1.0F - glyph.atlasBottom() / atlas.height()});
+                        STAGE_GLYPHS.add(new float[] {
+                            (pen + glyph.planeLeft() * renderEm) / grid,
+                            (baselinePhysical - glyph.planeTop() * renderEm) / grid,
+                            (pen + glyph.planeRight() * renderEm) / grid,
+                            (baselinePhysical - glyph.planeBottom() * renderEm) / grid,
+                            glyph.atlasLeft() / atlas.width(),
+                            1.0F - glyph.atlasTop() / atlas.height(),
+                            glyph.atlasRight() / atlas.width(),
+                            1.0F - glyph.atlasBottom() / atlas.height()
+                        });
                         STAGE_ATLAS = atlasPng(atlas.family(), atlas.emSize());
                         STAGE_ATLAS_W = atlas.width();
                         STAGE_ATLAS_H = atlas.height();
@@ -511,16 +657,27 @@ public final class MsdfFont {
 
         float expandX = Math.max(1.0F, (float) Math.ceil(Math.abs(slideX)));
         float expandY = Math.max(1.0F, (float) Math.ceil(Math.abs(slideY)));
-        ScreenRectangle rawBounds = new ScreenRectangle((int) Math.floor(minX - expandX), (int) Math.floor(minY - expandY),
-            Math.max(1, (int) Math.ceil(maxX - minX + expandX * 2.0F)), Math.max(1, (int) Math.ceil(maxY - minY + expandY * 2.0F)));
+        ScreenRectangle rawBounds = new ScreenRectangle(
+                (int) Math.floor(minX - expandX),
+                (int) Math.floor(minY - expandY),
+                Math.max(1, (int) Math.ceil(maxX - minX + expandX * 2.0F)),
+                Math.max(1, (int) Math.ceil(maxY - minY + expandY * 2.0F)));
         // Read now, because the vertices are built later in the frame.
         int vertexColor = HudFx.fade(-1);
         MachRender.submitHudMesh(graphics, PIPELINE, setup, rawBounds, uniformBytes, consumer -> {
             for (float[] quad : quads) {
-                consumer.addVertexWith2DPose(pose, quad[0], quad[1]).setUv(quad[4], quad[5]).setColor(vertexColor);
-                consumer.addVertexWith2DPose(pose, quad[0], quad[3]).setUv(quad[4], quad[7]).setColor(vertexColor);
-                consumer.addVertexWith2DPose(pose, quad[2], quad[3]).setUv(quad[6], quad[7]).setColor(vertexColor);
-                consumer.addVertexWith2DPose(pose, quad[2], quad[1]).setUv(quad[6], quad[5]).setColor(vertexColor);
+                consumer.addVertexWith2DPose(pose, quad[0], quad[1])
+                        .setUv(quad[4], quad[5])
+                        .setColor(vertexColor);
+                consumer.addVertexWith2DPose(pose, quad[0], quad[3])
+                        .setUv(quad[4], quad[7])
+                        .setColor(vertexColor);
+                consumer.addVertexWith2DPose(pose, quad[2], quad[3])
+                        .setUv(quad[6], quad[7])
+                        .setColor(vertexColor);
+                consumer.addVertexWith2DPose(pose, quad[2], quad[1])
+                        .setUv(quad[6], quad[5])
+                        .setColor(vertexColor);
             }
         });
         return true;
@@ -528,6 +685,14 @@ public final class MsdfFont {
 
     private record Atlas(String family, int emSize, int width, int height, Map<Integer, MsdfFont.Glyph> glyphs) {}
 
-    private record Glyph(float advance, float planeLeft, float planeBottom, float planeRight, float planeTop, float atlasLeft,
-        float atlasBottom, float atlasRight, float atlasTop) {}
+    private record Glyph(
+            float advance,
+            float planeLeft,
+            float planeBottom,
+            float planeRight,
+            float planeTop,
+            float atlasLeft,
+            float atlasBottom,
+            float atlasRight,
+            float atlasTop) {}
 }

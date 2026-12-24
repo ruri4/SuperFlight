@@ -77,7 +77,8 @@ public record SurvivalFeedback(int code, double a, double b, int index, String i
             case NEED_MILEAGE -> String.format("Need %.0f km flown, have %.1f km", this.a, this.b);
             case NEED_BRANCH ->
                 "Needs " + trackName(this.index) + " level " + Math.round(this.a) + ", currently " + Math.round(this.b);
-            case NEED_MATERIALS -> "Missing " + this.itemId + " x" + Math.round(this.a) + " (have " + Math.round(this.b) + ")";
+            case NEED_MATERIALS ->
+                "Missing " + this.itemId + " x" + Math.round(this.a) + " (have " + Math.round(this.b) + ")";
             case MK_UPGRADED -> "Core upgraded to MK-" + Math.round(this.b);
             case TRACK_MAXED -> trackTitle(this.index) + " is already at the max level";
             case TRACK_UPGRADED -> trackTitle(this.index) + " upgraded to level " + Math.round(this.a);

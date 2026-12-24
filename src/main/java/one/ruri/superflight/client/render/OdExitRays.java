@@ -9,8 +9,8 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import one.ruri.superflight.fabric.client.FabricClientBridge;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -26,14 +26,23 @@ public final class OdExitRays {
     private static final int FLOATS_PER_VERTEX = 9;
     private static final int UBO_FLOATS = 32;
     private static final VertexFormat FORMAT = VertexFormat.builder(0)
-                                                   .addAttribute("aPos", GpuFormat.RGB32_FLOAT)
-                                                   .addAttribute("aDir", GpuFormat.RGB32_FLOAT)
-                                                   .addAttribute("aUWSide", GpuFormat.RGB32_FLOAT)
-                                                   .build();
+            .addAttribute("aPos", GpuFormat.RGB32_FLOAT)
+            .addAttribute("aDir", GpuFormat.RGB32_FLOAT)
+            .addAttribute("aUWSide", GpuFormat.RGB32_FLOAT)
+            .build();
     private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("OdExitRaysParams");
     private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
-    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline("od_exit_rays", "core/mach_od_exit_rays",
-        "core/mach_od_exit_rays", FORMAT, PrimitiveTopology.TRIANGLES, null, MachRender.BLEND_ONE_ONE, false, UBO_LAYOUT, DEPTH_LAYOUT);
+    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline(
+            "od_exit_rays",
+            "core/mach_od_exit_rays",
+            "core/mach_od_exit_rays",
+            FORMAT,
+            PrimitiveTopology.TRIANGLES,
+            null,
+            MachRender.BLEND_ONE_ONE,
+            false,
+            UBO_LAYOUT,
+            DEPTH_LAYOUT);
     private static final float[] VERTICES = new float[5184];
     private static @Nullable GpuTextureView occlusionDepthView;
     private static int occlusionWidth = 1;
@@ -61,7 +70,13 @@ public final class OdExitRays {
     }
 
     public static void draw(
-        Vec3 head, Vec3 camPos, Vector3f camRight, Vector3f camUp, Vector3f camForward, float flashAge, float worldScale) {
+            Vec3 head,
+            Vec3 camPos,
+            Vector3f camRight,
+            Vector3f camUp,
+            Vector3f camForward,
+            float flashAge,
+            float worldScale) {
         if (!active(flashAge)) {
             return;
         }
@@ -131,14 +146,17 @@ public final class OdExitRays {
         try (RenderPass pass = MachRender.openMainColorPass("Superflight OdExitRays")) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
             pass.setUniform("OdExitRaysParams", ubo);
-            pass.setUniform("uDepthTex", occlusionDepthView != null ? occlusionDepthView : MachRender.dummyTextureView(),
-                MachRender.nearestClampSampler());
+            pass.setUniform(
+                    "uDepthTex",
+                    occlusionDepthView != null ? occlusionDepthView : MachRender.dummyTextureView(),
+                    MachRender.nearestClampSampler());
             pass.setVertexBuffer(0, vbo);
             pass.draw(cursor / 9, 1, 0, 0);
         }
     }
 
-    private static int vertex(int cursor, float x, float y, float z, float dx, float dy, float dz, float u, float w, float side) {
+    private static int vertex(
+            int cursor, float x, float y, float z, float dx, float dy, float dz, float u, float w, float side) {
         VERTICES[cursor] = x;
         VERTICES[cursor + 1] = y;
         VERTICES[cursor + 2] = z;

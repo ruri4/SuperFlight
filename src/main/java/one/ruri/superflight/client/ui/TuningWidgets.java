@@ -1,12 +1,12 @@
 package one.ruri.superflight.client.ui;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.config.ConfigSpec;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleConsumer;
 import java.util.function.Function;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.audio.PanelSounds;
+import one.ruri.superflight.config.ConfigSpec;
 
 final class TuningWidgets {
     static final float COL_A_X = 14.0F;
@@ -124,8 +124,15 @@ final class TuningWidgets {
         return HEADER_H + rows * ROW_H + PAD_BOTTOM;
     }
 
-    static float box(float x, float top, float width, float height, String title, String badge, Runnable resetAction,
-        List<PanelHit> hits) {
+    static float box(
+            float x,
+            float top,
+            float width,
+            float height,
+            String title,
+            String badge,
+            Runnable resetAction,
+            List<PanelHit> hits) {
         PanelDraw.box(x, top, width, height, 0.0F, PanelDraw.CARD, PanelDraw.LINE, 1.0F);
         String heading = title.toUpperCase(Locale.ROOT);
         PanelDraw.text(heading, x + 9.0F, top + 12.0F, 6.2F, PanelDraw.MUTED, 0.26F);
@@ -146,8 +153,16 @@ final class TuningWidgets {
         return top + HEADER_H;
     }
 
-    private static void chip(float x, float y, float width, float height, String text, float size, int color, Runnable action,
-        List<PanelHit> hits) {
+    private static void chip(
+            float x,
+            float y,
+            float width,
+            float height,
+            String text,
+            float size,
+            int color,
+            Runnable action,
+            List<PanelHit> hits) {
         PanelDraw.box(x, y, width, height, 2.0F, PanelDraw.SURFACE, PanelDraw.LINE_BLUE, 1.0F);
         PanelDraw.textCenter(text, x + width * 0.5F, PanelDraw.centeredBaseline(y, height, size), size, color, 0.05F);
         hits.add(new PanelHit(x, y, width, height, () -> {
@@ -157,23 +172,66 @@ final class TuningWidgets {
         }));
     }
 
-    static void doubleSlider(float boxX, float boxW, float rowTop, String label, ConfigSpec.DoubleValue cfg, double power,
-        SliderFormat fmt, List<PanelHit> hits, boolean editable) {
+    static void doubleSlider(
+            float boxX,
+            float boxW,
+            float rowTop,
+            String label,
+            ConfigSpec.DoubleValue cfg,
+            double power,
+            SliderFormat fmt,
+            List<PanelHit> hits,
+            boolean editable) {
         double def = cfg.getDefault();
         boolean changed = Math.abs(cfg.get() - def) > Math.max(1.0E-5, Math.abs(def) * 1.0E-4);
-        sliderRow(boxX, boxW, rowTop, label, def, power, changed,
-            new SliderInput.Target(cfg, fmt, cfg.min(), cfg.max(), cfg::get, cfg::set), hits, editable);
+        sliderRow(
+                boxX,
+                boxW,
+                rowTop,
+                label,
+                def,
+                power,
+                changed,
+                new SliderInput.Target(cfg, fmt, cfg.min(), cfg.max(), cfg::get, cfg::set),
+                hits,
+                editable);
     }
 
-    static void intSlider(float boxX, float boxW, float rowTop, String label, ConfigSpec.IntValue cfg, double power,
-        SliderFormat fmt, List<PanelHit> hits, boolean editable) {
+    static void intSlider(
+            float boxX,
+            float boxW,
+            float rowTop,
+            String label,
+            ConfigSpec.IntValue cfg,
+            double power,
+            SliderFormat fmt,
+            List<PanelHit> hits,
+            boolean editable) {
         int def = cfg.getDefault();
-        sliderRow(boxX, boxW, rowTop, label, def, power, cfg.get() != def,
-            new SliderInput.Target(cfg, fmt, cfg.min(), cfg.max(), cfg::get, v -> cfg.set((int) Math.round(v))), hits, editable);
+        sliderRow(
+                boxX,
+                boxW,
+                rowTop,
+                label,
+                def,
+                power,
+                cfg.get() != def,
+                new SliderInput.Target(cfg, fmt, cfg.min(), cfg.max(), cfg::get, v -> cfg.set((int) Math.round(v))),
+                hits,
+                editable);
     }
 
-    private static void sliderRow(float boxX, float boxW, float rowTop, String label, double def, double power, boolean changed,
-        SliderInput.Target target, List<PanelHit> hits, boolean editable) {
+    private static void sliderRow(
+            float boxX,
+            float boxW,
+            float rowTop,
+            String label,
+            double def,
+            double power,
+            boolean changed,
+            SliderInput.Target target,
+            List<PanelHit> hits,
+            boolean editable) {
         PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
         float rightX = boxX + boxW - 9.0F;
         double value = target.getter().getAsDouble();
@@ -187,13 +245,30 @@ final class TuningWidgets {
         }
 
         float valRight = rightX - DEF_W - 4.0F;
-        drawTrack(valRight - VALUE_W - 6.0F - TRACK_W, rowTop, value, target.min(), target.max(), power, target.setter(), hits);
+        drawTrack(
+                valRight - VALUE_W - 6.0F - TRACK_W,
+                rowTop,
+                value,
+                target.min(),
+                target.max(),
+                power,
+                target.setter(),
+                hits);
         drawValue(valRight, rowTop, valueText, changed ? PanelDraw.BLUE_BRIGHT : PanelDraw.INK2, target, hits);
-        chip(rightX - DEF_W, rowTop + 3.5F, DEF_W, 12.0F, "DEF", 4.4F, PanelDraw.BLUE, () -> target.setter().accept(def), hits);
+        chip(
+                rightX - DEF_W,
+                rowTop + 3.5F,
+                DEF_W,
+                12.0F,
+                "DEF",
+                4.4F,
+                PanelDraw.BLUE,
+                () -> target.setter().accept(def),
+                hits);
     }
 
-    private static void drawValue(float right, float rowTop, String text, int color, SliderInput.Target target,
-        List<PanelHit> hits) {
+    private static void drawValue(
+            float right, float rowTop, String text, int color, SliderInput.Target target, List<PanelHit> hits) {
         if (SliderInput.isEditing(target.id())) {
             SliderInput.draw(right, rowTop, VALUE_W);
         } else {
@@ -204,8 +279,15 @@ final class TuningWidgets {
         hits.add(new PanelHit(right - VALUE_W, rowTop + 1.0F, VALUE_W, 17.0F, () -> SliderInput.begin(target)));
     }
 
-    private static void drawTrack(float left, float rowTop, double value, double min, double max, double power,
-        DoubleConsumer setter, List<PanelHit> hits) {
+    private static void drawTrack(
+            float left,
+            float rowTop,
+            double value,
+            double min,
+            double max,
+            double power,
+            DoubleConsumer setter,
+            List<PanelHit> hits) {
         double span = max - min;
         double norm = span > 0.0 ? clamp01((value - min) / span) : 0.0;
         double shaped = power > 1.0 ? Math.pow(norm, 1.0 / power) : norm;
@@ -226,8 +308,14 @@ final class TuningWidgets {
         }));
     }
 
-    static void toggleRow(float boxX, float boxW, float rowTop, String label, ConfigSpec.BooleanValue cfg,
-        List<PanelHit> hits, boolean editable) {
+    static void toggleRow(
+            float boxX,
+            float boxW,
+            float rowTop,
+            String label,
+            ConfigSpec.BooleanValue cfg,
+            List<PanelHit> hits,
+            boolean editable) {
         boolean on = cfg.get();
         boolean def = cfg.getDefault();
         boolean changed = on != def;
@@ -235,10 +323,19 @@ final class TuningWidgets {
         float rightX = boxX + boxW - 9.0F;
         float switchRight = editable && changed ? rightX - DEF_W - 6.0F : rightX;
         float switchX = switchRight - 24.0F;
-        int stateColor = editable ? (changed ? PanelDraw.INK2 : (on ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED)) : PanelDraw.MUTED;
+        int stateColor = editable
+                ? (changed ? PanelDraw.INK2 : (on ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED))
+                : PanelDraw.MUTED;
         PanelDraw.textRight(on ? "ON" : "OFF", switchX - 6.0F, rowTop + 12.5F, 5.6F, stateColor, 0.12F);
-        PanelDraw.box(switchX, rowTop + 6.0F, 24.0F, 12.0F, 0.0F, on ? PanelDraw.BLUE : PanelDraw.SURFACE,
-            editable ? PanelDraw.LINE_BLUE : PanelDraw.LINE, 1.0F);
+        PanelDraw.box(
+                switchX,
+                rowTop + 6.0F,
+                24.0F,
+                12.0F,
+                0.0F,
+                on ? PanelDraw.BLUE : PanelDraw.SURFACE,
+                editable ? PanelDraw.LINE_BLUE : PanelDraw.LINE,
+                1.0F);
         PanelDraw.fill(switchX + (on ? 13.0F : 1.0F), rowTop + 7.0F, 8.0F, 10.0F, on ? -1 : PanelDraw.FAINT);
         if (!editable) {
             return;
@@ -254,12 +351,26 @@ final class TuningWidgets {
         }
     }
 
-    static void switchRow(float boxX, float boxW, float rowTop, String label, boolean on, Runnable action, List<PanelHit> hits) {
+    static void switchRow(
+            float boxX, float boxW, float rowTop, String label, boolean on, Runnable action, List<PanelHit> hits) {
         PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
         float switchX = boxX + boxW - 9.0F - 24.0F;
         PanelDraw.textRight(
-            on ? "ON" : "OFF", switchX - 6.0F, rowTop + 12.5F, 5.6F, on ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED, 0.12F);
-        PanelDraw.box(switchX, rowTop + 6.0F, 24.0F, 12.0F, 0.0F, on ? PanelDraw.BLUE : PanelDraw.SURFACE, PanelDraw.LINE_BLUE, 1.0F);
+                on ? "ON" : "OFF",
+                switchX - 6.0F,
+                rowTop + 12.5F,
+                5.6F,
+                on ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED,
+                0.12F);
+        PanelDraw.box(
+                switchX,
+                rowTop + 6.0F,
+                24.0F,
+                12.0F,
+                0.0F,
+                on ? PanelDraw.BLUE : PanelDraw.SURFACE,
+                PanelDraw.LINE_BLUE,
+                1.0F);
         PanelDraw.fill(switchX + (on ? 13.0F : 1.0F), rowTop + 7.0F, 8.0F, 10.0F, on ? -1 : PanelDraw.FAINT);
         hits.add(new PanelHit(boxX + 9.0F, rowTop + 1.0F, boxW - 18.0F, 17.0F, () -> {
             PanelSounds.switchValue();
@@ -267,18 +378,37 @@ final class TuningWidgets {
         }));
     }
 
-    static <E extends Enum<E>> void enumRow(float boxX, float boxW, float rowTop, String label,
-        ConfigSpec.EnumValue<E> cfg, Function<E, String> fmt, List<PanelHit> hits, boolean editable) {
+    static <E extends Enum<E>> void enumRow(
+            float boxX,
+            float boxW,
+            float rowTop,
+            String label,
+            ConfigSpec.EnumValue<E> cfg,
+            Function<E, String> fmt,
+            List<PanelHit> hits,
+            boolean editable) {
         E current = cfg.get();
         PanelDraw.text(label, boxX + 9.0F, rowTop + 12.5F, 5.7F, PanelDraw.INK2, 0.05F);
         float chipW = 72.0F;
         float chipH = 12.0F;
         float chipX = boxX + boxW - 9.0F - chipW;
         float chipY = rowTop + 3.5F;
-        PanelDraw.box(chipX, chipY, chipW, chipH, 2.0F, PanelDraw.SURFACE,
-            editable ? PanelDraw.LINE_BLUE : PanelDraw.LINE, 1.0F);
-        PanelDraw.textCenter(fmt.apply(current), chipX + chipW * 0.5F, PanelDraw.centeredBaseline(chipY, chipH, 5.0F),
-            5.0F, editable ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED, 0.05F);
+        PanelDraw.box(
+                chipX,
+                chipY,
+                chipW,
+                chipH,
+                2.0F,
+                PanelDraw.SURFACE,
+                editable ? PanelDraw.LINE_BLUE : PanelDraw.LINE,
+                1.0F);
+        PanelDraw.textCenter(
+                fmt.apply(current),
+                chipX + chipW * 0.5F,
+                PanelDraw.centeredBaseline(chipY, chipH, 5.0F),
+                5.0F,
+                editable ? PanelDraw.BLUE_BRIGHT : PanelDraw.MUTED,
+                0.05F);
         if (!editable) {
             return;
         }
@@ -296,13 +426,15 @@ final class TuningWidgets {
     }
 
     static String fmtKmhS(double v) {
-        return v >= 10000.0 ? String.format(Locale.ROOT, "%.1fk/s", v / 1000.0)
-                            : String.format(Locale.ROOT, "%.0f/s", v);
+        return v >= 10000.0
+                ? String.format(Locale.ROOT, "%.1fk/s", v / 1000.0)
+                : String.format(Locale.ROOT, "%.0f/s", v);
     }
 
     static String fmtNewton(double v) {
-        return v >= 10000.0 ? String.format(Locale.ROOT, "%.1fkN", v / 1000.0)
-                            : String.format(Locale.ROOT, "%.0f N", v);
+        return v >= 10000.0
+                ? String.format(Locale.ROOT, "%.1fkN", v / 1000.0)
+                : String.format(Locale.ROOT, "%.0f N", v);
     }
 
     private static double clamp01(double value) {

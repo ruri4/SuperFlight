@@ -7,21 +7,21 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.ClientKeys;
@@ -289,7 +289,9 @@ public final class CameraController {
             return altHeldFromEvent;
         }
 
-        return altHeldFromEvent || InputConstants.isKeyDown(InputConstants.KEY_LALT) || InputConstants.isKeyDown(InputConstants.KEY_RALT);
+        return altHeldFromEvent
+                || InputConstants.isKeyDown(InputConstants.KEY_LALT)
+                || InputConstants.isKeyDown(InputConstants.KEY_RALT);
     }
 
     private static boolean wearingUnit() {
@@ -392,8 +394,9 @@ public final class CameraController {
                     }
 
                     boolean frontView = mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT;
-                    Vec3 offsetPos = frontView ? eye.add(RealisticFlight.getAircraftForward().scale(4.0))
-                                               : eye.subtract(RealisticFlight.getAircraftForward().scale(4.0));
+                    Vec3 offsetPos = frontView
+                            ? eye.add(RealisticFlight.getAircraftForward().scale(4.0))
+                            : eye.subtract(RealisticFlight.getAircraftForward().scale(4.0));
                     return lookAngles(offsetPos, eye);
                 case 1:
                     double distance = config(FxConfig.CAMERA_SHOULDER_DISTANCE, 4.0) * distanceZoom;
@@ -406,7 +409,9 @@ public final class CameraController {
                     }
 
                     Vec3 view = viewBasis;
-                    Vec3 shoulderPos = eye.subtract(view.scale(distance)).add(rightBasis.scale(side)).add(up.scale(height));
+                    Vec3 shoulderPos = eye.subtract(view.scale(distance))
+                            .add(rightBasis.scale(side))
+                            .add(up.scale(height));
                     return buzz(new double[] {shoulderPos.x, shoulderPos.y, shoulderPos.z, frameYaw, framePitch});
                 case 2:
                     if (onFoot(player)) {
@@ -417,16 +422,18 @@ public final class CameraController {
                     } else {
                         Vec3 velocity = player.getDeltaMovement();
                         Vec3 dir = velocity.lengthSqr() > 0.01 ? velocity.normalize() : forward;
-                        double chaseDistance =
-                            (Math.min(config(FxConfig.CAMERA_CHASE_DISTANCE, 4.0), 4.5) + Math.min(1.5, velocity.length() * 0.25))
-                            * zoomScale;
+                        double chaseDistance = (Math.min(config(FxConfig.CAMERA_CHASE_DISTANCE, 4.0), 4.5)
+                                        + Math.min(1.5, velocity.length() * 0.25))
+                                * zoomScale;
                         double chaseHeight = Math.min(config(FxConfig.CAMERA_CHASE_HEIGHT, 1.2), 1.6) * zoomScale;
                         if (isOrbitActive()) {
                             Vec3 freeDir = freeDirection(player.getYRot(), player.getXRot(), freeYaw, freePitch);
-                            Vec3 pos = eye.subtract(freeDir.scale(chaseDistance)).add(up.scale(chaseHeight));
+                            Vec3 pos =
+                                    eye.subtract(freeDir.scale(chaseDistance)).add(up.scale(chaseHeight));
                             return lookAngles(pos, eye);
                         } else {
-                            Vec3 targetPos = eye.subtract(dir.scale(chaseDistance)).add(up.scale(chaseHeight));
+                            Vec3 targetPos =
+                                    eye.subtract(dir.scale(chaseDistance)).add(up.scale(chaseHeight));
                             Vec3 targetLook = eye.add(dir.scale(6.0)).add(up.scale(0.8));
                             double smooth = Math.max(0.0, Math.min(1.0, config(FxConfig.CAMERA_CHASE_SMOOTH, 0.45)));
                             double dt = frameDelta();
@@ -435,8 +442,11 @@ public final class CameraController {
                             Vec3 targetOffset = targetPos.subtract(eye);
                             Vec3 targetLookOffset = targetLook.subtract(eye);
                             if (chaseSmoothPos != null && chaseSmoothLook != null) {
-                                chaseSmoothPos = chaseSmoothPos.add(targetOffset.subtract(chaseSmoothPos).scale(alpha));
-                                chaseSmoothLook = chaseSmoothLook.add(targetLookOffset.subtract(chaseSmoothLook).scale(alpha));
+                                chaseSmoothPos = chaseSmoothPos.add(
+                                        targetOffset.subtract(chaseSmoothPos).scale(alpha));
+                                chaseSmoothLook = chaseSmoothLook.add(targetLookOffset
+                                        .subtract(chaseSmoothLook)
+                                        .scale(alpha));
                             } else {
                                 chaseSmoothPos = targetOffset;
                                 chaseSmoothLook = targetLookOffset;
@@ -457,8 +467,9 @@ public final class CameraController {
                         beginFlybyFollow(eye, player.getDeltaMovement(), viewDirection(player), right, up);
                     }
 
-                    Vec3 cameraPos =
-                        flybyPrevPos == null ? flybyPos : flybyPrevPos.add(flybyPos.subtract(flybyPrevPos).scale(partialTicks));
+                    Vec3 cameraPos = flybyPrevPos == null
+                            ? flybyPos
+                            : flybyPrevPos.add(flybyPos.subtract(flybyPrevPos).scale(partialTicks));
                     return lookAngles(flybyTerrainSafe(mc, cameraPos), eye);
                 default:
                     return null;
@@ -500,8 +511,9 @@ public final class CameraController {
             return cameraPos;
         }
 
-        double surface =
-            isNether(mc) ? netherColumnTop(mc, bx, bz, cameraPos.y) : mc.level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+        double surface = isNether(mc)
+                ? netherColumnTop(mc, bx, bz, cameraPos.y)
+                : mc.level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
         if (Double.isNaN(surface)) {
             return cameraPos;
         }
@@ -706,10 +718,17 @@ public final class CameraController {
                 float stageY = (aimY - originY) / hudScale;
                 UiScale.pushHud(hud, width, height);
                 if (UiSkin.vanilla()) {
-                    hud.blitSprite(GuiPipeline.CROSSHAIR, CROSSHAIR_SPRITE, Math.round(stageX) - 7, Math.round(stageY) - 7, 15, 15);
+                    hud.blitSprite(
+                            GuiPipeline.CROSSHAIR,
+                            CROSSHAIR_SPRITE,
+                            Math.round(stageX) - 7,
+                            Math.round(stageY) - 7,
+                            15,
+                            15);
                 } else if (HudRing.available()) {
                     int color = 0xFF000000 | UiSkin.textRgb() & 16777215;
-                    HudRing.draw(hud, stageX - 3.5F, stageY - 3.5F, 7.0F, 7.0F, 3.0F, 0.9F, color, 1.0F, 0.0F, 0.0F, 0.0F);
+                    HudRing.draw(
+                            hud, stageX - 3.5F, stageY - 3.5F, 7.0F, 7.0F, 3.0F, 0.9F, color, 1.0F, 0.0F, 0.0F, 0.0F);
                 } else {
                     drawAimCircle(hud, Math.round(stageX), Math.round(stageY), 3);
                 }
@@ -774,7 +793,9 @@ public final class CameraController {
                 Vector4f clip = new Vector4f((float) xCam, (float) yCam, (float) (-depth), 1.0F);
                 CROSSHAIR_PROJ.transform(clip);
                 if (clip.w > 1.0E-4F) {
-                    return new double[] {(clip.x / clip.w * 0.5 + 0.5) * guiWidth, (1.0 - (clip.y / clip.w * 0.5 + 0.5)) * guiHeight, 1.0};
+                    return new double[] {
+                        (clip.x / clip.w * 0.5 + 0.5) * guiWidth, (1.0 - (clip.y / clip.w * 0.5 + 0.5)) * guiHeight, 1.0
+                    };
                 }
             }
 
@@ -800,7 +821,8 @@ public final class CameraController {
             } else {
                 look = look.normalize();
                 Vec3 traceEnd = eye.add(look.scale(64.0));
-                BlockHitResult blockHit = mc.level.clip(new ClipContext(eye, traceEnd, Block.OUTLINE, Fluid.NONE, player));
+                BlockHitResult blockHit =
+                        mc.level.clip(new ClipContext(eye, traceEnd, Block.OUTLINE, Fluid.NONE, player));
                 aimPointCur = blockHit == null ? traceEnd : blockHit.getLocation();
                 if (aimPointPrev == null) {
                     aimPointPrev = aimPointCur;
@@ -818,7 +840,11 @@ public final class CameraController {
     private static void drawNoticeChip(GuiGraphicsExtractor hud) {
         String notice = noticeText();
         Minecraft mc = Minecraft.getInstance();
-        if (notice != null && mc.gui != null && mc.player != null && mc.gui.screen() == null && !mc.gui.hud.isHidden()) {
+        if (notice != null
+                && mc.gui != null
+                && mc.player != null
+                && mc.gui.screen() == null
+                && !mc.gui.hud.isHidden()) {
             boolean vanilla = UiSkin.vanilla();
             int guiWidth = mc.getWindow().getGuiScaledWidth();
             int guiHeight = mc.getWindow().getGuiScaledHeight();
@@ -898,8 +924,10 @@ public final class CameraController {
         buzzPhaseA += tau * 23.0;
         buzzPhaseB += tau * 37.0;
         buzzPhaseC += tau * 51.0;
-        angles[3] += (Math.sin(buzzPhaseA) * 0.55 + Math.sin(buzzPhaseB) * 0.3 + Math.sin(buzzPhaseC) * 0.15) * amplitude;
-        angles[4] += (Math.cos(buzzPhaseB) * 0.55 + Math.cos(buzzPhaseC) * 0.3 + Math.cos(buzzPhaseA * 1.3) * 0.15) * amplitude;
+        angles[3] +=
+                (Math.sin(buzzPhaseA) * 0.55 + Math.sin(buzzPhaseB) * 0.3 + Math.sin(buzzPhaseC) * 0.15) * amplitude;
+        angles[4] += (Math.cos(buzzPhaseB) * 0.55 + Math.cos(buzzPhaseC) * 0.3 + Math.cos(buzzPhaseA * 1.3) * 0.15)
+                * amplitude;
         return angles;
     }
 
@@ -952,7 +980,7 @@ public final class CameraController {
             case 1 -> "SHLD";
             case 2 -> "CHASE";
             case 3 -> "FLYBY";
-            default -> mc.options != null&& mc.options.getCameraType() == CameraType.FIRST_PERSON ? "1P" : "3P";
+            default -> mc.options != null && mc.options.getCameraType() == CameraType.FIRST_PERSON ? "1P" : "3P";
         };
     }
 
@@ -1067,7 +1095,8 @@ public final class CameraController {
             LocalPlayer player = mc.player;
             Vec3 eye = player.getEyePosition(1.0F);
             new Vec3(-Math.sin(Math.toRadians(player.getYRot())), 0.0, Math.cos(Math.toRadians(player.getYRot())));
-            Vec3 right = new Vec3(Math.cos(Math.toRadians(player.getYRot())), 0.0, Math.sin(Math.toRadians(player.getYRot())));
+            Vec3 right = new Vec3(
+                    Math.cos(Math.toRadians(player.getYRot())), 0.0, Math.sin(Math.toRadians(player.getYRot())));
             Vec3 up = new Vec3(0.0, 1.0, 0.0);
             boolean walking = player.onGround() && !player.isFallFlying();
             if (walking) {

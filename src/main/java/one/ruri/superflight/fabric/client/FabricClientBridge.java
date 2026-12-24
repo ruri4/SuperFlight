@@ -1,58 +1,6 @@
 package one.ruri.superflight.fabric.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import one.ruri.superflight.client.render.AfterburnerFx;
-import one.ruri.superflight.client.flight.BorderDash;
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.render.ChargeOrbRenderer;
-import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.client.render.ClientFxHandler;
-import one.ruri.superflight.client.world.ClientNetwork;
-import one.ruri.superflight.client.render.ContrailRenderer;
-import one.ruri.superflight.client.ui.ControlPanelKey;
-import one.ruri.superflight.client.render.CountdownOverlay;
-import one.ruri.superflight.client.render.EffectClock;
-import one.ruri.superflight.client.audio.CruiseEdgeAudio;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.render.EffectEditMode;
-import one.ruri.superflight.client.audio.ElytraSoundMute;
-import one.ruri.superflight.client.flight.FlightFeel;
-import one.ruri.superflight.client.flight.FlightLimbAnim;
-import one.ruri.superflight.client.flight.FlightResume;
-import one.ruri.superflight.client.flight.HeatAlarm;
-import one.ruri.superflight.client.hud.HudAttitude;
-import one.ruri.superflight.client.hud.HudFpm;
-import one.ruri.superflight.client.hud.HudFuel;
-import one.ruri.superflight.client.hud.HudOd;
-import one.ruri.superflight.client.hud.HudPresence;
-import one.ruri.superflight.client.hud.HudRenderer;
-import one.ruri.superflight.client.hud.HudRing;
-import one.ruri.superflight.client.hud.HudShape;
-import one.ruri.superflight.client.hud.HudStageFx;
-import one.ruri.superflight.client.hud.HudStick;
-import one.ruri.superflight.client.hud.RadarHudRenderer;
-import one.ruri.superflight.client.hud.RadarTracker;
-import one.ruri.superflight.client.render.LevelRenderFrame;
-import one.ruri.superflight.client.flight.Milestones;
-import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.flight.OnboardingHandler;
-import one.ruri.superflight.client.ui.PanelRing;
-import one.ruri.superflight.client.render.PostFxHandler;
-import one.ruri.superflight.client.render.PreloadMarkerRenderer;
-import one.ruri.superflight.client.render.RawMeteorRenderer;
-import one.ruri.superflight.client.render.RawShockwaveRenderer;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.render.RemoteFxRenderer;
-import one.ruri.superflight.client.flight.SafeLanding;
-import one.ruri.superflight.client.render.HoverPose;
-import one.ruri.superflight.client.render.SelfModelFallback;
-import one.ruri.superflight.client.render.WornPack;
-import one.ruri.superflight.client.render.WornPackGlow;
-import one.ruri.superflight.client.audio.SoundPreviews;
-import one.ruri.superflight.client.flight.SpeedLock;
-import one.ruri.superflight.client.flight.SurvivalReporter;
-import one.ruri.superflight.client.flight.Throttle;
-import one.ruri.superflight.client.audio.VoiceCallout;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -66,6 +14,58 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import one.ruri.superflight.client.audio.CruiseEdgeAudio;
+import one.ruri.superflight.client.audio.ElytraSoundMute;
+import one.ruri.superflight.client.audio.SoundPreviews;
+import one.ruri.superflight.client.audio.VoiceCallout;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.flight.BorderDash;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightFeel;
+import one.ruri.superflight.client.flight.FlightLimbAnim;
+import one.ruri.superflight.client.flight.FlightResume;
+import one.ruri.superflight.client.flight.HeatAlarm;
+import one.ruri.superflight.client.flight.Milestones;
+import one.ruri.superflight.client.flight.OnboardingHandler;
+import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.SafeLanding;
+import one.ruri.superflight.client.flight.SpeedLock;
+import one.ruri.superflight.client.flight.SurvivalReporter;
+import one.ruri.superflight.client.flight.Throttle;
+import one.ruri.superflight.client.hud.HudAttitude;
+import one.ruri.superflight.client.hud.HudFpm;
+import one.ruri.superflight.client.hud.HudFuel;
+import one.ruri.superflight.client.hud.HudOd;
+import one.ruri.superflight.client.hud.HudPresence;
+import one.ruri.superflight.client.hud.HudRenderer;
+import one.ruri.superflight.client.hud.HudRing;
+import one.ruri.superflight.client.hud.HudShape;
+import one.ruri.superflight.client.hud.HudStageFx;
+import one.ruri.superflight.client.hud.HudStick;
+import one.ruri.superflight.client.hud.MsdfFont;
+import one.ruri.superflight.client.hud.RadarHudRenderer;
+import one.ruri.superflight.client.hud.RadarTracker;
+import one.ruri.superflight.client.render.AfterburnerFx;
+import one.ruri.superflight.client.render.ChargeOrbRenderer;
+import one.ruri.superflight.client.render.ClientFxHandler;
+import one.ruri.superflight.client.render.ContrailRenderer;
+import one.ruri.superflight.client.render.CountdownOverlay;
+import one.ruri.superflight.client.render.EffectClock;
+import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.HoverPose;
+import one.ruri.superflight.client.render.LevelRenderFrame;
+import one.ruri.superflight.client.render.PostFxHandler;
+import one.ruri.superflight.client.render.PreloadMarkerRenderer;
+import one.ruri.superflight.client.render.RawMeteorRenderer;
+import one.ruri.superflight.client.render.RawShockwaveRenderer;
+import one.ruri.superflight.client.render.RemoteFxRenderer;
+import one.ruri.superflight.client.render.SelfModelFallback;
+import one.ruri.superflight.client.render.WornPack;
+import one.ruri.superflight.client.render.WornPackGlow;
+import one.ruri.superflight.client.ui.ControlPanelKey;
+import one.ruri.superflight.client.ui.PanelRing;
+import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.ClientNetwork;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
@@ -140,8 +140,17 @@ public final class FabricClientBridge {
             Matrix4f viewRot = new Matrix4f(camState.viewRotationMatrix);
             lastFrame = new FrameContext(context.levelRenderer(), proj, viewRot, camera, camState, tracker, level);
 
-            LevelRenderFrame frame = new LevelRenderFrame(context.levelRenderer(), context.poseStack(), proj, viewRot, camera, camState,
-                context.submitNodeCollector(), tracker, level, false);
+            LevelRenderFrame frame = new LevelRenderFrame(
+                    context.levelRenderer(),
+                    context.poseStack(),
+                    proj,
+                    viewRot,
+                    camera,
+                    camState,
+                    context.submitNodeCollector(),
+                    tracker,
+                    level,
+                    false);
             ContrailRenderer.onRenderAfterEntities(frame);
             SelfModelFallback.onRenderAfterEntities(frame);
             CameraController.onCaptureCrosshairMatrices(frame);
@@ -151,7 +160,8 @@ public final class FabricClientBridge {
             WornPackGlow.drawOnly(context.submitNodeCollector());
         });
 
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> OnboardingHandler.onScreenInit(screen));
+        ScreenEvents.AFTER_INIT.register(
+                (client, screen, scaledWidth, scaledHeight) -> OnboardingHandler.onScreenInit(screen));
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             lastFrame = null;
@@ -215,8 +225,17 @@ public final class FabricClientBridge {
             return;
         }
         EffectClock.advance();
-        LevelRenderFrame renderFrame = new LevelRenderFrame(frame.levelRenderer(), new PoseStack(), new Matrix4f(frame.projection()),
-            new Matrix4f(frame.viewRotation()), frame.camera(), frame.cameraRenderState(), null, frame.tickCounter(), frame.world(), false);
+        LevelRenderFrame renderFrame = new LevelRenderFrame(
+                frame.levelRenderer(),
+                new PoseStack(),
+                new Matrix4f(frame.projection()),
+                new Matrix4f(frame.viewRotation()),
+                frame.camera(),
+                frame.cameraRenderState(),
+                null,
+                frame.tickCounter(),
+                frame.world(),
+                false);
         PreloadMarkerRenderer.onRenderAfterLevel(renderFrame);
         ContrailRenderer.onRenderAfterLevel(renderFrame);
         SelfModelFallback.onRenderAfterLevel(renderFrame);
@@ -231,6 +250,12 @@ public final class FabricClientBridge {
         PostFxHandler.onRenderAfterLevel(renderFrame);
     }
 
-    private record FrameContext(LevelRenderer levelRenderer, Matrix4f projection, Matrix4f viewRotation, Camera camera,
-        CameraRenderState cameraRenderState, DeltaTracker tickCounter, ClientLevel world) {}
+    private record FrameContext(
+            LevelRenderer levelRenderer,
+            Matrix4f projection,
+            Matrix4f viewRotation,
+            Camera camera,
+            CameraRenderState cameraRenderState,
+            DeltaTracker tickCounter,
+            ClientLevel world) {}
 }

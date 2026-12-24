@@ -120,7 +120,9 @@ public final class FuelGauge {
     }
 
     public static boolean empty() {
-        return !serverDriven() ? fuelSeconds <= 0.1 : SurvivalClientState.fuel() <= 0.1 || SurvivalClientState.offline();
+        return !serverDriven()
+                ? fuelSeconds <= 0.1
+                : SurvivalClientState.fuel() <= 0.1 || SurvivalClientState.offline();
     }
 
     private static boolean serverDriven() {
@@ -147,7 +149,9 @@ public final class FuelGauge {
     }
 
     public static boolean canEngage() {
-        return !serverDriven() ? fuelSeconds >= 10.0 : SurvivalClientState.fuel() >= 0.5 && !SurvivalClientState.offline();
+        return !serverDriven()
+                ? fuelSeconds >= 10.0
+                : SurvivalClientState.fuel() >= 0.5 && !SurvivalClientState.offline();
     }
 
     public static boolean low() {
@@ -170,7 +174,8 @@ public final class FuelGauge {
                 costPerMinute = SurvivalRules.fuelPerMinute(speed, hover, 2);
             }
 
-            costPerMinute *= SurvivalRules.fuelEfficiency(hover, stage, speed, SurvivalClientState.mk(), SurvivalClientState.fuelLevel());
+            costPerMinute *= SurvivalRules.fuelEfficiency(
+                    hover, stage, speed, SurvivalClientState.mk(), SurvivalClientState.fuelLevel());
             return SurvivalClientState.fuel() / costPerMinute * 60.0;
         } else {
             double rate = lastRate;

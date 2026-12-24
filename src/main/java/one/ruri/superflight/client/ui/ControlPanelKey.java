@@ -3,15 +3,16 @@ package one.ruri.superflight.client.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.InputConstants.Key;
 import com.mojang.blaze3d.platform.InputConstants.Type;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.flight.ClientKeys;
 import one.ruri.superflight.client.flight.CoreGate;
 import one.ruri.superflight.client.flight.MachBinds;
 import one.ruri.superflight.mixin.KeyMappingAccessor;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 
 public final class ControlPanelKey {
-    public static final KeyMapping KEY = new KeyMapping("key.superflight.panel", Type.KEYBOARD, InputConstants.KEY_R, ClientKeys.CATEGORY);
+    public static final KeyMapping KEY =
+            new KeyMapping("key.superflight.panel", Type.KEYBOARD, InputConstants.KEY_R, ClientKeys.CATEGORY);
     private static Key lastVanillaKey = Type.KEYBOARD.getOrCreate(InputConstants.KEY_R);
     private static int suppressPanelTicks;
 

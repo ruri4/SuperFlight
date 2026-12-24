@@ -21,8 +21,10 @@ public abstract class LivingEntityFallFlyingMixin {
                 if (!drive.canElytraFly(chest, self)) {
                     cir.setReturnValue(false);
                 }
-            } else if (!self.onGround() && !self.isPassenger() && !self.hasEffect(MobEffects.LEVITATION)
-                && drive.canElytraFly(chest, self)) {
+            } else if (!self.onGround()
+                    && !self.isPassenger()
+                    && !self.hasEffect(MobEffects.LEVITATION)
+                    && drive.canElytraFly(chest, self)) {
                 cir.setReturnValue(true);
             }
         }

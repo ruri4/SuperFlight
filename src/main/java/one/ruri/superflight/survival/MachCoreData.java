@@ -1,11 +1,11 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.item.MachDriveItem;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import one.ruri.superflight.item.MachDriveItem;
 
 public final class MachCoreData {
     private static final String FUEL = "MachFuel";

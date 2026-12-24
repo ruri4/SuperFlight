@@ -18,10 +18,20 @@ public class PreloadMarkerRenderer {
     private static final int SEGMENTS = 96;
     private static final float MIN_ANGULAR = 0.06F;
     private static final int UBO_FLOATS = 20;
-    private static final VertexFormat FORMAT = VertexFormat.builder(0).addAttribute("aPosGlow", GpuFormat.RGBA32_FLOAT).build();
+    private static final VertexFormat FORMAT = VertexFormat.builder(0)
+            .addAttribute("aPosGlow", GpuFormat.RGBA32_FLOAT)
+            .build();
     private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("PreloadMarkerParams");
-    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline("preload_marker", "core/mach_preload_marker",
-        "core/mach_preload_marker", FORMAT, PrimitiveTopology.TRIANGLES, null, MachRender.BLEND_ONE_ONE, false, UBO_LAYOUT);
+    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline(
+            "preload_marker",
+            "core/mach_preload_marker",
+            "core/mach_preload_marker",
+            FORMAT,
+            PrimitiveTopology.TRIANGLES,
+            null,
+            MachRender.BLEND_ONE_ONE,
+            false,
+            UBO_LAYOUT);
     private static final float[] DATA = new float[16384];
     private static int cursor;
 
@@ -96,7 +106,8 @@ public class PreloadMarkerRenderer {
         }
     }
 
-    private static void addWedge(double mx, double my, double mz, float radius, float angle, float halfWidth, float glow) {
+    private static void addWedge(
+            double mx, double my, double mz, float radius, float angle, float halfWidth, float glow) {
         double a0 = angle - halfWidth;
         double a1 = angle + halfWidth;
         addVertex(mx, my, mz, glow);
@@ -189,7 +200,8 @@ public class PreloadMarkerRenderer {
         addVertex(x, y1, z0, glow);
     }
 
-    private static void addTriangle(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float glow) {
+    private static void addTriangle(
+            float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float glow) {
         addVertex(x0, y0, z0, glow);
         addVertex(x1, y1, z1, glow);
         addVertex(x2, y2, z2, glow);

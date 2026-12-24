@@ -49,7 +49,8 @@ public final class Milestones {
             }
 
             if (serverPlayer != null) {
-                AdvancementHolder advancement = server.getAdvancements().get(Identifier.fromNamespaceAndPath("superflight", id));
+                AdvancementHolder advancement =
+                        server.getAdvancements().get(Identifier.fromNamespaceAndPath("superflight", id));
                 if (advancement != null) {
                     flag.set(true);
                     FxConfig.saveClient();

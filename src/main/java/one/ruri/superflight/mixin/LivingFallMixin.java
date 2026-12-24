@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public class LivingFallMixin {
     @Inject(method = "causeFallDamage", at = @At("HEAD"), cancellable = true)
-    private void superflight$livingFall(double fallDistance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+    private void superflight$livingFall(
+            double fallDistance, float multiplier, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (SurvivalEvents.shouldCancelFall((LivingEntity) (Object) this, (float) fallDistance)) {
             cir.setReturnValue(false);
         }

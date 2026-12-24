@@ -68,7 +68,9 @@ public final class VoxyCompat {
         }
 
         try (VoxyCursor cursor = VoxyCursor.open(Binding.ACCESS, level)) {
-            return cursor == null ? null : cursor.raycast(eye, direction, maxDistance, level.getMinY(), level.getMaxY());
+            return cursor == null
+                    ? null
+                    : cursor.raycast(eye, direction, maxDistance, level.getMinY(), level.getMaxY());
         } catch (RuntimeException e) {
             LOG.debug("Voxy terrain ray failed: {}", e.toString());
             return null;
@@ -138,7 +140,9 @@ public final class VoxyCompat {
 
     private static double queryHeight(Level level, int x, int z, int fromY, int finestLevel) {
         try (VoxyCursor cursor = VoxyCursor.open(Binding.ACCESS, level)) {
-            return cursor == null ? Double.NaN : cursor.surface(x, z, fromY, level.getMinY(), level.getMaxY(), finestLevel);
+            return cursor == null
+                    ? Double.NaN
+                    : cursor.surface(x, z, fromY, level.getMinY(), level.getMaxY(), finestLevel);
         } catch (RuntimeException e) {
             LOG.debug("Voxy terrain height lookup failed at {} {}: {}", x, z, e.toString());
             return Double.NaN;

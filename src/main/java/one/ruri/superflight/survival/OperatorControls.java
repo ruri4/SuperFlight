@@ -38,11 +38,13 @@ public final class OperatorControls {
 
         return switch (action) {
             case FREE_MK -> SurvivalGrants.mk(player);
-            case FREE_TRACK, FREE_TRACK + 1, FREE_TRACK + 2, FREE_TRACK + 3 -> SurvivalGrants.track(player, action - FREE_TRACK);
+            case FREE_TRACK, FREE_TRACK + 1, FREE_TRACK + 2, FREE_TRACK + 3 ->
+                SurvivalGrants.track(player, action - FREE_TRACK);
             case REFILL -> SurvivalGrants.refill(player);
-            case MAX_ALL -> SurvivalGrants.max(player)
-                ? SurvivalFeedback.success(SurvivalFeedback.MAXED_OUT, 0.0, MachPlayerData.mk(player), -1)
-                : SurvivalFeedback.fail(SurvivalFeedback.ALREADY_MAXED);
+            case MAX_ALL ->
+                SurvivalGrants.max(player)
+                        ? SurvivalFeedback.success(SurvivalFeedback.MAXED_OUT, 0.0, MachPlayerData.mk(player), -1)
+                        : SurvivalFeedback.fail(SurvivalFeedback.ALREADY_MAXED);
             default -> toggleCheat(player, OperatorCheat.byIndex(action - TOGGLE_CHEAT));
         };
     }
@@ -55,7 +57,8 @@ public final class OperatorControls {
     }
 
     static SurvivalFeedback setCheat(ServerPlayer player, OperatorCheat cheat, boolean enabled) {
-        EnumSet<OperatorCheat> cheats = ACTIVE.computeIfAbsent(player.getUUID(), id -> EnumSet.noneOf(OperatorCheat.class));
+        EnumSet<OperatorCheat> cheats =
+                ACTIVE.computeIfAbsent(player.getUUID(), id -> EnumSet.noneOf(OperatorCheat.class));
         if (enabled) {
             cheats.add(cheat);
         } else {

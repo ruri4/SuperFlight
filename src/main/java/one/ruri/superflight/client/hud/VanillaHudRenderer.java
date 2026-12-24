@@ -1,5 +1,13 @@
 package one.ruri.superflight.client.hud;
 
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.Autopilot;
@@ -15,14 +23,6 @@ import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.client.world.ChunkSkip;
-import java.util.HashMap;
-import java.util.Map;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 public final class VanillaHudRenderer {
@@ -44,7 +44,9 @@ public final class VanillaHudRenderer {
         if (UiSkin.vanilla()) {
             if (!UiSpecRenderer.suspended) {
                 {
-                    if (!ControlPanelScreen.isOpen() && !EffectEditMode.isActive() && !CountdownOverlay.impactActive()) {
+                    if (!ControlPanelScreen.isOpen()
+                            && !EffectEditMode.isActive()
+                            && !CountdownOverlay.impactActive()) {
                         if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_HUD.get()) {
                             Minecraft mc = Minecraft.getInstance();
                             LocalPlayer player = mc.player;
@@ -53,14 +55,20 @@ public final class VanillaHudRenderer {
                                     int stage = DabrBoost.getStage();
                                     float hudPresence = HudPresence.now();
                                     if (hudPresence > 0.0F
-                                        && (stage != 0 || !FxConfig.SPEC.isLoaded() || !FxConfig.HUD_ONLY_IN_OVERDRIVE.get())) {
+                                            && (stage != 0
+                                                    || !FxConfig.SPEC.isLoaded()
+                                                    || !FxConfig.HUD_ONLY_IN_OVERDRIVE.get())) {
                                         UiSpec.ensureLoaded();
                                         UiSpec.tickReload();
                                         refreshPalette();
-                                        int guiWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-                                        int guiHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+                                        int guiWidth = Minecraft.getInstance()
+                                                .getWindow()
+                                                .getGuiScaledWidth();
+                                        int guiHeight = Minecraft.getInstance()
+                                                .getWindow()
+                                                .getGuiScaledHeight();
                                         double time = (mc.level == null ? 0.0 : mc.level.getGameTime())
-                                            + deltaTracker.getGameTimeDeltaPartialTick(false);
+                                                + deltaTracker.getGameTimeDeltaPartialTick(false);
                                         Map<String, UiSpec.Element> spec = new HashMap<>();
 
                                         for (UiSpec.Element element : UiSpec.elements()) {
@@ -97,8 +105,14 @@ public final class VanillaHudRenderer {
         }
     }
 
-    private static void renderFlight(GuiGraphicsExtractor graphics, Font font, LocalPlayer player, int width, int height, double time,
-        Map<String, UiSpec.Element> spec) {
+    private static void renderFlight(
+            GuiGraphicsExtractor graphics,
+            Font font,
+            LocalPlayer player,
+            int width,
+            int height,
+            double time,
+            Map<String, UiSpec.Element> spec) {
         int left = width / 2 - 176;
         int top = height - 52 - 62;
         backdrop(graphics, left, top, 352, 62);
@@ -125,7 +139,8 @@ public final class VanillaHudRenderer {
         seg(graphics, font, value(spec, "vertical", player, ""), pen, row, 0.85F, DIM);
         row = top + 39.0F;
         double fuel = Math.max(0.0, Math.min(100.0, FuelGauge.percent()));
-        int fuelColour = fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
+        int fuelColour =
+                fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
         pen = left + 8.0F;
         pen = seg(graphics, font, "FUEL", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 56.0F, 6.0F, (float) (fuel / 100.0), fuelColour);
@@ -133,7 +148,8 @@ public final class VanillaHudRenderer {
         pen = seg(graphics, font, fuelPercentText(spec, player), pen, row, 0.85F, WHITE);
         pen += 14.0F;
         double heat = Math.max(0.0, Math.min(100.0, FuelGauge.heatPercent()));
-        int heatColour = FuelGauge.heatCritical() ? blink(-42422, time, 2.0, 0.35F) : (FuelGauge.heatWarn() ? -25027 : -2528708);
+        int heatColour =
+                FuelGauge.heatCritical() ? blink(-42422, time, 2.0, 0.35F) : (FuelGauge.heatWarn() ? -25027 : -2528708);
         pen = seg(graphics, font, "HEAT", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 56.0F, 6.0F, (float) (heat / 100.0), heatColour);
         pen += 60.0F;
@@ -159,18 +175,37 @@ public final class VanillaHudRenderer {
         }
     }
 
-    private static void renderIdle(GuiGraphicsExtractor graphics, Font font, LocalPlayer player, int width, int height, double time,
-        Map<String, UiSpec.Element> spec) {
+    private static void renderIdle(
+            GuiGraphicsExtractor graphics,
+            Font font,
+            LocalPlayer player,
+            int width,
+            int height,
+            double time,
+            Map<String, UiSpec.Element> spec) {
         String stage = value(spec, "stage", player, "");
         String alt = value(spec, "altitude", player, "0");
         String ralt = value(spec, "altitude_real", player, "0");
         String fuelPercent = fuelPercentText(spec, player);
         String heatPercent = String.format("%.0f%%", FuelGauge.heatPercent());
-        float row1Width = 8.0F + textWidth(font, "STG ", 0.85F) + textWidth(font, stage, 1.0F) + textWidth(font, "   ALT ", 0.85F)
-            + textWidth(font, alt, 1.15F) + textWidth(font, " M   RALT ", 0.85F) + textWidth(font, ralt, 1.0F)
-            + textWidth(font, " M", 0.85F) + 8.0F;
-        float row2Width = 8.0F + textWidth(font, "FUEL", 0.85F) + 48.0F + textWidth(font, fuelPercent, 0.85F) + 12.0F
-            + textWidth(font, "HEAT", 0.85F) + 48.0F + textWidth(font, heatPercent, 0.85F) + 8.0F;
+        float row1Width = 8.0F
+                + textWidth(font, "STG ", 0.85F)
+                + textWidth(font, stage, 1.0F)
+                + textWidth(font, "   ALT ", 0.85F)
+                + textWidth(font, alt, 1.15F)
+                + textWidth(font, " M   RALT ", 0.85F)
+                + textWidth(font, ralt, 1.0F)
+                + textWidth(font, " M", 0.85F)
+                + 8.0F;
+        float row2Width = 8.0F
+                + textWidth(font, "FUEL", 0.85F)
+                + 48.0F
+                + textWidth(font, fuelPercent, 0.85F)
+                + 12.0F
+                + textWidth(font, "HEAT", 0.85F)
+                + 48.0F
+                + textWidth(font, heatPercent, 0.85F)
+                + 8.0F;
         int blockW = Math.max(150, Math.round(Math.max(row1Width, row2Width)));
         int left = width / 2 - blockW / 2;
         int top = height - 52 - 34;
@@ -187,14 +222,16 @@ public final class VanillaHudRenderer {
         row = top + 21.0F;
         pen = left + 8.0F;
         double fuel = Math.max(0.0, Math.min(100.0, FuelGauge.percent()));
-        int fuelColour = fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
+        int fuelColour =
+                fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
         pen = seg(graphics, font, "FUEL", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 44.0F, 6.0F, (float) (fuel / 100.0), fuelColour);
         pen += 48.0F;
         pen = seg(graphics, font, fuelPercent, pen, row, 0.85F, WHITE);
         pen += 12.0F;
         double heat = Math.max(0.0, Math.min(100.0, FuelGauge.heatPercent()));
-        int heatColour = FuelGauge.heatCritical() ? blink(-42422, time, 2.0, 0.35F) : (FuelGauge.heatWarn() ? -25027 : -2528708);
+        int heatColour =
+                FuelGauge.heatCritical() ? blink(-42422, time, 2.0, 0.35F) : (FuelGauge.heatWarn() ? -25027 : -2528708);
         pen = seg(graphics, font, "HEAT", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 44.0F, 6.0F, (float) (heat / 100.0), heatColour);
         pen += 48.0F;
@@ -245,7 +282,8 @@ public final class VanillaHudRenderer {
 
     private static String speedUnit(Map<String, UiSpec.Element> spec) {
         UiSpec.Element element = spec.get("speed");
-        String suffix = element != null && element.suffix != null && !element.suffix.isEmpty() ? element.suffix.trim() : "km/h";
+        String suffix =
+                element != null && element.suffix != null && !element.suffix.isEmpty() ? element.suffix.trim() : "km/h";
         if (FxConfig.usingMps() && suffix.contains("km/h")) {
             suffix = suffix.replace("km/h", "m/s");
         }
@@ -296,8 +334,11 @@ public final class VanillaHudRenderer {
         } else if (ChunkSkip.isSkipping()) {
             return blink(-11702, time, 2.0, 0.35F);
         } else {
-            return !ChunkSkip.isFallbackLoading() && !ChunkSkip.isLandingCountdownActive() && !ChunkSkip.isTerrainLoading() ? -25027
-                                                                                                                            : -11702;
+            return !ChunkSkip.isFallbackLoading()
+                            && !ChunkSkip.isLandingCountdownActive()
+                            && !ChunkSkip.isTerrainLoading()
+                    ? -25027
+                    : -11702;
         }
     }
 
@@ -414,7 +455,8 @@ public final class VanillaHudRenderer {
         }
     }
 
-    private static float seg(GuiGraphicsExtractor graphics, Font font, String text, float x, float rowTop, float scale, int colour) {
+    private static float seg(
+            GuiGraphicsExtractor graphics, Font font, String text, float x, float rowTop, float scale, int colour) {
         if (text != null && !text.isEmpty()) {
             graphics.pose().pushMatrix();
             graphics.pose().translate(x, rowTop - (scale - 1.0F) * 8.0F);
@@ -427,7 +469,8 @@ public final class VanillaHudRenderer {
         }
     }
 
-    private static void drawBar(GuiGraphicsExtractor graphics, float x, float y, float width, float height, float progress, int colour) {
+    private static void drawBar(
+            GuiGraphicsExtractor graphics, float x, float y, float width, float height, float progress, int colour) {
         int left = Math.round(x);
         int top = Math.round(y);
         int right = Math.round(x + width);

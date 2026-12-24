@@ -1,5 +1,10 @@
 package one.ruri.superflight.mixin;
 
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.screens.Screen;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.hud.HudRenderer;
 import one.ruri.superflight.client.hud.RadarHudRenderer;
@@ -10,11 +15,6 @@ import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.render.RingOverlay;
 import one.ruri.superflight.client.render.SpeedLinesOverlay;
 import one.ruri.superflight.client.render.TerrainLoadOverlay;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Hud;
-import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

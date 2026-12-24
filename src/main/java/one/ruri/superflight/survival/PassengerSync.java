@@ -34,8 +34,16 @@ public final class PassengerSync {
         }
     }
 
-    public static void moveWithCarrier(ServerPlayer carrier, ServerLevel level, List<Entity> passengers, double x, double y, double z,
-        float yaw, float pitch, boolean sendTeleport) {
+    public static void moveWithCarrier(
+            ServerPlayer carrier,
+            ServerLevel level,
+            List<Entity> passengers,
+            double x,
+            double y,
+            double z,
+            float yaw,
+            float pitch,
+            boolean sendTeleport) {
         if (carrier != null && level != null && passengers != null) {
             int playerCount = 0;
 
@@ -45,9 +53,17 @@ public final class PassengerSync {
                 }
             }
 
-            LOG.debug("passenger sync: moving {} riding passenger(s) ({} player(s)) with {} to {},{},{} teleport={}",
-                new Object[] {passengers.size(), playerCount, carrier.getName().getString(), String.format(Locale.ROOT, "%.1f", x),
-                    String.format(Locale.ROOT, "%.1f", y), String.format(Locale.ROOT, "%.1f", z), sendTeleport});
+            LOG.debug(
+                    "passenger sync: moving {} riding passenger(s) ({} player(s)) with {} to {},{},{} teleport={}",
+                    new Object[] {
+                        passengers.size(),
+                        playerCount,
+                        carrier.getName().getString(),
+                        String.format(Locale.ROOT, "%.1f", x),
+                        String.format(Locale.ROOT, "%.1f", y),
+                        String.format(Locale.ROOT, "%.1f", z),
+                        sendTeleport
+                    });
 
             for (Entity passenger : passengers) {
                 if (passenger != null && passenger != carrier && !passenger.isRemoved()) {
@@ -77,7 +93,10 @@ public final class PassengerSync {
                             passenger.setXRot(pitch);
                         }
                     } catch (Throwable var16) {
-                        LOG.debug("passenger move failed for {}: {}", carrier.getName().getString(), var16.toString());
+                        LOG.debug(
+                                "passenger move failed for {}: {}",
+                                carrier.getName().getString(),
+                                var16.toString());
                     }
                 }
             }

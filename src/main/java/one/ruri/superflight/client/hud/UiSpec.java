@@ -3,7 +3,6 @@ package one.ruri.superflight.client.hud;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import one.ruri.superflight.ModLog;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +12,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class UiSpec {
@@ -82,7 +82,8 @@ public final class UiSpec {
                 return;
             }
 
-            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
             JsonArray array = root.getAsJsonArray("elements");
             if (array == null) {
                 save();
@@ -490,7 +491,8 @@ public final class UiSpec {
         try {
             Path file = path();
             if (Files.exists(file)) {
-                Files.copy(file, file.resolveSibling("superflight-ui.legacy.json"), StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(
+                        file, file.resolveSibling("superflight-ui.legacy.json"), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (Throwable var1) {
             LOG.debug("legacy ui spec backup failed: {}", var1.toString());
@@ -501,8 +503,20 @@ public final class UiSpec {
         BASE.clear();
 
         for (UiSpec.Element e : elements) {
-            BASE.add(new float[] {e.marginX, e.marginY, e.size, e.width, e.suffixSize, e.suffixOffsetX, e.suffixOffsetY, e.ringRadius,
-                e.ringThickness, e.strokeThickness, e.glowRadius, e.glowWidth});
+            BASE.add(new float[] {
+                e.marginX,
+                e.marginY,
+                e.size,
+                e.width,
+                e.suffixSize,
+                e.suffixOffsetX,
+                e.suffixOffsetY,
+                e.ringRadius,
+                e.ringThickness,
+                e.strokeThickness,
+                e.glowRadius,
+                e.glowWidth
+            });
         }
 
         appliedOffsetX = 0.0F;

@@ -8,6 +8,7 @@ final class HudGather {
     private static final float CIRCLE_SHARE = 0.4F;
     /** The last stretch of the way in, where a readout also fades. */
     private static final float FADE_STRETCH = 0.3F;
+
     private static final float TUCKED_SCALE = 0.05F;
     private static final int FAR = 4000;
 
@@ -19,7 +20,14 @@ final class HudGather {
     private static boolean clipped;
 
     /** Where a part sits relative to the circle. OPEN parts are drawn in without being cut off at its edge. */
-    enum Side { CIRCLE, LEFT, RIGHT, ABOVE, BELOW, OPEN }
+    enum Side {
+        CIRCLE,
+        LEFT,
+        RIGHT,
+        ABOVE,
+        BELOW,
+        OPEN
+    }
 
     private HudGather() {}
 

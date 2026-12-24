@@ -14,10 +14,12 @@ public final class SurvivalRules {
     public static final int MAX_TRACK_LEVEL = 10;
     public static final int[] MK_XP = new int[] {0, 15, 25, 35, 50, 75};
     public static final int[][] MK_BRANCH_TRACKS = new int[][] {new int[0], new int[0], {1}, {0, 1}, {0, 2}, {0, 1, 2}};
-    public static final int[][] MK_BRANCH_LEVELS = new int[][] {new int[0], new int[0], {3}, {5, 5}, {8, 8}, {10, 10, 10}};
-    public static final double[] TANK_LEVELS = new double[] {40.0, 43.0, 46.0, 50.0, 55.0, 61.0, 70.0, 82.0, 96.0, 110.0, 120.0};
+    public static final int[][] MK_BRANCH_LEVELS =
+            new int[][] {new int[0], new int[0], {3}, {5, 5}, {8, 8}, {10, 10, 10}};
+    public static final double[] TANK_LEVELS =
+            new double[] {40.0, 43.0, 46.0, 50.0, 55.0, 61.0, 70.0, 82.0, 96.0, 110.0, 120.0};
     public static final double[] HEAT_CAP_LEVELS =
-        new double[] {80.0, 95.0, 115.0, 145.0, 185.0, 240.0, 400.0, 700.0, 1100.0, 1500.0, 2000.0};
+            new double[] {80.0, 95.0, 115.0, 145.0, 185.0, 240.0, 400.0, 700.0, 1100.0, 1500.0, 2000.0};
     public static final double COOLING_BASE = 0.4;
     public static final double COOLING_PER_LEVEL = 0.04;
     public static final double COOLING_WATER = 10.0;
@@ -53,10 +55,11 @@ public final class SurvivalRules {
     private static final double[] MK_EARLY_HEAT = new double[] {1.0, 0.89, 0.79, 0.7, 0.62, 0.55};
     private static final double[] MK_HIGH_FUEL = new double[] {1.0, 1.0, 1.0, 1.0, 0.86, 0.76};
     private static final double[] MK_HIGH_HEAT = new double[] {1.0, 1.0, 1.0, 1.0, 0.88, 0.78};
-    public static final double[] FUEL_TANK_EFFICIENCY = new double[] {2.0, 1.8, 1.55, 1.35, 1.15, 1.0, 0.92, 0.86, 0.82, 0.78, 0.75};
+    public static final double[] FUEL_TANK_EFFICIENCY =
+            new double[] {2.0, 1.8, 1.55, 1.35, 1.15, 1.0, 0.92, 0.86, 0.82, 0.78, 0.75};
     private static final double HEAT_EFFICIENCY_PER_TRACK_LEVEL = 0.02;
     public static final double[] RECOVERY_FULL_MINUTES =
-        new double[] {0.0, 480.0, 360.0, 270.0, 200.0, 150.0, 110.0, 80.0, 60.0, 45.0, 30.0};
+            new double[] {0.0, 480.0, 360.0, 270.0, 200.0, 150.0, 110.0, 80.0, 60.0, 45.0, 30.0};
     public static final double ENDURANCE_PER_COAL_BLOCK = 2.5;
     private static final double TICKS_PER_COAL_BLOCK = 16000.0;
 
@@ -117,7 +120,8 @@ public final class SurvivalRules {
         return mkFactor * (1.0 - 0.02 * clampTrack(heatLevel));
     }
 
-    private static double mkEfficiency(double[] early, double[] high, boolean hover, int stage, double speedBpt, int mk) {
+    private static double mkEfficiency(
+            double[] early, double[] high, boolean hover, int stage, double speedBpt, int mk) {
         int index = clampMk(mk);
         return !hover && stage > 1 ? high[index] : early[index];
     }

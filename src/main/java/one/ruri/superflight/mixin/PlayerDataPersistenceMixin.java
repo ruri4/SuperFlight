@@ -24,6 +24,7 @@ public abstract class PlayerDataPersistenceMixin {
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void superflight$loadPersistentData(ValueInput input, CallbackInfo ci) {
-        input.read(SUPERFLIGHT_DATA, CompoundTag.CODEC).ifPresent(tag -> PlayerDataStore.set((Player) (Object) this, tag.copy()));
+        input.read(SUPERFLIGHT_DATA, CompoundTag.CODEC)
+                .ifPresent(tag -> PlayerDataStore.set((Player) (Object) this, tag.copy()));
     }
 }

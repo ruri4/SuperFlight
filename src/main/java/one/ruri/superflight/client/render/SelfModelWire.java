@@ -8,13 +8,12 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import one.ruri.superflight.fabric.client.FabricClientBridge;
 import java.util.Arrays;
-import net.minecraft.util.Mth;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class SelfModelWire {
@@ -22,10 +21,19 @@ public final class SelfModelWire {
     private static final int LINE_STRIDE_FLOATS = 4;
     private static final int MAX_LINE_FLOATS = 1048576;
     private static final int UBO_FLOATS = 20;
-    private static final VertexFormat FORMAT = VertexFormat.builder(0).addAttribute("aPos", GpuFormat.RGBA32_FLOAT).build();
+    private static final VertexFormat FORMAT =
+            VertexFormat.builder(0).addAttribute("aPos", GpuFormat.RGBA32_FLOAT).build();
     private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("SelfWireParams");
-    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline("self_wire", "core/mach_self_wire", "core/mach_self_wire",
-        FORMAT, PrimitiveTopology.DEBUG_LINES, null, MachRender.BLEND_ONE_ONE, false, UBO_LAYOUT);
+    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline(
+            "self_wire",
+            "core/mach_self_wire",
+            "core/mach_self_wire",
+            FORMAT,
+            PrimitiveTopology.DEBUG_LINES,
+            null,
+            MachRender.BLEND_ONE_ONE,
+            false,
+            UBO_LAYOUT);
     private static final Matrix3f viewToWorld = new Matrix3f();
     private static final Vector3f upAxis = new Vector3f(0.0F, 1.0F, 0.0F);
     private static final Vector3f scratch = new Vector3f();
@@ -39,7 +47,13 @@ public final class SelfModelWire {
     private static long lastLogNanos;
 
     public static void begin(
-        float progress, Matrix3f viewToWorldMatrix, Quaternionf worldToModel, Vector3f modelUp, double ox, double oy, double oz) {
+            float progress,
+            Matrix3f viewToWorldMatrix,
+            Quaternionf worldToModel,
+            Vector3f modelUp,
+            double ox,
+            double oy,
+            double oz) {
         SelfModelWire.progress = Math.clamp(progress, 0.0F, 1.0F);
         viewToWorld.set(viewToWorldMatrix);
         upAxis.set(modelUp == null ? new Vector3f(0.0F, 1.0F, 0.0F) : modelUp);
@@ -58,19 +72,24 @@ public final class SelfModelWire {
         return lineFloats >= LINE_STRIDE_FLOATS * 2;
     }
 
-    // Appends one wire vertex in model space; the fourth channel carries the world height used by the dissolve gradient.
+    // Appends one wire vertex in model space; the fourth channel carries the world height used by the dissolve
+    // gradient.
     public static void addVertex(float x, float y, float z) {
         if (!open || lineFloats + LINE_STRIDE_FLOATS > MAX_LINE_FLOATS) {
             return;
         }
 
         if (lineFloats + LINE_STRIDE_FLOATS > lineData.length) {
-            lineData = Arrays.copyOf(lineData, Math.max(lineFloats + LINE_STRIDE_FLOATS, Math.min(MAX_LINE_FLOATS, lineData.length * 2)));
+            lineData = Arrays.copyOf(
+                    lineData,
+                    Math.max(lineFloats + LINE_STRIDE_FLOATS, Math.min(MAX_LINE_FLOATS, lineData.length * 2)));
         }
 
         scratch.set(x, y, z);
         viewToWorld.transform(scratch);
-        float height = (float) ((scratch.x - originX) * upAxis.x + (scratch.y - originY) * upAxis.y + (scratch.z - originZ) * upAxis.z);
+        float height = (float) ((scratch.x - originX) * upAxis.x
+                + (scratch.y - originY) * upAxis.y
+                + (scratch.z - originZ) * upAxis.z);
         lineData[lineFloats++] = x;
         lineData[lineFloats++] = y;
         lineData[lineFloats++] = z;

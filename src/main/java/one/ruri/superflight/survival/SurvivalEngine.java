@@ -40,11 +40,14 @@ public final class SurvivalEngine {
                 boolean hovering = report != null && report.hover();
                 boolean engineWorking = report != null && report.thrust() && !offline && fuel > 0.0;
                 int reportedStage = report != null ? report.stage() : -1;
-                double reportSpeed = report != null ? report.speed() : player.getDeltaMovement().length();
+                double reportSpeed = report != null
+                        ? report.speed()
+                        : player.getDeltaMovement().length();
                 if (!flying && !hovering) {
                     MachPlayerData.resetSession(player);
                     if (SurvivalConfig.naturalRefuelEnabled() && player.onGround()) {
-                        fuel = Math.min(tank, fuel + SurvivalRules.naturalRefuelPerMinute(tank, recoveryLevel) / 1200.0);
+                        fuel = Math.min(
+                                tank, fuel + SurvivalRules.naturalRefuelPerMinute(tank, recoveryLevel) / 1200.0);
                     }
 
                     MachPlayerData.clearLastPos(player);
@@ -56,10 +59,17 @@ public final class SurvivalEngine {
                     double fuelEfficiency = SurvivalRules.fuelEfficiency(hovering, stage, reportSpeed, mk, fuelLevel);
                     double heatEfficiency = SurvivalRules.heatEfficiency(hovering, stage, reportSpeed, mk, heatLevel);
                     double perTick = 8.333333333333334E-4;
-                    fuel = Math.max(0.0, fuel - costPerMinute * fuelEfficiency * perTick * SurvivalConfig.fuelRateMultiplier());
+                    fuel = Math.max(
+                            0.0, fuel - costPerMinute * fuelEfficiency * perTick * SurvivalConfig.fuelRateMultiplier());
                     double heatPerMinute = SurvivalRules.heatPerMinute(burnSpeed, hovering, stage);
-                    heat = Math.min(cap,
-                        heat + heatPerMinute * heatEfficiency * perTick * SurvivalConfig.heatRateMultiplier() * heatEnvironment(player));
+                    heat = Math.min(
+                            cap,
+                            heat
+                                    + heatPerMinute
+                                            * heatEfficiency
+                                            * perTick
+                                            * SurvivalConfig.heatRateMultiplier()
+                                            * heatEnvironment(player));
                     if (flying && report != null && SurvivalReports.consumeJump(player)) {
                         SurvivalReports.consumeIgnition(player);
                         MachCoreData.addBurst(core, 30.0, 30.0);
@@ -182,8 +192,13 @@ public final class SurvivalEngine {
         } else if (reportedStage >= 4) {
             return 5;
         } else {
-            return reportedStage >= 0 ? Math.min(4, reportedStage + 1)
-                                      : Math.min(4, SurvivalRules.inferredStage(player.getDeltaMovement().length()) + 1);
+            return reportedStage >= 0
+                    ? Math.min(4, reportedStage + 1)
+                    : Math.min(
+                            4,
+                            SurvivalRules.inferredStage(
+                                            player.getDeltaMovement().length())
+                                    + 1);
         }
     }
 
@@ -228,7 +243,8 @@ public final class SurvivalEngine {
 
     private static boolean inPowderSnow(ServerPlayer player) {
         BlockPos pos = player.blockPosition();
-        return player.level().getBlockState(pos).is(Blocks.POWDER_SNOW) || player.level().getBlockState(pos.above()).is(Blocks.POWDER_SNOW);
+        return player.level().getBlockState(pos).is(Blocks.POWDER_SNOW)
+                || player.level().getBlockState(pos.above()).is(Blocks.POWDER_SNOW);
     }
 
     private static void sampleMileage(ServerPlayer player) {
@@ -369,9 +385,12 @@ public final class SurvivalEngine {
 
         for (MachCosts.ItemCost cost : bill) {
             if (count(player, cost.item()) < cost.count()) {
-                return new SurvivalEngine.UpgradeResult(false,
-                    SurvivalFeedback.materials(
-                        BuiltInRegistries.ITEM.getKey(cost.item()).toString(), cost.count(), count(player, cost.item())));
+                return new SurvivalEngine.UpgradeResult(
+                        false,
+                        SurvivalFeedback.materials(
+                                BuiltInRegistries.ITEM.getKey(cost.item()).toString(),
+                                cost.count(),
+                                count(player, cost.item())));
             }
         }
 
@@ -415,9 +434,12 @@ public final class SurvivalEngine {
 
         for (MachCosts.ItemCost cost : bill) {
             if (count(player, cost.item()) < cost.count()) {
-                return new SurvivalEngine.UpgradeResult(false,
-                    SurvivalFeedback.materials(
-                        BuiltInRegistries.ITEM.getKey(cost.item()).toString(), cost.count(), count(player, cost.item())));
+                return new SurvivalEngine.UpgradeResult(
+                        false,
+                        SurvivalFeedback.materials(
+                                BuiltInRegistries.ITEM.getKey(cost.item()).toString(),
+                                cost.count(),
+                                count(player, cost.item())));
             }
         }
 

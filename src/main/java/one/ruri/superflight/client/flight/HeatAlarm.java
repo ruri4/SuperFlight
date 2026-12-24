@@ -52,8 +52,12 @@ public final class HeatAlarm {
         if (mc.player == null) {
             clear();
         } else {
-            boolean live = SurvivalClientState.survivalActive() && SurvivalClientState.hasCore() && !SurvivalClientState.offline()
-                && !SurvivalClientState.creative() && !mc.player.isSpectator() && !mc.player.isCreative();
+            boolean live = SurvivalClientState.survivalActive()
+                    && SurvivalClientState.hasCore()
+                    && !SurvivalClientState.offline()
+                    && !SurvivalClientState.creative()
+                    && !mc.player.isSpectator()
+                    && !mc.player.isCreative();
             double ratio = live ? ratio() : 0.0;
             if (!active && ratio >= 0.7) {
                 active = true;
@@ -61,9 +65,13 @@ public final class HeatAlarm {
                 critical = false;
                 repeatTicks = 0;
                 playBeep();
-                LOG.debug("core overheat alarm: {} % of cap ({} / {})",
-                    new Object[] {Math.round(ratio * 100.0), String.format("%.1f", SurvivalClientState.heat()),
-                        String.format("%.1f", SurvivalClientState.cap())});
+                LOG.debug(
+                        "core overheat alarm: {} % of cap ({} / {})",
+                        new Object[] {
+                            Math.round(ratio * 100.0),
+                            String.format("%.1f", SurvivalClientState.heat()),
+                            String.format("%.1f", SurvivalClientState.cap())
+                        });
             } else if (active && (!live || ratio <= 0.66)) {
                 active = false;
                 warm = false;
@@ -130,8 +138,19 @@ public final class HeatAlarm {
             if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get()) {
                 Vec3 position = mc.player == null ? Vec3.ZERO : mc.player.position();
                 Identifier location = ModSounds.OVERHEAT_ALARM.location();
-                beep = new SimpleSoundInstance(location, SoundSource.PLAYERS, 0.5F * alarmGain(), 1.0F, RandomSource.create(), false, 0,
-                    Attenuation.NONE, position.x, position.y, position.z, true);
+                beep = new SimpleSoundInstance(
+                        location,
+                        SoundSource.PLAYERS,
+                        0.5F * alarmGain(),
+                        1.0F,
+                        RandomSource.create(),
+                        false,
+                        0,
+                        Attenuation.NONE,
+                        position.x,
+                        position.y,
+                        position.z,
+                        true);
                 EffectEditMode.playSound(mc.getSoundManager(), beep);
             }
         }

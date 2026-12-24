@@ -18,55 +18,66 @@ import one.ruri.superflight.FxConfig;
 
 public final class SurvivalCommand {
     private static final String NO_CORE = "Wear a Mach core first";
-    private static final List<Track> TRACKS = List.of(new Track("heatcap", 0), new Track("cool", 1), new Track("fuel", 2),
-        new Track("regen", 3), new Track("regeneration", 3));
+    private static final List<Track> TRACKS = List.of(
+            new Track("heatcap", 0),
+            new Track("cool", 1),
+            new Track("fuel", 2),
+            new Track("regen", 3),
+            new Track("regeneration", 3));
     private static final List<String> DIMENSIONS = List.of("overworld", "nether", "end", "all");
 
     private SurvivalCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> root = dispatcher.register(Commands.literal("superflight")
-            .then(action("status", SurvivalStatus::show))
-            .then(action("charge", SurvivalCommand::charge))
-            .then(skipTree())
-            .then(operator(action("fill", SurvivalCommand::fill)))
-            .then(operator(upgradeTree()))
-            .then(operator(setTree()))
-            .then(operator(cheatTree())));
+                .then(action("status", SurvivalStatus::show))
+                .then(action("charge", SurvivalCommand::charge))
+                .then(skipTree())
+                .then(operator(action("fill", SurvivalCommand::fill)))
+                .then(operator(upgradeTree()))
+                .then(operator(setTree()))
+                .then(operator(cheatTree())));
         dispatcher.register(Commands.literal("sf").redirect(root));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> skipTree() {
         LiteralArgumentBuilder<CommandSourceStack> skip = Commands.literal("skip");
         for (String dimension : DIMENSIONS) {
-            skip.then(Commands.literal(dimension).then(Commands.argument("state", BooleanArgument.bool())
-                .executes(ctx -> setSkip(ctx.getSource(), dimension, BooleanArgument.getBool(ctx, "state")))));
+            skip.then(Commands.literal(dimension)
+                    .then(Commands.argument("state", BooleanArgument.bool())
+                            .executes(ctx ->
+                                    setSkip(ctx.getSource(), dimension, BooleanArgument.getBool(ctx, "state")))));
         }
         return skip;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> upgradeTree() {
         LiteralArgumentBuilder<CommandSourceStack> upgrade = Commands.literal("upgrade")
-            .then(action("max", SurvivalCommand::upgradeMax))
-            .then(action("mk", (source, player) -> upgrade(source, player, SurvivalGrants.mk(player))));
+                .then(action("max", SurvivalCommand::upgradeMax))
+                .then(action("mk", (source, player) -> upgrade(source, player, SurvivalGrants.mk(player))));
         for (Track track : TRACKS) {
-            upgrade.then(
-                action(track.name(), (source, player) -> upgrade(source, player, SurvivalGrants.track(player, track.index()))));
+            upgrade.then(action(
+                    track.name(),
+                    (source, player) -> upgrade(source, player, SurvivalGrants.track(player, track.index()))));
         }
         return upgrade;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> setTree() {
         LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set")
-            .then(number("mk", 1, 6, SurvivalCommand::setMk))
-            .then(number("all", 0, 10, SurvivalCommand::setAllTracks))
-            .then(number("heat", 0, 100, SurvivalCommand::setHeatPercent))
-            .then(number("fuelpct", 0, 100, SurvivalCommand::setFuelPercent))
-            .then(Commands.literal("mileage").then(Commands.argument("km", DoubleArgument.doubleArg(0.0, 1000000.0))
-                .executes(ctx -> asPlayer(ctx.getSource(),
-                    (source, player) -> setMileage(source, player, DoubleArgument.getDouble(ctx, "km"))))));
+                .then(number("mk", 1, 6, SurvivalCommand::setMk))
+                .then(number("all", 0, 10, SurvivalCommand::setAllTracks))
+                .then(number("heat", 0, 100, SurvivalCommand::setHeatPercent))
+                .then(number("fuelpct", 0, 100, SurvivalCommand::setFuelPercent))
+                .then(Commands.literal("mileage")
+                        .then(Commands.argument("km", DoubleArgument.doubleArg(0.0, 1000000.0))
+                                .executes(ctx -> asPlayer(
+                                        ctx.getSource(),
+                                        (source, player) ->
+                                                setMileage(source, player, DoubleArgument.getDouble(ctx, "km"))))));
         for (Track track : TRACKS) {
-            set.then(number(track.name(), 0, 10, (source, player, level) -> setTrack(source, player, track.index(), level)));
+            set.then(number(
+                    track.name(), 0, 10, (source, player, level) -> setTrack(source, player, track.index(), level)));
         }
         return set;
     }
@@ -75,8 +86,8 @@ public final class SurvivalCommand {
         LiteralArgumentBuilder<CommandSourceStack> cheats = Commands.literal("cheat");
         for (OperatorCheat cheat : OperatorCheat.values()) {
             cheats.then(Commands.literal(cheat.commandName())
-                .then(action("on", (source, player) -> setCheat(source, player, cheat, true)))
-                .then(action("off", (source, player) -> setCheat(source, player, cheat, false))));
+                    .then(action("on", (source, player) -> setCheat(source, player, cheat, true)))
+                    .then(action("off", (source, player) -> setCheat(source, player, cheat, false))));
         }
         return cheats;
     }
@@ -85,13 +96,18 @@ public final class SurvivalCommand {
         return Commands.literal(name).executes(ctx -> asPlayer(ctx.getSource(), action));
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> number(String name, int min, int max, NumberAction action) {
-        return Commands.literal(name).then(Commands.argument("value", IntegerArgument.integer(min, max))
-            .executes(ctx -> asPlayer(ctx.getSource(),
-                (source, player) -> action.run(source, player, IntegerArgument.getInteger(ctx, "value")))));
+    private static LiteralArgumentBuilder<CommandSourceStack> number(
+            String name, int min, int max, NumberAction action) {
+        return Commands.literal(name)
+                .then(Commands.argument("value", IntegerArgument.integer(min, max))
+                        .executes(ctx -> asPlayer(
+                                ctx.getSource(),
+                                (source, player) ->
+                                        action.run(source, player, IntegerArgument.getInteger(ctx, "value")))));
     }
 
-    private static LiteralArgumentBuilder<CommandSourceStack> operator(LiteralArgumentBuilder<CommandSourceStack> node) {
+    private static LiteralArgumentBuilder<CommandSourceStack> operator(
+            LiteralArgumentBuilder<CommandSourceStack> node) {
         return node.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)));
     }
 
@@ -112,7 +128,8 @@ public final class SurvivalCommand {
     private static int setSkip(CommandSourceStack source, String dimension, boolean enabled) {
         // Checked here because requires() only accepts permission checks.
         if (!isHost(source)) {
-            return SurvivalMessages.fail(source, "Chunk Skip is a personal setting here, change it in the Control Panel");
+            return SurvivalMessages.fail(
+                    source, "Chunk Skip is a personal setting here, change it in the Control Panel");
         }
 
         if (!FxConfig.SPEC.isLoaded()) {
@@ -127,7 +144,8 @@ public final class SurvivalCommand {
         }
 
         if (!FxConfig.saveClient()) {
-            return SurvivalMessages.fail(source, "Chunk Skip changed for now, but the settings file could not be saved");
+            return SurvivalMessages.fail(
+                    source, "Chunk Skip changed for now, but the settings file could not be saved");
         }
         String place = dimension.equals("all") ? "all dimensions" : "the " + dimension;
         return SurvivalMessages.changed(source, "Chunk Skip in " + place, enabled ? "on" : "off");
@@ -154,7 +172,8 @@ public final class SurvivalCommand {
         }
 
         SurvivalNetwork.send(player);
-        return SurvivalMessages.ok(source, "Everything maxed out: MK-" + MachPlayerData.mk(player) + " and all upgrades at level 10");
+        return SurvivalMessages.ok(
+                source, "Everything maxed out: MK-" + MachPlayerData.mk(player) + " and all upgrades at level 10");
     }
 
     private static int setCheat(CommandSourceStack source, ServerPlayer player, OperatorCheat cheat, boolean enabled) {

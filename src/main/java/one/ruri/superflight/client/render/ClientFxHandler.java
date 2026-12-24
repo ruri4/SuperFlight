@@ -1,17 +1,5 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.api.SuperflightApi;
-import one.ruri.superflight.client.audio.WindLoopSound;
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.flight.SurvivalGate;
-import one.ruri.superflight.network.ContrailNetwork;
 import java.util.Random;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -21,6 +9,18 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.api.SuperflightApi;
+import one.ruri.superflight.client.audio.WindLoopSound;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.flight.SurvivalGate;
+import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.network.ContrailNetwork;
 import org.slf4j.Logger;
 
 public class ClientFxHandler {
@@ -172,18 +172,25 @@ public class ClientFxHandler {
                 if (cfgBool(FxConfig.ENABLE_SONIC_BOOM, true) && cfgBool(FxConfig.ENABLE_SOUND, true)) {
                     float master = (float) cfgDouble(FxConfig.MASTER_VOLUME, 1.0);
                     if (stage >= 3) {
-                        playBoom(ModSounds.BOOM_STAGE3, (float) cfgDouble(FxConfig.STAGE3_BOOM_VOLUME, 8.0) * master, 0.85F);
+                        playBoom(
+                                ModSounds.BOOM_STAGE3,
+                                (float) cfgDouble(FxConfig.STAGE3_BOOM_VOLUME, 8.0) * master,
+                                0.85F);
                     } else if (stage >= 2) {
-                        playBoom(ModSounds.BOOM_STAGE2,
-                            (float) cfgDouble(FxConfig.BOOM_VOLUME_STAGE2, 6.0) * master
-                                * (float) cfgDouble(FxConfig.BOOST_BOOM_VOLUME, 1.0),
-                            1.0F);
+                        playBoom(
+                                ModSounds.BOOM_STAGE2,
+                                (float) cfgDouble(FxConfig.BOOM_VOLUME_STAGE2, 6.0)
+                                        * master
+                                        * (float) cfgDouble(FxConfig.BOOST_BOOM_VOLUME, 1.0),
+                                1.0F);
                         sendObserverCue(2);
                     } else {
-                        playBoom(ModSounds.BOOM_STAGE1,
-                            (float) cfgDouble(FxConfig.BOOM_VOLUME_STAGE1, 2.0) * master
-                                * (float) cfgDouble(FxConfig.BOOST_BOOM_VOLUME, 1.0),
-                            1.0F);
+                        playBoom(
+                                ModSounds.BOOM_STAGE1,
+                                (float) cfgDouble(FxConfig.BOOM_VOLUME_STAGE1, 2.0)
+                                        * master
+                                        * (float) cfgDouble(FxConfig.BOOST_BOOM_VOLUME, 1.0),
+                                1.0F);
                         sendObserverCue(1);
                     }
                 }
@@ -207,7 +214,9 @@ public class ClientFxHandler {
                         windSound = null;
                     }
 
-                    windDelayTicks = stage >= 3 ? cfgInt(FxConfig.STAGE3_WIND_DELAY, 45) : cfgInt(FxConfig.STAGE2_WIND_DELAY, 40);
+                    windDelayTicks = stage >= 3
+                            ? cfgInt(FxConfig.STAGE3_WIND_DELAY, 45)
+                            : cfgInt(FxConfig.STAGE2_WIND_DELAY, 40);
                 }
             }
         }
@@ -255,8 +264,11 @@ public class ClientFxHandler {
         tickCountdownClouds(mc, player);
         updateFlameRoar(mc);
         boolean active = player != null && mc.level != null && player.isFallFlying() && !mc.isPaused() && stage != 0;
-        boolean fovActive = player != null && mc.level != null && !mc.isPaused() && ElytraPhysics.wearingUnit(player)
-            && ElytraPhysics.flyingForEffects(player);
+        boolean fovActive = player != null
+                && mc.level != null
+                && !mc.isPaused()
+                && ElytraPhysics.wearingUnit(player)
+                && ElytraPhysics.flyingForEffects(player);
         double speed = 0.0;
         if (active && player != null) {
             Vec3 motion = player.getDeltaMovement();
@@ -285,8 +297,9 @@ public class ClientFxHandler {
         overStartNow = overStart;
         int tier = !active ? 0 : (stage >= 2 ? 3 : (overStart ? 2 : 1));
         if (tier != lastTier && cfgBool(FxConfig.ENABLE_DEBUG, false)) {
-            LOG.debug("tier {} stage {} speed={} intensity={}",
-                new Object[] {tier, stage, String.format("%.3f", speed), String.format("%.2f", intensity)});
+            LOG.debug(
+                    "tier {} stage {} speed={} intensity={}",
+                    new Object[] {tier, stage, String.format("%.3f", speed), String.format("%.2f", intensity)});
             lastTier = tier;
         }
 
@@ -356,7 +369,8 @@ public class ClientFxHandler {
                             transonicStep = 1;
                             transonicDelay = 1;
                             RawMeteorRenderer.triggerVapour(0.4F, 0.15F, 0.52F);
-                            crossingPunch = Math.max(crossingPunch, (float) (cfgDouble(FxConfig.PUNCH_CROSSING, 2.25) * 0.25));
+                            crossingPunch =
+                                    Math.max(crossingPunch, (float) (cfgDouble(FxConfig.PUNCH_CROSSING, 2.25) * 0.25));
                             LOG.debug("mach 0.99 pre-flash at {}", String.format("%.2f", speed));
                         }
                     }
@@ -368,15 +382,19 @@ public class ClientFxHandler {
                                 machArmed = false;
                                 lastMachBoomTick = now;
                                 Vec3 look = player.getLookAngle();
-                                Vec3 origin = player.position().add(0.0, 0.35, 0.0).add(look.scale(2.5));
+                                Vec3 origin =
+                                        player.position().add(0.0, 0.35, 0.0).add(look.scale(2.5));
                                 RawMeteorRenderer.triggerVapour(1.0F, 0.22F, 1.0F);
                                 if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
-                                    playBoom(ModSounds.BOOM_CROSSING,
-                                        (float) cfgDouble(FxConfig.BOOM_VOLUME_CROSSING, 2.2) * crossingBoomGain(), 1.0F);
+                                    playBoom(
+                                            ModSounds.BOOM_CROSSING,
+                                            (float) cfgDouble(FxConfig.BOOM_VOLUME_CROSSING, 2.2) * crossingBoomGain(),
+                                            1.0F);
                                 }
 
                                 sendObserverCue(3);
-                                crossingPunch = Math.max(crossingPunch, (float) cfgDouble(FxConfig.PUNCH_CROSSING, 2.25));
+                                crossingPunch =
+                                        Math.max(crossingPunch, (float) cfgDouble(FxConfig.PUNCH_CROSSING, 2.25));
                                 LOG.debug("cruise mach 1 crossing - boom cloud + camera hit");
                             }
                         }
@@ -464,7 +482,8 @@ public class ClientFxHandler {
                 LOG.debug("flame roar started");
             }
 
-            float roarGain = (float) (cfgDouble(FxConfig.MASTER_VOLUME, 1.0) * cfgDouble(FxConfig.WIND_OD_VOLUME_MULT, 1.0));
+            float roarGain =
+                    (float) (cfgDouble(FxConfig.MASTER_VOLUME, 1.0) * cfgDouble(FxConfig.WIND_OD_VOLUME_MULT, 1.0));
             flameRoar.setTarget(0.3F * ramp * roarGain, 1.0F);
         }
     }
@@ -479,11 +498,17 @@ public class ClientFxHandler {
         } else if (speed < pushTop) {
             return lerp(1.0, cfgDouble(FxConfig.PUSH_FOV, 1.45), (speed - start) / (pushTop - start));
         } else if (speed < maxTop) {
-            return lerp(cfgDouble(FxConfig.PUSH_FOV, 1.45), cfgDouble(FxConfig.MAX_FOV, 1.75), (speed - pushTop) / (maxTop - pushTop));
+            return lerp(
+                    cfgDouble(FxConfig.PUSH_FOV, 1.45),
+                    cfgDouble(FxConfig.MAX_FOV, 1.75),
+                    (speed - pushTop) / (maxTop - pushTop));
         } else {
             return speed < overTop
-                ? lerp(cfgDouble(FxConfig.MAX_FOV, 1.75), cfgDouble(FxConfig.OVERDRIVE_FOV, 2.42), (speed - maxTop) / (overTop - maxTop))
-                : cfgDouble(FxConfig.OVERDRIVE_FOV, 2.42);
+                    ? lerp(
+                            cfgDouble(FxConfig.MAX_FOV, 1.75),
+                            cfgDouble(FxConfig.OVERDRIVE_FOV, 2.42),
+                            (speed - maxTop) / (overTop - maxTop))
+                    : cfgDouble(FxConfig.OVERDRIVE_FOV, 2.42);
         }
     }
 
@@ -498,11 +523,16 @@ public class ClientFxHandler {
             return lerp(0.0, cfgDouble(FxConfig.PUSH_BUZZ_DEG, 0.5), (speed - start) / (pushTop - start));
         } else if (speed < maxTop) {
             return lerp(
-                cfgDouble(FxConfig.PUSH_BUZZ_DEG, 0.5), cfgDouble(FxConfig.MAX_BUZZ_DEG, 0.83), (speed - pushTop) / (maxTop - pushTop));
+                    cfgDouble(FxConfig.PUSH_BUZZ_DEG, 0.5),
+                    cfgDouble(FxConfig.MAX_BUZZ_DEG, 0.83),
+                    (speed - pushTop) / (maxTop - pushTop));
         } else {
-            return speed < overTop ? lerp(cfgDouble(FxConfig.MAX_BUZZ_DEG, 0.83), cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, 1.6),
-                                         (speed - maxTop) / (overTop - maxTop))
-                                   : cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, 1.6);
+            return speed < overTop
+                    ? lerp(
+                            cfgDouble(FxConfig.MAX_BUZZ_DEG, 0.83),
+                            cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, 1.6),
+                            (speed - maxTop) / (overTop - maxTop))
+                    : cfgDouble(FxConfig.OVERDRIVE_BUZZ_DEG, 1.6);
         }
     }
 
@@ -605,11 +635,16 @@ public class ClientFxHandler {
                 }
             } else {
                 fovMultiplier = fovMultiplier + (target - fovMultiplier) * 0.22F;
-                if (cfgBool(FxConfig.ENABLE_DEBUG, false) && Minecraft.getInstance().level != null
-                    && Minecraft.getInstance().level.getGameTime() % 20L == 0L) {
-                    LOG.debug("fov: active={} stage={} speed={} target={} mult={}",
-                        new Object[] {active, stage, String.format("%.2f", speed), String.format("%.3f", target),
-                            String.format("%.3f", fovMultiplier)});
+                if (cfgBool(FxConfig.ENABLE_DEBUG, false)
+                        && Minecraft.getInstance().level != null
+                        && Minecraft.getInstance().level.getGameTime() % 20L == 0L) {
+                    LOG.debug("fov: active={} stage={} speed={} target={} mult={}", new Object[] {
+                        active,
+                        stage,
+                        String.format("%.2f", speed),
+                        String.format("%.3f", target),
+                        String.format("%.3f", fovMultiplier)
+                    });
                 }
             }
         }
@@ -674,8 +709,9 @@ public class ClientFxHandler {
                 volume *= (float) cfgDouble(FxConfig.MASTER_VOLUME, 1.0);
                 float pitch = 0.95F + 0.25F * intensity;
                 if (tier >= 2) {
-                    volume *=
-                        0.7F * (float) cfgDouble(FxConfig.STAGE2_WIND_VOLUME, 0.75) * (float) cfgDouble(FxConfig.WIND_MAX_VOLUME_MULT, 1.0);
+                    volume *= 0.7F
+                            * (float) cfgDouble(FxConfig.STAGE2_WIND_VOLUME, 0.75)
+                            * (float) cfgDouble(FxConfig.WIND_MAX_VOLUME_MULT, 1.0);
                     pitch += (float) cfgDouble(FxConfig.STAGE2_WIND_PITCH, 0.35);
                     double mach = speed / DabrBoost.mach1Speed();
                     double topMach = Math.max(1.05, DabrBoost.getStageCeiling(2) / DabrBoost.mach1Speed());
@@ -715,13 +751,17 @@ public class ClientFxHandler {
     }
 
     public static void playCooldownReady() {
-        playBoom(ModSounds.COOLDOWN_READY,
-            (float) cfgDouble(FxConfig.VOLUME_COOLDOWN, 0.95) * (float) cfgDouble(FxConfig.COOLDOWN_VOLUME, 1.0), 1.0F);
+        playBoom(
+                ModSounds.COOLDOWN_READY,
+                (float) cfgDouble(FxConfig.VOLUME_COOLDOWN, 0.95) * (float) cfgDouble(FxConfig.COOLDOWN_VOLUME, 1.0),
+                1.0F);
     }
 
     private static void sendSonicBoomToOthers(LocalPlayer player, double speed) {
         Minecraft mc = Minecraft.getInstance();
-        if (player != null && mc.getConnection() != null && mc.getConnection().getOnlinePlayers().size() > 1) {
+        if (player != null
+                && mc.getConnection() != null
+                && mc.getConnection().getOnlinePlayers().size() > 1) {
             if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
                 try {
                     ContrailNetwork.sendSonicBoom(player.getX(), player.getY() + 0.35, player.getZ(), (float) speed);
@@ -734,7 +774,9 @@ public class ClientFxHandler {
 
     private static void sendObserverCue(int kind) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.getConnection() != null && mc.getConnection().getOnlinePlayers().size() > 1) {
+        if (mc.player != null
+                && mc.getConnection() != null
+                && mc.getConnection().getOnlinePlayers().size() > 1) {
             if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
                 try {
                     ContrailNetwork.sendAudioCue(kind, mc.player.getX(), mc.player.getY() + 0.35, mc.player.getZ());
@@ -749,8 +791,19 @@ public class ClientFxHandler {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
             if (cfgBool(FxConfig.ENABLE_SOUND, true)) {
-                SimpleSoundInstance instance = new SimpleSoundInstance(event.location(), SoundSource.PLAYERS, volume, pitch,
-                    RandomSource.create(), false, 0, Attenuation.NONE, 0.0, 0.0, 0.0, true);
+                SimpleSoundInstance instance = new SimpleSoundInstance(
+                        event.location(),
+                        SoundSource.PLAYERS,
+                        volume,
+                        pitch,
+                        RandomSource.create(),
+                        false,
+                        0,
+                        Attenuation.NONE,
+                        0.0,
+                        0.0,
+                        0.0,
+                        true);
                 mc.getSoundManager().play(instance);
             }
         }

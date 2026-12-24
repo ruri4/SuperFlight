@@ -1,12 +1,12 @@
 package one.ruri.superflight.client.world;
 
-import one.ruri.superflight.ModLog;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class DhTuning {
@@ -19,7 +19,8 @@ public final class DhTuning {
     private static Object savedOverdraw;
     private static Object savedDitherFade;
     private static boolean lowered;
-    private static final Path BACKUP_FILE = FabricLoader.getInstance().getConfigDir().resolve("superflight-dh-original.txt");
+    private static final Path BACKUP_FILE =
+            FabricLoader.getInstance().getConfigDir().resolve("superflight-dh-original.txt");
     private static boolean fastMovementTouched;
     private static Object savedFastMovement;
     private static boolean overdrawTouched;
@@ -62,7 +63,9 @@ public final class DhTuning {
         if (entry != null && value != null) {
             try {
                 try {
-                    entry.getClass().getMethod("setWithoutFiringEvents", Object.class).invoke(entry, value);
+                    entry.getClass()
+                            .getMethod("setWithoutFiringEvents", Object.class)
+                            .invoke(entry, value);
                 } catch (NoSuchMethodException olderDh) {
                     entry.getClass().getMethod("set", Object.class).invoke(entry, value);
                 }
@@ -241,7 +244,10 @@ public final class DhTuning {
                                 restored = true;
                         }
                     } catch (Throwable var10) {
-                        LOG.debug("could not restore {} from the Distant Horizons settings backup: {}", key, var10.toString());
+                        LOG.debug(
+                                "could not restore {} from the Distant Horizons settings backup: {}",
+                                key,
+                                var10.toString());
                     }
                 }
             }
@@ -305,10 +311,12 @@ public final class DhTuning {
                     return false;
                 }
 
-                Class<?> culling = Class.forName("com.seibel.distanthorizons.core.config.Config$Client$Advanced$Graphics$Culling");
+                Class<?> culling =
+                        Class.forName("com.seibel.distanthorizons.core.config.Config$Client$Advanced$Graphics$Culling");
                 overdrawEntry = culling.getField("overdrawPrevention").get(null);
 
-                Class<?> quality = Class.forName("com.seibel.distanthorizons.core.config.Config$Client$Advanced$Graphics$Quality");
+                Class<?> quality =
+                        Class.forName("com.seibel.distanthorizons.core.config.Config$Client$Advanced$Graphics$Quality");
 
                 try {
                     ditherFadeEntry = quality.getField("ditherDhFade").get(null);
@@ -324,7 +332,8 @@ public final class DhTuning {
                 available = true;
 
                 try {
-                    fastMovementEntry = culling.getField("reduceOverdrawWithFastMovement").get(null);
+                    fastMovementEntry =
+                            culling.getField("reduceOverdrawWithFastMovement").get(null);
                     if (!fastMovementTouched) {
                         savedFastMovement = entryGet(fastMovementEntry);
                         fastMovementTouched = true;

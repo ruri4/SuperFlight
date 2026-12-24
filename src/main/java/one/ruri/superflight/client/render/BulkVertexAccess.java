@@ -23,20 +23,30 @@ record BulkVertexAccess(MethodHandle writerOf, MethodHandle push) {
             Class<?> writer = Class.forName("net.caffeinemc.mods.sodium.api.vertex.buffer.VertexBufferWriter");
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             return new BulkVertexAccess(
-                lookup.findStatic(writer, "sodium$tryOf", MethodType.methodType(writer, VertexConsumer.class))
-                    .asType(MethodType.methodType(Object.class, VertexConsumer.class)),
-                lookup
-                    .findVirtual(writer, "sodium$push",
-                        MethodType.methodType(void.class, MemoryStack.class, long.class, int.class, VertexFormat.class))
-                    .asType(MethodType.methodType(void.class, Object.class, MemoryStack.class, long.class, int.class, VertexFormat.class)));
+                    lookup.findStatic(writer, "sodium$tryOf", MethodType.methodType(writer, VertexConsumer.class))
+                            .asType(MethodType.methodType(Object.class, VertexConsumer.class)),
+                    lookup.findVirtual(
+                                    writer,
+                                    "sodium$push",
+                                    MethodType.methodType(
+                                            void.class, MemoryStack.class, long.class, int.class, VertexFormat.class))
+                            .asType(MethodType.methodType(
+                                    void.class,
+                                    Object.class,
+                                    MemoryStack.class,
+                                    long.class,
+                                    int.class,
+                                    VertexFormat.class)));
         } catch (ReflectiveOperationException | LinkageError e) {
-            ModLog.forClass(BulkVertexAccess.class).warn("This Sodium version has no known block upload, the drive unit draws slower", e);
+            ModLog.forClass(BulkVertexAccess.class)
+                    .warn("This Sodium version has no known block upload, the drive unit draws slower", e);
             return null;
         }
     }
 
     /** Returns null when this consumer only takes single vertices. */
-    @Nullable Object writerFor(VertexConsumer out) {
+    @Nullable
+    Object writerFor(VertexConsumer out) {
         try {
             return (Object) this.writerOf.invokeExact(out);
         } catch (Throwable t) {

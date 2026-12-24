@@ -1,12 +1,12 @@
 package one.ruri.superflight.mixin;
 
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.render.SelfModelFallback;
 import one.ruri.superflight.client.world.XaeroTrackedFeed;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

@@ -31,11 +31,18 @@ final class SurvivalStatus {
         }
 
         boolean offline = MachCoreData.offline(core);
-        SurvivalMessages.row(source, "Core", offline ? "offline" : "online", offline ? ChatFormatting.RED : ChatFormatting.GREEN);
-        SurvivalMessages.row(source, "Fuel", amount(MachCoreData.fuel(core), SurvivalRules.tankMax(MachPlayerData.track(player, 2))),
-            ChatFormatting.WHITE);
-        SurvivalMessages.row(source, "Heat", amount(MachCoreData.heat(core), SurvivalRules.heatCap(MachPlayerData.track(player, 0))),
-            ChatFormatting.WHITE);
+        SurvivalMessages.row(
+                source, "Core", offline ? "offline" : "online", offline ? ChatFormatting.RED : ChatFormatting.GREEN);
+        SurvivalMessages.row(
+                source,
+                "Fuel",
+                amount(MachCoreData.fuel(core), SurvivalRules.tankMax(MachPlayerData.track(player, 2))),
+                ChatFormatting.WHITE);
+        SurvivalMessages.row(
+                source,
+                "Heat",
+                amount(MachCoreData.heat(core), SurvivalRules.heatCap(MachPlayerData.track(player, 0))),
+                ChatFormatting.WHITE);
     }
 
     private static String rules(ServerPlayer player) {
@@ -69,7 +76,8 @@ final class SurvivalStatus {
 
     private static String flown(ServerPlayer player) {
         long minutes = MachPlayerData.flightTicks(player) / TICKS_PER_MINUTE;
-        return String.format(Locale.ROOT, "%.1f km in %dh %dm", MachPlayerData.mileageKm(player), minutes / 60L, minutes % 60L);
+        return String.format(
+                Locale.ROOT, "%.1f km in %dh %dm", MachPlayerData.mileageKm(player), minutes / 60L, minutes % 60L);
     }
 
     private static String amount(double value, double max) {

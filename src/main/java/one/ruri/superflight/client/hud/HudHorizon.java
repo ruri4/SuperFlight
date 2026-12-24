@@ -1,18 +1,19 @@
 package one.ruri.superflight.client.hud;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.FxTheme;
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.render.MachRender;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.Mth;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.FxTheme;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.render.MachRender;
 
 /** Faint horizon, compass and pitch lines aligned with the rendered world. Lengths are in HUD stage units from the screen centre. */
 final class HudHorizon {
-    private static final GuiPipeline PIPELINE = MachRender.createHudPipeline("mach_hud_horizon", "core/mach_hud_horizon", false, false);
+    private static final GuiPipeline PIPELINE =
+            MachRender.createHudPipeline("mach_hud_horizon", "core/mach_hud_horizon", false, false);
     private static final String[] COMPASS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
     private static final String[] AXES = {" -Z", "", " +X", "", " +Z", "", " -X", ""};
     private static final int LINE_COLOR = 0xFF7FC9FF;
@@ -24,6 +25,7 @@ final class HudHorizon {
     private static final float HOP_SECONDS = 0.15F;
     /** How far each compass label has moved over the flight marker, 0 on the line and 1 above the marker. */
     private static final float[] HOPS = new float[COMPASS.length];
+
     private static long lastFrameNanos;
     private static float markerX = OFF_SCREEN;
     private static float markerY = OFF_SCREEN;
@@ -36,14 +38,25 @@ final class HudHorizon {
             float edgeX = Math.abs(px - this.x) - this.halfW + this.radius;
             float edgeY = Math.abs(py - this.y) - this.halfH + this.radius;
             float outside = Mth.sqrt(Mth.square(Math.max(edgeX, 0.0F)) + Mth.square(Math.max(edgeY, 0.0F)))
-                + Math.min(Math.max(edgeX, edgeY), 0.0F) - this.radius;
+                    + Math.min(Math.max(edgeX, edgeY), 0.0F)
+                    - this.radius;
             return ease(-2.0F, 10.0F, outside);
         }
     }
 
     /** Camera angles in radians: nose up, right bank and clockwise from north are positive. */
-    private record View(float centreX, float centreY, float halfW, float halfH, float focal, float pitch, float roll, float heading,
-        float markerX, float markerY, KeepOut[] keepOuts) {
+    private record View(
+            float centreX,
+            float centreY,
+            float halfW,
+            float halfH,
+            float focal,
+            float pitch,
+            float roll,
+            float heading,
+            float markerX,
+            float markerY,
+            KeepOut[] keepOuts) {
         float horizonY() {
             return this.focal * (float) Math.tan(this.pitch);
         }
@@ -95,8 +108,10 @@ final class HudHorizon {
 
     static void render(GuiGraphicsExtractor graphics, int guiWidth, int guiHeight, float opacity) {
         FxConfig.HorizonGuide guide = FxConfig.horizonGuide();
-        if (guide == FxConfig.HorizonGuide.OFF || opacity <= 0.002F || CameraController.isFreeLooking()
-            || CameraController.isFlybyActive()) {
+        if (guide == FxConfig.HorizonGuide.OFF
+                || opacity <= 0.002F
+                || CameraController.isFreeLooking()
+                || CameraController.isFlybyActive()) {
             return;
         }
 
@@ -127,8 +142,18 @@ final class HudHorizon {
         float heading = (float) Math.atan2(basis.forward().x, -basis.forward().z);
         float centreX = UiScale.HUD_STAGE_W * 0.5F;
         float centreY = UiScale.HUD_STAGE_H - halfH;
-        return new View(centreX, centreY, halfW, halfH, halfH / basis.tanHalfFov(), pitch, roll, heading, markerX - centreX,
-            markerY - centreY, keepOuts(guiWidth, guiHeight, scale));
+        return new View(
+                centreX,
+                centreY,
+                halfW,
+                halfH,
+                halfH / basis.tanHalfFov(),
+                pitch,
+                roll,
+                heading,
+                markerX - centreX,
+                markerY - centreY,
+                keepOuts(guiWidth, guiHeight, scale));
     }
 
     private static KeepOut[] keepOuts(int guiWidth, int guiHeight, float scale) {
@@ -180,8 +205,15 @@ final class HudHorizon {
             params[32 + i] = areas[i].radius();
         }
 
-        MachRender.submitHudQuad(graphics, PIPELINE, view.centreX() - view.halfW(), view.centreY() - view.halfH(),
-            view.centreX() + view.halfW(), view.centreY() + view.halfH(), -1, MachRender.packFloats(params));
+        MachRender.submitHudQuad(
+                graphics,
+                PIPELINE,
+                view.centreX() - view.halfW(),
+                view.centreY() - view.halfH(),
+                view.centreX() + view.halfW(),
+                view.centreY() + view.halfH(),
+                -1,
+                MachRender.packFloats(params));
     }
 
     private static void drawCompass(GuiGraphicsExtractor graphics, View view, float alpha) {
@@ -213,7 +245,9 @@ final class HudHorizon {
         float overlap = centre - (view.markerDown() - clearance);
         // A raised label needs to move further away before it drops, so it does not flicker at the edge.
         float slack = HOPS[label] > 0.0F ? HOP_SLACK : 0.0F;
-        boolean blocked = Math.abs(x - view.markerAlong()) < reach + slack && overlap > 0.0F && overlap < clearance * 2.0F + slack;
+        boolean blocked = Math.abs(x - view.markerAlong()) < reach + slack
+                && overlap > 0.0F
+                && overlap < clearance * 2.0F + slack;
         HOPS[label] = Math.clamp(HOPS[label] + (blocked ? step : -step), 0.0F, 1.0F);
         return ease(0.0F, 1.0F, HOPS[label]) * Math.clamp(overlap, 0.0F, clearance * 2.0F + HOP_SLACK);
     }
@@ -233,7 +267,8 @@ final class HudHorizon {
         }
     }
 
-    private static void drawLabel(GuiGraphicsExtractor graphics, String text, float x, float baseline, float size, float alpha) {
+    private static void drawLabel(
+            GuiGraphicsExtractor graphics, String text, float x, float baseline, float size, float alpha) {
         int color = Math.round(Math.clamp(alpha, 0.0F, 1.0F) * 255.0F) << 24 | UiSkin.textRgb() & 0xFFFFFF;
         if (color >>> 24 < 4) {
             return;
@@ -241,8 +276,9 @@ final class HudHorizon {
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, baseline);
-        if (UiSkin.vanilla() || !MsdfFont.supports(text, size)
-            || !MsdfFont.drawPlain(graphics, text, -MsdfFont.width(text, size) * 0.5F, 0.0F, size, color)) {
+        if (UiSkin.vanilla()
+                || !MsdfFont.supports(text, size)
+                || !MsdfFont.drawPlain(graphics, text, -MsdfFont.width(text, size) * 0.5F, 0.0F, size, color)) {
             Font font = Minecraft.getInstance().font;
             graphics.pose().scale(size / 8.0F, size / 8.0F);
             graphics.text(font, text, -font.width(text) / 2, -7, HudFx.fill(color), true);

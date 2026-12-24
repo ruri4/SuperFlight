@@ -6,14 +6,15 @@ import java.util.Map;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class PilotViewDistanceServer {
-    private static final Map<ServerPlayer, Integer> ORIGINAL_REQUEST = Collections.synchronizedMap(new IdentityHashMap<>());
+    private static final Map<ServerPlayer, Integer> ORIGINAL_REQUEST =
+            Collections.synchronizedMap(new IdentityHashMap<>());
 
     private PilotViewDistanceServer() {}
 
     public static void set(ServerPlayer player, int radius) {
         if (player != null) {
             if (player.level().getChunkSource().chunkMap instanceof PilotChunkTrackingInvoker invoker
-                && player instanceof PilotServerPlayerAccess access) {
+                    && player instanceof PilotServerPlayerAccess access) {
                 invoker.superflight$updatePlayerStatus(player, false);
                 if (radius <= 0) {
                     PilotChunkRadius.clear(player);

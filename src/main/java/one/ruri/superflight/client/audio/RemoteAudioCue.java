@@ -26,8 +26,9 @@ public final class RemoteAudioCue {
                     double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
                     double range = RANGE[kind];
                     if (!(distance > range)) {
-                        String band = kind == 4 ? (distance <= 3000.0 ? "near" : (distance <= 12000.0 ? "mid" : "far"))
-                                                : (distance <= 2000.0 ? "near" : (distance <= 8000.0 ? "mid" : "far"));
+                        String band = kind == 4
+                                ? (distance <= 3000.0 ? "near" : (distance <= 12000.0 ? "mid" : "far"))
+                                : (distance <= 2000.0 ? "near" : (distance <= 8000.0 ? "mid" : "far"));
                         SoundEvent event = event(kind, band);
                         if (event != null) {
                             double reference = 800.0;
@@ -35,14 +36,28 @@ public final class RemoteAudioCue {
                             double nearness = Math.max(0.0, 1.0 - distance / range);
                             double edge = Math.max(0.0, Math.min(1.0, nearness / 0.25));
                             edge = edge * edge * (3.0 - 2.0 * edge);
-                            double gain = FxConfig.SPEC.isLoaded() ? Math.max(0.0, Math.min(4.0, FxConfig.REMOTE_BOOM_VOLUME.get())) : 1.0;
+                            double gain = FxConfig.SPEC.isLoaded()
+                                    ? Math.max(0.0, Math.min(4.0, FxConfig.REMOTE_BOOM_VOLUME.get()))
+                                    : 1.0;
                             double kindGain = kind == 1 ? 1.8 : (kind == 2 ? 1.4 : (kind == 4 ? 1.6 : 1.0));
-                            double master =
-                                FxConfig.SPEC.isLoaded() ? Math.max(0.0, Math.min(4.0, FxConfig.REMOTE_MASTER_VOLUME.get())) : 1.0;
+                            double master = FxConfig.SPEC.isLoaded()
+                                    ? Math.max(0.0, Math.min(4.0, FxConfig.REMOTE_MASTER_VOLUME.get()))
+                                    : 1.0;
                             double level = kind == 4 ? 1.0 : Math.sqrt(spread);
                             float volume = (float) (gain * master * kindGain * 0.5 * level * edge);
-                            SimpleSoundInstance instance = new SimpleSoundInstance(event.location(), SoundSource.PLAYERS, volume, 1.0F,
-                                RandomSource.create(), false, 0, Attenuation.NONE, x, y, z, false);
+                            SimpleSoundInstance instance = new SimpleSoundInstance(
+                                    event.location(),
+                                    SoundSource.PLAYERS,
+                                    volume,
+                                    1.0F,
+                                    RandomSource.create(),
+                                    false,
+                                    0,
+                                    Attenuation.NONE,
+                                    x,
+                                    y,
+                                    z,
+                                    false);
                             EffectEditMode.playSound(mc.getSoundManager(), instance);
                         }
                     }

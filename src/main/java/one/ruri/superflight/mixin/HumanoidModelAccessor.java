@@ -7,11 +7,15 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(HumanoidModel.class)
 public interface HumanoidModelAccessor {
-    @Accessor("rightArm") ModelPart superflight$rightArm();
+    @Accessor("rightArm")
+    ModelPart superflight$rightArm();
 
-    @Accessor("leftArm") ModelPart superflight$leftArm();
+    @Accessor("leftArm")
+    ModelPart superflight$leftArm();
 
-    @Accessor("rightLeg") ModelPart superflight$rightLeg();
+    @Accessor("rightLeg")
+    ModelPart superflight$rightLeg();
 
-    @Accessor("leftLeg") ModelPart superflight$leftLeg();
+    @Accessor("leftLeg")
+    ModelPart superflight$leftLeg();
 }

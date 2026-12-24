@@ -10,6 +10,7 @@ final class WornPackRings {
     static final int NOZZLE = 5;
     /** The ring at wing height stays put and the others move away from it. */
     private static final int FIXED = 3;
+
     private static final float GAP = 0.09F;
     private static final float OPEN_LIMIT = 0.001F;
     private static final float COOL_STEP = 1.0F / 24.0F;
@@ -17,6 +18,7 @@ final class WornPackRings {
     private static final float[] STARTS = {0.65F, 0.5F, 0.35F, 0.2F, 0.05F};
     /** Where each gap sits while closed. The collar overlaps the barrel below it, so that gap never shows the core. */
     private static final float[] SEAMS = {-0.456F, Float.NaN, -0.194F, 0.044F, 0.206F};
+
     private static final float CORE_TOP = -0.5F;
     private static final float CORE_BOTTOM = 0.27F;
     private static final float CORE_RADIUS = 0.085F;
@@ -117,7 +119,10 @@ final class WornPackRings {
         /** Light spilling out of every open gap. */
         void writeHalo(Matrix4f axis, GlowQuads out, float presence) {
             for (int gap = 0; gap < this.widths.length; gap++) {
-                float strength = HALO_STRENGTH * Mth.lerp(this.heat, HALO_COLD, 1.0F) * presence * Math.min(this.widths[gap] / GAP, 1.0F);
+                float strength = HALO_STRENGTH
+                        * Mth.lerp(this.heat, HALO_COLD, 1.0F)
+                        * presence
+                        * Math.min(this.widths[gap] / GAP, 1.0F);
                 if (!Float.isNaN(SEAMS[gap]) && strength > 0.004F) {
                     float top = SEAMS[gap] + this.shift(gap);
                     float bottom = SEAMS[gap] + this.shift(gap + 1);
@@ -130,7 +135,8 @@ final class WornPackRings {
         }
     }
 
-    private static void writeBand(Matrix4f axis, GlowQuads out, float top, int topColor, float bottom, int bottomColor) {
+    private static void writeBand(
+            Matrix4f axis, GlowQuads out, float top, int topColor, float bottom, int bottomColor) {
         for (int side = 0; side < SIDES; side++) {
             float from = Mth.TWO_PI * side / SIDES;
             float to = Mth.TWO_PI * (side + 1) / SIDES;
@@ -148,7 +154,17 @@ final class WornPackRings {
     private static void writeCoreVertex(WornPackVertices out, float angle, float z, int color) {
         float x = Mth.cos(angle);
         float back = Mth.sin(angle);
-        out.add(CORE_RADIUS * x, CORE_RADIUS * back, z, x, back, 0.0F, color, GLOW_UV, GLOW_UV, LightCoordsUtil.FULL_BRIGHT);
+        out.add(
+                CORE_RADIUS * x,
+                CORE_RADIUS * back,
+                z,
+                x,
+                back,
+                0.0F,
+                color,
+                GLOW_UV,
+                GLOW_UV,
+                LightCoordsUtil.FULL_BRIGHT);
     }
 
     private static int blend(int from, int to, float amount) {

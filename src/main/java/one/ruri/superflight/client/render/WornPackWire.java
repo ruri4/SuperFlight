@@ -13,6 +13,7 @@ final class WornPackWire {
     private static final float MAX_HALF_WIDTH = 0.012F;
     /** Pulls the lines towards the camera so they do not flicker against the faces they outline. */
     private static final float DEPTH_PULL = 0.998F;
+
     private static final float SWEEP_START = 0.4F;
     private static final float SWEEP_LENGTH = 0.96F;
 
@@ -21,8 +22,10 @@ final class WornPackWire {
             int fromColor = color(edges[at + 2], presence, age);
             int toColor = color(edges[at + 5], presence, age);
             if (fromColor >>> 24 != 0 || toColor >>> 24 != 0) {
-                Vector3f from = matrix.transformPosition(edges[at], edges[at + 1], edges[at + 2], new Vector3f()).mul(DEPTH_PULL);
-                Vector3f to = matrix.transformPosition(edges[at + 3], edges[at + 4], edges[at + 5], new Vector3f()).mul(DEPTH_PULL);
+                Vector3f from = matrix.transformPosition(edges[at], edges[at + 1], edges[at + 2], new Vector3f())
+                        .mul(DEPTH_PULL);
+                Vector3f to = matrix.transformPosition(edges[at + 3], edges[at + 4], edges[at + 5], new Vector3f())
+                        .mul(DEPTH_PULL);
                 writeLine(from, to, out, fromColor, toColor);
             }
         }

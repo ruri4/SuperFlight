@@ -1,10 +1,10 @@
 package one.ruri.superflight.mixin;
 
+import net.minecraft.world.entity.Entity;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,8 +18,9 @@ public class EntityTurnMixin {
         if (BorderDash.isLocked()) {
             ci.cancel();
         } else {
-            if (CameraController.captureTurn(self, yRot, xRot) || FlightFeel.captureTurn(self, yRot, xRot)
-                || RealisticFlight.captureTurn(self, yRot, xRot)) {
+            if (CameraController.captureTurn(self, yRot, xRot)
+                    || FlightFeel.captureTurn(self, yRot, xRot)
+                    || RealisticFlight.captureTurn(self, yRot, xRot)) {
                 ci.cancel();
             }
         }

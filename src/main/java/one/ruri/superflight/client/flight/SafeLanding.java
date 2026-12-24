@@ -27,7 +27,10 @@ public class SafeLanding {
                         cooldown = 10;
                         ServerBridge bridge = ServerBridge.current(mc);
                         bridge.requestChunk(player, pos);
-                        LOG.debug("safe landing: chunk missing at {} {} - background generation requested", pos.getX(), pos.getZ());
+                        LOG.debug(
+                                "safe landing: chunk missing at {} {} - background generation requested",
+                                pos.getX(),
+                                pos.getZ());
                     }
                 }
             }

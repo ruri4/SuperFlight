@@ -78,7 +78,8 @@ public final class EffectSpace {
     }
 
     public static Vec3 cameraInLocal(LevelRenderFrame frame, LocalPlayer player) {
-        Vec3 delta = frame.cameraPosition().subtract(player.getPosition(frame.partialTick().getGameTimeDeltaPartialTick(false)));
+        Vec3 delta = frame.cameraPosition()
+                .subtract(player.getPosition(frame.partialTick().getGameTimeDeltaPartialTick(false)));
         return worldToLocal(delta);
     }
 

@@ -9,7 +9,9 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(Camera.class)
 public interface CameraInvoker {
-    @Accessor("rotation") Quaternionf superflight$rotation();
+    @Accessor("rotation")
+    Quaternionf superflight$rotation();
 
-    @Invoker("setPosition") void superflight$setPosition(Vec3 var1);
+    @Invoker("setPosition")
+    void superflight$setPosition(Vec3 var1);
 }

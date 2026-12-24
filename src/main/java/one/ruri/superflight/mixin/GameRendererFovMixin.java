@@ -1,8 +1,8 @@
 package one.ruri.superflight.mixin;
 
+import net.minecraft.client.Camera;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.camera.FovHandler;
-import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

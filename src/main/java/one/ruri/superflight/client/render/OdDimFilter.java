@@ -14,7 +14,7 @@ public final class OdDimFilter {
     private static final Logger LOG = ModLog.forClass(OdDimFilter.class);
     private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("OdDimParams");
     private static final RenderPipeline PIPELINE =
-        MachRender.createFullscreenPostPipeline("od_dim", "post/mach_od_dim", UBO_LAYOUT, MachRender.BLEND_OPAQUE);
+            MachRender.createFullscreenPostPipeline("od_dim", "post/mach_od_dim", UBO_LAYOUT, MachRender.BLEND_OPAQUE);
     private static boolean failed;
 
     public static float brightnessScale(Minecraft mc) {
@@ -45,7 +45,8 @@ public final class OdDimFilter {
         if (width <= 0 || height <= 0) {
             return;
         }
-        byte[] ubo = MachRender.packFloats(Math.max(0.0F, Math.min(1.0F, amount)), (float) width / Math.max(1, height), 0.0F, 0.0F);
+        byte[] ubo = MachRender.packFloats(
+                Math.max(0.0F, Math.min(1.0F, amount)), (float) width / Math.max(1, height), 0.0F, 0.0F);
         try {
             MachRender.drawFullscreenPost("Superflight OdDim", PIPELINE, "OdDimParams", ubo, sceneCopy);
         } catch (Throwable error) {

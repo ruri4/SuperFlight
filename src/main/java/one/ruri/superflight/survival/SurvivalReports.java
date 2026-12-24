@@ -14,8 +14,16 @@ public final class SurvivalReports {
 
     private SurvivalReports() {}
 
-    public static void update(ServerPlayer player, int stage, boolean flying, boolean hover, double speed, double altitude, boolean thrust,
-        boolean jumpIgnition, boolean boostIgnition) {
+    public static void update(
+            ServerPlayer player,
+            int stage,
+            boolean flying,
+            boolean hover,
+            double speed,
+            double altitude,
+            boolean thrust,
+            boolean jumpIgnition,
+            boolean boostIgnition) {
         UUID id = player.getUUID();
         int previous = PREVIOUS_STAGE.getOrDefault(id, 0);
         PREVIOUS_STAGE.put(id, stage);
@@ -33,7 +41,9 @@ public final class SurvivalReports {
             PENDING_BOOST.put(id, Boolean.TRUE);
         }
 
-        REPORTS.put(id, new SurvivalReports.Report(stage, flying, hover, speed, altitude, thrust, now, ignition, jumpIgnition));
+        REPORTS.put(
+                id,
+                new SurvivalReports.Report(stage, flying, hover, speed, altitude, thrust, now, ignition, jumpIgnition));
     }
 
     public static SurvivalReports.Report get(ServerPlayer player) {
@@ -67,6 +77,14 @@ public final class SurvivalReports {
         PENDING_BOOST.remove(id);
     }
 
-    public record Report(int stage, boolean flying, boolean hover, double speed, double altitude, boolean thrust, long tick,
-        boolean overdriveIgnition, boolean jumpIgnition) {}
+    public record Report(
+            int stage,
+            boolean flying,
+            boolean hover,
+            double speed,
+            double altitude,
+            boolean thrust,
+            long tick,
+            boolean overdriveIgnition,
+            boolean jumpIgnition) {}
 }

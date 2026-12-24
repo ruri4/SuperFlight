@@ -2,8 +2,6 @@ package one.ruri.superflight.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.mixin.EntitySharedFlagInvoker;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -12,6 +10,8 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.mixin.EntitySharedFlagInvoker;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -172,8 +172,8 @@ public final class EffectEditMode {
                 if (previewActive() && "vapour".equals(effectId)) {
                     if (previewVapourTicks <= 0) {
                         previewVapourTicks = (int) Math.max(1.0, previewLoopSeconds("vapour") * 20.0);
-                        RawMeteorRenderer.triggerVapour(
-                            1.0F, (float) (previewLoopSeconds("vapour") * 0.82), (float) EffectOffsets.scale("vapour"));
+                        RawMeteorRenderer.triggerVapour(1.0F, (float) (previewLoopSeconds("vapour") * 0.82), (float)
+                                EffectOffsets.scale("vapour"));
                     } else {
                         previewVapourTicks--;
                     }
@@ -185,7 +185,11 @@ public final class EffectEditMode {
     }
 
     public static boolean hasRealVisual(String id) {
-        return "afterburner".equals(id) || "thruster".equals(id) || "airflow".equals(id) || "vapour".equals(id) || "orb".equals(id);
+        return "afterburner".equals(id)
+                || "thruster".equals(id)
+                || "airflow".equals(id)
+                || "vapour".equals(id)
+                || "orb".equals(id);
     }
 
     public static void onRenderAfterEntities(LevelRenderFrame frame) {
@@ -203,42 +207,57 @@ public final class EffectEditMode {
                     Vec3 centre = switch (effectId) {
                         case "afterburner" ->
                             EffectAnchor.origin(player, partial, 0.35)
-                                .subtract(forward.scale(0.8))
-                                .add(EffectOffsets.worldOffset(player, "afterburner"));
-                        case "thruster" -> EffectAnchor.origin(player, partial, 0.35).add(EffectOffsets.worldOffset(player, "thruster"));
+                                    .subtract(forward.scale(0.8))
+                                    .add(EffectOffsets.worldOffset(player, "afterburner"));
+                        case "thruster" ->
+                            EffectAnchor.origin(player, partial, 0.35)
+                                    .add(EffectOffsets.worldOffset(player, "thruster"));
                         case "vapour" ->
                             EffectAnchor.origin(player, partial, 0.35)
-                                .add(forward.scale(1.2))
-                                .add(EffectOffsets.worldOffset(player, "vapour"));
+                                    .add(forward.scale(1.2))
+                                    .add(EffectOffsets.worldOffset(player, "vapour"));
                         case "contrail" ->
-                            player.getPosition(partial).add(up.scale(0.45)).add(EffectOffsets.worldOffset(player, "contrail"));
+                            player.getPosition(partial)
+                                    .add(up.scale(0.45))
+                                    .add(EffectOffsets.worldOffset(player, "contrail"));
                         case "orb" -> EffectAnchor.chargeAnchor(player, partial);
                         case "airflow" ->
                             EffectAnchor.origin(player, partial, 0.35)
-                                .add(forward.scale(1.2))
-                                .add(EffectOffsets.worldOffset(player, "airflow"));
+                                    .add(forward.scale(1.2))
+                                    .add(EffectOffsets.worldOffset(player, "airflow"));
                         case "odmeteor" ->
                             EffectAnchor.origin(player, partial, 0.35)
-                                .add(forward.scale(1.2))
-                                .add(EffectOffsets.worldOffset(player, "airflow"))
-                                .add(EffectOffsets.worldOffset(player, "odmeteor"));
-                        default -> player.getPosition(partial).add(up.scale(1.0)).add(EffectOffsets.worldOffset(player, effectId));
+                                    .add(forward.scale(1.2))
+                                    .add(EffectOffsets.worldOffset(player, "airflow"))
+                                    .add(EffectOffsets.worldOffset(player, "odmeteor"));
+                        default ->
+                            player.getPosition(partial)
+                                    .add(up.scale(1.0))
+                                    .add(EffectOffsets.worldOffset(player, effectId));
                     };
-                    double size = EffectOffsets.scalable(effectId) ? Math.abs(EffectOffsets.component(effectId, 3)) : 1.0;
+                    double size =
+                            EffectOffsets.scalable(effectId) ? Math.abs(EffectOffsets.component(effectId, 3)) : 1.0;
                     double width = Math.max(0.1, size);
                     double height = Math.max(0.1, size);
                     double length = EffectOffsets.lengthAdjustable(effectId)
-                        ? Math.max(0.1, size * Math.abs(EffectOffsets.component(effectId, 4)))
-                        : Math.max(0.1, size);
+                            ? Math.max(0.1, size * Math.abs(EffectOffsets.component(effectId, 4)))
+                            : Math.max(0.1, size);
                     Vec3 hx = right.scale(width * 0.5);
                     Vec3 hy = up.scale(height * 0.5);
                     Vec3 hz = back.scale(length * 0.5);
-                    Vec3[] corners = new Vec3[] {centre.add(hx).add(hy).add(hz), centre.add(hx).add(hy).subtract(hz),
-                        centre.add(hx).subtract(hy).add(hz), centre.add(hx).subtract(hy).subtract(hz), centre.subtract(hx).add(hy).add(hz),
-                        centre.subtract(hx).add(hy).subtract(hz), centre.subtract(hx).subtract(hy).add(hz),
-                        centre.subtract(hx).subtract(hy).subtract(hz)};
-                    int[][] edges =
-                        new int[][] {{0, 1}, {0, 2}, {0, 4}, {1, 3}, {1, 5}, {2, 3}, {2, 6}, {3, 7}, {4, 5}, {4, 6}, {5, 7}, {6, 7}};
+                    Vec3[] corners = new Vec3[] {
+                        centre.add(hx).add(hy).add(hz),
+                        centre.add(hx).add(hy).subtract(hz),
+                        centre.add(hx).subtract(hy).add(hz),
+                        centre.add(hx).subtract(hy).subtract(hz),
+                        centre.subtract(hx).add(hy).add(hz),
+                        centre.subtract(hx).add(hy).subtract(hz),
+                        centre.subtract(hx).subtract(hy).add(hz),
+                        centre.subtract(hx).subtract(hy).subtract(hz)
+                    };
+                    int[][] edges = new int[][] {
+                        {0, 1}, {0, 2}, {0, 4}, {1, 3}, {1, 5}, {2, 3}, {2, 6}, {3, 7}, {4, 5}, {4, 6}, {5, 7}, {6, 7}
+                    };
                     Vec3 crossR0 = centre.subtract(hx.scale(1.35));
                     Vec3 crossR1 = centre.add(hx.scale(1.35));
                     Vec3 crossU0 = centre.subtract(hy.scale(1.35));
@@ -278,19 +297,47 @@ public final class EffectEditMode {
     }
 
     private static void ribbon(
-        VertexConsumer consumer, Matrix4f matrix, Vec3 from, Vec3 to, Vec3 camLook, float thickness, float r, float g, float b, float a) {
+            VertexConsumer consumer,
+            Matrix4f matrix,
+            Vec3 from,
+            Vec3 to,
+            Vec3 camLook,
+            float thickness,
+            float r,
+            float g,
+            float b,
+            float a) {
         Vec3 dir = to.subtract(from);
         if (!(dir.lengthSqr() < 1.0E-8)) {
             Vec3 side = dir.cross(camLook);
             if (!(side.lengthSqr() < 1.0E-8)) {
                 side = side.normalize().scale(thickness * 0.5);
-                quad(consumer, matrix, from.subtract(side), from.add(side), to.add(side), to.subtract(side), r, g, b, a);
+                quad(
+                        consumer,
+                        matrix,
+                        from.subtract(side),
+                        from.add(side),
+                        to.add(side),
+                        to.subtract(side),
+                        r,
+                        g,
+                        b,
+                        a);
             }
         }
     }
 
     private static void quad(
-        VertexConsumer consumer, Matrix4f matrix, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, float r, float g, float b, float a) {
+            VertexConsumer consumer,
+            Matrix4f matrix,
+            Vec3 p0,
+            Vec3 p1,
+            Vec3 p2,
+            Vec3 p3,
+            float r,
+            float g,
+            float b,
+            float a) {
         vertex(consumer, matrix, p0, r, g, b, a);
         vertex(consumer, matrix, p1, r, g, b, a);
         vertex(consumer, matrix, p2, r, g, b, a);

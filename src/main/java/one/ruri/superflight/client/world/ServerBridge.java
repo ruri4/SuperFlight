@@ -1,12 +1,5 @@
 package one.ruri.superflight.client.world;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.mixin.ServerMoveBookkeepingAccessor;
-import one.ruri.superflight.survival.BodyGuard;
-import one.ruri.superflight.survival.PassengerSync;
-import one.ruri.superflight.survival.PathSurfaceProbe;
-import one.ruri.superflight.survival.SurfaceRescue;
-
 import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -36,6 +29,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.storage.LevelResource;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.mixin.ServerMoveBookkeepingAccessor;
+import one.ruri.superflight.survival.BodyGuard;
+import one.ruri.superflight.survival.PassengerSync;
+import one.ruri.superflight.survival.PathSurfaceProbe;
+import one.ruri.superflight.survival.SurfaceRescue;
 import org.slf4j.Logger;
 
 public interface ServerBridge {
@@ -238,7 +237,9 @@ public interface ServerBridge {
 
         private ServerLevel level(LocalPlayer player) {
             MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
-            return server != null && player != null ? server.getLevel(player.level().dimension()) : null;
+            return server != null && player != null
+                    ? server.getLevel(player.level().dimension())
+                    : null;
         }
 
         private ServerPlayer serverPlayer(LocalPlayer player) {
@@ -275,10 +276,12 @@ public interface ServerBridge {
         @Override
         public boolean isFluid(LocalPlayer player, BlockPos pos) {
             return player != null && player.level() != null
-                ? player.level().getChunkSource().getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false)
-                            instanceof LevelChunk levelChunk
-                    && !levelChunk.getFluidState(pos).isEmpty()
-                : false;
+                    ? player.level()
+                                            .getChunkSource()
+                                            .getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false)
+                                    instanceof LevelChunk levelChunk
+                            && !levelChunk.getFluidState(pos).isEmpty()
+                    : false;
         }
 
         @Override
@@ -303,7 +306,7 @@ public interface ServerBridge {
                         }
 
                         ClientboundLevelChunkWithLightPacket packet =
-                            new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null);
+                                new ClientboundLevelChunkWithLightPacket(chunk, level.getLightEngine(), null, null);
                         serverPlayer.connection.send(packet);
                     } catch (Throwable t) {
                         LOG.debug("chunk push for {} {} failed: {}", chunkX, chunkZ, t.toString());
@@ -346,7 +349,9 @@ public interface ServerBridge {
                 try {
                     Path root = server.getWorldPath(LevelResource.ROOT);
                     String dimFolder = dimensionFolder(level.dimension().identifier());
-                    Path regionDir = dimFolder.isEmpty() ? root.resolve("region") : root.resolve(dimFolder).resolve("region");
+                    Path regionDir = dimFolder.isEmpty()
+                            ? root.resolve("region")
+                            : root.resolve(dimFolder).resolve("region");
                     Path file = regionDir.resolve("r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
                     byte[] header = this.regionHeader(file);
                     if (header == null) {
@@ -452,7 +457,9 @@ public interface ServerBridge {
             } else if (id.equals(Level.NETHER.identifier())) {
                 return "DIM-1";
             } else {
-                return id.equals(Level.END.identifier()) ? "DIM1" : "dimensions/" + id.getNamespace() + "/" + id.getPath();
+                return id.equals(Level.END.identifier())
+                        ? "DIM1"
+                        : "dimensions/" + id.getNamespace() + "/" + id.getPath();
             }
         }
 
@@ -655,7 +662,8 @@ public interface ServerBridge {
                                 ChunkPos pos = new ChunkPos(chunkX, chunkZ);
                                 level.getChunkSource().addTicketWithRadius(TicketType.UNKNOWN, pos, 0);
                             } else {
-                                ServerPlayer serverPlayer = server.getPlayerList().getPlayer(id);
+                                ServerPlayer serverPlayer =
+                                        server.getPlayerList().getPlayer(id);
                                 if (serverPlayer != null) {
                                     this.resumePending = false;
 
@@ -664,9 +672,21 @@ public interface ServerBridge {
                                         serverPlayer.fallDistance = 0.0F;
                                         List<Entity> resumePassengers = PassengerSync.snapshot(serverPlayer);
                                         serverPlayer.connection.teleport(
-                                            this.resumeX, this.resumeY, this.resumeZ, this.resumeYaw, this.resumePitch);
-                                        PassengerSync.moveWithCarrier(serverPlayer, level, resumePassengers, this.resumeX, this.resumeY,
-                                            this.resumeZ, this.resumeYaw, this.resumePitch, true);
+                                                this.resumeX,
+                                                this.resumeY,
+                                                this.resumeZ,
+                                                this.resumeYaw,
+                                                this.resumePitch);
+                                        PassengerSync.moveWithCarrier(
+                                                serverPlayer,
+                                                level,
+                                                resumePassengers,
+                                                this.resumeX,
+                                                this.resumeY,
+                                                this.resumeZ,
+                                                this.resumeYaw,
+                                                this.resumePitch,
+                                                true);
                                     } catch (Throwable t) {
                                         LOG.debug("resume flight failed: {}", t.toString());
                                     }
@@ -713,9 +733,11 @@ public interface ServerBridge {
 
         @Override
         public int sampledSurface(int blockX, int blockZ) {
-            return this.probeSurface != -2147483648 && this.probeChunkX == blockX >> 4 && this.probeChunkZ == blockZ >> 4
-                ? this.probeSurface
-                : -2147483648;
+            return this.probeSurface != -2147483648
+                            && this.probeChunkX == blockX >> 4
+                            && this.probeChunkZ == blockZ >> 4
+                    ? this.probeSurface
+                    : -2147483648;
         }
 
         @Override
@@ -801,7 +823,8 @@ public interface ServerBridge {
                             } else {
                                 ServerPlayer serverPlayer = null;
 
-                                for (ServerPlayer candidate : server.getPlayerList().getPlayers()) {
+                                for (ServerPlayer candidate :
+                                        server.getPlayerList().getPlayers()) {
                                     if (candidate.getUUID().equals(this.syncPlayerId)) {
                                         serverPlayer = candidate;
                                         break;
@@ -814,13 +837,22 @@ public interface ServerBridge {
                                     int requested = this.syncRequested;
 
                                     try {
-                                        this.anchorSurface = sampleLandingSurface(ready, Mth.floor(this.syncX), Mth.floor(this.syncZ));
+                                        this.anchorSurface = sampleLandingSurface(
+                                                ready, Mth.floor(this.syncX), Mth.floor(this.syncZ));
                                         serverPlayer.setPos(this.syncX, this.syncY, this.syncZ);
                                         serverPlayer.setYRot(this.syncYaw);
                                         serverPlayer.setXRot(this.syncPitch);
                                         resetMoveBookkeeping(serverPlayer, this.syncX, this.syncY, this.syncZ);
-                                        PassengerSync.moveWithCarrier(serverPlayer, level, PassengerSync.snapshot(serverPlayer), this.syncX,
-                                            this.syncY, this.syncZ, this.syncYaw, this.syncPitch, false);
+                                        PassengerSync.moveWithCarrier(
+                                                serverPlayer,
+                                                level,
+                                                PassengerSync.snapshot(serverPlayer),
+                                                this.syncX,
+                                                this.syncY,
+                                                this.syncZ,
+                                                this.syncYaw,
+                                                this.syncPitch,
+                                                false);
                                         this.syncDone = requested;
                                         this.syncPending = this.syncRequested != requested;
                                     } catch (Throwable var9) {
@@ -902,7 +934,8 @@ public interface ServerBridge {
                         serverPlayer.fallDistance = 0.0F;
                         List<Entity> alignPassengers = PassengerSync.snapshot(serverPlayer);
                         serverPlayer.teleportTo(level, px, py, pz, java.util.Set.of(), yaw, pitch, false);
-                        PassengerSync.moveWithCarrier(serverPlayer, level, alignPassengers, px, py, pz, yaw, pitch, true);
+                        PassengerSync.moveWithCarrier(
+                                serverPlayer, level, alignPassengers, px, py, pz, yaw, pitch, true);
                     } catch (Throwable var15) {
                         LOG.debug("player align failed: {}", var15.toString());
                     }
@@ -1066,7 +1099,11 @@ public interface ServerBridge {
 
                 long tookMs = (System.nanoTime() - startedNs) / 1000000L;
                 if (tookMs >= 30L) {
-                    LOG.debug("server setViewDistance({}) took {} ms (thread {})", distance, tookMs, Thread.currentThread().getName());
+                    LOG.debug(
+                            "server setViewDistance({}) took {} ms (thread {})",
+                            distance,
+                            tookMs,
+                            Thread.currentThread().getName());
                 }
             });
             return true;
@@ -1115,8 +1152,10 @@ public interface ServerBridge {
 
         @Override
         public boolean isFluid(LocalPlayer player, BlockPos pos) {
-            return player != null && player.level() != null && player.level().hasChunkAt(pos)
-                && !player.level().getFluidState(pos).isEmpty();
+            return player != null
+                    && player.level() != null
+                    && player.level().hasChunkAt(pos)
+                    && !player.level().getFluidState(pos).isEmpty();
         }
 
         @Override

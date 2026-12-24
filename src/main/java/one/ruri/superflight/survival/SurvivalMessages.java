@@ -12,10 +12,11 @@ final class SurvivalMessages {
     }
 
     static int changed(CommandSourceStack source, String label, String value) {
-        return send(source,
-            Component.empty()
-                .append(Component.literal(label + " set to ").withStyle(ChatFormatting.GRAY))
-                .append(Component.literal(value).withStyle(ChatFormatting.GREEN)));
+        return send(
+                source,
+                Component.empty()
+                        .append(Component.literal(label + " set to ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(value).withStyle(ChatFormatting.GREEN)));
     }
 
     static int fail(CommandSourceStack source, String text) {
@@ -29,8 +30,8 @@ final class SurvivalMessages {
 
     static void row(CommandSourceStack source, String label, String value, ChatFormatting color) {
         Component line = Component.empty()
-                             .append(Component.literal("  " + label + ": ").withStyle(ChatFormatting.GRAY))
-                             .append(Component.literal(value).withStyle(color));
+                .append(Component.literal("  " + label + ": ").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(value).withStyle(color));
         source.sendSuccess(() -> line, false);
     }
 
@@ -42,8 +43,8 @@ final class SurvivalMessages {
 
     private static Component prefixed(Component body) {
         return Component.empty()
-            .append(Component.literal("SuperFlight").withStyle(ChatFormatting.AQUA))
-            .append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY))
-            .append(body);
+                .append(Component.literal("SuperFlight").withStyle(ChatFormatting.AQUA))
+                .append(Component.literal(" | ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(body);
     }
 }

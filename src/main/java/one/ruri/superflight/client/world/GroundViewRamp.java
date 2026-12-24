@@ -52,7 +52,7 @@ final class GroundViewRamp {
         for (int x = center.x() - radius; x <= center.x() + radius; x++) {
             for (int z = center.z() - radius; z <= center.z() + radius; z++) {
                 if (ChunkTrackingView.isInViewDistance(center.x(), center.z(), radius, x, z)
-                    && chunks.getChunk(x, z, ChunkStatus.FULL, false) == null) {
+                        && chunks.getChunk(x, z, ChunkStatus.FULL, false) == null) {
                     return false;
                 }
             }

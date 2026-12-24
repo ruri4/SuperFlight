@@ -1,7 +1,5 @@
 package one.ruri.superflight.api;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
@@ -9,6 +7,8 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import net.minecraft.world.entity.player.Player;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class SuperflightApi {

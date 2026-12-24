@@ -16,7 +16,10 @@ public abstract class PlayerElytraFlyMixin {
     private void superflight$acceptUnitGlide(CallbackInfoReturnable<Boolean> cir) {
         Player self = (Player) (Object) this;
         if (!self.level().isClientSide()) {
-            if (!self.onGround() && !self.isFallFlying() && !self.isInLiquid() && !self.hasEffect(MobEffects.LEVITATION)) {
+            if (!self.onGround()
+                    && !self.isFallFlying()
+                    && !self.isInLiquid()
+                    && !self.hasEffect(MobEffects.LEVITATION)) {
                 ItemStack chest = self.getItemBySlot(EquipmentSlot.CHEST);
                 if (chest.getItem() instanceof MachDriveItem drive && drive.canElytraFly(chest, self)) {
                     self.startFallFlying();

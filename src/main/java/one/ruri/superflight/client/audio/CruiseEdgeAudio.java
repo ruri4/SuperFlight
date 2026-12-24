@@ -62,10 +62,23 @@ public final class CruiseEdgeAudio {
     private static void play(boolean enter) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getSoundManager() != null && FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get()) {
-            float gain = (float) FxConfig.MASTER_VOLUME.get().doubleValue() * (float) FxConfig.CRUISE_EDGE_VOLUME.get().doubleValue();
-            EffectEditMode.playSound(mc.getSoundManager(),
-                new SimpleSoundInstance((enter ? ModSounds.CRUISE_ENTER : ModSounds.CRUISE_EXIT).location(), SoundSource.MASTER,
-                    Math.max(0.05F, 0.85F * gain), 1.0F, RandomSource.create(), false, 0, Attenuation.NONE, 0.0, 0.0, 0.0, true));
+            float gain = (float) FxConfig.MASTER_VOLUME.get().doubleValue()
+                    * (float) FxConfig.CRUISE_EDGE_VOLUME.get().doubleValue();
+            EffectEditMode.playSound(
+                    mc.getSoundManager(),
+                    new SimpleSoundInstance(
+                            (enter ? ModSounds.CRUISE_ENTER : ModSounds.CRUISE_EXIT).location(),
+                            SoundSource.MASTER,
+                            Math.max(0.05F, 0.85F * gain),
+                            1.0F,
+                            RandomSource.create(),
+                            false,
+                            0,
+                            Attenuation.NONE,
+                            0.0,
+                            0.0,
+                            0.0,
+                            true));
             LOG.debug("cruise edge {} cue (gain {})", enter ? "enter" : "exit", String.format("%.2f", 0.85F * gain));
         }
     }

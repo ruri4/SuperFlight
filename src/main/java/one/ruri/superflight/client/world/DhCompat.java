@@ -1,6 +1,5 @@
 package one.ruri.superflight.client.world;
 
-import one.ruri.superflight.ModLog;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -11,6 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class DhCompat {
@@ -69,8 +69,17 @@ public final class DhCompat {
                 return null;
             }
 
-            Object result = raycast.invoke(terrainRepo, level, eye.x, eye.y, eye.z, (float) direction.x, (float) direction.y,
-                (float) direction.z, (int) Math.max(16.0, maxDistance), softCacheForThread());
+            Object result = raycast.invoke(
+                    terrainRepo,
+                    level,
+                    eye.x,
+                    eye.y,
+                    eye.z,
+                    (float) direction.x,
+                    (float) direction.y,
+                    (float) direction.z,
+                    (int) Math.max(16.0, maxDistance),
+                    softCacheForThread());
             if (result != null && resultSuccess.getBoolean(result)) {
                 Object hit = resultPayload.get(result);
                 if (hit == null) {
@@ -155,7 +164,9 @@ public final class DhCompat {
                 Object levelWrapper = resolveLevelWrapper(now);
                 if (levelWrapper != null) {
                     Object result = getColumnData.invoke(terrainRepo, levelWrapper, x, z, softCacheForThread());
-                    if (result != null && resultSuccess.getBoolean(result) && resultPayload.get(result) instanceof Object[] dataPoints) {
+                    if (result != null
+                            && resultSuccess.getBoolean(result)
+                            && resultPayload.get(result) instanceof Object[] dataPoints) {
                         int topSolid = -2147483648;
                         int topAirBottom = -2147483648;
 
@@ -167,7 +178,9 @@ public final class DhCompat {
 
                                 try {
                                     Object wrapper = blockStateWrapperField.get(point);
-                                    air = wrapper != null && isAirMethod != null && Boolean.TRUE.equals(isAirMethod.invoke(wrapper));
+                                    air = wrapper != null
+                                            && isAirMethod != null
+                                            && Boolean.TRUE.equals(isAirMethod.invoke(wrapper));
                                 } catch (Throwable var26) {
                                     LOG.trace("block state air probe failed: {}", var26.toString());
                                 }
@@ -236,8 +249,10 @@ public final class DhCompat {
                 long stamp = System.currentTimeMillis();
                 if (stamp >= nextPrimeLogMs) {
                     nextPrimeLogMs = stamp + 5000L;
-                    LOG.debug("dh prime wrapper={} loadedLevels={}", wrapper == null ? "null" : wrapper.getClass().getSimpleName(),
-                        wrapper == null && getAllLoadedLevels == null ? "no-api" : "queried");
+                    LOG.debug(
+                            "dh prime wrapper={} loadedLevels={}",
+                            wrapper == null ? "null" : wrapper.getClass().getSimpleName(),
+                            wrapper == null && getAllLoadedLevels == null ? "no-api" : "queried");
                 }
             } catch (Throwable t) {
                 long stamp = System.currentTimeMillis();
@@ -282,12 +297,18 @@ public final class DhCompat {
 
                             try {
                                 Object wrapper = blockStateWrapperField.get(point);
-                                air = wrapper != null && isAirMethod != null && Boolean.TRUE.equals(isAirMethod.invoke(wrapper));
+                                air = wrapper != null
+                                        && isAirMethod != null
+                                        && Boolean.TRUE.equals(isAirMethod.invoke(wrapper));
                             } catch (Throwable var18) {
                                 LOG.trace("block state air probe failed: {}", var18.toString());
                             }
 
-                            b.append(n == 0 ? "" : " ").append(bottom).append("..").append(top).append(air ? "a" : "s");
+                            b.append(n == 0 ? "" : " ")
+                                    .append(bottom)
+                                    .append("..")
+                                    .append(top)
+                                    .append(air ? "a" : "s");
                             n++;
                         }
                     }
@@ -387,13 +408,15 @@ public final class DhCompat {
 
             Class<?> repo = Class.forName("com.seibel.distanthorizons.api.interfaces.data.IDhApiTerrainDataRepo");
             Class<?> levelWrapper = Class.forName("com.seibel.distanthorizons.api.interfaces.world.IDhApiLevelWrapper");
-            Class<?> cacheClass = Class.forName("com.seibel.distanthorizons.api.interfaces.data.IDhApiTerrainDataCache");
+            Class<?> cacheClass =
+                    Class.forName("com.seibel.distanthorizons.api.interfaces.data.IDhApiTerrainDataCache");
             getColumnData = repo.getMethod("getColumnDataAtBlockPos", levelWrapper, int.class, int.class, cacheClass);
             Class<?> pointClass = Class.forName("com.seibel.distanthorizons.api.objects.data.DhApiTerrainDataPoint");
             topYBlockPos = pointClass.getField("topYBlockPos");
             bottomYBlockPos = pointClass.getField("bottomYBlockPos");
             blockStateWrapperField = pointClass.getField("blockStateWrapper");
-            Class<?> wrapperClass = Class.forName("com.seibel.distanthorizons.api.interfaces.block.IDhApiBlockStateWrapper");
+            Class<?> wrapperClass =
+                    Class.forName("com.seibel.distanthorizons.api.interfaces.block.IDhApiBlockStateWrapper");
             isAirMethod = wrapperClass.getMethod("isAir");
             columnReady = true;
         } catch (Throwable t) {
@@ -450,7 +473,8 @@ public final class DhCompat {
             }
 
             Class<?> levelWrapper = Class.forName("com.seibel.distanthorizons.api.interfaces.world.IDhApiLevelWrapper");
-            Class<?> cacheClass = Class.forName("com.seibel.distanthorizons.api.interfaces.data.IDhApiTerrainDataCache");
+            Class<?> cacheClass =
+                    Class.forName("com.seibel.distanthorizons.api.interfaces.data.IDhApiTerrainDataCache");
             getSinglePlayerLevel = worldProxy.getClass().getMethod("getSinglePlayerLevel");
 
             try {
@@ -466,8 +490,19 @@ public final class DhCompat {
             resultPayload = resultClass.getField("payload");
             Class<?> hitClass = Class.forName("com.seibel.distanthorizons.api.objects.data.DhApiRaycastResult");
             hitPos = hitClass.getField("pos");
-            raycast = terrainRepo.getClass().getMethod("raycast", levelWrapper, double.class, double.class, double.class, float.class,
-                float.class, float.class, int.class, cacheClass);
+            raycast = terrainRepo
+                    .getClass()
+                    .getMethod(
+                            "raycast",
+                            levelWrapper,
+                            double.class,
+                            double.class,
+                            double.class,
+                            float.class,
+                            float.class,
+                            float.class,
+                            int.class,
+                            cacheClass);
             available = true;
         } catch (Throwable t) {
             available = false;

@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
-import one.ruri.superflight.client.render.RemoteHeadSync;
 import net.minecraft.world.entity.Entity;
+import one.ruri.superflight.client.render.RemoteHeadSync;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

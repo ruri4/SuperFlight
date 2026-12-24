@@ -83,13 +83,30 @@ final class YamlIO {
             } else if (node instanceof ConfigSpec.ConfigValue<?> value) {
                 writeComments(out, value.comments, prefix);
                 if (value instanceof ConfigSpec.IntValue iv) {
-                    out.append(prefix).append("# Range: ").append(iv.min()).append(" .. ").append(iv.max()).append('\n');
+                    out.append(prefix)
+                            .append("# Range: ")
+                            .append(iv.min())
+                            .append(" .. ")
+                            .append(iv.max())
+                            .append('\n');
                 } else if (value instanceof ConfigSpec.DoubleValue dv) {
-                    out.append(prefix).append("# Range: ").append(dv.min()).append(" .. ").append(dv.max()).append('\n');
+                    out.append(prefix)
+                            .append("# Range: ")
+                            .append(dv.min())
+                            .append(" .. ")
+                            .append(dv.max())
+                            .append('\n');
                 } else if (value instanceof ConfigSpec.EnumValue<?> ev) {
-                    out.append(prefix).append("# Allowed: ").append(ev.allowedValuesText()).append('\n');
+                    out.append(prefix)
+                            .append("# Allowed: ")
+                            .append(ev.allowedValuesText())
+                            .append('\n');
                 }
-                out.append(prefix).append(value.name).append(": ").append(formatScalar(value.stored())).append('\n');
+                out.append(prefix)
+                        .append(value.name)
+                        .append(": ")
+                        .append(formatScalar(value.stored()))
+                        .append('\n');
             }
         }
     }
@@ -152,14 +169,35 @@ final class YamlIO {
             return true;
         }
         String lower = text.toLowerCase();
-        if (lower.equals("true") || lower.equals("false") || lower.equals("null") || lower.equals("~") || lower.equals("yes")
-            || lower.equals("no") || lower.equals("on") || lower.equals("off")) {
+        if (lower.equals("true")
+                || lower.equals("false")
+                || lower.equals("null")
+                || lower.equals("~")
+                || lower.equals("yes")
+                || lower.equals("no")
+                || lower.equals("on")
+                || lower.equals("off")) {
             return true;
         }
         char first = text.charAt(0);
-        if (first == '-' || first == '?' || first == ':' || first == '[' || first == ']' || first == '{' || first == '}' || first == '#'
-            || first == '&' || first == '*' || first == '!' || first == '|' || first == '>' || first == '\'' || first == '"' || first == '%'
-            || first == '@' || first == '`') {
+        if (first == '-'
+                || first == '?'
+                || first == ':'
+                || first == '['
+                || first == ']'
+                || first == '{'
+                || first == '}'
+                || first == '#'
+                || first == '&'
+                || first == '*'
+                || first == '!'
+                || first == '|'
+                || first == '>'
+                || first == '\''
+                || first == '"'
+                || first == '%'
+                || first == '@'
+                || first == '`') {
             return true;
         }
         for (int i = 0; i < text.length(); i++) {

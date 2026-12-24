@@ -45,10 +45,16 @@ public final class PanelSounds {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && minecraft.getSoundManager() != null) {
             if (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get()) {
-                float master = FxConfig.SPEC.isLoaded() ? (float) FxConfig.MASTER_VOLUME.get().doubleValue() : 1.0F;
-                float panel = FxConfig.SPEC.isLoaded() ? (float) FxConfig.PANEL_VOLUME.get().doubleValue() : 1.0F;
+                float master = FxConfig.SPEC.isLoaded()
+                        ? (float) FxConfig.MASTER_VOLUME.get().doubleValue()
+                        : 1.0F;
+                float panel = FxConfig.SPEC.isLoaded()
+                        ? (float) FxConfig.PANEL_VOLUME.get().doubleValue()
+                        : 1.0F;
                 master *= panel;
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(sound), 1.0F, volume * master));
+                minecraft
+                        .getSoundManager()
+                        .play(SimpleSoundInstance.forUI(Holder.direct(sound), 1.0F, volume * master));
             }
         }
     }

@@ -1,6 +1,5 @@
 package one.ruri.superflight.client.hud;
 
-import one.ruri.superflight.ModLog;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -13,6 +12,7 @@ import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import one.ruri.superflight.ModLog;
 import org.joml.Matrix3x2fStack;
 import org.slf4j.Logger;
 
@@ -77,8 +77,16 @@ public final class HudLayout {
         place(HudLayout.Element.SPEED, HudLayout.Anchor.BOTTOM_CENTER, -230.0F, 96.0F);
         place(HudLayout.Element.ALTITUDE, HudLayout.Anchor.BOTTOM_CENTER, 230.0F, 96.0F);
         place(HudLayout.Element.CHUNK, HudLayout.Anchor.BOTTOM_CENTER, 0.0F, 45.0F);
-        place(HudLayout.Element.CHARGE, HudLayout.Anchor.LEFT_CENTER, 100.0F - HudLayout.Element.CHARGE.width / 2.0F, 0.0F);
-        place(HudLayout.Element.STICK, HudLayout.Anchor.RIGHT_CENTER, 78.0F - HudLayout.Element.STICK.width / 2.0F, 0.0F);
+        place(
+                HudLayout.Element.CHARGE,
+                HudLayout.Anchor.LEFT_CENTER,
+                100.0F - HudLayout.Element.CHARGE.width / 2.0F,
+                0.0F);
+        place(
+                HudLayout.Element.STICK,
+                HudLayout.Anchor.RIGHT_CENTER,
+                78.0F - HudLayout.Element.STICK.width / 2.0F,
+                0.0F);
         if (w > 0 && h > 0) {
             dirty = true;
         }
@@ -137,7 +145,8 @@ public final class HudLayout {
         if (!trimmed.isEmpty() && !trimmed.startsWith("#")) {
             String[] parts = trimmed.split(";");
             if (parts.length >= 5) {
-                HudLayout.Element element = HudLayout.Element.byId(parts[0].trim().toLowerCase(Locale.ROOT));
+                HudLayout.Element element =
+                        HudLayout.Element.byId(parts[0].trim().toLowerCase(Locale.ROOT));
                 if (element != null) {
                     try {
                         float x = Float.parseFloat(parts[1].trim());
@@ -199,11 +208,12 @@ public final class HudLayout {
         for (HudLayout.Element element : HudLayout.Element.values()) {
             HudLayout.Entry entry = entry(element);
             out.append(element.id)
-                .append(';')
-                .append(entry.anchor.name())
-                .append(';')
-                .append(String.format(Locale.ROOT, "%.2f;%.2f;%.3f;%s", entry.marginX, entry.marginY, entry.scale, entry.visible))
-                .append('\n');
+                    .append(';')
+                    .append(entry.anchor.name())
+                    .append(';')
+                    .append(String.format(
+                            Locale.ROOT, "%.2f;%.2f;%.3f;%s", entry.marginX, entry.marginY, entry.scale, entry.visible))
+                    .append('\n');
         }
 
         try {
@@ -297,7 +307,12 @@ public final class HudLayout {
         pose.translate(-defX, -defY);
     }
 
-    public static void push(GuiGraphicsExtractor graphics, HudLayout.Element element, float defX, float defY, boolean ignoredScaleFlag) {
+    public static void push(
+            GuiGraphicsExtractor graphics,
+            HudLayout.Element element,
+            float defX,
+            float defY,
+            boolean ignoredScaleFlag) {
         push(graphics, element, defX, defY);
     }
 

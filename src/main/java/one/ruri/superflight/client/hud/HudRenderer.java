@@ -1,5 +1,14 @@
 package one.ruri.superflight.client.hud;
 
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.client.flight.BorderDash;
@@ -10,15 +19,6 @@ import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.config.ConfigSpec;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.Vec3;
 
 public class HudRenderer {
     private static final double KMH_PER_BLOCK_PER_TICK = 72.0;
@@ -80,8 +80,8 @@ public class HudRenderer {
             if (lastSamplePos != null && now == lastSampleTick + 1L) {
                 double moved = pos.distanceTo(lastSamplePos);
                 double teleportLimit = BorderDash.isActive()
-                    ? 5000000.0
-                    : Math.max(2000.0, player.getDeltaMovement().length() * 10.0);
+                        ? 5000000.0
+                        : Math.max(2000.0, player.getDeltaMovement().length() * 10.0);
                 if (moved < teleportLimit) {
                     measuredSpeed = moved;
                     measuredVertical = pos.y - lastSamplePos.y;
@@ -125,13 +125,17 @@ public class HudRenderer {
 
                                     double altitude = player.getY();
                                     double time = (float) (mc.level == null ? 0L : mc.level.getGameTime())
-                                        + deltaTracker.getGameTimeDeltaPartialTick(false);
+                                            + deltaTracker.getGameTimeDeltaPartialTick(false);
                                     boolean blink = stage >= 3 && cfgBool(FxConfig.HUD_BLINK, true);
-                                    int color = blink ? (((int) (time / 2.0) & 1) == 0 ? colorBlinkA() : colorBlinkB()) : baseColor(stage);
+                                    int color = blink
+                                            ? (((int) (time / 2.0) & 1) == 0 ? colorBlinkA() : colorBlinkB())
+                                            : baseColor(stage);
                                     int smallColor = blink ? color : colorSmall();
                                     Font font = mc.font;
-                                    int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-                                    int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+                                    int screenWidth =
+                                            Minecraft.getInstance().getWindow().getGuiScaledWidth();
+                                    int screenHeight =
+                                            Minecraft.getInstance().getWindow().getGuiScaledHeight();
                                     HudLayout.ensureLoaded(screenWidth, screenHeight);
                                     HudLayout.reloadIfChanged();
                                     int cx = screenWidth / 2 + cfgInt(FxConfig.HUD_X, 0);
@@ -147,7 +151,8 @@ public class HudRenderer {
                                     }
 
                                     if (HudLayout.visible(HudLayout.Element.SPEED)) {
-                                        HudLayout.push(graphics, HudLayout.Element.SPEED, cx - 130 - 100, baseY + 10, true);
+                                        HudLayout.push(
+                                                graphics, HudLayout.Element.SPEED, cx - 130 - 100, baseY + 10, true);
                                         int leftAnchor = cx - 130;
                                         String speedText = String.format("%.0f", FxConfig.displaySpeed(kmh));
                                         String speedUnit = FxConfig.speedUnitLabel();
@@ -155,11 +160,23 @@ public class HudRenderer {
                                         int unitWidth = measure(font, speedUnit, 0.8F);
                                         int speedStart = leftAnchor - speedWidth - 3 - unitWidth;
                                         drawScaled(graphics, font, speedText, speedStart, baseY, 1.6F, color);
-                                        drawScaled(graphics, font, speedUnit, speedStart + speedWidth + 3,
-                                            baseY + Math.round(9.0F * 1.6F) - Math.round(9.0F * 0.8F), 0.8F, smallColor);
+                                        drawScaled(
+                                                graphics,
+                                                font,
+                                                speedUnit,
+                                                speedStart + speedWidth + 3,
+                                                baseY + Math.round(9.0F * 1.6F) - Math.round(9.0F * 0.8F),
+                                                0.8F,
+                                                smallColor);
                                         String machText = String.format("M %.2f", mach);
                                         drawScaled(
-                                            graphics, font, machText, leftAnchor - measure(font, machText, 0.8F), smallY, 0.8F, smallColor);
+                                                graphics,
+                                                font,
+                                                machText,
+                                                leftAnchor - measure(font, machText, 0.8F),
+                                                smallY,
+                                                0.8F,
+                                                smallColor);
                                         HudLayout.pop(graphics);
                                     }
 
@@ -178,20 +195,33 @@ public class HudRenderer {
                                         } else if (ChunkSkip.isFallbackLoading()) {
                                             chunkLabel = "GROUND CONTACT";
                                             chunkSubLabel = "LOADING CHUNKS";
-                                        } else if (ChunkSkip.isLandingCountdownActive() || ChunkSkip.isTerrainLoading()) {
+                                        } else if (ChunkSkip.isLandingCountdownActive()
+                                                || ChunkSkip.isTerrainLoading()) {
                                             chunkLabel = "CHUNK LOADING";
                                         }
 
                                         if (chunkLabel != null) {
                                             int alpha = (int) (255.0F * Math.max(0.0F, Math.min(1.0F, chunkAlpha)));
-                                            drawScaled(graphics, font, chunkLabel, cx - measure(font, chunkLabel, 0.8F) / 2, smallY, 0.8F,
-                                                alpha << 24 | 16777215);
+                                            drawScaled(
+                                                    graphics,
+                                                    font,
+                                                    chunkLabel,
+                                                    cx - measure(font, chunkLabel, 0.8F) / 2,
+                                                    smallY,
+                                                    0.8F,
+                                                    alpha << 24 | 16777215);
                                             if (chunkSubLabel != null) {
                                                 float subScale = 0.71999997F;
                                                 int subY = smallY + Math.round(9.0F * 0.8F) + 1;
                                                 int subAlpha = (int) ((alpha & 0xFF) * 0.85F);
-                                                drawScaled(graphics, font, chunkSubLabel, cx - measure(font, chunkSubLabel, subScale) / 2,
-                                                    subY, subScale, subAlpha << 24 | 16777215);
+                                                drawScaled(
+                                                        graphics,
+                                                        font,
+                                                        chunkSubLabel,
+                                                        cx - measure(font, chunkSubLabel, subScale) / 2,
+                                                        subY,
+                                                        subScale,
+                                                        subAlpha << 24 | 16777215);
                                             }
                                         }
 
@@ -199,14 +229,30 @@ public class HudRenderer {
                                     }
 
                                     if (HudLayout.visible(HudLayout.Element.ALTITUDE)) {
-                                        HudLayout.push(graphics, HudLayout.Element.ALTITUDE, cx + 130 + 100, baseY + 10, true);
+                                        HudLayout.push(
+                                                graphics, HudLayout.Element.ALTITUDE, cx + 130 + 100, baseY + 10, true);
                                         int rightAnchor = cx + 130;
                                         String altText = String.format("%.0f", altitude);
-                                        int altWidth = drawScaled(graphics, font, altText, rightAnchor, baseY, 1.6F, color);
+                                        int altWidth =
+                                                drawScaled(graphics, font, altText, rightAnchor, baseY, 1.6F, color);
                                         float unitScale = 0.9F;
                                         int unitY = (int) (baseY + 9.0F * 1.6F - 9.0F * unitScale);
-                                        drawScaled(graphics, font, "m", rightAnchor + altWidth + 3, unitY, unitScale, smallColor);
-                                        drawScaled(graphics, font, "STG " + stageLabel, rightAnchor, smallY, 0.8F, smallColor);
+                                        drawScaled(
+                                                graphics,
+                                                font,
+                                                "m",
+                                                rightAnchor + altWidth + 3,
+                                                unitY,
+                                                unitScale,
+                                                smallColor);
+                                        drawScaled(
+                                                graphics,
+                                                font,
+                                                "STG " + stageLabel,
+                                                rightAnchor,
+                                                smallY,
+                                                0.8F,
+                                                smallColor);
                                         HudLayout.pop(graphics);
                                     }
 
@@ -214,7 +260,8 @@ public class HudRenderer {
                                     lastBarY = smallY + Math.round(9.0F * 0.8F) + 5;
                                     lastBarWidth = 170;
                                     if (HudLayout.visible(HudLayout.Element.ALTITUDE)) {
-                                        HudLayout.push(graphics, HudLayout.Element.ALTITUDE, cx + 130 + 100, baseY + 10, true);
+                                        HudLayout.push(
+                                                graphics, HudLayout.Element.ALTITUDE, cx + 130 + 100, baseY + 10, true);
                                         int rightAnchor = cx + 130;
                                         double vertical = measuredVertical;
                                         int arrowX = rightAnchor - 14;
@@ -287,7 +334,8 @@ public class HudRenderer {
         boolean resting = !charging && !overdrive && cooldown <= 0;
         float targetOpen = resting ? 0.07F : 1.0F;
         long nowNanos = System.nanoTime();
-        float statusDt = statusFrameNanos == 0L ? 0.016F : Math.min(0.1F, (float) (nowNanos - statusFrameNanos) / 1.0E9F);
+        float statusDt =
+                statusFrameNanos == 0L ? 0.016F : Math.min(0.1F, (float) (nowNanos - statusFrameNanos) / 1.0E9F);
         statusFrameNanos = nowNanos;
         statusOpen = statusOpen + (targetOpen - statusOpen) * Math.min(1.0F, statusDt * 9.0F);
         int openHalf = Math.max(5, Math.round(halfMax * statusOpen));
@@ -405,11 +453,13 @@ public class HudRenderer {
         return best;
     }
 
-    public static int drawScaled(GuiGraphicsExtractor graphics, Font font, String text, int x, int y, float scale, int color) {
+    public static int drawScaled(
+            GuiGraphicsExtractor graphics, Font font, String text, int x, int y, float scale, int color) {
         int guiScale = Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
         int index = fontIndexFor(Math.max(4.0F, 8.0F * scale * guiScale));
         float runScale = 8.0F * scale / FONT_SIZES[index];
-        Component component = Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(FONTS[index])));
+        Component component =
+                Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(FONTS[index])));
         graphics.pose().pushMatrix();
         graphics.pose().translate((float) (x), (float) (y));
         graphics.pose().pushMatrix();
@@ -424,7 +474,8 @@ public class HudRenderer {
         int guiScale = Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale());
         int index = fontIndexFor(Math.max(4.0F, 8.0F * scale * guiScale));
         float runScale = 8.0F * scale / FONT_SIZES[index];
-        Component component = Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(FONTS[index])));
+        Component component =
+                Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(FONTS[index])));
         return Math.round(font.width(component) * runScale);
     }
 
@@ -452,7 +503,14 @@ public class HudRenderer {
     }
 
     public static int drawScaledFont(
-        GuiGraphicsExtractor graphics, Font font, String text, int x, int y, float scale, int color, String family) {
+            GuiGraphicsExtractor graphics,
+            Font font,
+            String text,
+            int x,
+            int y,
+            float scale,
+            int color,
+            String family) {
         float size = 8.0F * scale;
         MsdfFont.draw(graphics, text, x, y + size * 0.84F, size, color);
         return Math.round(MsdfFont.width(text, size));

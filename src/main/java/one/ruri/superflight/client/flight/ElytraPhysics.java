@@ -59,7 +59,8 @@ public final class ElytraPhysics {
     }
 
     public static void tickHoverState(LocalPlayer player) {
-        landingSneakHeld = landingSneakHeld && Minecraft.getInstance().options.keyShift.isDown();
+        landingSneakHeld =
+                landingSneakHeld && Minecraft.getInstance().options.keyShift.isDown();
         if (player == null) {
             hoverActive = false;
             wasInWater = false;
@@ -140,8 +141,8 @@ public final class ElytraPhysics {
                     } else {
                         Autopilot.tickGesture(player);
                         Autopilot.tick(player);
-                        boolean touchingDown =
-                            player.verticalCollisionBelow || player.onGround() && !player.isInWater() && !player.isInLava();
+                        boolean touchingDown = player.verticalCollisionBelow
+                                || player.onGround() && !player.isInWater() && !player.isInLava();
                         if (touchingDown && cruiseLaunchGrace <= 0 && (player.isFallFlying() || hoverActive)) {
                             landingSneakHeld = hoverActive;
                             endFlight(player, "ground contact");
@@ -149,13 +150,18 @@ public final class ElytraPhysics {
 
                         if (cruiseLaunchGrace > 0) {
                             cruiseLaunchGrace--;
-                            if (!player.isFallFlying() && !hoverActive && cruiseLaunchReasserts > 0 && !player.onGround()
-                                && !player.isInWater() && !player.isInLava()) {
+                            if (!player.isFallFlying()
+                                    && !hoverActive
+                                    && cruiseLaunchReasserts > 0
+                                    && !player.onGround()
+                                    && !player.isInWater()
+                                    && !player.isInLava()) {
                                 cruiseLaunchReasserts--;
                                 player.startFallFlying();
 
                                 try {
-                                    player.connection.send(new ServerboundPlayerCommandPacket(player, Action.START_FALL_FLYING));
+                                    player.connection.send(
+                                            new ServerboundPlayerCommandPacket(player, Action.START_FALL_FLYING));
                                 } catch (Throwable var11) {
                                     LOG.debug("could not send the fall-flying start packet: {}", var11.toString());
                                 }
@@ -186,9 +192,13 @@ public final class ElytraPhysics {
                                             stopGlideBilateral(player);
                                             hoverActive = true;
                                             ChunkSkip.onHoverEntered(player);
-                                            LOG.debug("hover: switched back from subsonic stage {}", DabrBoost.getStage());
+                                            LOG.debug(
+                                                    "hover: switched back from subsonic stage {}",
+                                                    DabrBoost.getStage());
                                         } else {
-                                            LOG.debug("hover ignored - only stages below supersonic hand back (stage {})", DabrBoost.getStage());
+                                            LOG.debug(
+                                                    "hover ignored - only stages below supersonic hand back (stage {})",
+                                                    DabrBoost.getStage());
                                         }
                                     } else if (hoverActive) {
                                         hoverActive = false;
@@ -218,14 +228,19 @@ public final class ElytraPhysics {
     }
 
     public static boolean isHovering(LocalPlayer player) {
-        return player != null && wearingUnit(player) && hoverActive && !FuelGauge.empty()
-            && (!player.onGround() || player.isInWater() || player.isInLava()) && !player.isFallFlying() && !player.getAbilities().flying;
+        return player != null
+                && wearingUnit(player)
+                && hoverActive
+                && !FuelGauge.empty()
+                && (!player.onGround() || player.isInWater() || player.isInLava())
+                && !player.isFallFlying()
+                && !player.getAbilities().flying;
     }
 
     public static boolean ownsLimbAnimation(LocalPlayer player) {
         return player != null && wearingUnit(player)
-            ? isHovering(player) || player.isFallFlying() || cruiseLaunchGrace > 0 && !player.onGround()
-            : false;
+                ? isHovering(player) || player.isFallFlying() || cruiseLaunchGrace > 0 && !player.onGround()
+                : false;
     }
 
     public static boolean isHoverActive() {
@@ -234,8 +249,8 @@ public final class ElytraPhysics {
 
     public static boolean suppressSneak(LocalPlayer player) {
         return player != null && !player.isSpectator() && wearingUnit(player)
-            ? hoverActive || landingSneakHeld || player.isFallFlying()
-            : false;
+                ? hoverActive || landingSneakHeld || player.isFallFlying()
+                : false;
     }
 
     public static void tickUnitPresence(LocalPlayer player) {
@@ -292,14 +307,21 @@ public final class ElytraPhysics {
             return false;
         } else {
             return wearingUnit(player) && !hoverActive && !SurvivalGate.offline()
-                ? player.isFallFlying() || player.getDeltaMovement().length() >= 1.5
-                : false;
+                    ? player.isFallFlying() || player.getDeltaMovement().length() >= 1.5
+                    : false;
         }
     }
 
     public static boolean reassertFlight(LocalPlayer player) {
-        if (player == null || !wearingUnit(player) || player.isSpectator() || player.onGround() || player.isInWater() || player.isInLava()
-            || SurvivalGate.offline() || hoverActive || player.getDeltaMovement().length() < 1.5) {
+        if (player == null
+                || !wearingUnit(player)
+                || player.isSpectator()
+                || player.onGround()
+                || player.isInWater()
+                || player.isInLava()
+                || SurvivalGate.offline()
+                || hoverActive
+                || player.getDeltaMovement().length() < 1.5) {
             glideReasserts = 0;
             return false;
         }
@@ -420,8 +442,8 @@ public final class ElytraPhysics {
                     speed = Math.max(0.0, Math.min(DabrBoost.activeEnvelopeCeiling(stage), speed + gravityAlong));
                 } else {
                     double gearAccel = stage == 0
-                        ? DabrBoost.cruiseAccel()
-                        : DabrBoost.thrustAccelPerTickSq(stage) * DabrBoost.gearFade(stage, speed);
+                            ? DabrBoost.cruiseAccel()
+                            : DabrBoost.thrustAccelPerTickSq(stage) * DabrBoost.gearFade(stage, speed);
                     double thrustAccel = throttled ? gearAccel * throttle : 0.0;
                     double drag = k * speed * speed;
 
@@ -451,7 +473,10 @@ public final class ElytraPhysics {
                     double maxTurn = 0.05;
                     if (turned > maxTurn) {
                         Vec3 axis = heading.cross(look);
-                        heading = axis.lengthSqr() < 1.0E-8 ? look : rotateAround(heading, axis.normalize(), maxTurn).normalize();
+                        heading = axis.lengthSqr() < 1.0E-8
+                                ? look
+                                : rotateAround(heading, axis.normalize(), maxTurn)
+                                        .normalize();
                     } else {
                         heading = look;
                     }
@@ -519,7 +544,8 @@ public final class ElytraPhysics {
         double yaw = Math.toRadians(player.getYRot());
         double sin = Math.sin(yaw);
         double cos = Math.cos(yaw);
-        Vec3 target = new Vec3((strafe * cos - forward * sin) * speed, vertical * speed, (forward * cos + strafe * sin) * speed);
+        Vec3 target = new Vec3(
+                (strafe * cos - forward * sin) * speed, vertical * speed, (forward * cos + strafe * sin) * speed);
         if (target.lengthSqr() > speed * speed) {
             target = target.normalize().scale(speed);
         }
@@ -570,9 +596,21 @@ public final class ElytraPhysics {
     private static void probe(LocalPlayer player, int stage, double speed, Vec3 heading, Vec3 look, double angle) {
         if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_DEBUG.get()) {
             if (player.tickCount % 10 == 0) {
-                LOG.debug("flight: stage={} speed={}/t mach={} pitch={} heading=({},{},{}) look=({},{},{}) angle={}",
-                    new Object[] {stage, f(speed), f(speed / 17.15), f(player.getXRot()), f(heading.x), f(heading.y), f(heading.z),
-                        f(look.x), f(look.y), f(look.z), f(Math.toDegrees(angle))});
+                LOG.debug(
+                        "flight: stage={} speed={}/t mach={} pitch={} heading=({},{},{}) look=({},{},{}) angle={}",
+                        new Object[] {
+                            stage,
+                            f(speed),
+                            f(speed / 17.15),
+                            f(player.getXRot()),
+                            f(heading.x),
+                            f(heading.y),
+                            f(heading.z),
+                            f(look.x),
+                            f(look.y),
+                            f(look.z),
+                            f(Math.toDegrees(angle))
+                        });
             }
         }
     }

@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
-import one.ruri.superflight.client.camera.CameraInternalAccess;
 import net.minecraft.client.Camera;
+import one.ruri.superflight.client.camera.CameraInternalAccess;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,13 +10,27 @@ import org.spongepowered.asm.mixin.Shadow;
 @Mixin(Camera.class)
 public abstract class CameraInternalsMixin implements CameraInternalAccess {
     private static final float DEG_TO_RAD = 0.017453292F;
-    @Shadow private float xRot;
-    @Shadow private float yRot;
-    @Shadow private Quaternionf rotation;
-    @Shadow private Vector3f forwards;
-    @Shadow private Vector3f up;
-    @Shadow private Vector3f left;
-    @Shadow private int matrixPropertiesDirty;
+
+    @Shadow
+    private float xRot;
+
+    @Shadow
+    private float yRot;
+
+    @Shadow
+    private Quaternionf rotation;
+
+    @Shadow
+    private Vector3f forwards;
+
+    @Shadow
+    private Vector3f up;
+
+    @Shadow
+    private Vector3f left;
+
+    @Shadow
+    private int matrixPropertiesDirty;
 
     @Override
     public void superflight$applyYawPitchRoll(float yaw, float pitch, float roll) {

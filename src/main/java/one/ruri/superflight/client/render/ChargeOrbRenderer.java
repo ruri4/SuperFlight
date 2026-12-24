@@ -4,9 +4,6 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.fabric.client.FabricClientBridge;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,6 +12,9 @@ import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;
 
@@ -29,13 +29,14 @@ public final class ChargeOrbRenderer {
     private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout(UBO_NAME);
     private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
     private static final RenderPipeline PIPELINE = MachRender.createFullscreenDepthOverlayPipeline(
-        "charge_orb", "core/mach_charge_orb", UBO_LAYOUT, DEPTH_LAYOUT, MachRender.BLEND_ONE_ONE);
+            "charge_orb", "core/mach_charge_orb", UBO_LAYOUT, DEPTH_LAYOUT, MachRender.BLEND_ONE_ONE);
     private static boolean failed;
     private static final List<ChargeOrbRenderer.Orb> ORBS = new ArrayList<>();
     private static final Map<Integer, List<ChargeOrbRenderer.Orb>> REMOTE = new HashMap<>();
 
     public static void spawn(Vec3 offset, float durationSeconds, float startRadius, float strength) {
-        ORBS.add(new ChargeOrbRenderer.Orb(offset, EffectClock.nanos(), Math.max(0.04F, durationSeconds), startRadius, strength));
+        ORBS.add(new ChargeOrbRenderer.Orb(
+                offset, EffectClock.nanos(), Math.max(0.04F, durationSeconds), startRadius, strength));
 
         while (ORBS.size() > MAX_ORBS) {
             ORBS.remove(0);
@@ -49,7 +50,8 @@ public final class ChargeOrbRenderer {
 
     public static void spawnRemote(int ownerId, float durationSeconds, float startRadius, float strength) {
         List<ChargeOrbRenderer.Orb> list = REMOTE.computeIfAbsent(ownerId, key -> new ArrayList<>());
-        list.add(new ChargeOrbRenderer.Orb(Vec3.ZERO, EffectClock.nanos(), Math.max(0.04F, durationSeconds), startRadius, strength));
+        list.add(new ChargeOrbRenderer.Orb(
+                Vec3.ZERO, EffectClock.nanos(), Math.max(0.04F, durationSeconds), startRadius, strength));
 
         while (list.size() > MAX_ORBS) {
             list.remove(0);
@@ -129,7 +131,8 @@ public final class ChargeOrbRenderer {
                 break;
             }
 
-            Vec3 anchor = ContrailRenderer.remoteChargeAnchor(entry.getKey(), frame.partialTick().getGameTimeDeltaPartialTick(false));
+            Vec3 anchor = ContrailRenderer.remoteChargeAnchor(
+                    entry.getKey(), frame.partialTick().getGameTimeDeltaPartialTick(false));
             if (anchor != null && !ContrailRenderer.lineOfSightBlocked(mc, camPos, anchor)) {
                 double camDistance = anchor.distanceTo(camPos);
                 if (!(camDistance > 100000.0)) {
@@ -189,7 +192,7 @@ public final class ChargeOrbRenderer {
         System.arraycopy(alphas, 0, buf, ALPHA_OFFSET, MAX_TOTAL);
 
         MachRender.drawFullscreenDepthOverlay(
-            "Superflight ChargeOrb", PIPELINE, UBO_NAME, MachRender.packFloats(buf), "uDepthTex", depthCopy);
+                "Superflight ChargeOrb", PIPELINE, UBO_NAME, MachRender.packFloats(buf), "uDepthTex", depthCopy);
     }
 
     private static final class Orb {

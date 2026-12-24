@@ -192,8 +192,9 @@ public final class FlightFeel {
     }
 
     public static float getCameraRoll(float partialTicks) {
-        return !CameraController.cameraOverridesEnabled() ? 0.0F
-                                                          : prevRoll + (roll - prevRoll) * Math.max(0.0F, Math.min(1.0F, partialTicks));
+        return !CameraController.cameraOverridesEnabled()
+                ? 0.0F
+                : prevRoll + (roll - prevRoll) * Math.max(0.0F, Math.min(1.0F, partialTicks));
     }
 
     public static boolean isRolling() {

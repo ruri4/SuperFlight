@@ -23,9 +23,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(DistanceManager.class)
 public abstract class PilotDistanceManagerMixin {
-    @Shadow private int simulationDistance;
-    @Shadow private TicketStorage ticketStorage;
-    @Unique private final Map<ServerPlayer, PilotTicketState> superflight$pilotStates = new IdentityHashMap<>();
+    @Shadow
+    private int simulationDistance;
+
+    @Shadow
+    private TicketStorage ticketStorage;
+
+    @Unique
+    private final Map<ServerPlayer, PilotTicketState> superflight$pilotStates = new IdentityHashMap<>();
 
     @Inject(method = "addPlayer", at = @At("HEAD"), cancellable = true)
     private void superflight$addPilot(SectionPos section, ServerPlayer player, CallbackInfo ci) {
@@ -53,7 +58,8 @@ public abstract class PilotDistanceManagerMixin {
 
         for (PilotTicketState state : this.superflight$pilotStates.values()) {
             if (state.tickLevel != newLevel) {
-                this.ticketStorage.removeTicket(new Ticket(PilotChunkRadius.PILOT_SIM_TICKET, state.tickLevel), state.tickChunk);
+                this.ticketStorage.removeTicket(
+                        new Ticket(PilotChunkRadius.PILOT_SIM_TICKET, state.tickLevel), state.tickChunk);
                 this.ticketStorage.addTicket(new Ticket(PilotChunkRadius.PILOT_SIM_TICKET, newLevel), state.tickChunk);
                 state.tickLevel = newLevel;
             }
@@ -81,7 +87,8 @@ public abstract class PilotDistanceManagerMixin {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     ChunkPos chunk = new ChunkPos(base.x() + dx, base.z() + dz);
-                    this.ticketStorage.addTicket(new Ticket(PilotChunkRadius.PILOT_LOAD_TICKET, playerTicketLevel), chunk);
+                    this.ticketStorage.addTicket(
+                            new Ticket(PilotChunkRadius.PILOT_LOAD_TICKET, playerTicketLevel), chunk);
                     chunks.add(chunk);
                 }
             }
@@ -103,10 +110,12 @@ public abstract class PilotDistanceManagerMixin {
             int playerTicketLevel = ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING);
 
             for (ChunkPos chunk : state.chunks) {
-                this.ticketStorage.removeTicket(new Ticket(PilotChunkRadius.PILOT_LOAD_TICKET, playerTicketLevel), chunk);
+                this.ticketStorage.removeTicket(
+                        new Ticket(PilotChunkRadius.PILOT_LOAD_TICKET, playerTicketLevel), chunk);
             }
 
-            this.ticketStorage.removeTicket(new Ticket(PilotChunkRadius.PILOT_SIM_TICKET, state.tickLevel), state.tickChunk);
+            this.ticketStorage.removeTicket(
+                    new Ticket(PilotChunkRadius.PILOT_SIM_TICKET, state.tickLevel), state.tickChunk);
         }
     }
 }

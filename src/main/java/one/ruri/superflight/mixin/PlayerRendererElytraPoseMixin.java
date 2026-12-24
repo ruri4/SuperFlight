@@ -17,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AvatarRenderer.class)
 public abstract class PlayerRendererElytraPoseMixin {
     @Inject(method = "setupRotations", at = @At("HEAD"), cancellable = true)
-    private void superflight$aircraftPose(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+    private void superflight$aircraftPose(
+            AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
@@ -34,7 +35,8 @@ public abstract class PlayerRendererElytraPoseMixin {
     }
 
     @Inject(method = "setupRotations", at = @At("TAIL"))
-    private void superflight$hoverLean(AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
+    private void superflight$hoverLean(
+            AvatarRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && mc.level.getEntity(state.id) instanceof AbstractClientPlayer player) {
             poseStack.rotateAround(HoverPose.lean(player, bodyRot), 0.0F, HoverPose.pivotHeight(player), 0.0F);

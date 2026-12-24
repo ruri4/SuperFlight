@@ -7,7 +7,8 @@ import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class YsmCompat {
-    private static final Path CLIENT_CONFIG = FabricLoader.getInstance().getConfigDir().resolve("yes_steve_model-client.toml");
+    private static final Path CLIENT_CONFIG =
+            FabricLoader.getInstance().getConfigDir().resolve("yes_steve_model-client.toml");
     private static final long REREAD_MS = 1000L;
     private static long lastCheckMs;
     private static long lastModified = -1L;
@@ -37,7 +38,8 @@ public final class YsmCompat {
             }
 
             lastModified = modified;
-            boolean disabled = readGeneralBoolean(Files.readAllLines(CLIENT_CONFIG, StandardCharsets.UTF_8), "DisableSelfModel");
+            boolean disabled =
+                    readGeneralBoolean(Files.readAllLines(CLIENT_CONFIG, StandardCharsets.UTF_8), "DisableSelfModel");
             selfModelDisabled = disabled;
             return disabled;
         } catch (Throwable t) {

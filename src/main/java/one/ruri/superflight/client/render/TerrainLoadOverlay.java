@@ -1,17 +1,16 @@
 package one.ruri.superflight.client.render;
 
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.hud.HudLayout;
 import one.ruri.superflight.client.hud.HudRenderer;
 import one.ruri.superflight.client.world.ChunkSkip;
-import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 
 public class TerrainLoadOverlay {
     private static float visStickRoll;

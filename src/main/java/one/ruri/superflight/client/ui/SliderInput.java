@@ -25,7 +25,8 @@ final class SliderInput {
     private SliderInput() {}
 
     /** The setting behind a slider. The id tells rows apart. */
-    record Target(Object id, SliderFormat format, double min, double max, DoubleSupplier getter, DoubleConsumer setter) {}
+    record Target(
+            Object id, SliderFormat format, double min, double max, DoubleSupplier getter, DoubleConsumer setter) {}
 
     static boolean isActive() {
         return target != null;
@@ -68,8 +69,8 @@ final class SliderInput {
         edited.setter().accept(allowed);
         FxConfig.saveClient();
         if (Math.abs(value - allowed) > Math.abs(allowed) * 1.0E-3) {
-            ControlPanelScreen.showHint(
-                "ALLOWED: " + edited.format().show(edited.min()) + " TO " + edited.format().show(edited.max()));
+            ControlPanelScreen.showHint("ALLOWED: " + edited.format().show(edited.min()) + " TO "
+                    + edited.format().show(edited.max()));
         }
     }
 
@@ -132,7 +133,10 @@ final class SliderInput {
     }
 
     private static String plainNumber(double value) {
-        return new BigDecimal(value).round(new MathContext(6)).stripTrailingZeros().toPlainString();
+        return new BigDecimal(value)
+                .round(new MathContext(6))
+                .stripTrailingZeros()
+                .toPlainString();
     }
 
     static void draw(float right, float rowTop, float width) {
@@ -147,12 +151,14 @@ final class SliderInput {
         float numberWidth = PanelDraw.textWidth(text, TEXT_SIZE, TRACKING);
         float numberRight = x - 1.5F;
         if (selected) {
-            PanelDraw.fill(numberRight - numberWidth - 1.0F, rowTop + 5.5F, numberWidth + 2.0F, 8.0F, PanelDraw.TRACK_SOFT);
+            PanelDraw.fill(
+                    numberRight - numberWidth - 1.0F, rowTop + 5.5F, numberWidth + 2.0F, 8.0F, PanelDraw.TRACK_SOFT);
         } else if (System.currentTimeMillis() / 500L % 2L == 0L) {
             PanelDraw.fill(x - 1.0F, rowTop + 5.5F, 1.0F, 8.0F, PanelDraw.BLUE_BRIGHT);
         }
 
         PanelDraw.textRight(text, numberRight, baseline, TEXT_SIZE, PanelDraw.BLUE_BRIGHT, TRACKING);
-        PanelDraw.textRight(unit.prefix(), numberRight - numberWidth - 1.0F, baseline, TEXT_SIZE, PanelDraw.MUTED, TRACKING);
+        PanelDraw.textRight(
+                unit.prefix(), numberRight - numberWidth - 1.0F, baseline, TEXT_SIZE, PanelDraw.MUTED, TRACKING);
     }
 }

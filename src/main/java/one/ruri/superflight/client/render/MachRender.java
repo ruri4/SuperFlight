@@ -25,7 +25,6 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -52,8 +51,9 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class MachRender {
     public static final String HUD_PARAMS_UNIFORM = "HudParams";
-    public static final BindGroupLayout HUD_PARAMS_LAYOUT =
-        BindGroupLayout.builder().withUniform(HUD_PARAMS_UNIFORM, UniformType.UNIFORM_BUFFER).build();
+    public static final BindGroupLayout HUD_PARAMS_LAYOUT = BindGroupLayout.builder()
+            .withUniform(HUD_PARAMS_UNIFORM, UniformType.UNIFORM_BUFFER)
+            .build();
     public static final DepthStencilState DEPTH_READ_WRITE = DepthStencilState.DEFAULT;
     public static final DepthStencilState DEPTH_ALWAYS_NO_WRITE = new DepthStencilState(CompareOp.ALWAYS_PASS, false);
     public static final ColorTargetState BLEND_TRANSLUCENT = new ColorTargetState(BlendFunction.TRANSLUCENT);
@@ -79,28 +79,33 @@ public final class MachRender {
     private MachRender() {}
 
     public static BindGroupLayout uboLayout(String name) {
-        return BindGroupLayout.builder().withUniform(name, UniformType.UNIFORM_BUFFER).build();
+        return BindGroupLayout.builder()
+                .withUniform(name, UniformType.UNIFORM_BUFFER)
+                .build();
     }
 
     public static BindGroupLayout samplerLayout(String name) {
-        return BindGroupLayout.builder().withUniform(name, UniformType.COMBINED_IMAGE_SAMPLER).build();
+        return BindGroupLayout.builder()
+                .withUniform(name, UniformType.COMBINED_IMAGE_SAMPLER)
+                .build();
     }
 
     public static GuiPipeline createHudPipeline(String name, String shaderPath, boolean textured, boolean additive) {
         Identifier shaderId = Identifier.fromNamespaceAndPath("superflight", shaderPath);
         return GuiPipeline.of(() -> {
             RenderPipeline.Builder b = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-                                           .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
-                                           .withBindGroupLayout(BindGroupLayouts.PROJECTION)
-                                           .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-                                           .withBindGroupLayout(HUD_PARAMS_LAYOUT)
-                                           .withVertexShader(shaderId)
-                                           .withFragmentShader(shaderId)
-                                           .withColorTargetState(additive ? BLEND_ADDITIVE : BLEND_TRANSLUCENT)
-                                           .withPrimitiveTopology(PrimitiveTopology.QUADS)
-                                           .withCull(false);
+                    .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
+                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                    .withBindGroupLayout(HUD_PARAMS_LAYOUT)
+                    .withVertexShader(shaderId)
+                    .withFragmentShader(shaderId)
+                    .withColorTargetState(additive ? BLEND_ADDITIVE : BLEND_TRANSLUCENT)
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                    .withCull(false);
             if (textured) {
-                b.withBindGroupLayout(BindGroupLayouts.SAMPLER0).withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR);
+                b.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+                        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR);
             } else {
                 b.withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR);
             }
@@ -109,57 +114,68 @@ public final class MachRender {
     }
 
     public static RenderPipeline createFullscreenPostPipeline(
-        String name, String fragShaderPath, BindGroupLayout uboLayout, @Nullable ColorTargetState colorTarget) {
+            String name, String fragShaderPath, BindGroupLayout uboLayout, @Nullable ColorTargetState colorTarget) {
         return RenderPipeline.builder()
-            .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
-            .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragShaderPath))
-            .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            .withBindGroupLayout(uboLayout)
-            .withColorTargetState(colorTarget != null ? colorTarget : BLEND_OPAQUE)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-            .withCull(false)
-            .build();
+                .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragShaderPath))
+                .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+                .withBindGroupLayout(uboLayout)
+                .withColorTargetState(colorTarget != null ? colorTarget : BLEND_OPAQUE)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withCull(false)
+                .build();
     }
 
     public static RenderPipeline createFullscreenOverlayPipeline(
-        String name, String fragShaderPath, BindGroupLayout uboLayout, ColorTargetState colorTarget) {
+            String name, String fragShaderPath, BindGroupLayout uboLayout, ColorTargetState colorTarget) {
         return RenderPipeline.builder()
-            .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
-            .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragShaderPath))
-            .withBindGroupLayout(uboLayout)
-            .withColorTargetState(colorTarget)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-            .withCull(false)
-            .build();
+                .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragShaderPath))
+                .withBindGroupLayout(uboLayout)
+                .withColorTargetState(colorTarget)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withCull(false)
+                .build();
     }
 
     public static RenderPipeline createFullscreenDepthOverlayPipeline(
-        String name, String fragShaderPath, BindGroupLayout uboLayout, BindGroupLayout depthSamplerLayout, ColorTargetState colorTarget) {
+            String name,
+            String fragShaderPath,
+            BindGroupLayout uboLayout,
+            BindGroupLayout depthSamplerLayout,
+            ColorTargetState colorTarget) {
         return RenderPipeline.builder()
-            .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
-            .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragShaderPath))
-            .withBindGroupLayout(uboLayout)
-            .withBindGroupLayout(depthSamplerLayout)
-            .withColorTargetState(colorTarget)
-            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
-            .withCull(false)
-            .build();
+                .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
+                .withVertexShader(Identifier.withDefaultNamespace("core/screentriangle"))
+                .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragShaderPath))
+                .withBindGroupLayout(uboLayout)
+                .withBindGroupLayout(depthSamplerLayout)
+                .withColorTargetState(colorTarget)
+                .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+                .withCull(false)
+                .build();
     }
 
-    public static RenderPipeline create3DPipeline(String name, String vertPath, String fragPath, VertexFormat format,
-        PrimitiveTopology topology, @Nullable DepthStencilState depthState, ColorTargetState colorTarget, boolean cull,
-        BindGroupLayout... layouts) {
+    public static RenderPipeline create3DPipeline(
+            String name,
+            String vertPath,
+            String fragPath,
+            VertexFormat format,
+            PrimitiveTopology topology,
+            @Nullable DepthStencilState depthState,
+            ColorTargetState colorTarget,
+            boolean cull,
+            BindGroupLayout... layouts) {
         RenderPipeline.Builder b = RenderPipeline.builder()
-                                       .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
-                                       .withVertexShader(Identifier.fromNamespaceAndPath("superflight", vertPath))
-                                       .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragPath))
-                                       .withVertexBinding(0, format)
-                                       .withColorTargetState(colorTarget)
-                                       .withPrimitiveTopology(topology)
-                                       .withCull(cull);
+                .withLocation(Identifier.fromNamespaceAndPath("superflight", "pipeline/" + name))
+                .withVertexShader(Identifier.fromNamespaceAndPath("superflight", vertPath))
+                .withFragmentShader(Identifier.fromNamespaceAndPath("superflight", fragPath))
+                .withVertexBinding(0, format)
+                .withColorTargetState(colorTarget)
+                .withPrimitiveTopology(topology)
+                .withCull(cull);
         if (depthState != null) {
             b.withDepthStencilState(depthState);
         }
@@ -177,7 +193,9 @@ public final class MachRender {
         inverseView.transform(forward);
         inverseView.transform(up);
         inverseView.transform(right);
-        if (!(forward.lengthSquared() < 1.0E-6F) && !(up.lengthSquared() < 1.0E-6F) && !(right.lengthSquared() < 1.0E-6F)) {
+        if (!(forward.lengthSquared() < 1.0E-6F)
+                && !(up.lengthSquared() < 1.0E-6F)
+                && !(right.lengthSquared() < 1.0E-6F)) {
             forward.normalize();
             up.normalize();
             right.normalize();
@@ -205,7 +223,8 @@ public final class MachRender {
                 dummyView = null;
             }
             GpuDevice device = RenderSystem.getDevice();
-            dummyTex = device.createTexture("Superflight Dummy 1x1", GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, 1, 1, 1, 1);
+            dummyTex = device.createTexture(
+                    "Superflight Dummy 1x1", GpuTexture.USAGE_TEXTURE_BINDING, GpuFormat.RGBA8_UNORM, 1, 1, 1, 1);
             dummyView = device.createTextureView(dummyTex);
         }
         return dummyView;
@@ -221,7 +240,7 @@ public final class MachRender {
     }
 
     public static void drawFullscreenPost(
-        String label, RenderPipeline pipeline, String uboName, byte[] uboBytes, GpuTextureView colorCopy) {
+            String label, RenderPipeline pipeline, String uboName, byte[] uboBytes, GpuTextureView colorCopy) {
         GpuBufferSlice ubo = uploadUniform(uboBytes);
         try (RenderPass pass = openMainColorPass(label)) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
@@ -231,8 +250,13 @@ public final class MachRender {
         }
     }
 
-    public static void drawFullscreenDepthOverlay(String label, RenderPipeline pipeline, String uboName, byte[] uboBytes,
-        String depthSamplerName, @Nullable GpuTextureView depthCopy) {
+    public static void drawFullscreenDepthOverlay(
+            String label,
+            RenderPipeline pipeline,
+            String uboName,
+            byte[] uboBytes,
+            String depthSamplerName,
+            @Nullable GpuTextureView depthCopy) {
         GpuBufferSlice ubo = uploadUniform(uboBytes);
         GpuTextureView view = depthCopy != null ? depthCopy : dummyTextureView();
         try (RenderPass pass = openMainColorPass(label)) {
@@ -250,8 +274,9 @@ public final class MachRender {
         if (padded == 0) {
             padded = 16;
         }
-        try (GpuBufferSlice.MappedView mapped =
-                 device.createCommandEncoder().transientMemory().allocateGpuMapped(padded, align, GpuBuffer.USAGE_UNIFORM)) {
+        try (GpuBufferSlice.MappedView mapped = device.createCommandEncoder()
+                .transientMemory()
+                .allocateGpuMapped(padded, align, GpuBuffer.USAGE_UNIFORM)) {
             ByteBuffer dst = mapped.data();
             dst.position(0);
             dst.put(std140Bytes);
@@ -271,7 +296,8 @@ public final class MachRender {
     public static GpuBufferSlice uploadFloats(float[] floats, int floatCount, @GpuBuffer.Usage int usage) {
         long byteSize = (long) floatCount * 4L;
         GpuDevice device = RenderSystem.getDevice();
-        try (GpuBufferSlice.MappedView mapped = device.createCommandEncoder().transientMemory().allocateGpuMapped(byteSize, 16L, usage)) {
+        try (GpuBufferSlice.MappedView mapped =
+                device.createCommandEncoder().transientMemory().allocateGpuMapped(byteSize, 16L, usage)) {
             ByteBuffer dst = mapped.data();
             dst.order(ByteOrder.nativeOrder());
             dst.position(0);
@@ -287,8 +313,9 @@ public final class MachRender {
     public static GpuBufferSlice uploadIndexInts(int[] indices, int count) {
         long byteSize = (long) count * 4L;
         GpuDevice device = RenderSystem.getDevice();
-        try (GpuBufferSlice.MappedView mapped =
-                 device.createCommandEncoder().transientMemory().allocateGpuMapped(byteSize, 16L, GpuBuffer.USAGE_INDEX)) {
+        try (GpuBufferSlice.MappedView mapped = device.createCommandEncoder()
+                .transientMemory()
+                .allocateGpuMapped(byteSize, 16L, GpuBuffer.USAGE_INDEX)) {
             ByteBuffer dst = mapped.data();
             dst.order(ByteOrder.nativeOrder());
             dst.position(0);
@@ -300,8 +327,9 @@ public final class MachRender {
     public static GpuBufferSlice uploadIndexShorts(short[] indices, int count) {
         long byteSize = (long) count * 2L;
         GpuDevice device = RenderSystem.getDevice();
-        try (GpuBufferSlice.MappedView mapped =
-                 device.createCommandEncoder().transientMemory().allocateGpuMapped(byteSize, 16L, GpuBuffer.USAGE_INDEX)) {
+        try (GpuBufferSlice.MappedView mapped = device.createCommandEncoder()
+                .transientMemory()
+                .allocateGpuMapped(byteSize, 16L, GpuBuffer.USAGE_INDEX)) {
             ByteBuffer dst = mapped.data();
             dst.order(ByteOrder.nativeOrder());
             dst.position(0);
@@ -326,14 +354,20 @@ public final class MachRender {
 
     public static RenderPass openMainColorDepthPass(String label) {
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            () -> label, RenderPassLayouts.COLOR_DEPTH, target.getColorTextureView(), target.getDepthTextureView());
+        return RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(
+                        () -> label,
+                        RenderPassLayouts.COLOR_DEPTH,
+                        target.getColorTextureView(),
+                        target.getDepthTextureView());
     }
 
     public static RenderPass openMainColorPass(String label) {
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        return RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            () -> label, RenderPassLayouts.COLOR_ONLY, target.getColorTextureView());
+        return RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(() -> label, RenderPassLayouts.COLOR_ONLY, target.getColorTextureView());
     }
 
     public static @Nullable GpuTextureView copyMainDepth() {
@@ -348,8 +382,11 @@ public final class MachRender {
             return null;
         }
         GpuDevice device = RenderSystem.getDevice();
-        if (depthCopyTex == null || depthCopyTex.isClosed() || depthCopyW != w || depthCopyH != h
-            || depthCopyTex.getFormat() != srcDepth.getFormat()) {
+        if (depthCopyTex == null
+                || depthCopyTex.isClosed()
+                || depthCopyW != w
+                || depthCopyH != h
+                || depthCopyTex.getFormat() != srcDepth.getFormat()) {
             if (depthCopyView != null) {
                 depthCopyView.close();
                 depthCopyView = null;
@@ -359,7 +396,13 @@ public final class MachRender {
                 depthCopyTex = null;
             }
             depthCopyTex = device.createTexture(
-                "Superflight Depth Copy", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, srcDepth.getFormat(), w, h, 1, 1);
+                    "Superflight Depth Copy",
+                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+                    srcDepth.getFormat(),
+                    w,
+                    h,
+                    1,
+                    1);
             depthCopyView = device.createTextureView(depthCopyTex);
             depthCopyW = w;
             depthCopyH = h;
@@ -381,8 +424,11 @@ public final class MachRender {
             return null;
         }
         GpuDevice device = RenderSystem.getDevice();
-        if (colorCopyTex == null || colorCopyTex.isClosed() || colorCopyW != w || colorCopyH != h
-            || colorCopyTex.getFormat() != srcColor.getFormat()) {
+        if (colorCopyTex == null
+                || colorCopyTex.isClosed()
+                || colorCopyW != w
+                || colorCopyH != h
+                || colorCopyTex.getFormat() != srcColor.getFormat()) {
             if (colorCopyView != null) {
                 colorCopyView.close();
                 colorCopyView = null;
@@ -392,7 +438,13 @@ public final class MachRender {
                 colorCopyTex = null;
             }
             colorCopyTex = device.createTexture(
-                "Superflight Color Copy", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING, srcColor.getFormat(), w, h, 1, 1);
+                    "Superflight Color Copy",
+                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+                    srcColor.getFormat(),
+                    w,
+                    h,
+                    1,
+                    1);
             colorCopyView = device.createTextureView(colorCopyTex);
             colorCopyW = w;
             colorCopyH = h;
@@ -414,41 +466,108 @@ public final class MachRender {
         return RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
     }
 
-    public static void submitHudQuad(GuiGraphicsExtractor graphics, GuiPipeline pipeline, TextureSetup textureSetup, float x0, float y0,
-        float x1, float y1, float u0, float v0, float u1, float v1, int color, byte[] uniformBytes) {
+    public static void submitHudQuad(
+            GuiGraphicsExtractor graphics,
+            GuiPipeline pipeline,
+            TextureSetup textureSetup,
+            float x0,
+            float y0,
+            float x1,
+            float y1,
+            float u0,
+            float v0,
+            float u1,
+            float v1,
+            int color,
+            byte[] uniformBytes) {
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = graphics.scissorStack.peek();
-        ScreenRectangle raw = new ScreenRectangle((int) Math.floor(Math.min(x0, x1)), (int) Math.floor(Math.min(y0, y1)),
-            Math.max(1, (int) Math.ceil(Math.abs(x1 - x0))), Math.max(1, (int) Math.ceil(Math.abs(y1 - y0))))
-                                  .transformMaxBounds(pose);
+        ScreenRectangle raw = new ScreenRectangle(
+                        (int) Math.floor(Math.min(x0, x1)),
+                        (int) Math.floor(Math.min(y0, y1)),
+                        Math.max(1, (int) Math.ceil(Math.abs(x1 - x0))),
+                        Math.max(1, (int) Math.ceil(Math.abs(y1 - y0))))
+                .transformMaxBounds(pose);
         ScreenRectangle bounds = scissor != null ? scissor.intersection(raw) : raw;
-        graphics.guiRenderState.addGuiElement(
-            new UniformGuiQuadState(pipeline, textureSetup, pose, x0, y0, x1, y1, u0, v0, u1, v1, HudFx.fade(color), uniformBytes,
-                scissor, bounds));
+        graphics.guiRenderState.addGuiElement(new UniformGuiQuadState(
+                pipeline,
+                textureSetup,
+                pose,
+                x0,
+                y0,
+                x1,
+                y1,
+                u0,
+                v0,
+                u1,
+                v1,
+                HudFx.fade(color),
+                uniformBytes,
+                scissor,
+                bounds));
     }
 
     public static void submitHudQuad(
-        GuiGraphicsExtractor graphics, GuiPipeline pipeline, float x0, float y0, float x1, float y1, int color, byte[] uniformBytes) {
-        submitHudQuad(graphics, pipeline, TextureSetup.noTexture(), x0, y0, x1, y1, 0.0F, 0.0F, 1.0F, 1.0F, color, uniformBytes);
+            GuiGraphicsExtractor graphics,
+            GuiPipeline pipeline,
+            float x0,
+            float y0,
+            float x1,
+            float y1,
+            int color,
+            byte[] uniformBytes) {
+        submitHudQuad(
+                graphics,
+                pipeline,
+                TextureSetup.noTexture(),
+                x0,
+                y0,
+                x1,
+                y1,
+                0.0F,
+                0.0F,
+                1.0F,
+                1.0F,
+                color,
+                uniformBytes);
     }
 
-    public static void submitHudMesh(GuiGraphicsExtractor graphics, GuiPipeline pipeline, TextureSetup textureSetup,
-        ScreenRectangle rawBounds, byte[] uniformBytes, Consumer<VertexConsumer> vertexEmitter) {
+    public static void submitHudMesh(
+            GuiGraphicsExtractor graphics,
+            GuiPipeline pipeline,
+            TextureSetup textureSetup,
+            ScreenRectangle rawBounds,
+            byte[] uniformBytes,
+            Consumer<VertexConsumer> vertexEmitter) {
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = graphics.scissorStack.peek();
         ScreenRectangle transformed = rawBounds.transformMaxBounds(pose);
         ScreenRectangle bounds = scissor != null ? scissor.intersection(transformed) : transformed;
         graphics.guiRenderState.addGuiElement(
-            new UniformGuiMeshState(pipeline, textureSetup, uniformBytes, vertexEmitter, scissor, bounds));
+                new UniformGuiMeshState(pipeline, textureSetup, uniformBytes, vertexEmitter, scissor, bounds));
     }
 
     public interface UniformGuiElementRenderState extends GuiElementRenderState {
         byte[] superflight$uniformBytes();
     }
 
-    public record UniformGuiQuadState(GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2fc pose, float x0, float y0, float x1,
-        float y1, float u0, float v0, float u1, float v1, int color, byte[] uniformBytes, @Nullable ScreenRectangle scissorArea,
-        @Nullable ScreenRectangle bounds) implements UniformGuiElementRenderState {
+    public record UniformGuiQuadState(
+            GuiPipeline pipeline,
+            TextureSetup textureSetup,
+            Matrix3x2fc pose,
+            float x0,
+            float y0,
+            float x1,
+            float y1,
+            float u0,
+            float v0,
+            float u1,
+            float v1,
+            int color,
+            byte[] uniformBytes,
+            @Nullable ScreenRectangle scissorArea,
+            @Nullable ScreenRectangle bounds)
+            implements UniformGuiElementRenderState {
         @Override
         public byte[] superflight$uniformBytes() {
             return this.uniformBytes;
@@ -456,16 +575,29 @@ public final class MachRender {
 
         @Override
         public void buildVertices(VertexConsumer consumer) {
-            consumer.addVertexWith2DPose(this.pose, this.x0, this.y0).setUv(this.u0, this.v0).setColor(this.color);
-            consumer.addVertexWith2DPose(this.pose, this.x0, this.y1).setUv(this.u0, this.v1).setColor(this.color);
-            consumer.addVertexWith2DPose(this.pose, this.x1, this.y1).setUv(this.u1, this.v1).setColor(this.color);
-            consumer.addVertexWith2DPose(this.pose, this.x1, this.y0).setUv(this.u1, this.v0).setColor(this.color);
+            consumer.addVertexWith2DPose(this.pose, this.x0, this.y0)
+                    .setUv(this.u0, this.v0)
+                    .setColor(this.color);
+            consumer.addVertexWith2DPose(this.pose, this.x0, this.y1)
+                    .setUv(this.u0, this.v1)
+                    .setColor(this.color);
+            consumer.addVertexWith2DPose(this.pose, this.x1, this.y1)
+                    .setUv(this.u1, this.v1)
+                    .setColor(this.color);
+            consumer.addVertexWith2DPose(this.pose, this.x1, this.y0)
+                    .setUv(this.u1, this.v0)
+                    .setColor(this.color);
         }
     }
 
-    public record UniformGuiMeshState(GuiPipeline pipeline, TextureSetup textureSetup, byte[] uniformBytes,
-        Consumer<VertexConsumer> vertexEmitter, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds)
-        implements UniformGuiElementRenderState {
+    public record UniformGuiMeshState(
+            GuiPipeline pipeline,
+            TextureSetup textureSetup,
+            byte[] uniformBytes,
+            Consumer<VertexConsumer> vertexEmitter,
+            @Nullable ScreenRectangle scissorArea,
+            @Nullable ScreenRectangle bounds)
+            implements UniformGuiElementRenderState {
         @Override
         public byte[] superflight$uniformBytes() {
             return this.uniformBytes;

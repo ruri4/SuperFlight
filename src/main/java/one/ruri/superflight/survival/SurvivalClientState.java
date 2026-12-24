@@ -32,10 +32,31 @@ public final class SurvivalClientState {
     private static boolean lastCreative;
     private static boolean heldOnce;
 
-    public static void update(boolean active, boolean creativeFlag, int mkLevel, int heatLv, int coolLv, int fuelLv, int recoveryLv,
-        double mileage, boolean coreWorn, double fuelPoints, double heatPoints, double tankMax, double heatCap, boolean isOffline,
-        long loggedTicks, double travelledKm, double topSpeed, double topAltitude, double charged, long firstDay, long longestSession,
-        double burned, long[] stageLog, long[] counterLog) {
+    public static void update(
+            boolean active,
+            boolean creativeFlag,
+            int mkLevel,
+            int heatLv,
+            int coolLv,
+            int fuelLv,
+            int recoveryLv,
+            double mileage,
+            boolean coreWorn,
+            double fuelPoints,
+            double heatPoints,
+            double tankMax,
+            double heatCap,
+            boolean isOffline,
+            long loggedTicks,
+            double travelledKm,
+            double topSpeed,
+            double topAltitude,
+            double charged,
+            long firstDay,
+            long longestSession,
+            double burned,
+            long[] stageLog,
+            long[] counterLog) {
         available = true;
         survivalActive = active;
         creative = creativeFlag;

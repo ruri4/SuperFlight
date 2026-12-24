@@ -1,6 +1,5 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.ModLog;
 import java.util.concurrent.atomic.AtomicLong;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
@@ -9,8 +8,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class PathSurfaceProbe {
@@ -22,7 +22,12 @@ public final class PathSurfaceProbe {
     private PathSurfaceProbe() {}
 
     public static void request(MinecraftServer server, ResourceKey<Level> dimension, int[] xs, int[] zs) {
-        if (server != null && dimension != null && xs != null && zs != null && xs.length != 0 && server.isSingleplayer()) {
+        if (server != null
+                && dimension != null
+                && xs != null
+                && zs != null
+                && xs.length != 0
+                && server.isSingleplayer()) {
             int[] reqX = (int[]) xs.clone();
             int[] reqZ = (int[]) zs.clone();
             server.execute(() -> compute(server, dimension, reqX, reqZ));
@@ -48,16 +53,18 @@ public final class PathSurfaceProbe {
             SAMPLES.addAndGet(xs.length);
             RESOLVED.addAndGet(resolved);
             if (requests % 20L == 0L) {
-                LOG.debug("path probe batch={} resolved={} took={}us totalSamples={} totalResolved={}",
-                    new Object[] {xs.length, resolved, tookUs, SAMPLES.get(), RESOLVED.get()});
+                LOG.debug(
+                        "path probe batch={} resolved={} took={}us totalSamples={} totalResolved={}",
+                        new Object[] {xs.length, resolved, tookUs, SAMPLES.get(), RESOLVED.get()});
             }
         }
     }
 
     private static boolean isJjtOverworld(ServerLevel level) {
         try {
-            return !FabricLoader.getInstance().isModLoaded("jjthunder_to_the_max") ? false
-                                                                                   : level != null && level.dimension() == Level.OVERWORLD;
+            return !FabricLoader.getInstance().isModLoaded("jjthunder_to_the_max")
+                    ? false
+                    : level != null && level.dimension() == Level.OVERWORLD;
         } catch (Throwable ignored) {
             return false;
         }
@@ -86,7 +93,12 @@ public final class PathSurfaceProbe {
             }
 
             if (level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator noise) {
-                int height = noise.getFirstFreeHeight(x, z, Types.MOTION_BLOCKING_NO_LEAVES, level, level.getChunkSource().randomState());
+                int height = noise.getFirstFreeHeight(
+                        x,
+                        z,
+                        Types.MOTION_BLOCKING_NO_LEAVES,
+                        level,
+                        level.getChunkSource().randomState());
                 if (height > level.getMinY() + 1 && height < (level.getMaxY() + 1)) {
                     return height;
                 }
@@ -108,7 +120,12 @@ public final class PathSurfaceProbe {
                 }
             }
         } catch (Throwable var10) {
-            LOG.debug("surface probe failed at {},{} in {}: {}", x, z, level.dimension().identifier(), var10.toString());
+            LOG.debug(
+                    "surface probe failed at {},{} in {}: {}",
+                    x,
+                    z,
+                    level.dimension().identifier(),
+                    var10.toString());
         }
 
         return -2147483648;
@@ -128,9 +145,11 @@ public final class PathSurfaceProbe {
             BlockPos feet = new BlockPos(x, y, z);
             BlockPos head = new BlockPos(x, y + 1, z);
             BlockState belowState = level.getBlockState(below);
-            if (!belowState.getCollisionShape(level, below).isEmpty() && belowState.getFluidState().isEmpty()) {
+            if (!belowState.getCollisionShape(level, below).isEmpty()
+                    && belowState.getFluidState().isEmpty()) {
                 BlockState feetState = level.getBlockState(feet);
-                if (feetState.getCollisionShape(level, feet).isEmpty() && feetState.getFluidState().isEmpty()) {
+                if (feetState.getCollisionShape(level, feet).isEmpty()
+                        && feetState.getFluidState().isEmpty()) {
                     BlockState headState = level.getBlockState(head);
                     if (headState.getCollisionShape(level, head).isEmpty()) {
                         return y;

@@ -2,13 +2,6 @@ package one.ruri.superflight.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.world.ChunkSkip;
 import java.util.Locale;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -22,6 +15,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.world.ChunkSkip;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -67,18 +67,22 @@ public class SelfModelFallback {
             if (!poseBlendLiveActive) {
                 poseBlendLiveActive = true;
                 poseBlendLiveFrames = 0;
-                LOG.debug("pose_anim start target={} duration={}s dt={}ms",
-                    new Object[] {String.format(Locale.ROOT, "%.2f", target), String.format(Locale.ROOT, "%.2f", durationSeconds),
-                        Math.round(dt * 1000.0F)});
+                LOG.debug("pose_anim start target={} duration={}s dt={}ms", new Object[] {
+                    String.format(Locale.ROOT, "%.2f", target),
+                    String.format(Locale.ROOT, "%.2f", durationSeconds),
+                    Math.round(dt * 1000.0F)
+                });
             }
 
             if (flightPoseRamp >= 0.999F) {
                 poseBlendLiveFrames = 0;
             } else {
                 if (++poseBlendLiveFrames % 10 == 0) {
-                    LOG.debug("pose_anim f={} target={} ramp={}",
-                        new Object[] {poseBlendLiveFrames, String.format(Locale.ROOT, "%.2f", target),
-                            String.format(Locale.ROOT, "%.2f", flightPoseRamp)});
+                    LOG.debug("pose_anim f={} target={} ramp={}", new Object[] {
+                        poseBlendLiveFrames,
+                        String.format(Locale.ROOT, "%.2f", target),
+                        String.format(Locale.ROOT, "%.2f", flightPoseRamp)
+                    });
                 }
             }
         }
@@ -89,8 +93,9 @@ public class SelfModelFallback {
         LocalPlayer player = mc.player;
         if (player != null && mc.level != null) {
             long now = System.nanoTime();
-            float dt = poseBlendLastFrameNanos == 0L ? 0.016F
-                                                     : Math.min(0.12F, Math.max(0.001F, (float) (now - poseBlendLastFrameNanos) / 1.0E9F));
+            float dt = poseBlendLastFrameNanos == 0L
+                    ? 0.016F
+                    : Math.min(0.12F, Math.max(0.001F, (float) (now - poseBlendLastFrameNanos) / 1.0E9F));
             poseBlendLastFrameNanos = now;
             boolean realistic = RealisticFlight.isRealisticFlying(player);
             if (realistic) {
@@ -105,7 +110,8 @@ public class SelfModelFallback {
             boolean blendingIn = target > flightPoseRamp;
             float blendSeconds = blendingIn ? 0.28F : 0.36F;
             float step = dt / blendSeconds;
-            flightPoseRamp = blendingIn ? Math.min(target, flightPoseRamp + step) : Math.max(target, flightPoseRamp - step);
+            flightPoseRamp =
+                    blendingIn ? Math.min(target, flightPoseRamp + step) : Math.max(target, flightPoseRamp - step);
             if (flightPoseRamp < 0.002F) {
                 flightPoseRamp = 0.0F;
             }
@@ -139,10 +145,14 @@ public class SelfModelFallback {
     private static boolean shouldTakeOver(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (player != null && mc.level != null) {
-            boolean chunkMissing = !clientChunkUsable(mc, player.blockPosition().getX() >> 4, player.blockPosition().getZ() >> 4);
+            boolean chunkMissing = !clientChunkUsable(
+                    mc,
+                    player.blockPosition().getX() >> 4,
+                    player.blockPosition().getZ() >> 4);
             Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
             boolean culled = !player.shouldRender(cameraPos.x, cameraPos.y, cameraPos.z);
-            boolean unitFlight = ElytraPhysics.wearingUnit(player) && (player.isFallFlying() || ElytraPhysics.isHovering(player));
+            boolean unitFlight =
+                    ElytraPhysics.wearingUnit(player) && (player.isFallFlying() || ElytraPhysics.isHovering(player));
             boolean flightish = unitFlight || ChunkSkip.isSkipping() || ChunkSkip.shouldSuppressMovement();
             boolean farCamera = CameraController.farCameraActive();
             if (flightish || chunkMissing || culled || farCamera) {
@@ -185,12 +195,15 @@ public class SelfModelFallback {
             LocalPlayer player = mc.player;
             if (player != null && mc.level != null && mc.options != null) {
                 if (!mc.options.getCameraType().isFirstPerson()) {
-                    float wire = Stage3Sequence.modelWireProgress(frame.partialTick().getGameTimeDeltaPartialTick(false));
+                    float wire =
+                            Stage3Sequence.modelWireProgress(frame.partialTick().getGameTimeDeltaPartialTick(false));
                     boolean disintegrating = wire >= 0.0F;
-                    if (disintegrating || !Stage3Sequence.modelHidden(frame.partialTick().getGameTimeDeltaPartialTick(false))) {
+                    if (disintegrating
+                            || !Stage3Sequence.modelHidden(frame.partialTick().getGameTimeDeltaPartialTick(false))) {
                         if (suppressVanillaRender(player)) {
                             Vec3 camera = frame.camera().position();
-                            Vec3 position = player.getPosition(frame.partialTick().getGameTimeDeltaPartialTick(false));
+                            Vec3 position =
+                                    player.getPosition(frame.partialTick().getGameTimeDeltaPartialTick(false));
                             PoseStack poseStack = frame.poseStack();
                             EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
                             float partialTick = frame.partialTick().getGameTimeDeltaPartialTick(false);
@@ -212,14 +225,17 @@ public class SelfModelFallback {
                                     hasLastFlightQuat = true;
                                     flightPoseHoldUntil = (mc.level == null ? 0L : mc.level.getGameTime()) + 4L;
                                 }
-                            } else if (hasLastFlightQuat && flightPoseRamp > 0.002F && ElytraPhysics.ownsLimbAnimation(player)
-                                && (mc.level == null ? 0L : mc.level.getGameTime()) < flightPoseHoldUntil) {
+                            } else if (hasLastFlightQuat
+                                    && flightPoseRamp > 0.002F
+                                    && ElytraPhysics.ownsLimbAnimation(player)
+                                    && (mc.level == null ? 0L : mc.level.getGameTime()) < flightPoseHoldUntil) {
                                 appliedQuat = new Quaternionf(lastFlightQuat);
                             }
 
                             if (disintegrating) {
                                 Matrix3f viewToWorld = RenderHelper.inverseViewRotation();
-                                Quaternionf worldToModel = appliedQuat == null ? null : new Quaternionf(appliedQuat).conjugate();
+                                Quaternionf worldToModel =
+                                        appliedQuat == null ? null : new Quaternionf(appliedQuat).conjugate();
                                 Vector3f modelUp = new Vector3f(0.0F, 1.0F, 0.0F);
                                 if (appliedQuat != null) {
                                     modelUp.rotate(appliedQuat);
@@ -234,8 +250,8 @@ public class SelfModelFallback {
                                 return;
                             }
                             CameraRenderState cameraState = frame.cameraRenderState() != null
-                                ? frame.cameraRenderState()
-                                : mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+                                    ? frame.cameraRenderState()
+                                    : mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
                             renderingInternally = true;
 
                             try {
@@ -245,21 +261,27 @@ public class SelfModelFallback {
                                 }
 
                                 Quaternionf hoverQuat = RealisticFlight.isYsmModelHandled()
-                                    ? new Quaternionf()
-                                    : new Quaternionf().rotationY((float) Math.toRadians(180.0F - bodyYawSmooth));
+                                        ? new Quaternionf()
+                                        : new Quaternionf().rotationY((float) Math.toRadians(180.0F - bodyYawSmooth));
                                 hoverQuat.mul(HoverPose.lean(player, bodyYawSmooth));
-                                boolean proneTip = !RealisticFlight.isYsmModelHandled() || RealisticFlight.isYsmPronePose();
+                                boolean proneTip =
+                                        !RealisticFlight.isYsmModelHandled() || RealisticFlight.isYsmPronePose();
                                 Quaternionf endQuat = flightQuat;
                                 if (flightQuat != null && proneTip) {
                                     endQuat = new Quaternionf(flightQuat).mul(Axis.XP.rotationDegrees(-90.0F));
                                 }
 
                                 boolean poseVisible = flightQuat != null && flightPoseRamp > 0.002F;
-                                Quaternionf poseQuat = poseVisible ? new Quaternionf(hoverQuat).slerp(endQuat, flightPoseRamp) : null;
+                                Quaternionf poseQuat =
+                                        poseVisible ? new Quaternionf(hoverQuat).slerp(endQuat, flightPoseRamp) : null;
                                 poseStack.pushPose();
                                 if (poseQuat != null) {
                                     poseStack.translate(dx, dy, dz);
-                                    poseStack.rotateAround(poseQuat, 0.0F, HoverPose.pivotHeight(player) * (1.0F - flightPoseRamp), 0.0F);
+                                    poseStack.rotateAround(
+                                            poseQuat,
+                                            0.0F,
+                                            HoverPose.pivotHeight(player) * (1.0F - flightPoseRamp),
+                                            0.0F);
                                     poseStack.translate(-dx, -dy, -dz);
                                 }
 
@@ -272,9 +294,11 @@ public class SelfModelFallback {
                                 boolean fieldsPatched = false;
                                 if (RealisticFlight.isRealisticFlying(player) && FxConfig.SPEC.isLoaded()) {
                                     float bodyYawNow = Float.isNaN(bodyYawSmooth)
-                                        ? Mth.rotLerp(
-                                              frame.partialTick().getGameTimeDeltaPartialTick(false), player.yBodyRotO, player.yBodyRot)
-                                        : bodyYawSmooth;
+                                            ? Mth.rotLerp(
+                                                    frame.partialTick().getGameTimeDeltaPartialTick(false),
+                                                    player.yBodyRotO,
+                                                    player.yBodyRot)
+                                            : bodyYawSmooth;
                                     player.yBodyRot = bodyYawNow;
                                     player.yBodyRotO = bodyYawNow;
                                     if (FxConfig.MANEUVER_HEAD_FREEZE_YAW.get()) {

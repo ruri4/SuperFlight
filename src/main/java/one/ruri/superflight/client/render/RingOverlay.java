@@ -1,16 +1,17 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.config.ConfigSpec;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.config.ConfigSpec;
 
 public class RingOverlay {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("superflight", "textures/effect/shockwave_ring.png");
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath("superflight", "textures/effect/shockwave_ring.png");
     private static final int TEX_SIZE = 512;
     private static final float DURATION_SECONDS = 0.55F;
     private static volatile long startTick = -1L;

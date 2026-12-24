@@ -46,7 +46,17 @@ final class WornPackVertices {
         this.meshNormalX = Float.NaN;
     }
 
-    void add(float x, float y, float z, float normalX, float normalY, float normalZ, int color, float u, float v, int light) {
+    void add(
+            float x,
+            float y,
+            float z,
+            float normalX,
+            float normalY,
+            float normalZ,
+            int color,
+            float u,
+            float v,
+            int light) {
         Matrix4f m = this.matrix;
         float atX = m.m00() * x + (m.m10() * y + (m.m20() * z + m.m30()));
         float atY = m.m01() * x + (m.m11() * y + (m.m21() * z + m.m31()));
@@ -57,7 +67,7 @@ final class WornPackVertices {
 
         if (this.writer == null) {
             this.out.addVertex(
-                atX, atY, atZ, color, u, v, this.overlay, light, this.normal.x, this.normal.y, this.normal.z);
+                    atX, atY, atZ, color, u, v, this.overlay, light, this.normal.x, this.normal.y, this.normal.z);
             return;
         }
 

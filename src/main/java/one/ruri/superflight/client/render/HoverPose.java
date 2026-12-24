@@ -88,7 +88,8 @@ public final class HoverPose {
         poseArms(model, state, weight, forward, right, climb, sink);
     }
 
-    private static void poseLegs(HumanoidModel<?> model, float age, float weight, float forward, float right, float climb, float sink) {
+    private static void poseLegs(
+            HumanoidModel<?> model, float age, float weight, float forward, float right, float climb, float sink) {
         float loose = 1.0F - climb;
         float trail = 0.45F * forward;
         float sway = 0.05F * sine(age * 0.07F) * loose;
@@ -99,7 +100,13 @@ public final class HoverPose {
     }
 
     private static void poseArms(
-        HumanoidModel<?> model, HumanoidRenderState state, float weight, float forward, float right, float climb, float sink) {
+            HumanoidModel<?> model,
+            HumanoidRenderState state,
+            float weight,
+            float forward,
+            float right,
+            float climb,
+            float sink) {
         float pitch = 0.1F + 0.4F * forward;
         float spread = 0.22F + 0.03F * sine(state.ageInTicks * 0.053F) + 0.35F * sink - 0.17F * climb;
         float drift = -0.15F * right;
@@ -128,7 +135,7 @@ public final class HoverPose {
     private static void tickPlayer(Minecraft mc, AbstractClientPlayer player) {
         boolean local = player == mc.player;
         boolean hovering = (local ? ElytraPhysics.isHovering(mc.player) : ContrailRenderer.isRemoteHovering(player))
-            && !player.isVisuallySwimming();
+                && !player.isVisuallySwimming();
         Motion motion = motionOf(player);
         if (motion == null && !hovering) {
             return;
@@ -179,7 +186,9 @@ public final class HoverPose {
             this.weightBefore = this.weight;
             Vec3 acceleration = next.subtract(this.velocity);
             this.velocity = next;
-            Vec3 target = next.scale(LEAN_PER_SPEED).add(acceleration.scale(LEAN_PER_ACCELERATION)).multiply(1.0, 0.0, 1.0);
+            Vec3 target = next.scale(LEAN_PER_SPEED)
+                    .add(acceleration.scale(LEAN_PER_ACCELERATION))
+                    .multiply(1.0, 0.0, 1.0);
             double length = target.length();
             if (length > MAX_LEAN_DEGREES) {
                 target = target.scale(MAX_LEAN_DEGREES / length);

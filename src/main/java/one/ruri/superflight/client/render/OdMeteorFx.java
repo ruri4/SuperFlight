@@ -3,11 +3,6 @@ package one.ruri.superflight.client.render;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.fabric.client.FabricClientBridge;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,6 +11,11 @@ import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -48,7 +48,7 @@ public final class OdMeteorFx {
     private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout(UBO_NAME);
     private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
     private static final RenderPipeline PIPELINE = MachRender.createFullscreenDepthOverlayPipeline(
-        "od_meteor", "core/mach_od_meteor", UBO_LAYOUT, DEPTH_LAYOUT, MachRender.BLEND_ONE_ONE);
+            "od_meteor", "core/mach_od_meteor", UBO_LAYOUT, DEPTH_LAYOUT, MachRender.BLEND_ONE_ONE);
     private static long lastProbeNanos = 0L;
     private static boolean failed;
     private static @Nullable GpuTextureView remoteSceneDepthView;
@@ -83,23 +83,32 @@ public final class OdMeteorFx {
         return new Vector3f((float) local.x, (float) local.y, (float) local.z);
     }
 
-    public static void render(Minecraft mc, LevelRenderFrame frame, Vec3 head, Vec3 axis, float time, float ramp, float exitSec) {
+    public static void render(
+            Minecraft mc, LevelRenderFrame frame, Vec3 head, Vec3 axis, float time, float ramp, float exitSec) {
         if (ensureInitialized() && mc != null && mc.player != null) {
-            float shakeAmp = (float) (FxConfig.SPEC.isLoaded() && ClientFxHandler.odShakeEnabled() ? FxConfig.OD_METEOR_SHAKE.get() : 0.0);
+            float shakeAmp = (float)
+                    (FxConfig.SPEC.isLoaded() && ClientFxHandler.odShakeEnabled()
+                            ? FxConfig.OD_METEOR_SHAKE.get()
+                            : 0.0);
             shakeAmp *= Math.min(1.0F, ramp);
             if (shakeAmp > 0.001F) {
                 double st = time * 41.0;
-                head = head.add(new Vec3(Math.sin(st * 1.7) + 0.6 * Math.sin(st * 4.3 + 1.1),
-                    Math.cos(st * 2.1) + 0.6 * Math.cos(st * 5.1 + 2.3), Math.sin(st * 3.3 + 0.7))
+                head = head.add(new Vec3(
+                                Math.sin(st * 1.7) + 0.6 * Math.sin(st * 4.3 + 1.1),
+                                Math.cos(st * 2.1) + 0.6 * Math.cos(st * 5.1 + 2.3),
+                                Math.sin(st * 3.3 + 0.7))
                         .scale(shakeAmp * 0.5));
-                axis = axis.add(new Vec3(Math.sin(st * 2.9), Math.cos(st * 3.7), Math.sin(st * 1.3)).scale(shakeAmp * 0.02)).normalize();
+                axis = axis.add(new Vec3(Math.sin(st * 2.9), Math.cos(st * 3.7), Math.sin(st * 1.3))
+                                .scale(shakeAmp * 0.02))
+                        .normalize();
             }
 
             Camera camera = mc.gameRenderer.mainCamera();
             Vec3 camPos = camera.position();
             double camDistWorld = camPos.distanceTo(head);
             lastCamDist = (float) Math.max(1.0, camDistWorld);
-            float firstPerson = camDistWorld < 0.75 ? (float) Math.max(0.0, Math.min(1.0, (0.75 - camDistWorld) / 0.5)) : 0.0F;
+            float firstPerson =
+                    camDistWorld < 0.75 ? (float) Math.max(0.0, Math.min(1.0, (0.75 - camDistWorld) / 0.5)) : 0.0F;
             Vec3 localCamPos = Vec3.ZERO;
             Vec3 localAxis = axis;
             Quaternionf localRotation = null;
@@ -111,20 +120,29 @@ public final class OdMeteorFx {
                 localCamPos = EffectSpace.toLocal(localRotation, camPos.subtract(playerPos));
                 localAxis = EffectSpace.toLocal(localRotation, axis);
                 Vec3 localUp = EffectSpace.up();
-                localHead =
-                    localUp.scale(0.35).add(localAxis.scale(1.2)).add(EffectOffsets.raw("airflow")).add(EffectOffsets.raw("odmeteor"));
+                localHead = localUp.scale(0.35)
+                        .add(localAxis.scale(1.2))
+                        .add(EffectOffsets.raw("airflow"))
+                        .add(EffectOffsets.raw("odmeteor"));
                 if (mc.options.getCameraType().isFirstPerson()) {
                     localHead = localCamPos.add(localAxis.scale(2.0));
                 }
             } else {
-                localHead = head.add(EffectOffsets.worldOffset(player, "odmeteor")).subtract(camPos);
+                localHead =
+                        head.add(EffectOffsets.worldOffset(player, "odmeteor")).subtract(camPos);
                 localCamPos = Vec3.ZERO;
             }
 
             Matrix3f inverseViewRotation = RenderHelper.inverseViewRotation();
-            Vector3f camForward = inverseViewRotation.transform(new Vector3f(0.0F, 0.0F, -1.0F)).normalize();
-            Vector3f camUp = inverseViewRotation.transform(new Vector3f(0.0F, 1.0F, 0.0F)).normalize();
-            Vector3f camRight = inverseViewRotation.transform(new Vector3f(1.0F, 0.0F, 0.0F)).normalize();
+            Vector3f camForward = inverseViewRotation
+                    .transform(new Vector3f(0.0F, 0.0F, -1.0F))
+                    .normalize();
+            Vector3f camUp = inverseViewRotation
+                    .transform(new Vector3f(0.0F, 1.0F, 0.0F))
+                    .normalize();
+            Vector3f camRight = inverseViewRotation
+                    .transform(new Vector3f(1.0F, 0.0F, 0.0F))
+                    .normalize();
             if (camForward.lengthSquared() < 0.5F) {
                 camForward = new Vector3f(camera.forwardVector());
                 camUp = new Vector3f(camera.upVector());
@@ -140,13 +158,16 @@ public final class OdMeteorFx {
             Matrix4f lens = FabricClientBridge.lastProjectionMatrix();
             float tanLens = 1.0F / Math.max(lens.m11(), 1.0E-4F);
             float fovComp = Math.max(0.25F, Math.min(6.0F, tanLens / EDITOR_TAN_HALF_FOV));
-            float scale = (float) Math.max(0.01, Math.min(8.0, 1.0 * camDistWorld / 104.7 * fovComp * EffectOffsets.scale("odmeteor")));
+            float scale = (float) Math.max(
+                    0.01, Math.min(8.0, 1.0 * camDistWorld / 104.7 * fovComp * EffectOffsets.scale("odmeteor")));
             lastScale = scale;
             float fpFade = 1.0F - firstPerson;
             float rampUse = ramp * fpFade;
             if (rampUse > 0.002F
-                && !ContrailRenderer.lineOfSightBlocked(
-                    mc, camPos, player.getEyePosition(frame.partialTick().getGameTimeDeltaPartialTick(false)))) {
+                    && !ContrailRenderer.lineOfSightBlocked(
+                            mc,
+                            camPos,
+                            player.getEyePosition(frame.partialTick().getGameTimeDeltaPartialTick(false)))) {
                 Vec3 bendLocal = Vec3.ZERO;
                 double slipRight = 0.0;
                 double slipUp = 0.0;
@@ -183,7 +204,9 @@ public final class OdMeteorFx {
                     slipUp = Math.max(-maxSlant, Math.min(maxSlant, look.dot(bodyUp)));
                     double yawLag = Math.max(-maxSlant, Math.min(maxSlant, yawRate * 0.25));
                     double pitchLag = Math.max(-maxSlant, Math.min(maxSlant, pitchRate * 0.25));
-                    Vec3 bendWorld = bodyRight.scale(-(slipRight * 0.5 + yawLag) * 1.0).add(bodyUp.scale(-(slipUp * 0.5 + pitchLag) * 1.0));
+                    Vec3 bendWorld = bodyRight
+                            .scale(-(slipRight * 0.5 + yawLag) * 1.0)
+                            .add(bodyUp.scale(-(slipUp * 0.5 + pitchLag) * 1.0));
                     if (bendWorld.length() > maxSlant) {
                         bendWorld = bendWorld.normalize().scale(maxSlant);
                     }
@@ -198,7 +221,8 @@ public final class OdMeteorFx {
                     lastProbeNanos = System.nanoTime();
                     Matrix4f probeProjection = FabricClientBridge.lastProjectionMatrix();
                     float tanHalfProbe = 1.0F / Math.max(probeProjection.m11(), 1.0E-4F);
-                    float aspectNow = (float) Math.max(mc.getWindow().getWidth(), 1) / Math.max(mc.getWindow().getHeight(), 1);
+                    float aspectNow = (float) Math.max(mc.getWindow().getWidth(), 1)
+                            / Math.max(mc.getWindow().getHeight(), 1);
                     Vec3 right3 = new Vec3(camRight.x, camRight.y, camRight.z);
                     Vec3 up3 = new Vec3(camUp.x, camUp.y, camUp.z);
                     Vec3 fwd3 = new Vec3(camForward.x, camForward.y, camForward.z);
@@ -211,21 +235,33 @@ public final class OdMeteorFx {
                     float zt = (float) relT.dot(fwd3);
                     float nxT = zt > 0.05F ? (float) relT.dot(right3) / (zt * tanHalfProbe * aspectNow) : 0.0F / 0.0F;
                     float nyT = zt > 0.05F ? (float) relT.dot(up3) / (zt * tanHalfProbe) : 0.0F / 0.0F;
-                    LOG.debug("od_meteor probe t={} ramp={} space={} dist={} scale={} fov={} headZ={} headNdc=({},{}) tailZ={} "
-                             + "tailNdc=({},{}) bend=({},{})",
-                        new Object[] {String.format("%.2f", shaderTime), String.format("%.2f", rampUse),
-                            EffectSpace.active(player) ? "model" : "world", String.format("%.1f", camDistWorld),
-                            String.format("%.3f", scale), String.format("%.1f", 2.0 * Math.toDegrees(Math.atan(tanHalfProbe))),
-                            String.format("%.2f", zc), String.format("%.2f", nx), String.format("%.2f", ny), String.format("%.2f", zt),
-                            String.format("%.2f", nxT), String.format("%.2f", nyT), String.format("%.2f", slipRight),
-                            String.format("%.2f", slipUp)});
+                    LOG.debug(
+                            "od_meteor probe t={} ramp={} space={} dist={} scale={} fov={} headZ={} headNdc=({},{}) tailZ={} "
+                                    + "tailNdc=({},{}) bend=({},{})",
+                            new Object[] {
+                                String.format("%.2f", shaderTime),
+                                String.format("%.2f", rampUse),
+                                EffectSpace.active(player) ? "model" : "world",
+                                String.format("%.1f", camDistWorld),
+                                String.format("%.3f", scale),
+                                String.format("%.1f", 2.0 * Math.toDegrees(Math.atan(tanHalfProbe))),
+                                String.format("%.2f", zc),
+                                String.format("%.2f", nx),
+                                String.format("%.2f", ny),
+                                String.format("%.2f", zt),
+                                String.format("%.2f", nxT),
+                                String.format("%.2f", nyT),
+                                String.format("%.2f", slipRight),
+                                String.format("%.2f", slipUp)
+                            });
                 }
 
-                float aspect = (float) Math.max(mc.getWindow().getWidth(), 1) / Math.max(mc.getWindow().getHeight(), 1);
+                float aspect = (float) Math.max(mc.getWindow().getWidth(), 1)
+                        / Math.max(mc.getWindow().getHeight(), 1);
                 int sceneW = ContrailRenderer.effectDepthWidth();
                 int sceneH = ContrailRenderer.effectDepthHeight();
                 float odElapsed = (DabrBoost.stage3WindowTicks() - DabrBoost.stage3TicksLeftNow()) / 20.0F
-                    + frame.partialTick().getGameTimeDeltaPartialTick(false) / 20.0F;
+                        + frame.partialTick().getGameTimeDeltaPartialTick(false) / 20.0F;
                 float warm = clamp01((odElapsed - 12.0F) / 2.0F);
                 float flashAge;
                 if (odElapsed >= 17.85F) {
@@ -292,7 +328,7 @@ public final class OdMeteorFx {
                 u[43] = lens.m32();
                 try {
                     MachRender.drawFullscreenDepthOverlay(
-                        "Superflight OdMeteor", PIPELINE, UBO_NAME, MachRender.packFloats(u), "uDepthTex", null);
+                            "Superflight OdMeteor", PIPELINE, UBO_NAME, MachRender.packFloats(u), "uDepthTex", null);
                     OdExitRays.setOcclusionDepthView(null);
                     OdExitRays.draw(localHead, localCamPos, camRight, camUp, camForward, flashAge, 1.0F);
                 } catch (Throwable t) {
@@ -314,9 +350,21 @@ public final class OdMeteorFx {
         if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get() && mc.getSoundManager() != null) {
             double master = Math.max(0.0, Math.min(4.0, FxConfig.MASTER_VOLUME.get()));
             double gain = Math.max(0.0, Math.min(4.0, FxConfig.OD_EXIT_VOLUME.get()));
-            EffectEditMode.playSound(mc.getSoundManager(),
-                new SimpleSoundInstance(ModSounds.CUE_OD_EXIT_NEAR.location(), SoundSource.PLAYERS, (float) (1.5 * master * gain), 1.0F,
-                    RandomSource.create(), false, 0, Attenuation.NONE, 0.0, 0.0, 0.0, true));
+            EffectEditMode.playSound(
+                    mc.getSoundManager(),
+                    new SimpleSoundInstance(
+                            ModSounds.CUE_OD_EXIT_NEAR.location(),
+                            SoundSource.PLAYERS,
+                            (float) (1.5 * master * gain),
+                            1.0F,
+                            RandomSource.create(),
+                            false,
+                            0,
+                            Attenuation.NONE,
+                            0.0,
+                            0.0,
+                            0.0,
+                            true));
         }
     }
 
@@ -337,17 +385,34 @@ public final class OdMeteorFx {
         return 17.85F;
     }
 
-    public static void renderRemote(Minecraft mc, Vec3 head, Vec3 axis, float time, float ramp, float odElapsed, float scale,
-        float distanceGain, float shakeScale, Quaternionf attitude, float rayScale) {
+    public static void renderRemote(
+            Minecraft mc,
+            Vec3 head,
+            Vec3 axis,
+            float time,
+            float ramp,
+            float odElapsed,
+            float scale,
+            float distanceGain,
+            float shakeScale,
+            Quaternionf attitude,
+            float rayScale) {
         if (ensureInitialized() && mc != null && mc.level != null) {
-            float shakeAmp = (float) (FxConfig.SPEC.isLoaded() && ClientFxHandler.odShakeEnabled() ? FxConfig.OD_METEOR_SHAKE.get() : 0.0);
+            float shakeAmp = (float)
+                    (FxConfig.SPEC.isLoaded() && ClientFxHandler.odShakeEnabled()
+                            ? FxConfig.OD_METEOR_SHAKE.get()
+                            : 0.0);
             shakeAmp *= Math.min(1.0F, ramp) * Math.max(0.0F, shakeScale);
             if (shakeAmp > 0.001F) {
                 double st = time * 41.0;
-                head = head.add(new Vec3(Math.sin(st * 1.7) + 0.6 * Math.sin(st * 4.3 + 1.1),
-                    Math.cos(st * 2.1) + 0.6 * Math.cos(st * 5.1 + 2.3), Math.sin(st * 3.3 + 0.7))
+                head = head.add(new Vec3(
+                                Math.sin(st * 1.7) + 0.6 * Math.sin(st * 4.3 + 1.1),
+                                Math.cos(st * 2.1) + 0.6 * Math.cos(st * 5.1 + 2.3),
+                                Math.sin(st * 3.3 + 0.7))
                         .scale(shakeAmp * 0.5));
-                axis = axis.add(new Vec3(Math.sin(st * 2.9), Math.cos(st * 3.7), Math.sin(st * 1.3)).scale(shakeAmp * 0.02)).normalize();
+                axis = axis.add(new Vec3(Math.sin(st * 2.9), Math.cos(st * 3.7), Math.sin(st * 1.3))
+                                .scale(shakeAmp * 0.02))
+                        .normalize();
             }
 
             Camera camera = mc.gameRenderer.mainCamera();
@@ -356,9 +421,15 @@ public final class OdMeteorFx {
             Vec3 localAxis = axis;
             Vec3 localCamPos = Vec3.ZERO;
             Matrix3f inverseViewRotation = RenderHelper.inverseViewRotation();
-            Vector3f camForward = inverseViewRotation.transform(new Vector3f(0.0F, 0.0F, -1.0F)).normalize();
-            Vector3f camUp = inverseViewRotation.transform(new Vector3f(0.0F, 1.0F, 0.0F)).normalize();
-            Vector3f camRight = inverseViewRotation.transform(new Vector3f(1.0F, 0.0F, 0.0F)).normalize();
+            Vector3f camForward = inverseViewRotation
+                    .transform(new Vector3f(0.0F, 0.0F, -1.0F))
+                    .normalize();
+            Vector3f camUp = inverseViewRotation
+                    .transform(new Vector3f(0.0F, 1.0F, 0.0F))
+                    .normalize();
+            Vector3f camRight = inverseViewRotation
+                    .transform(new Vector3f(1.0F, 0.0F, 0.0F))
+                    .normalize();
             if (camForward.lengthSquared() < 0.5F) {
                 camForward = new Vector3f(camera.forwardVector());
                 camUp = new Vector3f(camera.upVector());
@@ -384,7 +455,8 @@ public final class OdMeteorFx {
             float gain = Math.max(1.0F, Math.min(20000.0F, distanceGain));
             float effectiveScale = scale * gain;
             float shaderTime = time * 3.0F;
-            float aspect = (float) Math.max(mc.getWindow().getWidth(), 1) / Math.max(mc.getWindow().getHeight(), 1);
+            float aspect = (float) Math.max(mc.getWindow().getWidth(), 1)
+                    / Math.max(mc.getWindow().getHeight(), 1);
             Matrix4f lens = FabricClientBridge.lastProjectionMatrix();
             float tanHalf = 1.0F / Math.max(lens.m11(), 1.0E-4F);
             GpuTextureView depthCopy = remoteSceneDepthView;
@@ -442,7 +514,7 @@ public final class OdMeteorFx {
             u[43] = lens.m32();
             try {
                 MachRender.drawFullscreenDepthOverlay(
-                    "Superflight OdMeteor", PIPELINE, UBO_NAME, MachRender.packFloats(u), "uDepthTex", depthCopy);
+                        "Superflight OdMeteor", PIPELINE, UBO_NAME, MachRender.packFloats(u), "uDepthTex", depthCopy);
                 OdExitRays.setOcclusionDepthView(depthCopy);
                 OdExitRays.draw(localHead, localCamPos, camRight, camUp, camForward, flashAge, rayScale);
             } catch (Throwable t) {

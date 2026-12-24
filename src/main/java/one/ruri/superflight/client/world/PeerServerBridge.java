@@ -1,11 +1,5 @@
 package one.ruri.superflight.client.world;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.network.ContrailNetwork;
-import one.ruri.superflight.survival.BodyGuard;
-import one.ruri.superflight.survival.PassengerSync;
-import one.ruri.superflight.survival.PathSurfaceProbe;
-import one.ruri.superflight.survival.SurfaceRescue;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,6 +12,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.network.ContrailNetwork;
 import org.slf4j.Logger;
 
 public final class PeerServerBridge implements ServerBridge {
@@ -269,8 +265,10 @@ public final class PeerServerBridge implements ServerBridge {
 
     @Override
     public boolean isFluid(LocalPlayer player, BlockPos pos) {
-        return player != null && player.level() != null && clientHasChunk(player, pos.getX() >> 4, pos.getZ() >> 4)
-            && !player.level().getFluidState(pos).isEmpty();
+        return player != null
+                && player.level() != null
+                && clientHasChunk(player, pos.getX() >> 4, pos.getZ() >> 4)
+                && !player.level().getFluidState(pos).isEmpty();
     }
 
     @Override
@@ -510,7 +508,9 @@ public final class PeerServerBridge implements ServerBridge {
         }
 
         long now = System.nanoTime();
-        return now - statusReplyAt > 2000000000L ? -1L : (now - statusReplyAt) / 1000000L + Math.max(0, serverTickAgeMs);
+        return now - statusReplyAt > 2000000000L
+                ? -1L
+                : (now - statusReplyAt) / 1000000L + Math.max(0, serverTickAgeMs);
     }
 
     @Override

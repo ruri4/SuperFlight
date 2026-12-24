@@ -31,20 +31,23 @@ public final class FlightBinds {
     }
 
     public static float takeRoll() {
-        float value = (float) mouseAccum[1] + digital(1) * 7.0F + (MachBinds.takeWheel(7) - MachBinds.takeWheel(8)) * 2.0F;
+        float value =
+                (float) mouseAccum[1] + digital(1) * 7.0F + (MachBinds.takeWheel(7) - MachBinds.takeWheel(8)) * 2.0F;
         mouseAccum[1] = 0.0;
         return value;
     }
 
     public static float takePitch() {
-        float value = (float) mouseAccum[0] + digital(0) * 7.0F + (MachBinds.takeWheel(5) - MachBinds.takeWheel(6)) * 2.0F;
+        float value =
+                (float) mouseAccum[0] + digital(0) * 7.0F + (MachBinds.takeWheel(5) - MachBinds.takeWheel(6)) * 2.0F;
         mouseAccum[0] = 0.0;
         return value;
     }
 
     public static float takeYaw() {
-        float value = digital(2) + (float) Math.max(-0.75, Math.min(0.75, mouseAccum[2] * 0.2))
-            + (MachBinds.takeWheel(9) - MachBinds.takeWheel(10)) * 0.5F;
+        float value = digital(2)
+                + (float) Math.max(-0.75, Math.min(0.75, mouseAccum[2] * 0.2))
+                + (MachBinds.takeWheel(9) - MachBinds.takeWheel(10)) * 0.5F;
         mouseAccum[2] = 0.0;
         return Math.max(-1.0F, Math.min(1.0F, value));
     }

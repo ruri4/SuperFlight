@@ -1,7 +1,7 @@
 package one.ruri.superflight.fabric.client;
 
-import one.ruri.superflight.ModLog;
 import net.fabricmc.api.ClientModInitializer;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class SuperflightFabricClient implements ClientModInitializer {

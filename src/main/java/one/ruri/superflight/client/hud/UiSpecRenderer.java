@@ -1,44 +1,9 @@
 package one.ruri.superflight.client.hud;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.FxTheme;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.audio.VoiceCallout;
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.flight.Autopilot;
-import one.ruri.superflight.client.flight.BorderDash;
-import one.ruri.superflight.client.flight.ClientKeys;
-import one.ruri.superflight.client.flight.CoreGate;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.FlightBinds;
-import one.ruri.superflight.client.flight.FlightFeel;
-import one.ruri.superflight.client.flight.FlightResume;
-import one.ruri.superflight.client.flight.FuelGauge;
-import one.ruri.superflight.client.flight.HoverMining;
-import one.ruri.superflight.client.flight.HeatAlarm;
-import one.ruri.superflight.client.flight.MachBinds;
-import one.ruri.superflight.client.flight.Milestones;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.SafeLanding;
-import one.ruri.superflight.client.flight.ShoulderAim;
-import one.ruri.superflight.client.flight.SpeedLock;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.flight.SurvivalGate;
-import one.ruri.superflight.client.flight.Throttle;
-import one.ruri.superflight.client.flight.VoidLimits;
-import one.ruri.superflight.client.render.CountdownOverlay;
-import one.ruri.superflight.client.render.EffectEditMode;
-import one.ruri.superflight.client.render.MachRender;
-import one.ruri.superflight.client.render.RawMeteorRenderer;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
-import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.survival.SurvivalClientState;
-import net.minecraft.client.DeltaTracker;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -47,6 +12,27 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.FxTheme;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.audio.VoiceCallout;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.flight.Autopilot;
+import one.ruri.superflight.client.flight.BorderDash;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.FlightBinds;
+import one.ruri.superflight.client.flight.FuelGauge;
+import one.ruri.superflight.client.flight.HeatAlarm;
+import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.SpeedLock;
+import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.flight.Throttle;
+import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.RawMeteorRenderer;
+import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.survival.SurvivalClientState;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 
@@ -63,7 +49,8 @@ public class UiSpecRenderer {
     private static boolean fpmHasOffset;
     private static final float ALARM_SHAKE_PX = 1.75F;
     private static final float TAU = 6.2831855F;
-    private static final Identifier SOFT_GLOW = Identifier.fromNamespaceAndPath("superflight", "textures/gui/soft_glow.png");
+    private static final Identifier SOFT_GLOW =
+            Identifier.fromNamespaceAndPath("superflight", "textures/gui/soft_glow.png");
     private static float stickProgress;
     private static final float STAGE_LIFT = 38.0F;
     private static float stickPhase;
@@ -170,8 +157,10 @@ public class UiSpecRenderer {
                                 applyFrameFx();
                                 long hudStartNanos = System.nanoTime();
                                 Font font = mc.font;
-                                int guiWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
-                                int guiHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
+                                int guiWidth =
+                                        Minecraft.getInstance().getWindow().getGuiScaledWidth();
+                                int guiHeight =
+                                        Minecraft.getInstance().getWindow().getGuiScaledHeight();
                                 UiScale.pushHud(graphics, guiWidth, guiHeight);
                                 int w = 854;
                                 int h = 480;
@@ -223,36 +212,67 @@ public class UiSpecRenderer {
                                                 case "center" -> -shapeWidth / 2.0F;
                                                 default -> 0.0F;
                                             };
-                                            float shapeSeconds = (float) (System.currentTimeMillis() % 1000000L) / 1000.0F;
+                                            float shapeSeconds =
+                                                    (float) (System.currentTimeMillis() % 1000000L) / 1000.0F;
                                             float shapeProgress = element.progress;
                                             if (!element.progressBind.isEmpty()) {
-                                                float max = element.progressMax > 1.0E-4F ? element.progressMax : 1000.0F;
-                                                shapeProgress =
-                                                    (float) Math.max(0.0, Math.min(1.0, numericValue(element.progressBind) / max));
+                                                float max =
+                                                        element.progressMax > 1.0E-4F ? element.progressMax : 1000.0F;
+                                                shapeProgress = (float) Math.max(
+                                                        0.0, Math.min(1.0, numericValue(element.progressBind) / max));
                                             }
 
-                                            EDIT_BOXES.put(element, new float[] {shapeX, shapeY, shapeWidth, shapeHeight, shapeY});
-                                            HudShape.roundedBox(graphics, shapeX, shapeY, shapeWidth, shapeHeight, element.ringRadius,
-                                                FxTheme.remap(element.fillColor), FxTheme.remap(element.strokeColor),
-                                                element.strokeThickness, FxTheme.remap(element.glowColor), element.glowWidth, shapeProgress,
-                                                element.sweepAmount, element.ringSpeed, element.ringTail, shapeSeconds);
+                                            EDIT_BOXES.put(
+                                                    element,
+                                                    new float[] {shapeX, shapeY, shapeWidth, shapeHeight, shapeY});
+                                            HudShape.roundedBox(
+                                                    graphics,
+                                                    shapeX,
+                                                    shapeY,
+                                                    shapeWidth,
+                                                    shapeHeight,
+                                                    element.ringRadius,
+                                                    FxTheme.remap(element.fillColor),
+                                                    FxTheme.remap(element.strokeColor),
+                                                    element.strokeThickness,
+                                                    FxTheme.remap(element.glowColor),
+                                                    element.glowWidth,
+                                                    shapeProgress,
+                                                    element.sweepAmount,
+                                                    element.ringSpeed,
+                                                    element.ringTail,
+                                                    shapeSeconds);
                                         } else {
                                             String text = resolve(element, player);
                                             if (text != null && !text.isEmpty()) {
                                                 if (System.currentTimeMillis() - lastDiagMs > 1000L) {
                                                     lastDiagMs = System.currentTimeMillis();
-                                                    double scale = Minecraft.getInstance().getWindow().getGuiScale();
+                                                    double scale = Minecraft.getInstance()
+                                                            .getWindow()
+                                                            .getGuiScale();
                                                     float flow = "msdf_flow".equals(element.effect)
-                                                        ? flowAmount(element)
-                                                        : ("msdf_test".equals(element.type) ? 1.0F : 0.0F);
-                                                    LOG.debug("[hud] type={} effect={} bind={} text='{}' size={} flow={} guiScale={} "
-                                                             + "renderEm={} ring={}",
-                                                        new Object[] {element.type, element.effect, element.bind, text, element.size, flow,
-                                                            scale, Math.round(element.size * scale), element.ringThickness});
+                                                            ? flowAmount(element)
+                                                            : ("msdf_test".equals(element.type) ? 1.0F : 0.0F);
+                                                    LOG.debug(
+                                                            "[hud] type={} effect={} bind={} text='{}' size={} flow={} guiScale={} "
+                                                                    + "renderEm={} ring={}",
+                                                            new Object[] {
+                                                                element.type,
+                                                                element.effect,
+                                                                element.bind,
+                                                                text,
+                                                                element.size,
+                                                                flow,
+                                                                scale,
+                                                                Math.round(element.size * scale),
+                                                                element.ringThickness
+                                                            });
                                                 }
 
-                                                if (!"msdf_flow".equals(element.effect) || !drawMsdfFlow(graphics, element, text, w, h)) {
-                                                    if (!"stage_fx".equals(element.effect) && !"stage_tint".equals(element.effect)) {
+                                                if (!"msdf_flow".equals(element.effect)
+                                                        || !drawMsdfFlow(graphics, element, text, w, h)) {
+                                                    if (!"stage_fx".equals(element.effect)
+                                                            && !"stage_tint".equals(element.effect)) {
                                                         boolean brakeElement = "brake_flash".equals(element.effect);
                                                         float brakeAlpha = brakeElement ? brakeAlpha() : 1.0F;
                                                         if (!brakeElement || !(brakeAlpha <= 0.001F)) {
@@ -261,18 +281,23 @@ public class UiSpecRenderer {
                                                             if (idle != null || !(formM <= 0.002F)) {
                                                                 float depth = brakeElement ? 1.0F : depthScale(element);
                                                                 float pixelSize = element.size * depth * hudDolly();
-                                                                float sizeRatio = pixelSize / Math.max(0.001F, element.size);
-                                                                float width = layoutWidth(font, text, pixelSize, element.font);
+                                                                float sizeRatio =
+                                                                        pixelSize / Math.max(0.001F, element.size);
+                                                                float width = layoutWidth(
+                                                                        font, text, pixelSize, element.font);
 
                                                                 int anchorX = switch (element.anchor) {
                                                                     case "TOP_LEFT", "LEFT_CENTER", "BOTTOM_LEFT" -> 0;
-                                                                    case "TOP_RIGHT", "RIGHT_CENTER", "BOTTOM_RIGHT" -> w;
+                                                                    case "TOP_RIGHT", "RIGHT_CENTER", "BOTTOM_RIGHT" ->
+                                                                        w;
                                                                     default -> w / 2;
                                                                 };
 
                                                                 int anchorY = switch (element.anchor) {
                                                                     case "TOP_LEFT", "TOP_CENTER", "TOP_RIGHT" -> 0;
-                                                                    case "BOTTOM_LEFT", "BOTTOM_CENTER", "BOTTOM_RIGHT" -> h;
+                                                                    case "BOTTOM_LEFT",
+                                                                            "BOTTOM_CENTER",
+                                                                            "BOTTOM_RIGHT" -> h;
                                                                     default -> h / 2;
                                                                 };
                                                                 float specX = anchorX + element.marginX;
@@ -285,42 +310,62 @@ public class UiSpecRenderer {
                                                                     case "center" -> -width / 2.0F;
                                                                     default -> 0.0F;
                                                                 };
-                                                                float odWordLift =
-                                                                    "od_state".equals(element.effect) ? 25.0F * odLift : 0.0F;
-                                                                float specBaseline = specY + element.size * 0.84F - odWordLift;
+                                                                float odWordLift = "od_state".equals(element.effect)
+                                                                        ? 25.0F * odLift
+                                                                        : 0.0F;
+                                                                float specBaseline =
+                                                                        specY + element.size * 0.84F - odWordLift;
                                                                 float baseline = dollyPos(specBaseline, h / 2.0F);
                                                                 float suffixPixel = element.suffixSize * sizeRatio;
                                                                 if (idle != null) {
                                                                     float travel = hudTravel();
-                                                                    float idleWidth = layoutWidth(font, text, idle.size(), element.font);
+                                                                    float idleWidth = layoutWidth(
+                                                                            font, text, idle.size(), element.font);
                                                                     float idleSuffixWidth = 0.0F;
-                                                                    if (!element.suffix.isEmpty() && idle.suffix() > 0.0F) {
+                                                                    if (!element.suffix.isEmpty()
+                                                                            && idle.suffix() > 0.0F) {
                                                                         idleSuffixWidth = 3.0F
-                                                                            + layoutWidth(
-                                                                                font, element.suffix, idle.suffix(), element.font);
+                                                                                + layoutWidth(
+                                                                                        font,
+                                                                                        element.suffix,
+                                                                                        idle.suffix(),
+                                                                                        element.font);
                                                                     }
                                                                     float idleX = switch (idle.align()) {
-                                                                        case "right" -> idle.x() - idleSuffixWidth - idleWidth;
+                                                                        case "right" ->
+                                                                            idle.x() - idleSuffixWidth - idleWidth;
                                                                         case "center" -> idle.x() - idleWidth / 2.0F;
                                                                         default -> idle.x();
                                                                     };
                                                                     x = idleX + (x - idleX) * travel;
-                                                                    baseline = idle.baseline() + (baseline - idle.baseline()) * travel;
-                                                                    pixelSize = idle.size() + (pixelSize - idle.size()) * travel;
-                                                                    width = layoutWidth(font, text, pixelSize, element.font);
+                                                                    baseline = idle.baseline()
+                                                                            + (baseline - idle.baseline()) * travel;
+                                                                    pixelSize = idle.size()
+                                                                            + (pixelSize - idle.size()) * travel;
+                                                                    width = layoutWidth(
+                                                                            font, text, pixelSize, element.font);
                                                                     suffixPixel = idle.suffix() > 0.0F
-                                                                        ? idle.suffix() + (suffixPixel - idle.suffix()) * travel
-                                                                        : suffixPixel;
+                                                                            ? idle.suffix()
+                                                                                    + (suffixPixel - idle.suffix())
+                                                                                            * travel
+                                                                            : suffixPixel;
                                                                 }
 
                                                                 boolean machUnitPrefix = "mach".equals(element.name)
-                                                                    && element.suffix != null
-                                                                    && element.suffix.trim().equalsIgnoreCase("M");
+                                                                        && element.suffix != null
+                                                                        && element.suffix
+                                                                                .trim()
+                                                                                .equalsIgnoreCase("M");
                                                                 float machPrefixWidth = 0.0F;
                                                                 if (machUnitPrefix) {
-                                                                    float machPrefixPixel = element.suffixSize * sizeRatio;
-                                                                    machPrefixWidth = layoutWidth(font, "M ", machPrefixPixel, element.font)
-                                                                        + 3.0F * sizeRatio;
+                                                                    float machPrefixPixel =
+                                                                            element.suffixSize * sizeRatio;
+                                                                    machPrefixWidth = layoutWidth(
+                                                                                    font,
+                                                                                    "M ",
+                                                                                    machPrefixPixel,
+                                                                                    element.font)
+                                                                            + 3.0F * sizeRatio;
 
                                                                     x += switch (element.align) {
                                                                         case "right" -> -machPrefixWidth;
@@ -331,8 +376,12 @@ public class UiSpecRenderer {
 
                                                                 float alpha = brakeElement ? 1.0F : depthAlpha(element);
                                                                 int color = idle != null
-                                                                    ? withDepthAlphaKeep(FxTheme.remap(element.color), alpha * brakeAlpha)
-                                                                    : withDepthAlpha(FxTheme.remap(element.color), alpha * brakeAlpha);
+                                                                        ? withDepthAlphaKeep(
+                                                                                FxTheme.remap(element.color),
+                                                                                alpha * brakeAlpha)
+                                                                        : withDepthAlpha(
+                                                                                FxTheme.remap(element.color),
+                                                                                alpha * brakeAlpha);
                                                                 if ("charge_state".equals(element.effect)) {
                                                                     color = withDepthAlpha(chargeColor(), 1.0F);
                                                                 }
@@ -362,96 +411,170 @@ public class UiSpecRenderer {
                                                                 }
 
                                                                 if (idle == null
-                                                                    && (element.bind.startsWith("fuel.")
-                                                                        || element.bind.startsWith("attitude.heading")
-                                                                        || element.bind.startsWith("attitude.slip"))) {
+                                                                        && (element.bind.startsWith("fuel.")
+                                                                                || element.bind.startsWith(
+                                                                                        "attitude.heading")
+                                                                                || element.bind.startsWith(
+                                                                                        "attitude.slip"))) {
                                                                     color = withDepthAlpha(color, instrumentFade());
                                                                 }
 
                                                                 if ("fuel.percent".equals(element.bind)) {
                                                                     int fuelLevel = fuelLevelRgb();
                                                                     if (fuelLevel != 0) {
-                                                                        color = withDepthAlphaKeep(0xFF000000 | fuelLevel, alpha);
+                                                                        color = withDepthAlphaKeep(
+                                                                                0xFF000000 | fuelLevel, alpha);
                                                                     }
                                                                 }
 
                                                                 if ("od_state".equals(element.effect)) {
-                                                                    drawOdChip(graphics, x, baseline, width, pixelSize, sizeRatio);
+                                                                    drawOdChip(
+                                                                            graphics, x, baseline, width, pixelSize,
+                                                                            sizeRatio);
                                                                 } else if (("brake_flash".equals(element.effect)
-                                                                               || "chunk_state".equals(element.effect)
-                                                                               || "vertical_state".equals(element.effect)
-                                                                               || "fuel_warning".equals(element.effect)
-                                                                               || "terrain_warning".equals(element.effect)
-                                                                               || "lock_state".equals(element.effect)
-                                                                                   && !"speed_lock_value".equals(element.name))
-                                                                    && !text.isEmpty()) {
-                                                                    drawStatusChip(graphics, element, player, x, baseline, width, pixelSize,
-                                                                        sizeRatio, color, w, h);
+                                                                                || "chunk_state".equals(element.effect)
+                                                                                || "vertical_state"
+                                                                                        .equals(element.effect)
+                                                                                || "fuel_warning".equals(element.effect)
+                                                                                || "terrain_warning"
+                                                                                        .equals(element.effect)
+                                                                                || "lock_state".equals(element.effect)
+                                                                                        && !"speed_lock_value"
+                                                                                                .equals(element.name))
+                                                                        && !text.isEmpty()) {
+                                                                    drawStatusChip(
+                                                                            graphics, element, player, x, baseline,
+                                                                            width, pixelSize, sizeRatio, color, w, h);
                                                                 }
 
                                                                 if (machUnitPrefix) {
-                                                                    float machPrefixPixel = element.suffixSize * sizeRatio;
+                                                                    float machPrefixPixel =
+                                                                            element.suffixSize * sizeRatio;
                                                                     int machPrefixColor = idle != null
-                                                                        ? withDepthAlphaKeep(FxTheme.remap(element.suffixColor), alpha)
-                                                                        : withDepthAlpha(FxTheme.remap(element.suffixColor), alpha);
-                                                                    if (!MsdfFont.draw(graphics, "M ", x, baseline, machPrefixPixel,
+                                                                            ? withDepthAlphaKeep(
+                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    alpha)
+                                                                            : withDepthAlpha(
+                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    alpha);
+                                                                    if (!MsdfFont.draw(
+                                                                            graphics,
+                                                                            "M ",
+                                                                            x,
+                                                                            baseline,
+                                                                            machPrefixPixel,
                                                                             machPrefixColor)) {
-                                                                        HudRenderer.drawScaledFont(graphics, font, "M ", Math.round(x),
-                                                                            Math.round(baseline - machPrefixPixel * 0.84F),
-                                                                            machPrefixPixel / 8.0F, machPrefixColor, element.font);
+                                                                        HudRenderer.drawScaledFont(
+                                                                                graphics,
+                                                                                font,
+                                                                                "M ",
+                                                                                Math.round(x),
+                                                                                Math.round(baseline
+                                                                                        - machPrefixPixel * 0.84F),
+                                                                                machPrefixPixel / 8.0F,
+                                                                                machPrefixColor,
+                                                                                element.font);
                                                                     }
 
                                                                     x += machPrefixWidth;
                                                                 }
 
-                                                                EDIT_BOXES.put(element, new float[] {x, y, width, pixelSize, baseline});
+                                                                EDIT_BOXES.put(
+                                                                        element,
+                                                                        new float[] {x, y, width, pixelSize, baseline});
                                                                 if (!element.suffix.isEmpty() && !machUnitPrefix) {
                                                                     float sx = x + width + 3.0F * sizeRatio;
                                                                     String suffixText = unitSuffix(element.suffix);
                                                                     int suffixColor = idle != null
-                                                                        ? withDepthAlphaKeep(FxTheme.remap(element.suffixColor), alpha)
-                                                                        : withDepthAlpha(FxTheme.remap(element.suffixColor), alpha);
+                                                                            ? withDepthAlphaKeep(
+                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    alpha)
+                                                                            : withDepthAlpha(
+                                                                                    FxTheme.remap(element.suffixColor),
+                                                                                    alpha);
                                                                     if (!MsdfFont.draw(
-                                                                            graphics, suffixText, sx, baseline, suffixPixel, suffixColor)) {
+                                                                            graphics,
+                                                                            suffixText,
+                                                                            sx,
+                                                                            baseline,
+                                                                            suffixPixel,
+                                                                            suffixColor)) {
                                                                         float suffixScale = suffixPixel / 8.0F;
-                                                                        HudRenderer.drawScaledFont(graphics, font, suffixText,
-                                                                            Math.round(sx), Math.round(baseline - suffixPixel * 0.84F),
-                                                                            suffixScale, suffixColor, element.font);
+                                                                        HudRenderer.drawScaledFont(
+                                                                                graphics,
+                                                                                font,
+                                                                                suffixText,
+                                                                                Math.round(sx),
+                                                                                Math.round(
+                                                                                        baseline - suffixPixel * 0.84F),
+                                                                                suffixScale,
+                                                                                suffixColor,
+                                                                                element.font);
                                                                     }
                                                                 }
 
                                                                 if (element.type.equals("rect")) {
                                                                     int rw = Math.round(element.width);
                                                                     int rh = Math.round(pixelSize);
-                                                                    EDIT_BOXES.put(element, new float[] {x, y, width, rh, y + rh});
-                                                                    graphics.fill(Math.round(x), Math.round(y), Math.round(x) + rw,
-                                                                        Math.round(y) + rh, HudFx.fill(color));
+                                                                    EDIT_BOXES.put(
+                                                                            element,
+                                                                            new float[] {x, y, width, rh, y + rh});
+                                                                    graphics.fill(
+                                                                            Math.round(x),
+                                                                            Math.round(y),
+                                                                            Math.round(x) + rw,
+                                                                            Math.round(y) + rh,
+                                                                            HudFx.fill(color));
                                                                 } else if (element.type.equals("bar")) {
-                                                                    graphics.fill((int) x, (int) y, (int) (x + width + element.width),
-                                                                        (int) (y + Math.max(1.0F, pixelSize / 4.0F)), HudFx.fill(color));
+                                                                    graphics.fill(
+                                                                            (int) x,
+                                                                            (int) y,
+                                                                            (int) (x + width + element.width),
+                                                                            (int) (y
+                                                                                    + Math.max(1.0F, pixelSize / 4.0F)),
+                                                                            HudFx.fill(color));
                                                                 } else {
-                                                                    boolean tintFree = brakeElement || "charge_state".equals(element.effect)
-                                                                        || "vertical_state".equals(element.effect)
-                                                                        || "terrain_warning".equals(element.effect)
-                                                                        || "lock_state".equals(element.effect)
-                                                                        || "fuel_warning".equals(element.effect);
-                                                                    boolean flowFree = "od_state".equals(element.effect);
+                                                                    boolean tintFree = brakeElement
+                                                                            || "charge_state".equals(element.effect)
+                                                                            || "vertical_state".equals(element.effect)
+                                                                            || "terrain_warning".equals(element.effect)
+                                                                            || "lock_state".equals(element.effect)
+                                                                            || "fuel_warning".equals(element.effect);
+                                                                    boolean flowFree =
+                                                                            "od_state".equals(element.effect);
                                                                     boolean drawn = tintFree
-                                                                        ? MsdfFont.drawTintFree(
-                                                                              graphics, text, x, baseline, pixelSize, color)
-                                                                        : (flowFree ? MsdfFont.drawFlowFree(
-                                                                                          graphics, text, x, baseline, pixelSize, color)
+                                                                            ? MsdfFont.drawTintFree(
+                                                                                    graphics, text, x, baseline,
+                                                                                    pixelSize, color)
+                                                                            : (flowFree
+                                                                                    ? MsdfFont.drawFlowFree(
+                                                                                            graphics, text, x, baseline,
+                                                                                            pixelSize, color)
                                                                                     : MsdfFont.draw(
-                                                                                          graphics, text, x, baseline, pixelSize, color));
+                                                                                            graphics, text, x, baseline,
+                                                                                            pixelSize, color));
                                                                     if (!drawn) {
-                                                                        HudRenderer.drawScaledFont(graphics, font, text, Math.round(x),
-                                                                            Math.round(y), pixelSize / 8.0F, color, element.font);
+                                                                        HudRenderer.drawScaledFont(
+                                                                                graphics,
+                                                                                font,
+                                                                                text,
+                                                                                Math.round(x),
+                                                                                Math.round(y),
+                                                                                pixelSize / 8.0F,
+                                                                                color,
+                                                                                element.font);
                                                                     }
                                                                 }
                                                             }
                                                         }
                                                     } else {
-                                                        drawStageFx(graphics, element, text, w, h, "stage_tint".equals(element.effect));
+                                                        drawStageFx(
+                                                                graphics,
+                                                                element,
+                                                                text,
+                                                                w,
+                                                                h,
+                                                                "stage_tint".equals(element.effect));
                                                     }
                                                 }
                                             }
@@ -476,8 +599,10 @@ public class UiSpecRenderer {
                                 if (hudTimingWindowStart == 0L) {
                                     hudTimingWindowStart = nowPerfMs;
                                 } else if (nowPerfMs - hudTimingWindowStart >= 2000L) {
-                                    LOG.debug("[hud-perf] frames={} avg={} ms", hudTimingCount,
-                                        Math.round(hudTimingSum / 1000000.0 / hudTimingCount * 100.0) / 100.0);
+                                    LOG.debug(
+                                            "[hud-perf] frames={} avg={} ms",
+                                            hudTimingCount,
+                                            Math.round(hudTimingSum / 1000000.0 / hudTimingCount * 100.0) / 100.0);
                                     hudTimingSum = 0L;
                                     hudTimingCount = 0L;
                                     hudTimingWindowStart = nowPerfMs;
@@ -496,7 +621,8 @@ public class UiSpecRenderer {
     }
 
     private static float flowSpeed(UiSpec.Element element) {
-        return 0.55F + Math.min(2.2F, (float) HudRenderer.measuredKmh() / 900.0F) * Math.max(0.1F, element.effectSpeedScale);
+        return 0.55F
+                + Math.min(2.2F, (float) HudRenderer.measuredKmh() / 900.0F) * Math.max(0.1F, element.effectSpeedScale);
     }
 
     private static float seconds() {
@@ -556,11 +682,31 @@ public class UiSpecRenderer {
             stickPhase = (stickPhase + stickSpeedSmooth * frameDelta) % 1024.0F;
             boolean round = "circle".equalsIgnoreCase(element.shape);
             int ringColor = FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1);
-            HudStick.draw(graphics, centerX, centerY, halfW * scale * dolly, halfH * scale * dolly,
-                withDepthAlpha(FxTheme.remap(element.color), hudBootFade()), withDepthAlpha(ringColor, hudBootFade()),
-                Math.max(0.6F, element.ringThickness) * dolly, stickPhase, round, element.dashCount > 0.0F ? element.dashCount : 2.0F,
-                progress, stickX, stickY, 2.4F * dolly, frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat,
-                frameHeatAlpha, seconds());
+            HudStick.draw(
+                    graphics,
+                    centerX,
+                    centerY,
+                    halfW * scale * dolly,
+                    halfH * scale * dolly,
+                    withDepthAlpha(FxTheme.remap(element.color), hudBootFade()),
+                    withDepthAlpha(ringColor, hudBootFade()),
+                    Math.max(0.6F, element.ringThickness) * dolly,
+                    stickPhase,
+                    round,
+                    element.dashCount > 0.0F ? element.dashCount : 2.0F,
+                    progress,
+                    stickX,
+                    stickY,
+                    2.4F * dolly,
+                    frameShakeX,
+                    frameShakeY,
+                    frameFlow,
+                    frameRed,
+                    frameGlitch,
+                    warpGrade,
+                    frameHeat,
+                    frameHeatAlpha,
+                    seconds());
         }
     }
 
@@ -583,19 +729,38 @@ public class UiSpecRenderer {
                 float fade = instrumentFade();
                 float dolly = hudDolly();
                 float size = element.size > 0.0F ? element.size : 40.0F;
-                float halfW = Math.max(4.0F, (element.width > 0.0F ? element.width : 40.0F) * 0.5F * dolly * entranceScale);
+                float halfW =
+                        Math.max(4.0F, (element.width > 0.0F ? element.width : 40.0F) * 0.5F * dolly * entranceScale);
                 float halfH = Math.max(4.0F, size * 0.5F * dolly * entranceScale);
                 float centerX = dollyPos(anchorX + element.marginX, w / 2.0F);
                 float centerY = dollyPos(anchorY + element.marginY, h / 2.0F);
                 float roll = RealisticFlight.probeRoll();
                 float pitch = -RealisticFlight.probePitch();
                 float pxPerDeg = 0.42F * (size / 40.0F) * dolly;
-                HudAttitude.draw(graphics, centerX, centerY, halfW, halfH, withDepthAlpha(FxTheme.remap(element.color), fade),
-                    withDepthAlpha(FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561), fade),
-                    FxConfig.attitudeFill() ? withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade) : 0,
-                    Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly, roll, pitch, pxPerDeg,
-                    playerHeading(), playerSlip(), frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat,
-                    frameHeatAlpha, seconds());
+                HudAttitude.draw(
+                        graphics,
+                        centerX,
+                        centerY,
+                        halfW,
+                        halfH,
+                        withDepthAlpha(FxTheme.remap(element.color), fade),
+                        withDepthAlpha(FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561), fade),
+                        FxConfig.attitudeFill() ? withDepthAlpha(FxTheme.remap(ATTITUDE_SKY), fade) : 0,
+                        Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly,
+                        roll,
+                        pitch,
+                        pxPerDeg,
+                        playerHeading(),
+                        playerSlip(),
+                        frameShakeX,
+                        frameShakeY,
+                        frameFlow,
+                        frameRed,
+                        frameGlitch,
+                        warpGrade,
+                        frameHeat,
+                        frameHeatAlpha,
+                        seconds());
             }
         }
     }
@@ -649,8 +814,11 @@ public class UiSpecRenderer {
         float flightX = dollyPos(anchorX + element.marginX, w / 2.0F);
         float flightY = dollyPos(anchorY + element.marginY, h / 2.0F);
         float idleY = idleCenterY(h);
-        return new UiSpecRenderer.FuelRing(w / 2.0F + (flightX - w / 2.0F) * travel, idleY + (flightY - idleY) * travel,
-            IDLE_RING_HALF + (flightHalfW - IDLE_RING_HALF) * travel, IDLE_RING_HALF + (flightHalfH - IDLE_RING_HALF) * travel);
+        return new UiSpecRenderer.FuelRing(
+                w / 2.0F + (flightX - w / 2.0F) * travel,
+                idleY + (flightY - idleY) * travel,
+                IDLE_RING_HALF + (flightHalfW - IDLE_RING_HALF) * travel,
+                IDLE_RING_HALF + (flightHalfH - IDLE_RING_HALF) * travel);
     }
 
     private static void renderFuel(GuiGraphicsExtractor graphics, UiSpec.Element element, int w, int h) {
@@ -669,7 +837,9 @@ public class UiSpecRenderer {
             float lowBlink = low ? (seconds() * 2.0F % 1.0F < 0.5F ? 1.0F : 0.25F) : 1.0F;
             int ringBase = level != 0 ? element.color & 0xFF000000 | level : FxTheme.remap(element.color);
             int ringColor = withDepthAlphaKeep(ringBase, alpha);
-            int arcRgb = level != 0 ? 0xFF000000 | level : FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561);
+            int arcRgb = level != 0
+                    ? 0xFF000000 | level
+                    : FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561);
             int liquidColor = withDepthAlphaKeep(arcRgb, alpha * lowBlink);
             double heatPercent = FuelGauge.heatPercent();
             float heatFill = (float) Math.max(0.0, Math.min(1.0, heatPercent / 100.0));
@@ -678,17 +848,59 @@ public class UiSpecRenderer {
             float heatBlink = heatAlert ? (seconds() * 2.0F % 1.0F < 0.5F ? 1.0F : 0.35F) : 1.0F;
             int heatRgb = heatAlert ? -29681 : (heatWarnNow ? -29681 : (heatPercent >= 60.0 ? -1544132 : -2531536));
             int heatColor = withDepthAlphaKeep(0xFF000000 | heatRgb, alpha * heatBlink);
-            float thickness = 1.2F + (Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly - 1.2F) * formM;
-            float arcThickness = 2.6F + (Math.max(1.0F, element.borderWidth > 0.0F ? element.borderWidth : 2.6F) * dolly - 2.6F) * formM;
-            HudFuel.draw(graphics, centerX, centerY, halfW, halfH, ringColor, liquidColor, thickness, arcThickness, fill, heatFill,
-                heatColor, frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat, frameHeatAlpha, seconds());
+            float thickness = 1.2F
+                    + (Math.max(0.6F, element.ringThickness > 0.0F ? element.ringThickness : 1.2F) * dolly - 1.2F)
+                            * formM;
+            float arcThickness = 2.6F
+                    + (Math.max(1.0F, element.borderWidth > 0.0F ? element.borderWidth : 2.6F) * dolly - 2.6F) * formM;
+            HudFuel.draw(
+                    graphics,
+                    centerX,
+                    centerY,
+                    halfW,
+                    halfH,
+                    ringColor,
+                    liquidColor,
+                    thickness,
+                    arcThickness,
+                    fill,
+                    heatFill,
+                    heatColor,
+                    frameShakeX,
+                    frameShakeY,
+                    frameFlow,
+                    frameRed,
+                    frameGlitch,
+                    warpGrade,
+                    frameHeat,
+                    frameHeatAlpha,
+                    seconds());
             if (formM < 0.5F && idlePulseT > 0.0F) {
                 float p = Math.min(1.0F, idlePulseT / 1.1F);
                 float ghost = IDLE_RING_HALF * (1.0F + 0.75F * p);
                 int ghostAlpha = Math.round(255.0F * (1.0F - p) * 0.65F);
-                HudFuel.draw(graphics, centerX, centerY, ghost, ghost, ghostAlpha << 24 | arcRgb & 16777215, 0, thickness, arcThickness,
-                    0.0F, 0.0F, 0, frameShakeX, frameShakeY, frameFlow, frameRed, frameGlitch, warpGrade, frameHeat, frameHeatAlpha,
-                    seconds());
+                HudFuel.draw(
+                        graphics,
+                        centerX,
+                        centerY,
+                        ghost,
+                        ghost,
+                        ghostAlpha << 24 | arcRgb & 16777215,
+                        0,
+                        thickness,
+                        arcThickness,
+                        0.0F,
+                        0.0F,
+                        0,
+                        frameShakeX,
+                        frameShakeY,
+                        frameFlow,
+                        frameRed,
+                        frameGlitch,
+                        warpGrade,
+                        frameHeat,
+                        frameHeatAlpha,
+                        seconds());
             }
         }
     }
@@ -752,14 +964,27 @@ public class UiSpecRenderer {
                         float cy = dollyPos(anchorY + element.marginY, h / 2.0F) + fpmOffsetY;
                         HudHorizon.placeMarker(cx, cy);
                         float half = size * 0.5F;
-                        int arcColor = warnTint(withDepthAlpha(FxTheme.remap(element.color != 0 ? element.color : -864040449), 1.0F));
+                        int arcColor = warnTint(
+                                withDepthAlpha(FxTheme.remap(element.color != 0 ? element.color : -864040449), 1.0F));
                         int crossColor = warnTint(withDepthAlpha(FxTheme.remap(-1), 1.0F));
                         float shakeX = frameShakeX;
                         float shakeY = frameShakeY;
                         if (HudFpm.available()) {
-                            float thickness = Math.max(0.6F, (element.ringThickness > 0.0F ? element.ringThickness : 0.9F) * hudDolly());
-                            HudFpm.draw(graphics, cx + shakeX, cy + shakeY, half, thickness, Math.max(1.5F, half * 0.95F),
-                                Math.max(1.1F, half * 0.26F), arcColor, crossColor, warpGrade, frameHeat, frameHeatAlpha);
+                            float thickness = Math.max(
+                                    0.6F, (element.ringThickness > 0.0F ? element.ringThickness : 0.9F) * hudDolly());
+                            HudFpm.draw(
+                                    graphics,
+                                    cx + shakeX,
+                                    cy + shakeY,
+                                    half,
+                                    thickness,
+                                    Math.max(1.5F, half * 0.95F),
+                                    Math.max(1.1F, half * 0.26F),
+                                    arcColor,
+                                    crossColor,
+                                    warpGrade,
+                                    frameHeat,
+                                    frameHeatAlpha);
                         } else {
                             int fallbackArc = HudFx.fill(arcColor);
                             int fallbackCross = HudFx.fill(crossColor);
@@ -767,10 +992,18 @@ public class UiSpecRenderer {
                             drawFpmArc(graphics, cx + shakeX, cy + shakeY, half, false, fallbackArc);
                             int wing = Math.max(3, Math.round(half * 0.95F));
                             int gap = Math.max(1, Math.round(half * 0.1F));
-                            graphics.fill(Math.round(cx + shakeX - half - wing), Math.round(cy + shakeY),
-                                Math.round(cx + shakeX - half - gap), Math.round(cy + shakeY) + 1, fallbackCross);
-                            graphics.fill(Math.round(cx + shakeX + half + gap), Math.round(cy + shakeY),
-                                Math.round(cx + shakeX + half + wing), Math.round(cy + shakeY) + 1, fallbackCross);
+                            graphics.fill(
+                                    Math.round(cx + shakeX - half - wing),
+                                    Math.round(cy + shakeY),
+                                    Math.round(cx + shakeX - half - gap),
+                                    Math.round(cy + shakeY) + 1,
+                                    fallbackCross);
+                            graphics.fill(
+                                    Math.round(cx + shakeX + half + gap),
+                                    Math.round(cy + shakeY),
+                                    Math.round(cx + shakeX + half + wing),
+                                    Math.round(cy + shakeY) + 1,
+                                    fallbackCross);
                             drawFpmDot(graphics, cx + shakeX, cy + shakeY, fallbackCross);
                         }
                     }
@@ -781,7 +1014,8 @@ public class UiSpecRenderer {
         }
     }
 
-    private static void drawFpmArc(GuiGraphicsExtractor graphics, float cx, float cy, float radius, boolean top, int color) {
+    private static void drawFpmArc(
+            GuiGraphicsExtractor graphics, float cx, float cy, float radius, boolean top, int color) {
         int steps = Math.max(24, Math.round(radius * 8.0F));
 
         for (int i = 0; i <= steps; i++) {
@@ -829,7 +1063,11 @@ public class UiSpecRenderer {
             int fill = HudFx.fill(warnTint(FxTheme.remap(element.ringColor != 0 ? element.ringColor : -8402433)));
             graphics.fill(Math.round(left), Math.round(top), Math.round(left + width), Math.round(top + height), track);
             graphics.fill(
-                Math.round(left), Math.round(top), Math.round(left + width * Math.min(1.0F, progress)), Math.round(top + height), fill);
+                    Math.round(left),
+                    Math.round(top),
+                    Math.round(left + width * Math.min(1.0F, progress)),
+                    Math.round(top + height),
+                    fill);
         }
     }
 
@@ -868,18 +1106,41 @@ public class UiSpecRenderer {
             Font font = Minecraft.getInstance().font;
             if (!MsdfFont.drawTintFree(graphics, word, wordX, baseline, size, color)) {
                 HudRenderer.drawScaledFont(
-                    graphics, font, word, Math.round(wordX), Math.round(baseline - size * 0.84F), size / 8.0F, color, element.font);
+                        graphics,
+                        font,
+                        word,
+                        Math.round(wordX),
+                        Math.round(baseline - size * 0.84F),
+                        size / 8.0F,
+                        color,
+                        element.font);
             }
 
             if (!MsdfFont.drawTintFree(graphics, value, valueX, valueBaseline, valueSize, color)) {
-                HudRenderer.drawScaledFont(graphics, font, value, Math.round(valueX), Math.round(valueBaseline - valueSize * 0.84F),
-                    valueSize / 8.0F, color, element.font);
+                HudRenderer.drawScaledFont(
+                        graphics,
+                        font,
+                        value,
+                        Math.round(valueX),
+                        Math.round(valueBaseline - valueSize * 0.84F),
+                        valueSize / 8.0F,
+                        color,
+                        element.font);
             }
 
             float top = baseline - size * 0.84F;
             float bottom = valueBaseline + valueSize * 0.16F;
-            drawChip(graphics, x + blockWidth * 0.5F, (top + bottom) * 0.5F, blockWidth * 0.5F + 5.0F, (bottom - top) * 0.5F + 2.2F,
-                warnTint(color), 1.0F, false, false, false);
+            drawChip(
+                    graphics,
+                    x + blockWidth * 0.5F,
+                    (top + bottom) * 0.5F,
+                    blockWidth * 0.5F + 5.0F,
+                    (bottom - top) * 0.5F + 2.2F,
+                    warnTint(color),
+                    1.0F,
+                    false,
+                    false,
+                    false);
         }
     }
 
@@ -903,25 +1164,43 @@ public class UiSpecRenderer {
             float halfH = Math.max(3.0F, (element.size > 0.0F ? element.size : 20.0F) * 0.5F * dolly);
             int rgb = odRgb();
 
-            HudOd.draw(graphics, cx, cy, halfW, halfH, withDepthAlpha(0xFF000000 | rgb, hudBootFade()),
-                withDepthAlpha(
-                    switch (odState) {
-                        case 2 -> {
-                            int specRgb = FxTheme.remap(element.ringColor != 0 ? element.ringColor : 8374783) & 16777215;
-                            yield - 1711276032 | specRgb;
-                        }
-                        case 3 -> -1476395008 | FxTheme.remap(-1) & 16777215;
-                        case 4 -> Math.round(224.0F * odBlink) << 24 | 16734490;
-                        case 5 -> Math.round(160.0F * odBlink) << 24 | 16747068;
-                        default -> 1711276032 | FxTheme.remap(-1) & 16777215;
-                    },
-                    hudBootFade()),
-                element.borderWidth > 0.0F ? element.borderWidth : 1.2F, 4.0F, odFill, odOpen, odBlink, frameShakeX, frameShakeY, 0.0F,
-                frameRed, frameGlitch, warpGrade, seconds());
+            HudOd.draw(
+                    graphics,
+                    cx,
+                    cy,
+                    halfW,
+                    halfH,
+                    withDepthAlpha(0xFF000000 | rgb, hudBootFade()),
+                    withDepthAlpha(
+                            switch (odState) {
+                                case 2 -> {
+                                    int specRgb = FxTheme.remap(element.ringColor != 0 ? element.ringColor : 8374783)
+                                            & 16777215;
+                                    yield -1711276032 | specRgb;
+                                }
+                                case 3 -> -1476395008 | FxTheme.remap(-1) & 16777215;
+                                case 4 -> Math.round(224.0F * odBlink) << 24 | 16734490;
+                                case 5 -> Math.round(160.0F * odBlink) << 24 | 16747068;
+                                default -> 1711276032 | FxTheme.remap(-1) & 16777215;
+                            },
+                            hudBootFade()),
+                    element.borderWidth > 0.0F ? element.borderWidth : 1.2F,
+                    4.0F,
+                    odFill,
+                    odOpen,
+                    odBlink,
+                    frameShakeX,
+                    frameShakeY,
+                    0.0F,
+                    frameRed,
+                    frameGlitch,
+                    warpGrade,
+                    seconds());
         }
     }
 
-    private static void drawOdChip(GuiGraphicsExtractor graphics, float x, float baseline, float width, float pixelSize, float sizeRatio) {
+    private static void drawOdChip(
+            GuiGraphicsExtractor graphics, float x, float baseline, float width, float pixelSize, float sizeRatio) {
         if (HudOd.available() && odState != 0 && !(width <= 0.0F)) {
             float halfW = width * 0.5F + 5.0F * sizeRatio;
             float halfH = pixelSize * 0.5F + 2.2F * sizeRatio;
@@ -932,12 +1211,32 @@ public class UiSpecRenderer {
                 chipAlpha = 1.0F;
             }
 
-            drawChip(graphics, x + width * 0.5F, baseline - pixelSize * 0.34F, halfW, halfH, chipColor, chipAlpha, false, true, true);
+            drawChip(
+                    graphics,
+                    x + width * 0.5F,
+                    baseline - pixelSize * 0.34F,
+                    halfW,
+                    halfH,
+                    chipColor,
+                    chipAlpha,
+                    false,
+                    true,
+                    true);
         }
     }
 
-    private static void drawStatusChip(GuiGraphicsExtractor graphics, UiSpec.Element element, LocalPlayer player, float x, float baseline,
-        float width, float pixelSize, float sizeRatio, int color, int w, int h) {
+    private static void drawStatusChip(
+            GuiGraphicsExtractor graphics,
+            UiSpec.Element element,
+            LocalPlayer player,
+            float x,
+            float baseline,
+            float width,
+            float pixelSize,
+            float sizeRatio,
+            int color,
+            int w,
+            int h) {
         float halfW = width * 0.5F + 5.0F * sizeRatio;
         float halfH = pixelSize * 0.5F + 2.2F * sizeRatio;
         float centerY = baseline - pixelSize * 0.34F;
@@ -967,21 +1266,57 @@ public class UiSpecRenderer {
 
         boolean chunkChip = "chunk_state".equals(element.effect);
         drawChip(
-            graphics, x + width * 0.5F, centerY, halfW, halfH, color, 1.0F, chunkChip, chunkChip, true, chunkChip ? 1.0F : hudBootFade());
+                graphics,
+                x + width * 0.5F,
+                centerY,
+                halfW,
+                halfH,
+                color,
+                1.0F,
+                chunkChip,
+                chunkChip,
+                true,
+                chunkChip ? 1.0F : hudBootFade());
     }
 
     private static void drawChip(
-        GuiGraphicsExtractor graphics, float centerX, float centerY, float halfW, float halfH, int color, float extraAlpha) {
+            GuiGraphicsExtractor graphics,
+            float centerX,
+            float centerY,
+            float halfW,
+            float halfH,
+            int color,
+            float extraAlpha) {
         drawChip(graphics, centerX, centerY, halfW, halfH, color, extraAlpha, true, true, true);
     }
 
-    private static void drawChip(GuiGraphicsExtractor graphics, float centerX, float centerY, float halfW, float halfH, int color,
-        float extraAlpha, boolean eatFlow, boolean eatGlitch, boolean eatRed) {
-        drawChip(graphics, centerX, centerY, halfW, halfH, color, extraAlpha, eatFlow, eatGlitch, eatRed, hudBootFade());
+    private static void drawChip(
+            GuiGraphicsExtractor graphics,
+            float centerX,
+            float centerY,
+            float halfW,
+            float halfH,
+            int color,
+            float extraAlpha,
+            boolean eatFlow,
+            boolean eatGlitch,
+            boolean eatRed) {
+        drawChip(
+                graphics, centerX, centerY, halfW, halfH, color, extraAlpha, eatFlow, eatGlitch, eatRed, hudBootFade());
     }
 
-    private static void drawChip(GuiGraphicsExtractor graphics, float centerX, float centerY, float halfW, float halfH, int color,
-        float extraAlpha, boolean eatFlow, boolean eatGlitch, boolean eatRed, float formScale) {
+    private static void drawChip(
+            GuiGraphicsExtractor graphics,
+            float centerX,
+            float centerY,
+            float halfW,
+            float halfH,
+            int color,
+            float extraAlpha,
+            boolean eatFlow,
+            boolean eatGlitch,
+            boolean eatRed,
+            float formScale) {
         if (HudOd.available() && !(halfW <= 0.0F) && !(halfH <= 0.0F)) {
             int chipColor = heatRgb(color);
             float chipAlpha = extraAlpha;
@@ -992,8 +1327,26 @@ public class UiSpecRenderer {
 
             chipAlpha *= formScale;
             float glitch = eatGlitch ? frameGlitch * 0.45F : 0.0F;
-            HudOd.draw(graphics, centerX, centerY, halfW, halfH, chipColor, 0, 1.2F, 3.5F, 0.0F, 1.0F, chipAlpha, frameShakeX, frameShakeY,
-                eatFlow ? frameFlow : 0.0F, eatRed ? frameRed : 0.0F, glitch, warpGrade, seconds());
+            HudOd.draw(
+                    graphics,
+                    centerX,
+                    centerY,
+                    halfW,
+                    halfH,
+                    chipColor,
+                    0,
+                    1.2F,
+                    3.5F,
+                    0.0F,
+                    1.0F,
+                    chipAlpha,
+                    frameShakeX,
+                    frameShakeY,
+                    eatFlow ? frameFlow : 0.0F,
+                    eatRed ? frameRed : 0.0F,
+                    glitch,
+                    warpGrade,
+                    seconds());
         }
     }
 
@@ -1041,8 +1394,14 @@ public class UiSpecRenderer {
         if (e.glowColor != 0 && e.glowRadius > 0.0F) {
             float blur = e.glowRadius * (0.6F + 0.4F * pulse);
             float glowAlpha = (e.glowColor >>> 24 & 0xFF) / 255.0F * 0.9F * pulse;
-            drawSoftGlowRect(g, Math.round(rx - blur), Math.round(ry - blur), Math.round(rw + blur * 2.0F), Math.round(rh + blur * 2.0F),
-                FxTheme.remap(e.glowColor) & 16777215, glowAlpha);
+            drawSoftGlowRect(
+                    g,
+                    Math.round(rx - blur),
+                    Math.round(ry - blur),
+                    Math.round(rw + blur * 2.0F),
+                    Math.round(rh + blur * 2.0F),
+                    FxTheme.remap(e.glowColor) & 16777215,
+                    glowAlpha);
         }
 
         if (e.gradientTop != 0 || e.gradientBottom != 0) {
@@ -1087,8 +1446,14 @@ public class UiSpecRenderer {
         float gy0 = ry;
         float gx1 = rx + rw * 1.2F;
         float gy1 = ry + rh;
-        int strips =
-            Math.max(16, Math.min(512, Math.round(rw * Math.max(1, (int) Minecraft.getInstance().getWindow().getGuiScale()) / 2.0F)));
+        int strips = Math.max(
+                16,
+                Math.min(
+                        512,
+                        Math.round(rw
+                                * Math.max(1, (int)
+                                        Minecraft.getInstance().getWindow().getGuiScale())
+                                / 2.0F)));
 
         for (int i = 0; i < strips; i++) {
             float sx0 = rx + (float) rw * i / strips;
@@ -1119,7 +1484,8 @@ public class UiSpecRenderer {
         }
     }
 
-    private static void drawPerimeterSegment(GuiGraphicsExtractor g, float from, float to, int rx, int ry, int rw, int rh, int argb) {
+    private static void drawPerimeterSegment(
+            GuiGraphicsExtractor g, float from, float to, int rx, int ry, int rw, int rh, int argb) {
         perimeterPoint(from, rx, ry, rw, rh, PERIMETER_A);
         perimeterPoint(to, rx, ry, rw, rh, PERIMETER_B);
         float dx = PERIMETER_B[0] - PERIMETER_A[0];
@@ -1224,16 +1590,35 @@ public class UiSpecRenderer {
         int size = Math.round(radius * 2.0F);
         if (size >= 2) {
             int tint = net.minecraft.util.ARGB.colorFromFloat(
-                Math.clamp(alpha * 2.4F, 0.0F, 1.0F), (rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F);
-            g.blit(GuiPipeline.TEXTURED, SOFT_GLOW, Math.round(cx - radius), Math.round(cy - radius), 0.0F, 0.0F, size, size, 64, 64, 64,
-                64, tint);
+                    Math.clamp(alpha * 2.4F, 0.0F, 1.0F),
+                    (rgb >> 16 & 0xFF) / 255.0F,
+                    (rgb >> 8 & 0xFF) / 255.0F,
+                    (rgb & 0xFF) / 255.0F);
+            g.blit(
+                    GuiPipeline.TEXTURED,
+                    SOFT_GLOW,
+                    Math.round(cx - radius),
+                    Math.round(cy - radius),
+                    0.0F,
+                    0.0F,
+                    size,
+                    size,
+                    64,
+                    64,
+                    64,
+                    64,
+                    tint);
         }
     }
 
-    private static void drawSoftGlowRect(GuiGraphicsExtractor g, int x, int y, int width, int height, int rgb, float alpha) {
+    private static void drawSoftGlowRect(
+            GuiGraphicsExtractor g, int x, int y, int width, int height, int rgb, float alpha) {
         if (width > 0 && height > 0 && !(alpha <= 0.0F)) {
             int tint = net.minecraft.util.ARGB.colorFromFloat(
-                Math.clamp(alpha, 0.0F, 1.0F), (rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F);
+                    Math.clamp(alpha, 0.0F, 1.0F),
+                    (rgb >> 16 & 0xFF) / 255.0F,
+                    (rgb >> 8 & 0xFF) / 255.0F,
+                    (rgb & 0xFF) / 255.0F);
             g.blit(GuiPipeline.TEXTURED, SOFT_GLOW, x, y, 0.0F, 0.0F, width, height, 64, 64, 64, 64, tint);
         }
     }
@@ -1291,8 +1676,10 @@ public class UiSpecRenderer {
         return switch (element.name) {
             case "chunk" -> new UiSpecRenderer.IdleSlot(cx, cy + 36.0F, 6.75F, "center", -1.0F);
             case "fuel_pct" -> new UiSpecRenderer.IdleSlot(cx, cy + 3.98F, 11.7F, "center", -1.0F);
-            case "speed" -> new UiSpecRenderer.IdleSlot(cx - IDLE_RING_HALF - 10.8F, cy + 6.732F, 19.8F, "right", 8.55F);
-            case "altitude_real" -> new UiSpecRenderer.IdleSlot(cx + IDLE_RING_HALF + 10.8F, cy + 6.732F, 19.8F, "left", 8.55F);
+            case "speed" ->
+                new UiSpecRenderer.IdleSlot(cx - IDLE_RING_HALF - 10.8F, cy + 6.732F, 19.8F, "right", 8.55F);
+            case "altitude_real" ->
+                new UiSpecRenderer.IdleSlot(cx + IDLE_RING_HALF + 10.8F, cy + 6.732F, 19.8F, "left", 8.55F);
             default -> null;
         };
     }
@@ -1321,12 +1708,29 @@ public class UiSpecRenderer {
                     int rgb = FxTheme.remap(stageElement.color != 0 ? stageElement.color : -1378561) & 16777215;
                     int argb = withAlphaFraction(0xFF000000 | rgb, alpha);
                     HudGather.begin(graphics, HudGather.Side.ABOVE);
-                    drawChip(graphics, cx, baseline - size * 0.34F, width * 0.5F + 5.0F, size * 0.5F + 2.2F, 0xFF000000 | rgb, 1.0F, false,
-                        false, true, alpha);
+                    drawChip(
+                            graphics,
+                            cx,
+                            baseline - size * 0.34F,
+                            width * 0.5F + 5.0F,
+                            size * 0.5F + 2.2F,
+                            0xFF000000 | rgb,
+                            1.0F,
+                            false,
+                            false,
+                            true,
+                            alpha);
                     if (!MsdfFont.drawTintFree(graphics, word, cx - width / 2.0F, baseline, size, argb)) {
                         Font font = Minecraft.getInstance().font;
-                        HudRenderer.drawScaledFont(graphics, font, word, Math.round(cx - width / 2.0F), Math.round(baseline - size * 0.84F),
-                            size / 8.0F, argb, stageElement.font);
+                        HudRenderer.drawScaledFont(
+                                graphics,
+                                font,
+                                word,
+                                Math.round(cx - width / 2.0F),
+                                Math.round(baseline - size * 0.84F),
+                                size / 8.0F,
+                                argb,
+                                stageElement.font);
                     }
 
                     HudGather.end(graphics);
@@ -1340,12 +1744,29 @@ public class UiSpecRenderer {
                 int refuelRgb = FxTheme.remap(-1378561) & 16777215;
                 int argb = withAlphaFraction(0xFF000000 | refuelRgb, alpha);
                 HudGather.begin(graphics, HudGather.Side.BELOW);
-                drawChip(graphics, cx, cy + 36.0F - size * 0.34F, width * 0.5F + 5.0F, size * 0.5F + 2.2F, 0xFF000000 | refuelRgb, 1.0F,
-                    false, false, true, alpha);
+                drawChip(
+                        graphics,
+                        cx,
+                        cy + 36.0F - size * 0.34F,
+                        width * 0.5F + 5.0F,
+                        size * 0.5F + 2.2F,
+                        0xFF000000 | refuelRgb,
+                        1.0F,
+                        false,
+                        false,
+                        true,
+                        alpha);
                 if (!MsdfFont.drawTintFree(graphics, refuel, cx - width / 2.0F, cy + 36.0F, size, argb)) {
                     Font font = Minecraft.getInstance().font;
-                    HudRenderer.drawScaledFont(graphics, font, refuel, Math.round(cx - width / 2.0F), Math.round(cy + 36.0F - size * 0.84F),
-                        size / 8.0F, argb, "michroma");
+                    HudRenderer.drawScaledFont(
+                            graphics,
+                            font,
+                            refuel,
+                            Math.round(cx - width / 2.0F),
+                            Math.round(cy + 36.0F - size * 0.84F),
+                            size / 8.0F,
+                            argb,
+                            "michroma");
                 }
 
                 HudGather.end(graphics);
@@ -1448,7 +1869,9 @@ public class UiSpecRenderer {
 
     public static int stageTarget() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && ElytraPhysics.wearingUnit(mc.player) && (mc.player.isFallFlying() || DabrBoost.getStage() > 0)) {
+        if (mc.player != null
+                && ElytraPhysics.wearingUnit(mc.player)
+                && (mc.player.isFallFlying() || DabrBoost.getStage() > 0)) {
             int stage = DabrBoost.getStage();
             if (stage >= 3) {
                 return 4;
@@ -1479,11 +1902,19 @@ public class UiSpecRenderer {
         }
     }
 
-    private static void drawDenyLine(GuiGraphicsExtractor graphics, String text, int w, float baseline, float pixel, int color) {
+    private static void drawDenyLine(
+            GuiGraphicsExtractor graphics, String text, int w, float baseline, float pixel, int color) {
         float x = w / 2.0F - MsdfFont.width(text, pixel) / 2.0F;
         if (!MsdfFont.drawTintFree(graphics, text, x, baseline, pixel, color)) {
-            HudRenderer.drawScaledFont(graphics, Minecraft.getInstance().font, text, Math.round(x), Math.round(baseline - pixel * 0.84F),
-                pixel / 8.0F, color, null);
+            HudRenderer.drawScaledFont(
+                    graphics,
+                    Minecraft.getInstance().font,
+                    text,
+                    Math.round(x),
+                    Math.round(baseline - pixel * 0.84F),
+                    pixel / 8.0F,
+                    color,
+                    null);
         }
     }
 
@@ -1526,10 +1957,14 @@ public class UiSpecRenderer {
         float over = Math.max(0.0F, 1.0F - Math.abs(stageLevelSmooth - 4.0F));
         float limit = Math.max(0.0F, 1.0F - Math.abs(stageLevelSmooth - 3.0F));
         float limitAmp = 1.05F * limit * red;
-        float shakeX = (float) (Math.sin(secs * 71.0F) * 0.6800000071525574 + Math.sin(secs * 43.0F) * 0.41999998688697815) * 1.2F * over
-            + (float) Math.sin(secs * 38.0F) * limitAmp;
-        float shakeY = (float) (Math.sin(secs * 57.0F) * 0.5 + Math.sin(secs * 31.0F) * 0.3499999940395355) * 1.2F * over
-            + (float) Math.sin(secs * 31.0F) * 0.7F * limitAmp;
+        float shakeX =
+                (float) (Math.sin(secs * 71.0F) * 0.6800000071525574 + Math.sin(secs * 43.0F) * 0.41999998688697815)
+                                * 1.2F
+                                * over
+                        + (float) Math.sin(secs * 38.0F) * limitAmp;
+        float shakeY =
+                (float) (Math.sin(secs * 57.0F) * 0.5 + Math.sin(secs * 31.0F) * 0.3499999940395355) * 1.2F * over
+                        + (float) Math.sin(secs * 31.0F) * 0.7F * limitAmp;
         Minecraft mc = Minecraft.getInstance();
         brakeHeld = FlightBinds.throttleDown() && Throttle.atZero();
         boolean hovering = mc.player != null && ElytraPhysics.isHovering(mc.player);
@@ -1589,8 +2024,10 @@ public class UiSpecRenderer {
             if (odNext == 0) {
                 if (DabrBoost.getCooldownTicks() > 0) {
                     odNext = 5;
-                } else if (DabrBoost.getStage() == 2 && odPlayer.isFallFlying()
-                    && odPlayer.getDeltaMovement().length() >= DabrBoost.overdriveArmSpeed() && DabrBoost.overdriveAvailable()) {
+                } else if (DabrBoost.getStage() == 2
+                        && odPlayer.isFallFlying()
+                        && odPlayer.getDeltaMovement().length() >= DabrBoost.overdriveArmSpeed()
+                        && DabrBoost.overdriveAvailable()) {
                     odNext = 1;
                 }
             }
@@ -1655,14 +2092,18 @@ public class UiSpecRenderer {
         float offlineWeight = coreOffline ? 0.004F + 0.996F * offlineBlink : 0.0F;
         HudFx.setOffline(offlineWeight);
         int denyTicks = DabrBoost.getDenyPulseTicks();
-        float denyLevel = denyTicks <= 0 ? 0.0F : Math.min(1.0F, (float) denyTicks / Math.max(1, DabrBoost.denyPulseLength()));
+        float denyLevel =
+                denyTicks <= 0 ? 0.0F : Math.min(1.0F, (float) denyTicks / Math.max(1, DabrBoost.denyPulseLength()));
         float flowOut = !heatCritical && !heatWarmNow && !coreOffline ? flow : 0.0F;
         float redOut = !heatCritical && !heatWarmNow && !coreOffline ? Math.max(red, denyLevel * 0.95F) : 0.0F;
         float alarmShake = coreOffline
-            ? 0.0F
-            : Math.max(Math.max(over, BorderDash.isActive() ? 1.0F : 0.0F), Math.max(heatCritical ? 0.55F : 0.0F, denyLevel * 0.8F));
+                ? 0.0F
+                : Math.max(
+                        Math.max(over, BorderDash.isActive() ? 1.0F : 0.0F),
+                        Math.max(heatCritical ? 0.55F : 0.0F, denyLevel * 0.8F));
         if (alarmShake > 0.001F) {
-            float bx = (float) (Math.sin(secs * 71.0F) * 0.6800000071525574 + Math.sin(secs * 43.0F) * 0.41999998688697815);
+            float bx = (float)
+                    (Math.sin(secs * 71.0F) * 0.6800000071525574 + Math.sin(secs * 43.0F) * 0.41999998688697815);
             float by = (float) (Math.sin(secs * 57.0F) * 0.5 + Math.sin(secs * 31.0F) * 0.3499999940395355);
             float k = 1.75F * alarmShake;
             shakeX = bx / 1.1F * k;
@@ -1689,14 +2130,21 @@ public class UiSpecRenderer {
         long nowMs = System.currentTimeMillis();
         if (nowMs - lastFxDiagMs > 1000L) {
             lastFxDiagMs = nowMs;
-            LOG.debug("[hudfx] kmh={} mach={} flow={} red={} stage={} throttle={} push={} dolly={}",
-                new Object[] {Math.round(kmh), Math.round(mach * 100.0F) / 100.0F, Math.round(flow * 100.0F) / 100.0F,
-                    Math.round(red * 100.0F) / 100.0F, Math.round(stageLevelSmooth * 100.0F) / 100.0F, throttle,
-                    Math.round(hudPush * 100.0F) / 100.0F, Math.round(hudDolly() * 1000.0F) / 1000.0F});
+            LOG.debug("[hudfx] kmh={} mach={} flow={} red={} stage={} throttle={} push={} dolly={}", new Object[] {
+                Math.round(kmh),
+                Math.round(mach * 100.0F) / 100.0F,
+                Math.round(flow * 100.0F) / 100.0F,
+                Math.round(red * 100.0F) / 100.0F,
+                Math.round(stageLevelSmooth * 100.0F) / 100.0F,
+                throttle,
+                Math.round(hudPush * 100.0F) / 100.0F,
+                Math.round(hudDolly() * 1000.0F) / 1000.0F
+            });
         }
     }
 
-    private static void drawStageFx(GuiGraphicsExtractor graphics, UiSpec.Element element, String text, int w, int h, boolean soft) {
+    private static void drawStageFx(
+            GuiGraphicsExtractor graphics, UiSpec.Element element, String text, int w, int h, boolean soft) {
         if (brakeHeld) {
             drawBrakeStage(graphics, element, w, h);
         } else {
@@ -1720,17 +2168,25 @@ public class UiSpecRenderer {
             float specY = anchorY + element.marginY - 38.0F * stickProgress;
             float var35 = dollyPos(specX, w / 2.0F);
 
-            float x = var35 - switch (element.align) {
-                case "right" -> width;
-                case "center" -> width / 2.0F;
-                default -> 0.0F;
-            };
+            float x = var35
+                    - switch (element.align) {
+                        case "right" -> width;
+                        case "center" -> width / 2.0F;
+                        default -> 0.0F;
+                    };
             float baseline = dollyPos(specY + element.size * 0.84F, h / 2.0F);
             float stageRatio = pixelSize / Math.max(0.001F, element.size);
-            drawChip(graphics, x + width * 0.5F, baseline - pixelSize * 0.34F, width * 0.5F + 5.0F * stageRatio,
-                pixelSize * 0.5F + 2.2F * stageRatio, color, 1.0F);
+            drawChip(
+                    graphics,
+                    x + width * 0.5F,
+                    baseline - pixelSize * 0.34F,
+                    width * 0.5F + 5.0F * stageRatio,
+                    pixelSize * 0.5F + 2.2F * stageRatio,
+                    color,
+                    1.0F);
             if (onGround) {
-                MsdfFont.draw(graphics, text, x, baseline, pixelSize, withDepthAlpha(FxTheme.remap(-1), depthAlpha(element)));
+                MsdfFont.draw(
+                        graphics, text, x, baseline, pixelSize, withDepthAlpha(FxTheme.remap(-1), depthAlpha(element)));
                 stageSwapFrom = null;
             } else {
                 if (!soft) {
@@ -1751,21 +2207,31 @@ public class UiSpecRenderer {
                             float oldWidth = Math.max(1.0F, Math.round(MsdfFont.width(stageSwapFrom, pixelSize)));
                             var35 = dollyPos(specX, w / 2.0F);
 
-                            float oldX = var35 - switch (element.align) {
-                                case "right" -> oldWidth;
-                                case "center" -> oldWidth / 2.0F;
-                                default -> 0.0F;
-                            };
+                            float oldX = var35
+                                    - switch (element.align) {
+                                        case "right" -> oldWidth;
+                                        case "center" -> oldWidth / 2.0F;
+                                        default -> 0.0F;
+                                    };
                             MsdfFont.setWipe(Math.max(0.001F, 1.0F - outP), flash, oldX, oldX + oldWidth);
                             MsdfFont.drawStage(
-                                graphics, stageSwapFrom, oldX, baseline, pixelSize, color, stageLevelSmooth, stagePulse, soft);
+                                    graphics,
+                                    stageSwapFrom,
+                                    oldX,
+                                    baseline,
+                                    pixelSize,
+                                    color,
+                                    stageLevelSmooth,
+                                    stagePulse,
+                                    soft);
                         }
 
                         float inP = Math.max(0.0F, (progress - 0.26F) / 0.74F);
                         if (inP > 0.0F) {
                             float flash = (float) Math.sin(Math.min(1.0F, inP) * 3.141592653589793) * 0.9F;
                             MsdfFont.setWipe(Math.max(0.001F, inP), flash, x, x + width);
-                            MsdfFont.drawStage(graphics, text, x, baseline, pixelSize, color, stageLevelSmooth, stagePulse, soft);
+                            MsdfFont.drawStage(
+                                    graphics, text, x, baseline, pixelSize, color, stageLevelSmooth, stagePulse, soft);
                         }
 
                         MsdfFont.resetWipe();
@@ -1801,20 +2267,31 @@ public class UiSpecRenderer {
         float specY = anchorY + element.marginY - 38.0F * stickProgress;
         float var22 = dollyPos(specX, w / 2.0F);
 
-        float x = var22 - switch (element.align) {
-            case "right" -> width;
-            case "center" -> width / 2.0F;
-            default -> 0.0F;
-        };
+        float x = var22
+                - switch (element.align) {
+                    case "right" -> width;
+                    case "center" -> width / 2.0F;
+                    default -> 0.0F;
+                };
         float baseline = dollyPos(specY + element.size * 0.84F, h / 2.0F);
         float stageRatio = pixelSize / Math.max(0.001F, element.size);
-        drawChip(graphics, x + width * 0.5F, baseline - pixelSize * 0.34F, width * 0.5F + 5.0F * stageRatio,
-            pixelSize * 0.5F + 2.2F * stageRatio, color, 1.0F, false, false, false);
+        drawChip(
+                graphics,
+                x + width * 0.5F,
+                baseline - pixelSize * 0.34F,
+                width * 0.5F + 5.0F * stageRatio,
+                pixelSize * 0.5F + 2.2F * stageRatio,
+                color,
+                1.0F,
+                false,
+                false,
+                false);
         MsdfFont.drawTintFree(graphics, word, x, baseline, pixelSize, withDepthAlpha(color, hudBootFade()));
         stageSwapFrom = null;
     }
 
-    private static boolean drawMsdfFlow(GuiGraphicsExtractor g, UiSpec.Element e, String text, int screenW, int screenH) {
+    private static boolean drawMsdfFlow(
+            GuiGraphicsExtractor g, UiSpec.Element e, String text, int screenW, int screenH) {
         if (MsdfFont.available() && !text.isEmpty()) {
             float flow = flowAmount(e);
             if (flow <= 0.01F) {
@@ -1848,10 +2325,22 @@ public class UiSpecRenderer {
             };
             float baseline = y + pixelSize * 0.84F;
             float seconds = (float) (System.currentTimeMillis() % 1000000L) / 1000.0F;
-            MsdfFont.drawFlow(g, text, x, baseline, pixelSize, FxTheme.remap(e.color), flow, 0.0F, 0.0F, seconds, 300.0F);
+            MsdfFont.drawFlow(
+                    g, text, x, baseline, pixelSize, FxTheme.remap(e.color), flow, 0.0F, 0.0F, seconds, 300.0F);
             if (flow > 0.01F && e.ringThickness > 0.0F) {
-                HudRing.draw(g, x - 10.0F, y - 8.0F, width + 20.0F, e.size + 16.0F, e.ringRadius, e.ringThickness, ringColor(e.ringAlpha),
-                    flow, e.ringSpeed, e.ringTail, seconds);
+                HudRing.draw(
+                        g,
+                        x - 10.0F,
+                        y - 8.0F,
+                        width + 20.0F,
+                        e.size + 16.0F,
+                        e.ringRadius,
+                        e.ringThickness,
+                        ringColor(e.ringAlpha),
+                        flow,
+                        e.ringSpeed,
+                        e.ringTail,
+                        seconds);
             }
 
             if (!e.suffix.isEmpty()) {
@@ -1859,8 +2348,15 @@ public class UiSpecRenderer {
                 float suffixBaseline = baseline;
                 if (!MsdfFont.draw(g, e.suffix, sx, suffixBaseline, e.suffixSize, FxTheme.remap(e.suffixColor))) {
                     float suffixScale = e.suffixSize / 8.0F;
-                    HudRenderer.drawScaledFont(g, Minecraft.getInstance().font, e.suffix, Math.round(sx),
-                        Math.round(suffixBaseline - e.suffixSize * 0.84F), suffixScale, e.suffixColor, e.font);
+                    HudRenderer.drawScaledFont(
+                            g,
+                            Minecraft.getInstance().font,
+                            e.suffix,
+                            Math.round(sx),
+                            Math.round(suffixBaseline - e.suffixSize * 0.84F),
+                            suffixScale,
+                            e.suffixColor,
+                            e.font);
                 }
             }
 
@@ -1921,11 +2417,15 @@ public class UiSpecRenderer {
             case "speed.kmh" -> HudRenderer.measuredKmh();
             case "speed.blocks" -> HudRenderer.measuredKmh() / 72.0;
             case "speed.mach" -> HudRenderer.measuredMach();
-            case "altitude" -> Minecraft.getInstance().player != null ? Minecraft.getInstance().player.getY() : 0.0;
+            case "altitude" ->
+                Minecraft.getInstance().player != null
+                        ? Minecraft.getInstance().player.getY()
+                        : 0.0;
             case "altitude.relative" ->
                 Minecraft.getInstance().player != null
-                    ? Minecraft.getInstance().player.getY() - Minecraft.getInstance().player.level().getSeaLevel()
-                    : 0.0;
+                        ? Minecraft.getInstance().player.getY()
+                                - Minecraft.getInstance().player.level().getSeaLevel()
+                        : 0.0;
             case "vertical.speed" -> HudRenderer.measuredVertical() * 20.0;
             case "border.progress" -> BorderDash.progress01() * 100.0;
             case "attitude.yaw" -> RealisticFlight.probeYaw();
@@ -2114,16 +2614,18 @@ public class UiSpecRenderer {
         }
 
         double km = BorderDash.remainingBlocks() / 1000.0;
-        String distance = km >= 1000.0 ? String.format("%.0fK KM", km / 1000.0)
-                                       : (km >= 100.0 ? String.format("%.0f KM", km) : String.format("%.2f KM", Math.max(0.0, km)));
+        String distance = km >= 1000.0
+                ? String.format("%.0fK KM", km / 1000.0)
+                : (km >= 100.0 ? String.format("%.0f KM", km) : String.format("%.2f KM", Math.max(0.0, km)));
         double eta = BorderDash.etaSeconds();
         if (eta < 0.0) {
             return "BORDER " + distance;
         }
 
         long secs = Math.round(eta);
-        String time = secs >= 3600L ? String.format("%dh%02dm", secs / 3600L, secs % 3600L / 60L)
-                                    : (secs >= 60L ? String.format("%dm%02ds", secs / 60L, secs % 60L) : secs + "s");
+        String time = secs >= 3600L
+                ? String.format("%dh%02dm", secs / 3600L, secs % 3600L / 60L)
+                : (secs >= 60L ? String.format("%dm%02ds", secs / 60L, secs % 60L) : secs + "s");
         return "BORDER " + distance + "  " + time;
     }
 
@@ -2133,7 +2635,8 @@ public class UiSpecRenderer {
             case "speed.mach" -> String.format("M %.2f", HudRenderer.measuredMach());
             case "speed.mach.value" -> String.format("%.2f", HudRenderer.measuredMach());
             case "altitude" -> String.format("%.0f", player.getY());
-            case "vertical" -> HudRenderer.measuredVertical() > 0.02 ? "^" : (HudRenderer.measuredVertical() < -0.02 ? "v" : "-");
+            case "vertical" ->
+                HudRenderer.measuredVertical() > 0.02 ? "^" : (HudRenderer.measuredVertical() < -0.02 ? "v" : "-");
             case "stage.en", "stage" -> {
                 if (SurvivalClientState.offline() && SurvivalClientState.survivalActive()) {
                     yield "OFFLINE";
@@ -2142,7 +2645,7 @@ public class UiSpecRenderer {
                 } else if (BorderDash.isActive()) {
                     yield "WARP";
                 } else if (Minecraft.getInstance().player == null
-                    || !Minecraft.getInstance().player.isFallFlying() && DabrBoost.getStage() <= 0) {
+                        || !Minecraft.getInstance().player.isFallFlying() && DabrBoost.getStage() <= 0) {
                     yield idleHovering(player) ? "HOVER" : "GROUND";
                 } else {
                     int stage = DabrBoost.getStage();
@@ -2159,7 +2662,8 @@ public class UiSpecRenderer {
                 }
             }
             case "speed.blocks" -> String.format("%.1f", HudRenderer.measuredKmh() / 72.0);
-            case "altitude.relative" -> String.format("%.0f", player.getY() - player.level().getSeaLevel());
+            case "altitude.relative" ->
+                String.format("%.0f", player.getY() - player.level().getSeaLevel());
             case "altitude.radar" -> String.format("%.0f", radarAltitude(player));
             case "altitude.real" -> String.format("%.0f", player.getY());
             case "vertical.speed" -> String.format("%.1f", HudRenderer.measuredVertical() * 20.0);
@@ -2167,9 +2671,13 @@ public class UiSpecRenderer {
             case "attitude.pitch" -> String.format("%.0f", RealisticFlight.probePitch());
             case "attitude.roll" -> String.format("%.0f", RealisticFlight.probeRoll());
             case "attitude.vector" ->
-                String.format("%.0f/%.0f/%.0f", RealisticFlight.probeYaw(), RealisticFlight.probePitch(), RealisticFlight.probeRoll());
-            case "attitude.heading" -> player.isFallFlying() ? String.format("HDG %03d", Math.round(playerHeading()) % 360) : "";
-            case "attitude.slip" -> !player.isFallFlying() ? "" : String.format(Locale.ROOT, "AOA %d", Math.round(angleOfAttack(player)));
+                String.format(
+                        "%.0f/%.0f/%.0f",
+                        RealisticFlight.probeYaw(), RealisticFlight.probePitch(), RealisticFlight.probeRoll());
+            case "attitude.heading" ->
+                player.isFallFlying() ? String.format("HDG %03d", Math.round(playerHeading()) % 360) : "";
+            case "attitude.slip" ->
+                !player.isFallFlying() ? "" : String.format(Locale.ROOT, "AOA %d", Math.round(angleOfAttack(player)));
             case "charge" -> chargeLabel();
             case "chunk" -> chunkLabel();
             case "fuel.percent" -> FuelGauge.percentText();
@@ -2180,7 +2688,8 @@ public class UiSpecRenderer {
             case "border.readout" -> borderReadoutText();
             case "terrain.warning" -> terrainWarningText(player);
             case "vertical.readout" -> verticalReadout();
-            case "speed.lock" -> SpeedLock.isLocked() ? String.format("LOCK %.0f", FxConfig.displaySpeed(SpeedLock.lockedKmh())) : "";
+            case "speed.lock" ->
+                SpeedLock.isLocked() ? String.format("LOCK %.0f", FxConfig.displaySpeed(SpeedLock.lockedKmh())) : "";
             case "speed.lock.label" -> SpeedLock.isLocked() ? "S-LOCK" : "";
             case "od.state" -> {
                 switch (odState) {
@@ -2199,8 +2708,10 @@ public class UiSpecRenderer {
                 }
             }
             case "speed.lock.value" ->
-                SpeedLock.isLocked() ? String.format("(%.0f %s)", FxConfig.displaySpeed(SpeedLock.lockedKmh()), FxConfig.speedUnitChip())
-                                     : "";
+                SpeedLock.isLocked()
+                        ? String.format(
+                                "(%.0f %s)", FxConfig.displaySpeed(SpeedLock.lockedKmh()), FxConfig.speedUnitChip())
+                        : "";
             default -> element.text;
         };
     }

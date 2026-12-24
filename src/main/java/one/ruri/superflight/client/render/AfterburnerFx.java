@@ -9,17 +9,6 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.audio.ThrusterEngineAudio;
-import one.ruri.superflight.fabric.client.FabricClientBridge;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.FlightBinds;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.SpeedLock;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.flight.Throttle;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -37,17 +26,27 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.client.audio.ThrusterEngineAudio;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightBinds;
+import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.SpeedLock;
+import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.flight.Throttle;
+import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
-import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class AfterburnerFx {
@@ -58,28 +57,46 @@ public final class AfterburnerFx {
     private static final double PLUME_RISE = 0.3;
     private static final double PLUME_FALL = 0.05;
     private static final BindGroupLayout CIRCLE_UBO = MachRender.uboLayout("AbCircleParams");
-    private static final RenderPipeline CIRCLE_PIPELINE =
-        MachRender.createFullscreenOverlayPipeline("ab_circle", "core/mach_ab_circle", CIRCLE_UBO, MachRender.BLEND_ONE_ONE);
+    private static final RenderPipeline CIRCLE_PIPELINE = MachRender.createFullscreenOverlayPipeline(
+            "ab_circle", "core/mach_ab_circle", CIRCLE_UBO, MachRender.BLEND_ONE_ONE);
     private static final BindGroupLayout PLUME_UBO = MachRender.uboLayout("AbPlumeParams");
     private static final BindGroupLayout PLUME_DEPTH_SAMPLER = MachRender.samplerLayout("uDepthTex");
     private static final RenderPipeline PLUME_PIPELINE = MachRender.createFullscreenDepthOverlayPipeline(
-        "ab_plume", "core/mach_ab_plume", PLUME_UBO, PLUME_DEPTH_SAMPLER, MachRender.BLEND_ONE_ONE);
+            "ab_plume", "core/mach_ab_plume", PLUME_UBO, PLUME_DEPTH_SAMPLER, MachRender.BLEND_ONE_ONE);
     private static final BindGroupLayout THRUSTER_UBO = MachRender.uboLayout("AbThrusterParams");
     private static final BindGroupLayout THRUSTER_TEX_SAMPLER = MachRender.samplerLayout("uTex");
     private static final BindGroupLayout THRUSTER_DEPTH_SAMPLER = MachRender.samplerLayout("uDepthTex");
     private static final VertexFormat THRUSTER_FORMAT = VertexFormat.builder(0)
-                                                            .addAttribute("aPos", GpuFormat.RGB32_FLOAT)
-                                                            .addAttribute("aNormal", GpuFormat.RGB32_FLOAT)
-                                                            .addAttribute("aSmooth", GpuFormat.RGB32_FLOAT)
-                                                            .addAttribute("aUv", GpuFormat.RG32_FLOAT)
-                                                            .addAttribute("aKind", GpuFormat.R32_FLOAT)
-                                                            .build();
-    private static final RenderPipeline THRUSTER_SOLID_PIPELINE = MachRender.create3DPipeline("ab_thruster_solid", "core/mach_ab_thruster",
-        "core/mach_ab_thruster", THRUSTER_FORMAT, PrimitiveTopology.TRIANGLES, null, MachRender.BLEND_TRANSLUCENT, false, THRUSTER_UBO,
-        THRUSTER_TEX_SAMPLER, THRUSTER_DEPTH_SAMPLER);
-    private static final RenderPipeline THRUSTER_WIRE_PIPELINE = MachRender.create3DPipeline("ab_thruster_wire", "core/mach_ab_thruster",
-        "core/mach_ab_thruster", THRUSTER_FORMAT, PrimitiveTopology.DEBUG_LINES, null, MachRender.BLEND_ONE_ONE, false, THRUSTER_UBO,
-        THRUSTER_TEX_SAMPLER, THRUSTER_DEPTH_SAMPLER);
+            .addAttribute("aPos", GpuFormat.RGB32_FLOAT)
+            .addAttribute("aNormal", GpuFormat.RGB32_FLOAT)
+            .addAttribute("aSmooth", GpuFormat.RGB32_FLOAT)
+            .addAttribute("aUv", GpuFormat.RG32_FLOAT)
+            .addAttribute("aKind", GpuFormat.R32_FLOAT)
+            .build();
+    private static final RenderPipeline THRUSTER_SOLID_PIPELINE = MachRender.create3DPipeline(
+            "ab_thruster_solid",
+            "core/mach_ab_thruster",
+            "core/mach_ab_thruster",
+            THRUSTER_FORMAT,
+            PrimitiveTopology.TRIANGLES,
+            null,
+            MachRender.BLEND_TRANSLUCENT,
+            false,
+            THRUSTER_UBO,
+            THRUSTER_TEX_SAMPLER,
+            THRUSTER_DEPTH_SAMPLER);
+    private static final RenderPipeline THRUSTER_WIRE_PIPELINE = MachRender.create3DPipeline(
+            "ab_thruster_wire",
+            "core/mach_ab_thruster",
+            "core/mach_ab_thruster",
+            THRUSTER_FORMAT,
+            PrimitiveTopology.DEBUG_LINES,
+            null,
+            MachRender.BLEND_ONE_ONE,
+            false,
+            THRUSTER_UBO,
+            THRUSTER_TEX_SAMPLER,
+            THRUSTER_DEPTH_SAMPLER);
     private static boolean initialized;
     private static final boolean SHOW_MAGIC_CIRCLE = false;
     private static final double THRUSTER_MACH_ON = 0.75;
@@ -103,35 +120,42 @@ public final class AfterburnerFx {
     private static final int BOOST_BURST_DELAY_TICKS = 3;
     private static int boostFlameTicks;
     private static double reveal;
-    private static final float[] THRUSTER_BOXES = new float[] {-3.5F, 2.0F, -5.8F, 3.5F, 3.0F, -4.4F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -3.5F,
-        -3.0F, -5.8F, 3.5F, -2.0F, -4.4F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -3.5F, -2.0F, -5.8F, -2.5F, 2.0F, -4.4F, 0.0F, 0.0F, 0.0F, 0.0F,
-        1.0F, 2.5F, -2.0F, -5.8F, 3.5F, 2.0F, -4.4F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -4.1F, 2.5F, -4.4F, 4.1F, 3.5F, -0.6F, 0.0F, 0.0F, 0.0F,
-        0.0F, 0.0F, -4.1F, -3.5F, -4.4F, 4.1F, -2.5F, -0.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.1F, -2.5F, -4.4F, -3.1F, 2.5F, -0.6F, 0.0F,
-        0.0F, 0.0F, 0.0F, 0.0F, 3.1F, -2.5F, -4.4F, 4.1F, 2.5F, -0.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.7F, 3.0F, -0.6F, 4.7F, 4.0F, 3.6F,
-        0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.7F, -4.0F, -0.6F, 4.7F, -3.0F, 3.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.7F, -3.0F, -0.6F, -3.7F,
-        3.0F, 3.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 3.7F, -3.0F, -0.6F, 4.7F, 3.0F, 3.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.116F, 1.9F, 3.0F,
-        1.116F, 3.5F, 4.4F, 0.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 45.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F,
-        1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 90.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 135.0F, 0.0F, 0.0F, 3.7F,
-        2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 180.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 225.0F,
-        0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 270.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F,
-        4.4F, 315.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 0.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F,
-        1.715F, 4.9F, 4.4F, 45.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 90.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F,
-        3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 135.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 180.0F, 0.0F, 0.0F, 4.0F,
-        0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 225.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 270.0F,
-        0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 315.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F,
-        5.3F, 0.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 45.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F,
-        1.695F, 4.6F, 5.3F, 90.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 135.0F, 0.0F, 0.0F, 4.85F, 0.0F,
-        -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 180.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 225.0F, 0.0F,
-        0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 270.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F,
-        5.3F, 315.0F, 0.0F, 0.0F, 4.85F, 0.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 0.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F,
-        2.025F, 5.3F, 6.1F, 45.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 90.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F,
-        4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 135.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 180.0F, 0.0F, 0.0F, 5.7F,
-        3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 225.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 270.0F,
-        0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 315.0F, 0.0F, 0.0F, 5.7F, 3.0F, -3.6F, 4.0F, -0.2F, -2.4F, 4.8F,
-        2.8F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 2.4F, 4.0F, -0.2F, 3.6F, 4.8F, 2.8F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -1.2F, 3.5F, -3.4F, 1.2F,
-        4.0F, 2.2F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -2.0F, 3.5F, -4.2F, 2.0F, 3.9F, -3.2F, 0.0F, 0.0F, 0.0F, 0.0F, 2.0F, -4.85F, -1.6F, 0.2F,
-        -4.7F, 1.6F, 3.0F, 0.0F, 0.0F, 0.0F, 0.0F, 3.0F, 4.7F, -1.6F, 0.2F, 4.85F, 1.6F, 3.0F, 0.0F, 0.0F, 0.0F, 0.0F, 3.0F, -4.6F, -4.6F,
-        -0.4F, -3.8F, -4.0F, 3.4F, 0.0F, 0.0F, 0.0F, 0.0F, 2.0F, 3.8F, -4.6F, -0.4F, 4.6F, -4.0F, 3.4F, 0.0F, 0.0F, 0.0F, 0.0F, 2.0F};
+    private static final float[] THRUSTER_BOXES = new float[] {
+        -3.5F, 2.0F, -5.8F, 3.5F, 3.0F, -4.4F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -3.5F, -3.0F, -5.8F, 3.5F, -2.0F, -4.4F,
+        0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -3.5F, -2.0F, -5.8F, -2.5F, 2.0F, -4.4F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, 2.5F,
+        -2.0F, -5.8F, 3.5F, 2.0F, -4.4F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -4.1F, 2.5F, -4.4F, 4.1F, 3.5F, -0.6F, 0.0F,
+        0.0F, 0.0F, 0.0F, 0.0F, -4.1F, -3.5F, -4.4F, 4.1F, -2.5F, -0.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.1F, -2.5F,
+        -4.4F, -3.1F, 2.5F, -0.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 3.1F, -2.5F, -4.4F, 4.1F, 2.5F, -0.6F, 0.0F, 0.0F,
+        0.0F, 0.0F, 0.0F, -4.7F, 3.0F, -0.6F, 4.7F, 4.0F, 3.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.7F, -4.0F, -0.6F, 4.7F,
+        -3.0F, 3.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -4.7F, -3.0F, -0.6F, -3.7F, 3.0F, 3.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F,
+        3.7F, -3.0F, -0.6F, 4.7F, 3.0F, 3.6F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F,
+        0.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 45.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F,
+        1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 90.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 135.0F,
+        0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 180.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F,
+        3.0F, 1.116F, 3.5F, 4.4F, 225.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 270.0F, 0.0F,
+        0.0F, 3.7F, 2.0F, -1.116F, 1.9F, 3.0F, 1.116F, 3.5F, 4.4F, 315.0F, 0.0F, 0.0F, 3.7F, 2.0F, -1.715F, 3.4F, 3.6F,
+        1.715F, 4.9F, 4.4F, 0.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 45.0F, 0.0F, 0.0F,
+        4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 90.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F,
+        4.9F, 4.4F, 135.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 180.0F, 0.0F, 0.0F, 4.0F,
+        0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 225.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F,
+        4.9F, 4.4F, 270.0F, 0.0F, 0.0F, 4.0F, 0.0F, -1.715F, 3.4F, 3.6F, 1.715F, 4.9F, 4.4F, 315.0F, 0.0F, 0.0F, 4.0F,
+        0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 0.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F,
+        5.3F, 45.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 90.0F, 0.0F, 0.0F, 4.85F, 0.0F,
+        -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 135.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F,
+        5.3F, 180.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 225.0F, 0.0F, 0.0F, 4.85F, 0.0F,
+        -1.695F, 3.6F, 4.4F, 1.695F, 4.6F, 5.3F, 270.0F, 0.0F, 0.0F, 4.85F, 0.0F, -1.695F, 3.6F, 4.4F, 1.695F, 4.6F,
+        5.3F, 315.0F, 0.0F, 0.0F, 4.85F, 0.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 0.0F, 0.0F, 0.0F, 5.7F, 3.0F,
+        -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 45.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F,
+        90.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 135.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F,
+        4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 180.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 225.0F,
+        0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F, 5.3F, 2.025F, 5.3F, 6.1F, 270.0F, 0.0F, 0.0F, 5.7F, 3.0F, -2.025F, 4.5F,
+        5.3F, 2.025F, 5.3F, 6.1F, 315.0F, 0.0F, 0.0F, 5.7F, 3.0F, -3.6F, 4.0F, -0.2F, -2.4F, 4.8F, 2.8F, 0.0F, 0.0F,
+        0.0F, 0.0F, 1.0F, 2.4F, 4.0F, -0.2F, 3.6F, 4.8F, 2.8F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -1.2F, 3.5F, -3.4F, 1.2F,
+        4.0F, 2.2F, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F, -2.0F, 3.5F, -4.2F, 2.0F, 3.9F, -3.2F, 0.0F, 0.0F, 0.0F, 0.0F, 2.0F,
+        -4.85F, -1.6F, 0.2F, -4.7F, 1.6F, 3.0F, 0.0F, 0.0F, 0.0F, 0.0F, 3.0F, 4.7F, -1.6F, 0.2F, 4.85F, 1.6F, 3.0F,
+        0.0F, 0.0F, 0.0F, 0.0F, 3.0F, -4.6F, -4.6F, -0.4F, -3.8F, -4.0F, 3.4F, 0.0F, 0.0F, 0.0F, 0.0F, 2.0F, 3.8F,
+        -4.6F, -0.4F, 4.6F, -4.0F, 3.4F, 0.0F, 0.0F, 0.0F, 0.0F, 2.0F
+    };
     private static int thrusterSolidVerts;
     private static int thrusterWireVerts;
     private static float[] thrusterSolidCpu;
@@ -140,7 +164,8 @@ public final class AfterburnerFx {
     private static int thrusterTriangles;
     private static long[] thrusterSortKeys = new long[0];
     private static double passMach;
-    static final Identifier JETPACK_TEXTURE = Identifier.fromNamespaceAndPath("superflight", "textures/effect/jetpack.png");
+    static final Identifier JETPACK_TEXTURE =
+            Identifier.fromNamespaceAndPath("superflight", "textures/effect/jetpack.png");
     private static boolean thrusterMeshTextured;
     private static @Nullable GpuTextureView passDepthView;
     private static @Nullable GpuTextureView remoteDepthView;
@@ -280,8 +305,8 @@ public final class AfterburnerFx {
                 }
             }
 
-            boolean editing =
-                EffectEditMode.isActive() && (EffectEditMode.isEditing("afterburner") || EffectEditMode.isEditing("thruster"));
+            boolean editing = EffectEditMode.isActive()
+                    && (EffectEditMode.isEditing("afterburner") || EffectEditMode.isEditing("thruster"));
             boolean placing = false;
             if (editing) {
                 reveal = 1.0;
@@ -289,7 +314,8 @@ public final class AfterburnerFx {
             }
 
             thrusterScale = EffectOffsets.scale("thruster");
-            boolean flyingNow = player.isFallFlying() || RealisticFlight.isRealisticFlying(player) || EffectEditMode.isActive();
+            boolean flyingNow =
+                    player.isFallFlying() || RealisticFlight.isRealisticFlying(player) || EffectEditMode.isActive();
             double mach = player.getDeltaMovement().length() / DabrBoost.mach1Speed();
             passMach = mach;
             boolean burningOverdrive = DabrBoost.isOverdriveBurning();
@@ -402,9 +428,12 @@ public final class AfterburnerFx {
                                     Vec3 playerPos = player.getPosition(partial);
                                     boolean modelSpace = EffectSpace.active(player);
                                     Quaternionf localRotation = modelSpace ? EffectSpace.rotation() : null;
-                                    Vector3f worldForward = RenderHelper.inverseViewRotation().transform(new Vector3f(0.0F, 0.0F, -1.0F));
-                                    Vector3f worldUp = RenderHelper.inverseViewRotation().transform(new Vector3f(0.0F, 1.0F, 0.0F));
-                                    Vector3f worldRight = RenderHelper.inverseViewRotation().transform(new Vector3f(1.0F, 0.0F, 0.0F));
+                                    Vector3f worldForward = RenderHelper.inverseViewRotation()
+                                            .transform(new Vector3f(0.0F, 0.0F, -1.0F));
+                                    Vector3f worldUp = RenderHelper.inverseViewRotation()
+                                            .transform(new Vector3f(0.0F, 1.0F, 0.0F));
+                                    Vector3f worldRight = RenderHelper.inverseViewRotation()
+                                            .transform(new Vector3f(1.0F, 0.0F, 0.0F));
                                     if (worldForward.lengthSquared() < 0.5F) {
                                         worldForward = new Vector3f(camera.forwardVector());
                                         worldUp = new Vector3f(camera.upVector());
@@ -415,10 +444,13 @@ public final class AfterburnerFx {
                                     worldUp.normalize();
                                     worldRight.normalize();
                                     float viewDot = worldForward.dot(camera.forwardVector());
-                                    boolean perspectivePass = Math.abs(FabricClientBridge.lastProjectionMatrix().m11()) > 0.3F;
+                                    boolean perspectivePass = Math.abs(FabricClientBridge.lastProjectionMatrix()
+                                                    .m11())
+                                            > 0.3F;
                                     if (viewDot >= 0.9F || perspectivePass) {
                                         float stampPartial = frame.partialTick().getGameTimeDeltaPartialTick(false);
-                                        long frameStamp = mc.level.getGameTime() * 2000L + (long) (stampPartial * 1000.0F);
+                                        long frameStamp =
+                                                mc.level.getGameTime() * 2000L + (long) (stampPartial * 1000.0F);
                                         // Game time stops while paused, so every paused frame has the same stamp.
                                         if (mc.isPaused() || frameStamp != lastDrawnFrameStamp) {
                                             lastDrawnFrameStamp = frameStamp;
@@ -431,22 +463,28 @@ public final class AfterburnerFx {
                                             Vector3f camUp;
                                             Vector3f camRight;
                                             if (modelSpace) {
-                                                frameCamPos = EffectSpace.toLocal(localRotation, camPos.subtract(playerPos));
+                                                frameCamPos =
+                                                        EffectSpace.toLocal(localRotation, camPos.subtract(playerPos));
                                                 frameOrigin = Vec3.ZERO;
                                                 frameNormal = new Vec3(0.0, 1.0, 0.0);
                                                 frameRight = new Vec3(1.0, 0.0, 0.0);
                                                 frameUp = new Vec3(0.0, 0.0, 1.0);
                                                 camForward = toVector(EffectSpace.toLocal(
-                                                    localRotation, new Vec3(worldForward.x, worldForward.y, worldForward.z)));
-                                                camUp =
-                                                    toVector(EffectSpace.toLocal(localRotation, new Vec3(worldUp.x, worldUp.y, worldUp.z)));
-                                                camRight = toVector(
-                                                    EffectSpace.toLocal(localRotation, new Vec3(worldRight.x, worldRight.y, worldRight.z)));
+                                                        localRotation,
+                                                        new Vec3(worldForward.x, worldForward.y, worldForward.z)));
+                                                camUp = toVector(EffectSpace.toLocal(
+                                                        localRotation, new Vec3(worldUp.x, worldUp.y, worldUp.z)));
+                                                camRight = toVector(EffectSpace.toLocal(
+                                                        localRotation,
+                                                        new Vec3(worldRight.x, worldRight.y, worldRight.z)));
                                             } else {
                                                 Vec3 motion = player.getDeltaMovement();
-                                                Vec3 head =
-                                                    motion.lengthSqr() > 1.0E-4 ? motion.normalize() : player.getLookAngle().normalize();
-                                                Vec3 helper = Math.abs(head.y) > 0.95 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+                                                Vec3 head = motion.lengthSqr() > 1.0E-4
+                                                        ? motion.normalize()
+                                                        : player.getLookAngle().normalize();
+                                                Vec3 helper = Math.abs(head.y) > 0.95
+                                                        ? new Vec3(1.0, 0.0, 0.0)
+                                                        : new Vec3(0.0, 1.0, 0.0);
                                                 Vec3 right = head.cross(helper);
                                                 if (right.lengthSqr() < 1.0E-6) {
                                                     right = new Vec3(1.0, 0.0, 0.0);
@@ -474,14 +512,17 @@ public final class AfterburnerFx {
                                             }
 
                                             Vec3 afterburnerOffset = EffectOffsets.raw("afterburner");
-                                            Vec3 plumeOrigin = frameOrigin.add(frameRight.scale(afterburnerOffset.x))
-                                                                   .add(frameNormal.scale(afterburnerOffset.y))
-                                                                   .add(frameUp.scale(afterburnerOffset.z));
+                                            Vec3 plumeOrigin = frameOrigin
+                                                    .add(frameRight.scale(afterburnerOffset.x))
+                                                    .add(frameNormal.scale(afterburnerOffset.y))
+                                                    .add(frameUp.scale(afterburnerOffset.z));
                                             float worldLight = worldLight(Minecraft.getInstance(), player);
-                                            float timeOfDay = (float) (((mc.level.getDefaultClockTime() + partial) % 24000.0) / 24000.0);
+                                            float timeOfDay = (float)
+                                                    (((mc.level.getDefaultClockTime() + partial) % 24000.0) / 24000.0);
                                             double sunAngle = timeOfDay * 3.141592653589793 * 2.0;
-                                            Vec3 sunWorld =
-                                                new Vec3(Math.sin(sunAngle), Math.max(Math.cos(sunAngle), 0.22), 0.0).normalize();
+                                            Vec3 sunWorld = new Vec3(
+                                                            Math.sin(sunAngle), Math.max(Math.cos(sunAngle), 0.22), 0.0)
+                                                    .normalize();
                                             Vec3 skyWorld = new Vec3(0.0, 1.0, 0.0);
                                             if (modelSpace) {
                                                 passLightDir = EffectSpace.toLocal(localRotation, sunWorld);
@@ -492,44 +533,94 @@ public final class AfterburnerFx {
                                             }
 
                                             Vec3 packOffset = EffectOffsets.raw("thruster");
-                                            Vec3 bodySpine = frameOrigin.add(frameRight.scale(packOffset.x))
-                                                                 .add(frameNormal.scale(packOffset.y))
-                                                                 .add(frameUp.scale(packOffset.z - 0.16));
+                                            Vec3 bodySpine = frameOrigin
+                                                    .add(frameRight.scale(packOffset.x))
+                                                    .add(frameNormal.scale(packOffset.y))
+                                                    .add(frameUp.scale(packOffset.z - 0.16));
                                             Vec3 bodyHip = bodySpine.add(frameNormal.scale(-0.2));
                                             Vec3 bodyChest = bodySpine.add(frameNormal.scale(0.55));
                                             Vec3 legFoot = bodySpine.add(frameNormal.scale(-1.1));
                                             Vec3 legKnee = bodySpine.add(frameNormal.scale(-0.2));
                                             try {
                                                 passDepthView = MachRender.copyMainDepth();
-                                                bodyDepthScreenW = Math.max(1, mc.getWindow().getWidth());
-                                                bodyDepthScreenH = Math.max(1, mc.getWindow().getHeight());
-                                                boolean terrainBlocked =
-                                                    ContrailRenderer.lineOfSightBlocked(mc, camPos, player.getEyePosition(partial));
-                                                if (!terrainBlocked && reveal > 0.01 && thrusterSolidVerts > 0
-                                                    && !WornPack.drew(player.getId())) {
+                                                bodyDepthScreenW = Math.max(
+                                                        1, mc.getWindow().getWidth());
+                                                bodyDepthScreenH = Math.max(
+                                                        1, mc.getWindow().getHeight());
+                                                boolean terrainBlocked = ContrailRenderer.lineOfSightBlocked(
+                                                        mc, camPos, player.getEyePosition(partial));
+                                                if (!terrainBlocked
+                                                        && reveal > 0.01
+                                                        && thrusterSolidVerts > 0
+                                                        && !WornPack.drew(player.getId())) {
                                                     Vec3 thrusterOffset = EffectOffsets.raw("thruster");
-                                                    Vec3 thrusterOrigin = frameOrigin.add(frameRight.scale(thrusterOffset.x))
-                                                                              .add(frameNormal.scale(thrusterOffset.y))
-                                                                              .add(frameUp.scale(thrusterOffset.z));
-                                                    drawThruster(frameCamPos, thrusterOrigin, frameNormal.scale(-1.0), frameRight, frameUp,
-                                                        camForward, camUp, camRight, time, worldLight, bodyHip, bodyChest, legFoot,
-                                                        legKnee);
+                                                    Vec3 thrusterOrigin = frameOrigin
+                                                            .add(frameRight.scale(thrusterOffset.x))
+                                                            .add(frameNormal.scale(thrusterOffset.y))
+                                                            .add(frameUp.scale(thrusterOffset.z));
+                                                    drawThruster(
+                                                            frameCamPos,
+                                                            thrusterOrigin,
+                                                            frameNormal.scale(-1.0),
+                                                            frameRight,
+                                                            frameUp,
+                                                            camForward,
+                                                            camUp,
+                                                            camRight,
+                                                            time,
+                                                            worldLight,
+                                                            bodyHip,
+                                                            bodyChest,
+                                                            legFoot,
+                                                            legKnee);
                                                 }
 
                                                 if (!terrainBlocked && plume > 0.01) {
                                                     double halfSpacing = EffectOffsets.spacing("afterburner") * 0.5;
                                                     Vec3 sideOffset = frameRight.scale(halfSpacing);
-                                                    drawPlume(frameCamPos, plumeOrigin.subtract(sideOffset), frameNormal.scale(-1.0),
-                                                        frameRight, frameUp, camForward, camUp, camRight, time, bodyHip, bodyChest, legFoot,
-                                                        legKnee, plume);
-                                                    drawPlume(frameCamPos, plumeOrigin.add(sideOffset), frameNormal.scale(-1.0), frameRight,
-                                                        frameUp, camForward, camUp, camRight, time, bodyHip, bodyChest, legFoot, legKnee,
-                                                        plume);
+                                                    drawPlume(
+                                                            frameCamPos,
+                                                            plumeOrigin.subtract(sideOffset),
+                                                            frameNormal.scale(-1.0),
+                                                            frameRight,
+                                                            frameUp,
+                                                            camForward,
+                                                            camUp,
+                                                            camRight,
+                                                            time,
+                                                            bodyHip,
+                                                            bodyChest,
+                                                            legFoot,
+                                                            legKnee,
+                                                            plume);
+                                                    drawPlume(
+                                                            frameCamPos,
+                                                            plumeOrigin.add(sideOffset),
+                                                            frameNormal.scale(-1.0),
+                                                            frameRight,
+                                                            frameUp,
+                                                            camForward,
+                                                            camUp,
+                                                            camRight,
+                                                            time,
+                                                            bodyHip,
+                                                            bodyChest,
+                                                            legFoot,
+                                                            legKnee,
+                                                            plume);
                                                 }
 
                                                 if (!terrainBlocked && draw > 0.01) {
-                                                    drawCircle(frameCamPos, plumeOrigin, frameNormal, frameRight, frameUp, camForward,
-                                                        camUp, camRight, time);
+                                                    drawCircle(
+                                                            frameCamPos,
+                                                            plumeOrigin,
+                                                            frameNormal,
+                                                            frameRight,
+                                                            frameUp,
+                                                            camForward,
+                                                            camUp,
+                                                            camRight,
+                                                            time);
                                                 }
                                             } finally {
                                                 passDepthView = null;
@@ -560,7 +651,15 @@ public final class AfterburnerFx {
     }
 
     private static void drawCircle(
-        Vec3 camPos, Vec3 origin, Vec3 normal, Vec3 right, Vec3 up, Vector3f camForward, Vector3f camUp, Vector3f camRight, double time) {
+            Vec3 camPos,
+            Vec3 origin,
+            Vec3 normal,
+            Vec3 right,
+            Vec3 up,
+            Vector3f camForward,
+            Vector3f camUp,
+            Vector3f camRight,
+            double time) {
         double radius = 0.14 * (0.82 + 0.18 * draw);
         float spin = (float) (time * 0.018);
         float intensity = (float) (draw * (0.85 + 0.15 * Math.sin(time * 0.12)));
@@ -574,7 +673,8 @@ public final class AfterburnerFx {
         putVec4(ubo, 20, (float) normal.x, (float) normal.y, (float) normal.z, (float) (0.14 * Math.pow(plume, 1.5)));
         putVec4(ubo, 24, (float) right.x, (float) right.y, (float) right.z, intensity);
         putVec4(ubo, 28, (float) up.x, (float) up.y, (float) up.z, (float) (time * 0.05));
-        MachRender.drawFullscreenOverlay("Superflight AB Circle", CIRCLE_PIPELINE, "AbCircleParams", MachRender.packFloats(ubo));
+        MachRender.drawFullscreenOverlay(
+                "Superflight AB Circle", CIRCLE_PIPELINE, "AbCircleParams", MachRender.packFloats(ubo));
     }
 
     private static Vector3f hexColor(String hex) {
@@ -586,30 +686,93 @@ public final class AfterburnerFx {
         }
     }
 
-    private static void drawPlume(Vec3 camPos, Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, Vector3f camForward, Vector3f camUp,
-        Vector3f camRight, double time, Vec3 bodyA, Vec3 bodyB, Vec3 legA, Vec3 legB, double throttle) {
+    private static void drawPlume(
+            Vec3 camPos,
+            Vec3 origin,
+            Vec3 axis,
+            Vec3 right,
+            Vec3 up,
+            Vector3f camForward,
+            Vector3f camUp,
+            Vector3f camRight,
+            double time,
+            Vec3 bodyA,
+            Vec3 bodyB,
+            Vec3 legA,
+            Vec3 legB,
+            double throttle) {
         double length = 3.0938000679016113 * (0.38 + 0.62 * throttle) * EffectOffsets.length("afterburner");
-        drawPlume(camPos, origin, axis, right, up, camForward, camUp, camRight, time, bodyA, bodyB, legA, legB, length, throttle);
+        drawPlume(
+                camPos,
+                origin,
+                axis,
+                right,
+                up,
+                camForward,
+                camUp,
+                camRight,
+                time,
+                bodyA,
+                bodyB,
+                legA,
+                legB,
+                length,
+                throttle);
     }
 
     /** The same plume at a worn pack's nozzle, at its own length. Origin and axes are relative to the camera. */
-    static void drawNozzleFlame(Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, double time, double length, double strength,
-        @Nullable GpuTextureView sceneDepth) {
+    static void drawNozzleFlame(
+            Vec3 origin,
+            Vec3 axis,
+            Vec3 right,
+            Vec3 up,
+            double time,
+            double length,
+            double strength,
+            @Nullable GpuTextureView sceneDepth) {
         Minecraft mc = Minecraft.getInstance();
         MachRender.CameraBasis basis = MachRender.stageCameraBasis(mc);
         passDepthView = sceneDepth;
         bodyDepthScreenW = Math.max(1, mc.getWindow().getWidth());
         bodyDepthScreenH = Math.max(1, mc.getWindow().getHeight());
         try {
-            drawPlume(Vec3.ZERO, origin, axis, right, up, basis.forward(), basis.up(), basis.right(), time, Vec3.ZERO, Vec3.ZERO,
-                Vec3.ZERO, Vec3.ZERO, length, strength);
+            drawPlume(
+                    Vec3.ZERO,
+                    origin,
+                    axis,
+                    right,
+                    up,
+                    basis.forward(),
+                    basis.up(),
+                    basis.right(),
+                    time,
+                    Vec3.ZERO,
+                    Vec3.ZERO,
+                    Vec3.ZERO,
+                    Vec3.ZERO,
+                    length,
+                    strength);
         } finally {
             passDepthView = null;
         }
     }
 
-    private static void drawPlume(Vec3 camPos, Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, Vector3f camForward, Vector3f camUp,
-        Vector3f camRight, double time, Vec3 bodyA, Vec3 bodyB, Vec3 legA, Vec3 legB, double length, double throttle) {
+    private static void drawPlume(
+            Vec3 camPos,
+            Vec3 origin,
+            Vec3 axis,
+            Vec3 right,
+            Vec3 up,
+            Vector3f camForward,
+            Vector3f camUp,
+            Vector3f camRight,
+            double time,
+            Vec3 bodyA,
+            Vec3 bodyB,
+            Vec3 legA,
+            Vec3 legB,
+            double length,
+            double throttle) {
         if (EffectOffsets.visible("afterburner") || EffectEditMode.isEditing("afterburner")) {
             double nozzleRadius = 0.28125 * EffectOffsets.scale("afterburner");
             double radiusMouth = nozzleRadius;
@@ -621,15 +784,22 @@ public final class AfterburnerFx {
             rnLimit = Math.max(rnLimit, 1.0439999990165234);
             rnLimit = Math.max(rnLimit, Math.max(1.1700000286102294, 0.6695000074605145));
             double radiusMax = Math.max(radiusMouth, radiusTip) * rnLimit + 0.3;
-            float intensity =
-                (float) (Math.pow(throttle, 1.35) * (0.9 + 0.1 * Math.sin(time * 0.35)) * (1.0 + 0.2 * smoothStep(0.55, 1.0, throttle)));
+            float intensity = (float) (Math.pow(throttle, 1.35)
+                    * (0.9 + 0.1 * Math.sin(time * 0.35))
+                    * (1.0 + 0.2 * smoothStep(0.55, 1.0, throttle)));
             Minecraft mc = Minecraft.getInstance();
             MachRender.CameraBasis basis = MachRender.cameraBasis(camForward, camUp, camRight, mc);
             float[] ubo = new float[200];
             FabricClientBridge.lastProjectionMatrix().get(ubo, 0);
             putVec4(ubo, 16, (float) camPos.x, (float) camPos.y, (float) camPos.z, basis.tanHalfFov());
             putVec4(ubo, 20, basis.right().x, basis.right().y, basis.right().z, basis.aspect());
-            putVec4(ubo, 24, basis.up().x, basis.up().y, basis.up().z, Math.max(1, mc.getWindow().getHeight()));
+            putVec4(
+                    ubo,
+                    24,
+                    basis.up().x,
+                    basis.up().y,
+                    basis.up().z,
+                    Math.max(1, mc.getWindow().getHeight()));
             putVec4(ubo, 28, basis.forward().x, basis.forward().y, basis.forward().z, 40.0F);
             putVec4(ubo, 32, bodyDepthScreenW, bodyDepthScreenH, passDepthView != null ? 1.0F : 0.0F, 0.0F);
             putVec4(ubo, 36, (float) bodyA.x, (float) bodyA.y, (float) bodyA.z, (float) length);
@@ -687,7 +857,12 @@ public final class AfterburnerFx {
             }
 
             MachRender.drawFullscreenDepthOverlay(
-                "Superflight AB Plume", PLUME_PIPELINE, "AbPlumeParams", MachRender.packFloats(ubo), "uDepthTex", passDepthView);
+                    "Superflight AB Plume",
+                    PLUME_PIPELINE,
+                    "AbPlumeParams",
+                    MachRender.packFloats(ubo),
+                    "uDepthTex",
+                    passDepthView);
         }
     }
 
@@ -776,9 +951,21 @@ public final class AfterburnerFx {
         }
     }
 
-    public static boolean drawRemoteFx(Minecraft mc, Vec3 camPos, double px, double py, double pz, Quaternionf attitude,
-        float plumeStrength, float revealStrength, float mach, boolean overdrive, Vector3f worldForward, Vector3f worldUp,
-        Vector3f worldRight, double time) {
+    public static boolean drawRemoteFx(
+            Minecraft mc,
+            Vec3 camPos,
+            double px,
+            double py,
+            double pz,
+            Quaternionf attitude,
+            float plumeStrength,
+            float revealStrength,
+            float mach,
+            boolean overdrive,
+            Vector3f worldForward,
+            Vector3f worldUp,
+            Vector3f worldRight,
+            double time) {
         if (mc.level == null || attitude == null) {
             return false;
         }
@@ -792,8 +979,8 @@ public final class AfterburnerFx {
         }
 
         Quaternionf rot = new Quaternionf(attitude)
-                              .mul(new Quaternionf().rotationY(3.1415927F))
-                              .mul(new Quaternionf().rotationX((float) Math.toRadians(-90.0)));
+                .mul(new Quaternionf().rotationY(3.1415927F))
+                .mul(new Quaternionf().rotationX((float) Math.toRadians(-90.0)));
         Quaternionf inv = new Quaternionf(rot).conjugate();
         Vec3 camRel = new Vec3(camPos.x - px, camPos.y - py, camPos.z - pz);
         Vec3 frameCamPos = rotateVec(camRel, inv);
@@ -805,21 +992,27 @@ public final class AfterburnerFx {
         Vector3f camUp = toVector(rotateVec(new Vec3(worldUp.x, worldUp.y, worldUp.z), inv));
         Vector3f camRight = toVector(rotateVec(new Vec3(worldRight.x, worldRight.y, worldRight.z), inv));
         Vec3 afterburnerOffset = EffectOffsets.raw("afterburner");
-        Vec3 plumeOrigin = frameOrigin.add(frameRight.scale(afterburnerOffset.x))
-                               .add(frameNormal.scale(afterburnerOffset.y))
-                               .add(frameUp.scale(afterburnerOffset.z));
+        Vec3 plumeOrigin = frameOrigin
+                .add(frameRight.scale(afterburnerOffset.x))
+                .add(frameNormal.scale(afterburnerOffset.y))
+                .add(frameUp.scale(afterburnerOffset.z));
         Vec3 packOffset = EffectOffsets.raw("thruster");
-        Vec3 thrusterOrigin =
-            frameOrigin.add(frameRight.scale(packOffset.x)).add(frameNormal.scale(packOffset.y)).add(frameUp.scale(packOffset.z));
-        Vec3 bodySpine =
-            frameOrigin.add(frameRight.scale(packOffset.x)).add(frameNormal.scale(packOffset.y)).add(frameUp.scale(packOffset.z - 0.16));
+        Vec3 thrusterOrigin = frameOrigin
+                .add(frameRight.scale(packOffset.x))
+                .add(frameNormal.scale(packOffset.y))
+                .add(frameUp.scale(packOffset.z));
+        Vec3 bodySpine = frameOrigin
+                .add(frameRight.scale(packOffset.x))
+                .add(frameNormal.scale(packOffset.y))
+                .add(frameUp.scale(packOffset.z - 0.16));
         Vec3 bodyHip = bodySpine.add(frameNormal.scale(-0.2));
         Vec3 bodyChest = bodySpine.add(frameNormal.scale(0.55));
         Vec3 legFoot = bodySpine.add(frameNormal.scale(-1.1));
         Vec3 legKnee = bodySpine.add(frameNormal.scale(-0.2));
         float light = 0.92F;
         float partialTick = (float) (time - mc.level.getGameTime());
-        double sunAngle = (((mc.level.getDefaultClockTime() + partialTick) % 24000.0) / 24000.0) * 3.141592653589793 * 2.0;
+        double sunAngle =
+                (((mc.level.getDefaultClockTime() + partialTick) % 24000.0) / 24000.0) * 3.141592653589793 * 2.0;
         Vec3 sunWorld = new Vec3(Math.sin(sunAngle), Math.max(Math.cos(sunAngle), 0.22), 0.0).normalize();
         double savedPlume = plume;
         double savedReveal = reveal;
@@ -847,8 +1040,21 @@ public final class AfterburnerFx {
             passSkyDir = rotateVec(new Vec3(0.0, 1.0, 0.0), inv);
             remoteOverdrivePalette = overdrive;
             if (reveal > 0.01 && thrusterSolidVerts > 0) {
-                drawThruster(frameCamPos, thrusterOrigin, frameNormal.scale(-1.0), frameRight, frameUp, camForward, camUp, camRight, time,
-                    light, bodyHip, bodyChest, legFoot, legKnee);
+                drawThruster(
+                        frameCamPos,
+                        thrusterOrigin,
+                        frameNormal.scale(-1.0),
+                        frameRight,
+                        frameUp,
+                        camForward,
+                        camUp,
+                        camRight,
+                        time,
+                        light,
+                        bodyHip,
+                        bodyChest,
+                        legFoot,
+                        legKnee);
             }
 
             double effectivePlume = overdrive ? 1.0 : plume;
@@ -856,10 +1062,36 @@ public final class AfterburnerFx {
             if (effectivePlume > 0.01) {
                 double halfSpacing = EffectOffsets.spacing("afterburner") * 0.5;
                 Vec3 sideOffset = frameRight.scale(halfSpacing);
-                drawPlume(frameCamPos, plumeOrigin.subtract(sideOffset), frameNormal.scale(-1.0), frameRight, frameUp, camForward, camUp,
-                    camRight, time, bodyHip, bodyChest, legFoot, legKnee, effectivePlume);
-                drawPlume(frameCamPos, plumeOrigin.add(sideOffset), frameNormal.scale(-1.0), frameRight, frameUp, camForward, camUp,
-                    camRight, time, bodyHip, bodyChest, legFoot, legKnee, effectivePlume);
+                drawPlume(
+                        frameCamPos,
+                        plumeOrigin.subtract(sideOffset),
+                        frameNormal.scale(-1.0),
+                        frameRight,
+                        frameUp,
+                        camForward,
+                        camUp,
+                        camRight,
+                        time,
+                        bodyHip,
+                        bodyChest,
+                        legFoot,
+                        legKnee,
+                        effectivePlume);
+                drawPlume(
+                        frameCamPos,
+                        plumeOrigin.add(sideOffset),
+                        frameNormal.scale(-1.0),
+                        frameRight,
+                        frameUp,
+                        camForward,
+                        camUp,
+                        camRight,
+                        time,
+                        bodyHip,
+                        bodyChest,
+                        legFoot,
+                        legKnee,
+                        effectivePlume);
             }
 
             return true;
@@ -901,7 +1133,9 @@ public final class AfterburnerFx {
         if (!FxConfig.SPEC.isLoaded()) {
             return 1.0F;
         } else {
-            return !FxConfig.ENABLE_SOUND.get() ? 0.0F : (float) (FxConfig.JETPACK_BUILD_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
+            return !FxConfig.ENABLE_SOUND.get()
+                    ? 0.0F
+                    : (float) (FxConfig.JETPACK_BUILD_VOLUME.get() * FxConfig.MASTER_VOLUME.get());
         }
     }
 
@@ -913,9 +1147,21 @@ public final class AfterburnerFx {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && event != null) {
             if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_SOUND.get()) {
-                EffectEditMode.playSound(mc.getSoundManager(),
-                    new SimpleSoundInstance(event.location(), SoundSource.PLAYERS, volume, pitch, RandomSource.create(), false, 0,
-                        Attenuation.NONE, 0.0, 0.0, 0.0, true));
+                EffectEditMode.playSound(
+                        mc.getSoundManager(),
+                        new SimpleSoundInstance(
+                                event.location(),
+                                SoundSource.PLAYERS,
+                                volume,
+                                pitch,
+                                RandomSource.create(),
+                                false,
+                                0,
+                                Attenuation.NONE,
+                                0.0,
+                                0.0,
+                                0.0,
+                                true));
             }
         }
     }
@@ -976,10 +1222,19 @@ public final class AfterburnerFx {
             float[] px = new float[8];
             float[] py = new float[8];
             float[] pz = new float[8];
-            int[][] faces = new int[][] {{1, 5, 7, 3}, {0, 2, 6, 4}, {2, 3, 7, 6}, {0, 4, 5, 1}, {4, 6, 7, 5}, {0, 1, 3, 2}};
+            int[][] faces =
+                    new int[][] {{1, 5, 7, 3}, {0, 2, 6, 4}, {2, 3, 7, 6}, {0, 4, 5, 1}, {4, 6, 7, 5}, {0, 1, 3, 2}};
             float[][] normals = new float[][] {
-                {1.0F, 0.0F, 0.0F}, {-1.0F, 0.0F, 0.0F}, {0.0F, 1.0F, 0.0F}, {0.0F, -1.0F, 0.0F}, {0.0F, 0.0F, 1.0F}, {0.0F, 0.0F, -1.0F}};
-            int[][] edges = new int[][] {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+                {1.0F, 0.0F, 0.0F},
+                {-1.0F, 0.0F, 0.0F},
+                {0.0F, 1.0F, 0.0F},
+                {0.0F, -1.0F, 0.0F},
+                {0.0F, 0.0F, 1.0F},
+                {0.0F, 0.0F, -1.0F}
+            };
+            int[][] edges = new int[][] {
+                {0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}
+            };
 
             for (int b = 0; b < boxes; b++) {
                 int o = b * 11;
@@ -1097,7 +1352,10 @@ public final class AfterburnerFx {
         if (angle > MODEL_ANCHOR_LIMIT) {
             return null;
         } else {
-            return new Quaternionf(expectedRotation).conjugate().mul(deltaCamera).mul(expectedRotation);
+            return new Quaternionf(expectedRotation)
+                    .conjugate()
+                    .mul(deltaCamera)
+                    .mul(expectedRotation);
         }
     }
 
@@ -1114,7 +1372,9 @@ public final class AfterburnerFx {
             int block = mc.level.getBrightness(LightLayer.BLOCK, pos);
             int sky = mc.level.getBrightness(LightLayer.SKY, pos);
             float skyBrightness = Math.clamp(1.0F - mc.level.getSkyDarken() / 11.0F, 0.2F, 1.0F);
-            float skyTerm = Lightmap.getBrightness(type, sky) * (skyBrightness * 0.95F + 0.05F) * (0.65F * skyBrightness + 0.35F);
+            float skyTerm = Lightmap.getBrightness(type, sky)
+                    * (skyBrightness * 0.95F + 0.05F)
+                    * (0.65F * skyBrightness + 0.35F);
             float blockTerm = Lightmap.getBrightness(type, block) * 1.35F;
             return Math.max(0.0F, Math.min(1.0F, (blockTerm + skyTerm) / 1.15F));
         } else {
@@ -1147,8 +1407,21 @@ public final class AfterburnerFx {
         return -1;
     }
 
-    private static void drawThruster(Vec3 camPos, Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, Vector3f camForward, Vector3f camUp,
-        Vector3f camRight, double time, float worldLight, Vec3 bodyA, Vec3 bodyB, Vec3 legA, Vec3 legB) {
+    private static void drawThruster(
+            Vec3 camPos,
+            Vec3 origin,
+            Vec3 axis,
+            Vec3 right,
+            Vec3 up,
+            Vector3f camForward,
+            Vector3f camUp,
+            Vector3f camRight,
+            double time,
+            float worldLight,
+            Vec3 bodyA,
+            Vec3 bodyB,
+            Vec3 legA,
+            Vec3 legB) {
         if (EffectOffsets.visible("thruster") || EffectEditMode.isEditing("thruster")) {
             Minecraft mc = Minecraft.getInstance();
             MachRender.CameraBasis basis = MachRender.cameraBasis(camForward, camUp, camRight, mc);
@@ -1205,7 +1478,8 @@ public final class AfterburnerFx {
         }
     }
 
-    private static void sortThrusterTriangles(Vec3 camPos, Vector3f camForward, Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, double scale) {
+    private static void sortThrusterTriangles(
+            Vec3 camPos, Vector3f camForward, Vec3 origin, Vec3 axis, Vec3 right, Vec3 up, double scale) {
         int triangles = thrusterTriangles;
         if (triangles > 0 && thrusterSolidCpu != null) {
             if (thrusterSortKeys.length != triangles) {
@@ -1219,12 +1493,16 @@ public final class AfterburnerFx {
             for (int tri = 0; tri < triangles; tri++) {
                 int base = tri * 36;
                 double cx = (thrusterSolidCpu[base] + thrusterSolidCpu[base + 12] + thrusterSolidCpu[base + 24]) / 3.0;
-                double cy = (thrusterSolidCpu[base + 1] + thrusterSolidCpu[base + 13] + thrusterSolidCpu[base + 25]) / 3.0;
-                double cz = (thrusterSolidCpu[base + 2] + thrusterSolidCpu[base + 14] + thrusterSolidCpu[base + 26]) / 3.0;
+                double cy =
+                        (thrusterSolidCpu[base + 1] + thrusterSolidCpu[base + 13] + thrusterSolidCpu[base + 25]) / 3.0;
+                double cz =
+                        (thrusterSolidCpu[base + 2] + thrusterSolidCpu[base + 14] + thrusterSolidCpu[base + 26]) / 3.0;
                 double wx = origin.x + scale * (right.x * cx + up.x * cy + axis.x * cz);
                 double wy = origin.y + scale * (right.y * cx + up.y * cy + axis.y * cz);
                 double wz = origin.z + scale * (right.z * cx + up.z * cy + axis.z * cz);
-                double depth = (wx - camPos.x) * camForward.x + (wy - camPos.y) * camForward.y + (wz - camPos.z) * camForward.z;
+                double depth = (wx - camPos.x) * camForward.x
+                        + (wy - camPos.y) * camForward.y
+                        + (wz - camPos.z) * camForward.z;
                 int bits = Float.floatToIntBits((float) (-depth));
                 int sortable = bits ^ (bits >> 31 | -2147483648);
                 thrusterSortKeys[tri] = (long) sortable << 12 | tri;

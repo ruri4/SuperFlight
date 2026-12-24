@@ -30,7 +30,9 @@ public final class RemoteSonicBoom {
                 if (!(distance > 30000.0)) {
                     double delaySeconds = Math.min(4.0, distance / 2500.0);
                     int delayTicks = (int) Math.min(6000L, Math.round(delaySeconds * 20.0));
-                    float base = FxConfig.SPEC.isLoaded() ? (float) FxConfig.BOOM_VOLUME_CROSSING.get().doubleValue() : 2.2F;
+                    float base = FxConfig.SPEC.isLoaded()
+                            ? (float) FxConfig.BOOM_VOLUME_CROSSING.get().doubleValue()
+                            : 2.2F;
                     double reference = 800.0;
                     double spread = reference / Math.max(reference, distance);
                     double nearness = Math.max(0.0, 1.0 - distance / 30000.0);
@@ -40,8 +42,19 @@ public final class RemoteSonicBoom {
                     float pitch = (float) (1.0 - 0.3 * Math.min(1.0, distance / 30000.0));
                     RandomSource random = RandomSource.create();
                     pitch *= 1.0F + (random.nextFloat() - 0.5F) * 0.03F;
-                    SimpleSoundInstance instance = new SimpleSoundInstance(ModSounds.BOOM_CROSSING.location(), SoundSource.PLAYERS, volume,
-                        pitch, random, false, delayTicks, Attenuation.NONE, x, y, z, false);
+                    SimpleSoundInstance instance = new SimpleSoundInstance(
+                            ModSounds.BOOM_CROSSING.location(),
+                            SoundSource.PLAYERS,
+                            volume,
+                            pitch,
+                            random,
+                            false,
+                            delayTicks,
+                            Attenuation.NONE,
+                            x,
+                            y,
+                            z,
+                            false);
                     EffectEditMode.playSound(mc.getSoundManager(), instance);
                     lastBoomMs = System.currentTimeMillis();
                 }

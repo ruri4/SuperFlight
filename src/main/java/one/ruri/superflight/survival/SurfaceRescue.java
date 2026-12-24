@@ -1,12 +1,11 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.ModLog;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class SurfaceRescue {
@@ -64,7 +64,10 @@ public final class SurfaceRescue {
                         LOG.debug("surface tp: prewarm column {} {}", pos.x() << 4, pos.z() << 4);
                     }
                 } catch (Throwable var11) {
-                    LOG.debug("surface tp: prewarm ticket failed for dimension {}: {}", dimension.identifier(), var11.toString());
+                    LOG.debug(
+                            "surface tp: prewarm ticket failed for dimension {}: {}",
+                            dimension.identifier(),
+                            var11.toString());
                 }
             }
         }
@@ -90,7 +93,8 @@ public final class SurfaceRescue {
         }
     }
 
-    public static void request(MinecraftServer server, UUID id, ResourceKey<Level> dimension, double x, double y, double z, int reason) {
+    public static void request(
+            MinecraftServer server, UUID id, ResourceKey<Level> dimension, double x, double y, double z, int reason) {
         if (server != null && id != null && dimension != null) {
             int bx = (int) Math.floor(x);
             int bz = (int) Math.floor(z);
@@ -139,7 +143,11 @@ public final class SurfaceRescue {
                     level.getChunkSource().removeTicketWithRadius(TicketType.UNKNOWN, request.ticket, 1);
                 }
             } catch (Throwable var3) {
-                LOG.debug("surface tp: ticket release failed for column {},{}: {}", request.x, request.z, var3.toString());
+                LOG.debug(
+                        "surface tp: ticket release failed for column {},{}: {}",
+                        request.x,
+                        request.z,
+                        var3.toString());
             }
 
             request.ticket = null;
@@ -195,9 +203,11 @@ public final class SurfaceRescue {
             BlockPos feet = new BlockPos(x, y, z);
             BlockPos head = new BlockPos(x, y + 1, z);
             BlockState belowState = level.getBlockState(below);
-            if (!belowState.getCollisionShape(level, below).isEmpty() && belowState.getFluidState().isEmpty()) {
+            if (!belowState.getCollisionShape(level, below).isEmpty()
+                    && belowState.getFluidState().isEmpty()) {
                 BlockState feetState = level.getBlockState(feet);
-                if (feetState.getCollisionShape(level, feet).isEmpty() && feetState.getFluidState().isEmpty()) {
+                if (feetState.getCollisionShape(level, feet).isEmpty()
+                        && feetState.getFluidState().isEmpty()) {
                     BlockState headState = level.getBlockState(head);
                     if (headState.getCollisionShape(level, head).isEmpty()) {
                         return y + 0.1;
@@ -213,7 +223,8 @@ public final class SurfaceRescue {
         if (server != null) {
             serverTicks++;
             if (!PREWARMS.isEmpty()) {
-                Iterator<Entry<UUID, SurfaceRescue.Prewarm>> pi = PREWARMS.entrySet().iterator();
+                Iterator<Entry<UUID, SurfaceRescue.Prewarm>> pi =
+                        PREWARMS.entrySet().iterator();
 
                 while (pi.hasNext()) {
                     SurfaceRescue.Prewarm p = pi.next().getValue();
@@ -225,7 +236,8 @@ public final class SurfaceRescue {
             }
 
             if (!REQUESTS.isEmpty()) {
-                Iterator<Entry<UUID, SurfaceRescue.Request>> iterator = REQUESTS.entrySet().iterator();
+                Iterator<Entry<UUID, SurfaceRescue.Request>> iterator =
+                        REQUESTS.entrySet().iterator();
 
                 while (iterator.hasNext()) {
                     SurfaceRescue.Request request = iterator.next().getValue();
@@ -259,12 +271,21 @@ public final class SurfaceRescue {
                                 List<Entity> passengers = PassengerSync.snapshot(player);
                                 player.connection.teleport(request.x + 0.5, targetY, request.z + 0.5, yaw, pitch);
                                 PassengerSync.moveWithCarrier(
-                                    player, level, passengers, request.x + 0.5, targetY, request.z + 0.5, yaw, pitch, true);
+                                        player,
+                                        level,
+                                        passengers,
+                                        request.x + 0.5,
+                                        targetY,
+                                        request.z + 0.5,
+                                        yaw,
+                                        pitch,
+                                        true);
                                 surfaceTeleportFailed = false;
                                 surfaceTeleportFailure = "";
                                 surfaceTeleportLanded = true;
-                                LOG.debug("surface tp: teleported the player to y={} at {} {}",
-                                    new Object[] {String.format("%.1f", targetY), request.x, request.z});
+                                LOG.debug(
+                                        "surface tp: teleported the player to y={} at {} {}",
+                                        new Object[] {String.format("%.1f", targetY), request.x, request.z});
                                 releaseTicket(server, request);
                                 iterator.remove();
                             }

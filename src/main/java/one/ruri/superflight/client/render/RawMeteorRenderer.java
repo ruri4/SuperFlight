@@ -5,6 +5,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import java.util.Random;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.ModLog;
@@ -14,11 +19,6 @@ import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import one.ruri.superflight.network.ContrailNetwork;
-import java.util.Random;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -27,15 +27,17 @@ import org.slf4j.Logger;
 public final class RawMeteorRenderer {
     private static final Logger LOG = ModLog.forClass(RawMeteorRenderer.class);
     private static final String METEOR_UBO = "RawMeteorParams";
-    private static final BindGroupLayout METEOR_LAYOUT =
-        BindGroupLayout.builder().withUniform(METEOR_UBO, UniformType.UNIFORM_BUFFER).build();
-    private static final RenderPipeline METEOR_PIPELINE =
-        MachRender.createFullscreenOverlayPipeline("raw_meteor", "core/mach_raw_meteor", METEOR_LAYOUT, MachRender.BLEND_ONE_ONE);
+    private static final BindGroupLayout METEOR_LAYOUT = BindGroupLayout.builder()
+            .withUniform(METEOR_UBO, UniformType.UNIFORM_BUFFER)
+            .build();
+    private static final RenderPipeline METEOR_PIPELINE = MachRender.createFullscreenOverlayPipeline(
+            "raw_meteor", "core/mach_raw_meteor", METEOR_LAYOUT, MachRender.BLEND_ONE_ONE);
     private static final String ABERRATION_UBO = "AberrationParams";
-    private static final BindGroupLayout ABERRATION_LAYOUT =
-        BindGroupLayout.builder().withUniform(ABERRATION_UBO, UniformType.UNIFORM_BUFFER).build();
-    private static final RenderPipeline ABERRATION_PIPELINE =
-        MachRender.createFullscreenPostPipeline("aberration", "post/mach_aberration", ABERRATION_LAYOUT, MachRender.BLEND_OPAQUE);
+    private static final BindGroupLayout ABERRATION_LAYOUT = BindGroupLayout.builder()
+            .withUniform(ABERRATION_UBO, UniformType.UNIFORM_BUFFER)
+            .build();
+    private static final RenderPipeline ABERRATION_PIPELINE = MachRender.createFullscreenPostPipeline(
+            "aberration", "post/mach_aberration", ABERRATION_LAYOUT, MachRender.BLEND_OPAQUE);
     private static boolean failed;
     private static float fxRamp;
     private static final int FX_HOLD_FRAMES = 5;
@@ -107,12 +109,26 @@ public final class RawMeteorRenderer {
     private static void sendVapourToOtherPlayers(float peak, float durationSeconds, float size) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player != null && mc.level != null && mc.getConnection() != null && mc.getConnection().getOnlinePlayers().size() > 1) {
+        if (player != null
+                && mc.level != null
+                && mc.getConnection() != null
+                && mc.getConnection().getOnlinePlayers().size() > 1) {
             try {
                 Vec3 motion = player.getDeltaMovement();
-                Vec3 axis = motion.lengthSqr() > 1.0E-4 ? motion.normalize() : player.getLookAngle().normalize();
-                ContrailNetwork.sendFxEvent(1, player.getX(), player.getY() + 0.6, player.getZ(), (float) axis.x, (float) axis.y,
-                    (float) axis.z, peak, durationSeconds, size);
+                Vec3 axis = motion.lengthSqr() > 1.0E-4
+                        ? motion.normalize()
+                        : player.getLookAngle().normalize();
+                ContrailNetwork.sendFxEvent(
+                        1,
+                        player.getX(),
+                        player.getY() + 0.6,
+                        player.getZ(),
+                        (float) axis.x,
+                        (float) axis.y,
+                        (float) axis.z,
+                        peak,
+                        durationSeconds,
+                        size);
             } catch (Throwable e) {
                 LOG.debug("vapour fx broadcast failed: {}", e.toString());
             }
@@ -121,8 +137,10 @@ public final class RawMeteorRenderer {
 
     public static void triggerVapourAround(float peak, float durationSeconds, float size, double radius) {
         triggerVapour(peak, durationSeconds, size);
-        vapourOffset = new Vec3((RANDOM.nextDouble() - 0.5) * 2.0 * radius, (RANDOM.nextDouble() - 0.5) * 2.0 * radius,
-            (RANDOM.nextDouble() - 0.5) * 2.0 * radius);
+        vapourOffset = new Vec3(
+                (RANDOM.nextDouble() - 0.5) * 2.0 * radius,
+                (RANDOM.nextDouble() - 0.5) * 2.0 * radius,
+                (RANDOM.nextDouble() - 0.5) * 2.0 * radius);
     }
 
     public static void triggerVapourDelayed(int ticks, float peak, float durationSeconds, float size) {
@@ -154,19 +172,25 @@ public final class RawMeteorRenderer {
                 Minecraft mc = Minecraft.getInstance();
                 if (mc.level != null) {
                     if (mc.player != null) {
-                        stageTanHalf = 1.0F / Math.max(FabricClientBridge.lastProjectionMatrix().m11(), 1.0E-4F);
+                        stageTanHalf = 1.0F
+                                / Math.max(
+                                        FabricClientBridge.lastProjectionMatrix()
+                                                .m11(),
+                                        1.0E-4F);
                         boolean paused = mc.isPaused();
                         long now = EffectClock.nanos();
                         float dt = lastFrameNanos == 0L ? 0.0F : (float) (now - lastFrameNanos) / 1.0E9F;
                         lastFrameNanos = now;
                         dt = Math.min(Math.max(dt, 0.0F), 0.1F);
-                        boolean airflowEdit =
-                            EffectEditMode.isActive() && EffectEditMode.isEditing("airflow") && EffectEditMode.previewActive();
+                        boolean airflowEdit = EffectEditMode.isActive()
+                                && EffectEditMode.isEditing("airflow")
+                                && EffectEditMode.previewActive();
                         boolean burning = Stage3Sequence.isBurning() || airflowEdit;
                         boolean stage3 = DabrBoost.getStage() == 3;
                         double speedNow = mc.player.getDeltaMovement().length();
-                        float time =
-                            (float) (((float) mc.level.getGameTime() + frame.partialTick().getGameTimeDeltaPartialTick(false)) * 0.0166);
+                        float time = (float) (((float) mc.level.getGameTime()
+                                        + frame.partialTick().getGameTimeDeltaPartialTick(false))
+                                * 0.0166);
                         float whitenTarget = burning ? 0.0F : 1.0F;
                         if (burning) {
                             if (!odWasBurning) {
@@ -186,7 +210,8 @@ public final class RawMeteorRenderer {
                         updateOdDim(dt, burning && OdMeteorFx.shown());
                         OdDimFilter.render(mc, odDim * OdDimFilter.brightnessScale(mc));
                         odWasBurning = burning;
-                        boolean firstPersonView = mc.options != null && mc.options.getCameraType().isFirstPerson();
+                        boolean firstPersonView =
+                                mc.options != null && mc.options.getCameraType().isFirstPerson();
                         boolean meteorOn = odMeteorActive() && !firstPersonView;
                         float targetScale;
                         float targetIntensity;
@@ -222,7 +247,8 @@ public final class RawMeteorRenderer {
                         whiten = whiten + (whitenTarget - whiten) * (paused ? 0.0F : 0.05F);
                         if (burning) {
                             stage3Ramp = Math.max(0.0F, Math.min(1.0F, fade));
-                        } else if ((stage3Ramp = stage3Ramp + (0.0F - stage3Ramp) * Math.min(1.0F, dt * 0.55F)) < 0.004F) {
+                        } else if ((stage3Ramp = stage3Ramp + (0.0F - stage3Ramp) * Math.min(1.0F, dt * 0.55F))
+                                < 0.004F) {
                             stage3Ramp = 0.0F;
                         }
 
@@ -243,8 +269,12 @@ public final class RawMeteorRenderer {
 
                         if (airflowEdit) {
                             float pulse = 0.35F
-                                + 0.65F
-                                    * (0.5F + 0.5F * (float) Math.sin(EffectEditMode.previewPhase("airflow") * 3.141592653589793 * 2.0));
+                                    + 0.65F
+                                            * (0.5F
+                                                    + 0.5F
+                                                            * (float) Math.sin(EffectEditMode.previewPhase("airflow")
+                                                                    * 3.141592653589793
+                                                                    * 2.0));
                             fade = Math.max(fade, 0.25F + 0.75F * pulse);
                             scale = 0.85F;
                             stage3Ramp = 0.6F;
@@ -267,8 +297,10 @@ public final class RawMeteorRenderer {
 
                                     Vec3 axis = smoothAxis;
                                     Vec3 head;
-                                    lastFlameHead = head =
-                                        EffectAnchor.origin(mc.player, frame.partialTick().getGameTimeDeltaPartialTick(false), 0.35)
+                                    lastFlameHead = head = EffectAnchor.origin(
+                                                    mc.player,
+                                                    frame.partialTick().getGameTimeDeltaPartialTick(false),
+                                                    0.35)
                                             .add(axis.scale(1.2))
                                             .add(EffectOffsets.worldOffset(mc.player, "airflow"));
                                     lastFlameAxis = axis;
@@ -286,26 +318,46 @@ public final class RawMeteorRenderer {
                                     }
 
                                     boolean flameOn = airflowEdit
-                                        || EffectOffsets.visible("airflow")
-                                            && (stage3Flame ? effectEnabled(FxConfig.ENABLE_FIRE, true)
+                                            || EffectOffsets.visible("airflow")
+                                                    && (stage3Flame
+                                                            ? effectEnabled(FxConfig.ENABLE_FIRE, true)
                                                             : effectEnabled(FxConfig.ENABLE_AURA, true));
                                     if ((fade > 0.01F || burnoutHandover > 0.01F) && flameOn) {
                                         float auraScale = stage3Flame ? 1.0F : auraSize();
                                         float auraOpacity = stage3Flame ? 1.0F : auraDensity();
-                                        float airflowLength = 19.0F * scale * auraScale * (1.0F + (trailLength() - 1.0F) * stage3Ramp)
-                                            * (1.0F + 0.5F * handover);
+                                        float airflowLength = 19.0F
+                                                * scale
+                                                * auraScale
+                                                * (1.0F + (trailLength() - 1.0F) * stage3Ramp)
+                                                * (1.0F + 0.5F * handover);
                                         float airflowRadius = 3.2F * scale * auraScale * (1.0F + 0.08F * handover);
-                                        float airflowIntensity = fade * (2.5F + 1.0F * stage3Ramp) * auraOpacity + 1.3F * handover;
+                                        float airflowIntensity =
+                                                fade * (2.5F + 1.0F * stage3Ramp) * auraOpacity + 1.3F * handover;
                                         airflowWhiten = whiten * (1.0F - 0.7F * handover);
                                         airflowTint = handover;
-                                        drawVolume(mc, frame, head, axis, time, airflowLength, airflowRadius, 48.0F, airflowWhiten,
-                                            airflowIntensity, 0.0F, 1.0F, 0.0F, 0.0F, stage3Ramp * sphereAmount());
+                                        drawVolume(
+                                                mc,
+                                                frame,
+                                                head,
+                                                axis,
+                                                time,
+                                                airflowLength,
+                                                airflowRadius,
+                                                48.0F,
+                                                airflowWhiten,
+                                                airflowIntensity,
+                                                0.0F,
+                                                1.0F,
+                                                0.0F,
+                                                0.0F,
+                                                stage3Ramp * sphereAmount());
                                         airflowWhiten = whiten;
                                         airflowTint = 0.0F;
                                     }
 
                                     boolean vapourOn = EffectEditMode.isEditing("vapour")
-                                        || EffectOffsets.visible("vapour") && effectEnabled(FxConfig.ENABLE_VAPOUR, true);
+                                            || EffectOffsets.visible("vapour")
+                                                    && effectEnabled(FxConfig.ENABLE_VAPOUR, true);
                                     if (vapourPeak > 0.0F && vapourOn) {
                                         float t = Math.min(1.0F, vapourAge / vapourDuration);
                                         float curveSize = sampleCurve(KEY_SIZE, t);
@@ -313,8 +365,22 @@ public final class RawMeteorRenderer {
                                         float intensity = vapourPeak * curveAlpha * 0.34F;
                                         if (intensity > 0.004F) {
                                             float size = vapourSize * curveSize;
-                                            drawVolume(mc, frame, head.add(vapourOffset), axis, time, 5.4F * size, 4.0F * size, 1.7F, 1.0F,
-                                                intensity, 0.0F, 1.15F, 2.0F, vapourSeed, 0.0F);
+                                            drawVolume(
+                                                    mc,
+                                                    frame,
+                                                    head.add(vapourOffset),
+                                                    axis,
+                                                    time,
+                                                    5.4F * size,
+                                                    4.0F * size,
+                                                    1.7F,
+                                                    1.0F,
+                                                    intensity,
+                                                    0.0F,
+                                                    1.15F,
+                                                    2.0F,
+                                                    vapourSeed,
+                                                    0.0F);
                                         }
                                     }
 
@@ -328,8 +394,22 @@ public final class RawMeteorRenderer {
         }
     }
 
-    private static void drawVolume(Minecraft mc, LevelRenderFrame frame, Vec3 head, Vec3 axis, float time, float length, float radius,
-        float flow, float whitenAmount, float intensity, float coneShape, float densityMul, float disk, float seed, float sphereStrength) {
+    private static void drawVolume(
+            Minecraft mc,
+            LevelRenderFrame frame,
+            Vec3 head,
+            Vec3 axis,
+            float time,
+            float length,
+            float radius,
+            float flow,
+            float whitenAmount,
+            float intensity,
+            float coneShape,
+            float densityMul,
+            float disk,
+            float seed,
+            float sphereStrength) {
         Camera camera = mc.gameRenderer.mainCamera();
         Vec3 camPos = camera.position();
         double camDist = camPos.distanceTo(head);
@@ -338,8 +418,9 @@ public final class RawMeteorRenderer {
         Vec3 localCamPos = Vec3.ZERO;
         Vec3 localAxis = axis;
         Vec3 localBodyCentre = null;
-        Vec3 bodyCentre =
-            mc.player == null ? head : EffectAnchor.origin(mc.player, frame.partialTick().getGameTimeDeltaPartialTick(false), 0.9);
+        Vec3 bodyCentre = mc.player == null
+                ? head
+                : EffectAnchor.origin(mc.player, frame.partialTick().getGameTimeDeltaPartialTick(false), 0.9);
         Vec3 localHead;
         if (mc.player != null && EffectSpace.active(mc.player)) {
             localRotation = EffectSpace.rotation();
@@ -365,9 +446,12 @@ public final class RawMeteorRenderer {
         float flameB = (float) (blueFlameB() + (0.18 - blueFlameB()) * tintMix);
         float sharpness = 2.35F + (tailSharpness() - 2.35F) * stage3Ramp;
         Matrix3f inverseViewRotation = RenderHelper.inverseViewRotation();
-        Vector3f camForward = inverseViewRotation.transform(new Vector3f(0.0F, 0.0F, -1.0F)).normalize();
-        Vector3f camUp = inverseViewRotation.transform(new Vector3f(0.0F, 1.0F, 0.0F)).normalize();
-        Vector3f camRight = inverseViewRotation.transform(new Vector3f(1.0F, 0.0F, 0.0F)).normalize();
+        Vector3f camForward =
+                inverseViewRotation.transform(new Vector3f(0.0F, 0.0F, -1.0F)).normalize();
+        Vector3f camUp =
+                inverseViewRotation.transform(new Vector3f(0.0F, 1.0F, 0.0F)).normalize();
+        Vector3f camRight =
+                inverseViewRotation.transform(new Vector3f(1.0F, 0.0F, 0.0F)).normalize();
         if (camForward.lengthSquared() < 0.5F) {
             camForward = new Vector3f(camera.forwardVector());
             camUp = new Vector3f(camera.upVector());
@@ -428,7 +512,8 @@ public final class RawMeteorRenderer {
         u[45] = (float) localAxis.y;
         u[46] = (float) localAxis.z;
         try {
-            MachRender.drawFullscreenOverlay("Superflight RawMeteor", METEOR_PIPELINE, METEOR_UBO, MachRender.packFloats(u));
+            MachRender.drawFullscreenOverlay(
+                    "Superflight RawMeteor", METEOR_PIPELINE, METEOR_UBO, MachRender.packFloats(u));
         } catch (Throwable t) {
             failed = true;
             LOG.error("raw meteor pass failed", t);
@@ -528,7 +613,8 @@ public final class RawMeteorRenderer {
         u[2] = (float) (EffectClock.nanos() & 65535L) / 65535.0F;
         u[4] = (float) copy.getWidth(0);
         u[5] = (float) copy.getHeight(0);
-        MachRender.drawFullscreenPost("Superflight Aberration", ABERRATION_PIPELINE, ABERRATION_UBO, MachRender.packFloats(u), copy);
+        MachRender.drawFullscreenPost(
+                "Superflight Aberration", ABERRATION_PIPELINE, ABERRATION_UBO, MachRender.packFloats(u), copy);
     }
 
     private static void updateOdDim(float dt, boolean burning) {
@@ -550,7 +636,9 @@ public final class RawMeteorRenderer {
         inverseView.transform(forward);
         inverseView.transform(up);
         inverseView.transform(right);
-        if (!(forward.lengthSquared() < 1.0E-6F) && !(up.lengthSquared() < 1.0E-6F) && !(right.lengthSquared() < 1.0E-6F)) {
+        if (!(forward.lengthSquared() < 1.0E-6F)
+                && !(up.lengthSquared() < 1.0E-6F)
+                && !(right.lengthSquared() < 1.0E-6F)) {
             forward.normalize();
             up.normalize();
             right.normalize();

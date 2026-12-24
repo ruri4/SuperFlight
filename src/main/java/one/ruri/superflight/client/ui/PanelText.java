@@ -1,17 +1,18 @@
 package one.ruri.superflight.client.ui;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.survival.SurvivalFeedback;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.survival.SurvivalFeedback;
 import org.slf4j.Logger;
 
 public final class PanelText {
     private static final Logger LOG = ModLog.forClass(PanelText.class);
     static final String[] STAGE_EN = new String[] {"HOVER", "CRUISE", "PUSH", "SUPERSONIC", "OVERDRIVE", "BORDER JUMP"};
-    static final String[] SPEED_EN = new String[] {"75 KM/H", "420 KM/H", "~1,340 KM/H", "6,174 KM/H", "37,044 KM/H", "30M BLOCKS"};
+    static final String[] SPEED_EN =
+            new String[] {"75 KM/H", "420 KM/H", "~1,340 KM/H", "6,174 KM/H", "37,044 KM/H", "30M BLOCKS"};
 
     private PanelText() {}
 
@@ -33,8 +34,9 @@ public final class PanelText {
 
     public static String num(double value) {
         double rounded = Math.round(value * 10.0) / 10.0;
-        String text =
-            Math.abs(rounded - Math.rint(rounded)) < 0.05 ? String.valueOf((long) Math.rint(rounded)) : String.format("%.1f", rounded);
+        String text = Math.abs(rounded - Math.rint(rounded)) < 0.05
+                ? String.valueOf((long) Math.rint(rounded))
+                : String.format("%.1f", rounded);
         int dot = text.indexOf(46);
         String head = dot < 0 ? text : text.substring(0, dot);
         String tail = dot < 0 ? "" : text.substring(dot);
@@ -99,8 +101,10 @@ public final class PanelText {
             case 3 -> "MK-" + num(result.b()) + " is the cap on this server";
             case 4 -> "Need " + num(result.a()) + " XP levels, have " + num(result.b());
             case 5 -> "Need " + num(result.a()) + " km flown, have " + num(result.b()) + " km";
-            case 6 -> "Requires " + trackName(result.index()) + " level " + num(result.a()) + ", have " + num(result.b());
-            case 7 -> "Missing " + itemName(result.itemId()) + " ×" + num(result.a()) + " (have " + num(result.b()) + ")";
+            case 6 ->
+                "Requires " + trackName(result.index()) + " level " + num(result.a()) + ", have " + num(result.b());
+            case 7 ->
+                "Missing " + itemName(result.itemId()) + " ×" + num(result.a()) + " (have " + num(result.b()) + ")";
             case 8 -> "Upgraded to MK-" + roman((int) Math.round(result.b()));
             case 9 -> trackName(result.index()) + " is already maxed";
             case 10 -> trackName(result.index()) + " reached level " + num(result.a());

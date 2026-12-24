@@ -4,16 +4,6 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.fabric.client.FabricClientBridge;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
 import java.util.Random;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -23,6 +13,14 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -30,12 +28,13 @@ import org.slf4j.Logger;
 
 public class CountdownOverlay {
     private static final Logger LOG = ModLog.forClass(CountdownOverlay.class);
-    private static final BindGroupLayout UBO_LAYOUT =
-        BindGroupLayout.builder().withUniform("CountdownParams", UniformType.UNIFORM_BUFFER).build();
-    private static final RenderPipeline ALPHA_PIPELINE =
-        MachRender.createFullscreenPostPipeline("countdown_alpha", "core/mach_countdown", UBO_LAYOUT, MachRender.BLEND_TRANSLUCENT);
-    private static final RenderPipeline ADD_PIPELINE =
-        MachRender.createFullscreenPostPipeline("countdown_add", "core/mach_countdown", UBO_LAYOUT, MachRender.BLEND_ONE_ONE);
+    private static final BindGroupLayout UBO_LAYOUT = BindGroupLayout.builder()
+            .withUniform("CountdownParams", UniformType.UNIFORM_BUFFER)
+            .build();
+    private static final RenderPipeline ALPHA_PIPELINE = MachRender.createFullscreenPostPipeline(
+            "countdown_alpha", "core/mach_countdown", UBO_LAYOUT, MachRender.BLEND_TRANSLUCENT);
+    private static final RenderPipeline ADD_PIPELINE = MachRender.createFullscreenPostPipeline(
+            "countdown_add", "core/mach_countdown", UBO_LAYOUT, MachRender.BLEND_ONE_ONE);
     private static int impactFrames;
     private static float burstSpin;
     private static long lastGateLog;
@@ -116,19 +115,28 @@ public class CountdownOverlay {
                 float remaining = 1.0F - progress;
                 int gap = Math.max(1, Math.round(14.0F * remaining * remaining * remaining + 1.0F));
                 float duration = 0.1F + 0.42F * remaining;
-                float baseRadius = FxConfig.SPEC.isLoaded() ? FxConfig.CHARGE_ORB_RADIUS.get().floatValue() : 9.0F;
-                float variance = FxConfig.SPEC.isLoaded() ? FxConfig.CHARGE_ORB_VARIANCE.get().floatValue() : 4.5F;
+                float baseRadius = FxConfig.SPEC.isLoaded()
+                        ? FxConfig.CHARGE_ORB_RADIUS.get().floatValue()
+                        : 9.0F;
+                float variance = FxConfig.SPEC.isLoaded()
+                        ? FxConfig.CHARGE_ORB_VARIANCE.get().floatValue()
+                        : 4.5F;
                 float radius = baseRadius + ORB_RANDOM.nextFloat() * variance;
                 ChargeOrbRenderer.spawn(Vec3.ZERO, duration, radius, 0.55F + 0.35F * progress);
                 chargeOrbCooldown = gap;
                 chargePulse = Math.max(chargePulse, 0.65F + 0.35F * progress);
                 if (ORB_RANDOM.nextFloat() < 0.3F) {
                     boolean audible = !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get();
-                    float master = FxConfig.SPEC.isLoaded() ? (float) FxConfig.MASTER_VOLUME.get().doubleValue() : 1.0F;
+                    float master = FxConfig.SPEC.isLoaded()
+                            ? (float) FxConfig.MASTER_VOLUME.get().doubleValue()
+                            : 1.0F;
                     if (audible) {
-                        EffectEditMode.playSound(Minecraft.getInstance().getSoundManager(),
-                            SimpleSoundInstance.forUI(
-                                Holder.direct(ModSounds.COUNTDOWN_CRACKLE), 0.95F + progress * 1.25F, (0.08F + 0.12F * progress) * master));
+                        EffectEditMode.playSound(
+                                Minecraft.getInstance().getSoundManager(),
+                                SimpleSoundInstance.forUI(
+                                        Holder.direct(ModSounds.COUNTDOWN_CRACKLE),
+                                        0.95F + progress * 1.25F,
+                                        (0.08F + 0.12F * progress) * master));
                     }
                 }
             }
@@ -140,7 +148,9 @@ public class CountdownOverlay {
             long gateNow = System.currentTimeMillis();
             if (gateNow - lastGateLog > 1000L) {
                 lastGateLog = gateNow;
-                LOG.debug("gate: state={} flashTicks={} impactTicks={}", new Object[] {Stage3Sequence.getState(), flashTicks, impactTicks});
+                LOG.debug(
+                        "gate: state={} flashTicks={} impactTicks={}",
+                        new Object[] {Stage3Sequence.getState(), flashTicks, impactTicks});
             }
 
             Minecraft mc = Minecraft.getInstance();
@@ -156,8 +166,8 @@ public class CountdownOverlay {
                     }
 
                     float ramp = charge * charge;
-                    boolean firstPerson =
-                        mc.options.getCameraType().isFirstPerson() && (!FxConfig.SPEC.isLoaded() || FxConfig.FIRST_PERSON_CLEAN.get());
+                    boolean firstPerson = mc.options.getCameraType().isFirstPerson()
+                            && (!FxConfig.SPEC.isLoaded() || FxConfig.FIRST_PERSON_CLEAN.get());
                     float closeUp = firstPerson ? 0.0F : ramp;
                     float vignette = focusVignette() * closeUp + flash * 0.85F;
                     int width = Math.max(mc.getWindow().getWidth(), 1);
@@ -168,8 +178,9 @@ public class CountdownOverlay {
                     float[] starB = new float[] {0.0F, 0.0F, 0.0F};
                     boolean firstPersonView = mc.options.getCameraType().isFirstPerson();
                     if (counting && starEnabled()) {
-                        starA =
-                            firstPersonView ? new float[] {0.5F, 0.5F, 1.0F} : project(mc, starAnchor(player, renderPos), width, height);
+                        starA = firstPersonView
+                                ? new float[] {0.5F, 0.5F, 1.0F}
+                                : project(mc, starAnchor(player, renderPos), width, height);
                     }
 
                     float starAnim = 0.7F + 0.3F * Math.min(1.0F, charge / 0.85F);
@@ -258,11 +269,14 @@ public class CountdownOverlay {
         }
     }
 
-    private static void drawPass(RenderPipeline pipeline, float[] u, int mode, float flashOverride, GpuTextureView scene) {
+    private static void drawPass(
+            RenderPipeline pipeline, float[] u, int mode, float flashOverride, GpuTextureView scene) {
         u[3] = flashOverride;
         u[7] = (float) mode;
-        MachRender.drawFullscreenPost("Superflight Countdown", pipeline, "CountdownParams", MachRender.packFloats(u), scene);
+        MachRender.drawFullscreenPost(
+                "Superflight Countdown", pipeline, "CountdownParams", MachRender.packFloats(u), scene);
     }
+
     private static float[] project(Minecraft mc, Vec3 world, int width, int height) {
         Camera camera = mc.gameRenderer.mainCamera();
         Vec3 camPos = camera.position();
@@ -293,9 +307,21 @@ public class CountdownOverlay {
     private static void probeOnce(Minecraft mc, Camera camera, Vec3 world, String state, double u, double v) {
         if (!probed) {
             probed = true;
-            LOG.debug("focus probe: state={} cam=({},{},{}) target=({},{},{}) uv=({},{}) tanHalf={} fovMult={}",
-                new Object[] {state, fmt(camera.position().x), fmt(camera.position().y), fmt(camera.position().z), fmt(world.x),
-                    fmt(world.y), fmt(world.z), fmt(u), fmt(v), fmt(tanHalfFov(mc)), fmt(ClientFxHandler.getFovMultiplier())});
+            LOG.debug(
+                    "focus probe: state={} cam=({},{},{}) target=({},{},{}) uv=({},{}) tanHalf={} fovMult={}",
+                    new Object[] {
+                        state,
+                        fmt(camera.position().x),
+                        fmt(camera.position().y),
+                        fmt(camera.position().z),
+                        fmt(world.x),
+                        fmt(world.y),
+                        fmt(world.z),
+                        fmt(u),
+                        fmt(v),
+                        fmt(tanHalfFov(mc)),
+                        fmt(ClientFxHandler.getFovMultiplier())
+                    });
         }
     }
 
@@ -311,8 +337,10 @@ public class CountdownOverlay {
 
         double base = ((Integer) mc.options.fov().get()).intValue();
         float multiplier = ClientFxHandler.getFovMultiplier();
-        if ((!FxConfig.SPEC.isLoaded() || FxConfig.FOV_IN_FIRST_PERSON.get() || !mc.options.getCameraType().isFirstPerson())
-            && !CameraController.isFlybyActive()) {
+        if ((!FxConfig.SPEC.isLoaded()
+                        || FxConfig.FOV_IN_FIRST_PERSON.get()
+                        || !mc.options.getCameraType().isFirstPerson())
+                && !CameraController.isFlybyActive()) {
             multiplier = Math.max(1.0F, multiplier);
         }
 
@@ -357,7 +385,9 @@ public class CountdownOverlay {
         double dx = FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_STAR_X.get() : 0.0;
         double dy = (FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_STAR_Y.get() : 0.9) - 0.9;
         double dz = FxConfig.SPEC.isLoaded() ? FxConfig.FOCUS_STAR_Z.get() : 0.0;
-        Vec3 anchor = renderPos.add(EffectAnchor.modelLocal(player, 0.0, 1.0, 0.0)).add(EffectOffsets.worldOffset(player, "orb"));
+        Vec3 anchor = renderPos
+                .add(EffectAnchor.modelLocal(player, 0.0, 1.0, 0.0))
+                .add(EffectOffsets.worldOffset(player, "orb"));
         return anchor.add(EffectAnchor.modelLocal(player, dx, dy, dz));
     }
 }

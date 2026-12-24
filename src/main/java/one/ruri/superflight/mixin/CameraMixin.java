@@ -1,11 +1,11 @@
 package one.ruri.superflight.mixin;
 
-import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.camera.CameraHandler;
-import one.ruri.superflight.client.camera.CameraRollHelper;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.client.camera.CameraController;
+import one.ruri.superflight.client.camera.CameraHandler;
+import one.ruri.superflight.client.camera.CameraRollHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,6 +28,7 @@ public abstract class CameraMixin {
         }
 
         CameraHandler.computeCameraAngles(camera, partialTicks, camera.yRot(), camera.xRot(), 0.0F);
-        CameraRollHelper.applyRotation(camera, CameraHandler.lastYaw(), CameraHandler.lastPitch(), CameraHandler.lastRoll());
+        CameraRollHelper.applyRotation(
+                camera, CameraHandler.lastYaw(), CameraHandler.lastPitch(), CameraHandler.lastRoll());
     }
 }

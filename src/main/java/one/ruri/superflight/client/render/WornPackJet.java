@@ -107,7 +107,9 @@ final class WornPackJet {
         float flicker = 0.93F + 0.045F * Mth.sin(age * 1.9F) + 0.025F * Mth.sin(age * 3.1F);
         // The boost plume replaces this exhaust once it is out, apart from the flash when it opens.
         float shown = 1.0F - this.covered.at(partial) * (1.0F - Math.min(kick, 1.0F));
-        return new Flame(this.length.at(partial) * (1.0F + 1.1F * kick) * flicker, this.power.at(partial) * (1.0F + 0.5F * kick) * shown);
+        return new Flame(
+                this.length.at(partial) * (1.0F + 1.1F * kick) * flicker,
+                this.power.at(partial) * (1.0F + 0.5F * kick) * shown);
     }
 
     /** What the engines are being asked to do. Gear 0 is cruise, climb is in blocks per tick, overdrive is the countdown from 0 to 1. */

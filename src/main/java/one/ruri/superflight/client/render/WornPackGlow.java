@@ -27,18 +27,31 @@ public final class WornPackGlow {
     private static final float MAX_STRENGTH = 1.4F;
     /** The plume fades out well before its end. */
     private static final float LENGTH_STRETCH = 1.35F;
+
     private static final int UBO_FLOATS = 36;
-    private static final VertexFormat FORMAT =
-        VertexFormat.builder(0).addAttribute("aPos", GpuFormat.RGB32_FLOAT).addAttribute("aColor", GpuFormat.RGBA32_FLOAT).build();
+    private static final VertexFormat FORMAT = VertexFormat.builder(0)
+            .addAttribute("aPos", GpuFormat.RGB32_FLOAT)
+            .addAttribute("aColor", GpuFormat.RGBA32_FLOAT)
+            .build();
     private static final BindGroupLayout UBO_LAYOUT = MachRender.uboLayout("PackGlowParams");
     private static final BindGroupLayout DEPTH_LAYOUT = MachRender.samplerLayout("uDepthTex");
-    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline("pack_glow", "core/mach_pack_glow", "core/mach_pack_glow",
-        FORMAT, PrimitiveTopology.TRIANGLES, null, MachRender.BLEND_ONE_ONE, false, UBO_LAYOUT, DEPTH_LAYOUT);
+    private static final RenderPipeline PIPELINE = MachRender.create3DPipeline(
+            "pack_glow",
+            "core/mach_pack_glow",
+            "core/mach_pack_glow",
+            FORMAT,
+            PrimitiveTopology.TRIANGLES,
+            null,
+            MachRender.BLEND_ONE_ONE,
+            false,
+            UBO_LAYOUT,
+            DEPTH_LAYOUT);
     private static final List<Capture> CAPTURES = new ArrayList<>();
     private static final GlowQuads QUADS = new GlowQuads();
     private static @Nullable SubmitNodeCollector levelCollector;
 
-    static void capture(SubmitNodeCollector collector, WornPackMesh parts, PoseStack.Pose pose, WornPackMesh.Look look, float age) {
+    static void capture(
+            SubmitNodeCollector collector, WornPackMesh parts, PoseStack.Pose pose, WornPackMesh.Look look, float age) {
         CAPTURES.add(new Capture(collector, parts, WornPackMesh.torsoMatrix(pose), look, age));
     }
 
@@ -109,9 +122,15 @@ public final class WornPackGlow {
         Vector3f origin = nozzle.getTranslation(new Vector3f());
         Vector3f axis = nozzle.transformDirection(new Vector3f(0.0F, 0.0F, 1.0F));
         double length = flame.length() * LENGTH_STRETCH * axis.length() * EffectOffsets.length("afterburner");
-        AfterburnerFx.drawNozzleFlame(new Vec3(origin.x, origin.y, origin.z), unit(axis),
-            unit(nozzle.transformDirection(new Vector3f(1.0F, 0.0F, 0.0F))), unit(nozzle.transformDirection(new Vector3f(0.0F, 1.0F, 0.0F))),
-            time, length, Math.min(flame.strength(), MAX_STRENGTH), sceneDepth);
+        AfterburnerFx.drawNozzleFlame(
+                new Vec3(origin.x, origin.y, origin.z),
+                unit(axis),
+                unit(nozzle.transformDirection(new Vector3f(1.0F, 0.0F, 0.0F))),
+                unit(nozzle.transformDirection(new Vector3f(0.0F, 1.0F, 0.0F))),
+                time,
+                length,
+                Math.min(flame.strength(), MAX_STRENGTH),
+                sceneDepth);
     }
 
     private static Vec3 unit(Vector3f direction) {
@@ -121,5 +140,6 @@ public final class WornPackGlow {
     private WornPackGlow() {}
 
     /** One pack as it was posed this frame, relative to the camera. */
-    private record Capture(SubmitNodeCollector collector, WornPackMesh parts, Matrix4f torso, WornPackMesh.Look look, float age) {}
+    private record Capture(
+            SubmitNodeCollector collector, WornPackMesh parts, Matrix4f torso, WornPackMesh.Look look, float age) {}
 }

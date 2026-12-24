@@ -8,13 +8,15 @@ import net.minecraft.server.level.ServerPlayer;
 
 public record OperatorMessage(boolean operator, boolean tuning, int cheats) implements CustomPacketPayload {
     public static final Type<OperatorMessage> TYPE =
-        new Type<>(Identifier.fromNamespaceAndPath("superflight", "survival/operator"));
+            new Type<>(Identifier.fromNamespaceAndPath("superflight", "survival/operator"));
     public static final StreamCodec<FriendlyByteBuf, OperatorMessage> CODEC =
-        StreamCodec.of((buf, msg) -> msg.encode(buf), OperatorMessage::decode);
+            StreamCodec.of((buf, msg) -> msg.encode(buf), OperatorMessage::decode);
 
     static OperatorMessage of(ServerPlayer player) {
         return new OperatorMessage(
-            OperatorControls.isOperator(player), OperatorControls.canTune(player), OperatorControls.cheatMask(player));
+                OperatorControls.isOperator(player),
+                OperatorControls.canTune(player),
+                OperatorControls.cheatMask(player));
     }
 
     @Override

@@ -1,17 +1,17 @@
 package one.ruri.superflight.client.ui;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.hud.HudFx;
-import one.ruri.superflight.client.hud.HudShape;
-import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.hud.UiScale;
-import one.ruri.superflight.client.hud.UiSkin;
 import java.util.ArrayDeque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.hud.HudFx;
+import one.ruri.superflight.client.hud.HudShape;
+import one.ruri.superflight.client.hud.MsdfFont;
+import one.ruri.superflight.client.hud.UiScale;
+import one.ruri.superflight.client.hud.UiSkin;
 
 public final class PanelDraw {
     public static int INK = -16049623;
@@ -82,9 +82,12 @@ public final class PanelDraw {
     private static final ArrayDeque<Float> ALPHA_STACK = new ArrayDeque<>();
     private static long pageBaseMillis;
     public static final Identifier LOGO = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_logo.png");
-    private static final Identifier LOGO_DARK = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_logo_dark.png");
-    public static final Identifier WATERMARK = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_watermark.png");
-    public static final Identifier SHADOW = Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_shadow.png");
+    private static final Identifier LOGO_DARK =
+            Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_logo_dark.png");
+    public static final Identifier WATERMARK =
+            Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_watermark.png");
+    public static final Identifier SHADOW =
+            Identifier.fromNamespaceAndPath("superflight", "textures/gui/panel_shadow.png");
     public static final int LOGO_TEX_W = 512;
     public static final int LOGO_TEX_H = 256;
     public static final float LOGO_W = 69.3F;
@@ -99,10 +102,16 @@ public final class PanelDraw {
     public static final int SHADOW_TEX_H = 1024;
     public static final int SHADOW_PX_W = 800;
     public static final int SHADOW_PX_H = 473;
+
     private PanelDraw() {}
 
     public static void begin(
-        GuiGraphicsExtractor guiGraphics, int screenWidth, int screenHeight, double mouseScreenX, double mouseScreenY, long openedAt) {
+            GuiGraphicsExtractor guiGraphics,
+            int screenWidth,
+            int screenHeight,
+            double mouseScreenX,
+            double mouseScreenY,
+            long openedAt) {
         graphics = guiGraphics;
         openedAtMillis = openedAt;
         pageBaseMillis = openedAt;
@@ -239,7 +248,9 @@ public final class PanelDraw {
     }
 
     public static float block(float delay, float duration) {
-        return vanilla ? progressSince(openedAtMillis, delay * 0.25F, duration * 0.4F) : progressSince(openedAtMillis, delay, duration);
+        return vanilla
+                ? progressSince(openedAtMillis, delay * 0.25F, duration * 0.4F)
+                : progressSince(openedAtMillis, delay, duration);
     }
 
     public static void resetPageAnim() {
@@ -384,11 +395,34 @@ public final class PanelDraw {
         vline(x + width - thickness, y, height, color);
     }
 
-    public static void box(float x, float y, float width, float height, float radius, int fillColor, int strokeColor, float strokeWidth) {
+    public static void box(
+            float x,
+            float y,
+            float width,
+            float height,
+            float radius,
+            int fillColor,
+            int strokeColor,
+            float strokeWidth) {
         if (!vanilla) {
             if (HudShape.available()) {
-                HudShape.roundedBox(graphics, sx(x), sy(y), sl(width), sl(height), sl(radius), tint(fillColor), tint(strokeColor),
-                    sl(strokeWidth), 0, 0.0F, 1.0F, 0.0F, 0.0F, 0.02F, 0.0F);
+                HudShape.roundedBox(
+                        graphics,
+                        sx(x),
+                        sy(y),
+                        sl(width),
+                        sl(height),
+                        sl(radius),
+                        tint(fillColor),
+                        tint(strokeColor),
+                        sl(strokeWidth),
+                        0,
+                        0.0F,
+                        1.0F,
+                        0.0F,
+                        0.0F,
+                        0.02F,
+                        0.0F);
             } else {
                 if (fillColor >>> 24 != 0) {
                     fill(x, y, width, height, fillColor);
@@ -444,7 +478,8 @@ public final class PanelDraw {
         }
     }
 
-    public static void bar(float x, float y, float width, float height, float progress, int trackColor, int startColor, int endColor) {
+    public static void bar(
+            float x, float y, float width, float height, float progress, int trackColor, int startColor, int endColor) {
         fill(x, y, width, height, trackColor);
         float clamped = Math.max(0.0F, Math.min(1.0F, progress));
         if (!(clamped <= 0.002F)) {
@@ -475,8 +510,9 @@ public final class PanelDraw {
     public static float textWidth(String text, float pixelSize, float trackingEm) {
         if (text != null && !text.isEmpty()) {
             float size = pixelSize * scale;
-            return bitmapText(text, size) ? font.width(text) * pixelSize / 8.0F
-                                          : (MsdfFont.width(text, size) + trackingEm * size * text.length()) / scale;
+            return bitmapText(text, size)
+                    ? font.width(text) * pixelSize / 8.0F
+                    : (MsdfFont.width(text, size) + trackingEm * size * text.length()) / scale;
         } else {
             return 0.0F;
         }
@@ -500,11 +536,13 @@ public final class PanelDraw {
         }
     }
 
-    public static void textRight(String text, float rightX, float baselineY, float pixelSize, int color, float trackingEm) {
+    public static void textRight(
+            String text, float rightX, float baselineY, float pixelSize, int color, float trackingEm) {
         text(text, rightX - textWidth(text, pixelSize, trackingEm), baselineY, pixelSize, color, trackingEm);
     }
 
-    public static void textCenter(String text, float centerX, float baselineY, float pixelSize, int color, float trackingEm) {
+    public static void textCenter(
+            String text, float centerX, float baselineY, float pixelSize, int color, float trackingEm) {
         text(text, centerX - textWidth(text, pixelSize, trackingEm) * 0.5F, baselineY, pixelSize, color, trackingEm);
     }
 
@@ -512,13 +550,32 @@ public final class PanelDraw {
         return top + height * 0.5F + pixelSize * 0.35F;
     }
 
-    public static void blit(Identifier texture, float x, float y, float width, float height, int pixelsWide, int pixelsHigh,
-        int textureWidth, int textureHeight) {
+    public static void blit(
+            Identifier texture,
+            float x,
+            float y,
+            float width,
+            float height,
+            int pixelsWide,
+            int pixelsHigh,
+            int textureWidth,
+            int textureHeight) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(sx(x), sy(y));
         graphics.pose().scale(sl(width) / pixelsWide, sl(height) / pixelsHigh);
         int tint = net.minecraft.util.ARGB.colorFromFloat(Math.clamp(alphaMul, 0.0F, 1.0F), 1.0F, 1.0F, 1.0F);
-        graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0, 0.0F, 0.0F, pixelsWide, pixelsHigh, textureWidth, textureHeight, tint);
+        graphics.blit(
+                GuiPipeline.TEXTURED,
+                texture,
+                0,
+                0,
+                0.0F,
+                0.0F,
+                pixelsWide,
+                pixelsHigh,
+                textureWidth,
+                textureHeight,
+                tint);
         graphics.pose().popMatrix();
     }
 

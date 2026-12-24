@@ -11,9 +11,17 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
-public record LevelRenderFrame(LevelRenderer levelRenderer, PoseStack poseStack, Matrix4f projectionMatrix, Matrix4f viewRotationMatrix,
-    Camera camera, @Nullable CameraRenderState cameraRenderState, @Nullable SubmitNodeCollector submitNodeCollector,
-    DeltaTracker partialTick, ClientLevel level, boolean drivenModelsInline) {
+public record LevelRenderFrame(
+        LevelRenderer levelRenderer,
+        PoseStack poseStack,
+        Matrix4f projectionMatrix,
+        Matrix4f viewRotationMatrix,
+        Camera camera,
+        @Nullable CameraRenderState cameraRenderState,
+        @Nullable SubmitNodeCollector submitNodeCollector,
+        DeltaTracker partialTick,
+        ClientLevel level,
+        boolean drivenModelsInline) {
     public Vec3 cameraPosition() {
         if (this.cameraRenderState != null) {
             return this.cameraRenderState.pos;

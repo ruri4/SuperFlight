@@ -1,17 +1,17 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.ModLog;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class BodyGuard {
@@ -34,7 +34,9 @@ public final class BodyGuard {
                     PREVIOUS_NO_GRAVITY.put(id, player.isNoGravity());
                     player.setPermanentlyInvulnerable(true);
                     keepParked(player);
-                    LOG.debug("body guard on for {} (the server copy is frozen during the chunk skip)", player.getName().getString());
+                    LOG.debug(
+                            "body guard on for {} (the server copy is frozen during the chunk skip)",
+                            player.getName().getString());
                 } else {
                     keepParked(player);
                 }
@@ -109,7 +111,8 @@ public final class BodyGuard {
                 Iterator<Entry<UUID, Long>> park = PROTECTED_UNTIL.entrySet().iterator();
 
                 while (park.hasNext()) {
-                    ServerPlayer player = server.getPlayerList().getPlayer(park.next().getKey());
+                    ServerPlayer player =
+                            server.getPlayerList().getPlayer(park.next().getKey());
                     if (player != null) {
                         keepParked(player);
                     }
@@ -129,7 +132,9 @@ public final class BodyGuard {
                                     player.setPermanentlyInvulnerable(false);
                                 }
 
-                                LOG.info("body guard expired for {} (no refresh from the client)", player.getName().getString());
+                                LOG.info(
+                                        "body guard expired for {} (no refresh from the client)",
+                                        player.getName().getString());
                             }
                         }
                     }

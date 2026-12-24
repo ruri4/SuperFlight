@@ -1,8 +1,8 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.item.MachDriveItem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import one.ruri.superflight.item.MachDriveItem;
 
 public final class HoverMiningServer {
     private static final float AIRBORNE_PENALTY = 5.0F;

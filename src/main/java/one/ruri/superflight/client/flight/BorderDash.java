@@ -93,10 +93,13 @@ public final class BorderDash {
                 lockedYaw = yaw;
                 lockedY = player.getY();
                 armed = true;
-                LOG.debug("[borderdash] armed during charge: yaw {} y {} border {} blocks away",
-                    new Object[] {String.format("%.1f", lockedYaw), String.format("%.1f", lockedY), String.format("%.0f", distance)});
+                LOG.debug("[borderdash] armed during charge: yaw {} y {} border {} blocks away", new Object[] {
+                    String.format("%.1f", lockedYaw), String.format("%.1f", lockedY), String.format("%.0f", distance)
+                });
             } else {
-                LOG.debug("[borderdash] charge is a normal overdrive: border only {} blocks away", String.format("%.0f", distance));
+                LOG.debug(
+                        "[borderdash] charge is a normal overdrive: border only {} blocks away",
+                        String.format("%.0f", distance));
             }
         }
     }
@@ -113,10 +116,12 @@ public final class BorderDash {
         double dx = -Math.sin(yawRad);
         double dz = Math.cos(yawRad);
         WorldBorder border = player.level().getWorldBorder();
-        double toX = dx > 1.0E-6 ? (border.getMaxX() - player.getX()) / dx
-                                 : (dx < -1.0E-6 ? (border.getMinX() - player.getX()) / dx : 1.7976931348623157E308);
-        double toZ = dz > 1.0E-6 ? (border.getMaxZ() - player.getZ()) / dz
-                                 : (dz < -1.0E-6 ? (border.getMinZ() - player.getZ()) / dz : 1.7976931348623157E308);
+        double toX = dx > 1.0E-6
+                ? (border.getMaxX() - player.getX()) / dx
+                : (dx < -1.0E-6 ? (border.getMinX() - player.getX()) / dx : 1.7976931348623157E308);
+        double toZ = dz > 1.0E-6
+                ? (border.getMaxZ() - player.getZ()) / dz
+                : (dz < -1.0E-6 ? (border.getMinZ() - player.getZ()) / dz : 1.7976931348623157E308);
         return Math.min(toX, toZ);
     }
 
@@ -147,11 +152,18 @@ public final class BorderDash {
                     double finalSpeed = v0 + accelPerSecond * seconds;
                     active = true;
                     leapStarts++;
-                    LOG.debug("[borderdash] start: yaw {} y {} distance {} blocks in {} s (margin x{}) -> accel {} km/h per s, final {} "
-                             + "blocks/tick",
-                        new Object[] {String.format("%.1f", lockedYaw), String.format("%.1f", lockedY), String.format("%.0f", runLength),
-                            String.format("%.1f", seconds), String.format("%.2f", 1.45), String.format("%.0f", accelPerSecond * 3.6),
-                            String.format("%.0f", finalSpeed / 20.0)});
+                    LOG.debug(
+                            "[borderdash] start: yaw {} y {} distance {} blocks in {} s (margin x{}) -> accel {} km/h per s, final {} "
+                                    + "blocks/tick",
+                            new Object[] {
+                                String.format("%.1f", lockedYaw),
+                                String.format("%.1f", lockedY),
+                                String.format("%.0f", runLength),
+                                String.format("%.1f", seconds),
+                                String.format("%.2f", 1.45),
+                                String.format("%.0f", accelPerSecond * 3.6),
+                                String.format("%.0f", finalSpeed / 20.0)
+                            });
                     VoiceCallout.warpJump();
                 }
             } else {
@@ -218,8 +230,10 @@ public final class BorderDash {
                     WorldBorder border = player.level().getWorldBorder();
                     double x = player.getX();
                     double z = player.getZ();
-                    boolean atBorder = x <= border.getMinX() + 64.0 || x >= border.getMaxX() - 64.0 || z <= border.getMinZ() + 64.0
-                        || z >= border.getMaxZ() - 64.0;
+                    boolean atBorder = x <= border.getMinX() + 64.0
+                            || x >= border.getMaxX() - 64.0
+                            || z <= border.getMinZ() + 64.0
+                            || z >= border.getMaxZ() - 64.0;
                     if (atBorder) {
                         double cx = Math.min(border.getMaxX() - 8.0, Math.max(border.getMinX() + 8.0, x));
                         double cz = Math.min(border.getMaxZ() - 8.0, Math.max(border.getMinZ() + 8.0, z));

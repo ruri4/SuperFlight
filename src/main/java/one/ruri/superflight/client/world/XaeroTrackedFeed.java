@@ -1,7 +1,5 @@
 package one.ruri.superflight.client.world;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.render.ContrailRenderer;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.UUID;
@@ -9,6 +7,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.render.ContrailRenderer;
 import org.slf4j.Logger;
 
 public final class XaeroTrackedFeed {
@@ -47,7 +47,13 @@ public final class XaeroTrackedFeed {
     }
 
     private static void feed(
-        Method getSession, Method getProcessor, Method getManager, UUID id, double[] pose, ResourceKey<Level> dimension, boolean minimap) {
+            Method getSession,
+            Method getProcessor,
+            Method getManager,
+            UUID id,
+            double[] pose,
+            ResourceKey<Level> dimension,
+            boolean minimap) {
         if (getSession != null && getProcessor != null && getManager != null) {
             try {
                 Object session = getSession.invoke(null);
@@ -67,8 +73,9 @@ public final class XaeroTrackedFeed {
 
                 Method update = minimap ? minimapUpdate : mapUpdate;
                 if (update == null) {
-                    update =
-                        manager.getClass().getMethod("update", UUID.class, double.class, double.class, double.class, ResourceKey.class);
+                    update = manager.getClass()
+                            .getMethod(
+                                    "update", UUID.class, double.class, double.class, double.class, ResourceKey.class);
                     if (minimap) {
                         minimapUpdate = update;
                     } else {

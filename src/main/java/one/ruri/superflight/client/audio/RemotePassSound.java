@@ -34,8 +34,19 @@ public final class RemotePassSound {
                 float volume = (float) (0.8500000238418579 * Math.sqrt(spread) * edge);
                 volume *= userVolume(FxConfig.REMOTE_BOOM_VOLUME, 1.0);
                 String band = band(distance);
-                SimpleSoundInstance instance = new SimpleSoundInstance(event(band).location(), SoundSource.PLAYERS, volume, 1.0F,
-                    RandomSource.create(), false, 0, Attenuation.NONE, x, y, z, false);
+                SimpleSoundInstance instance = new SimpleSoundInstance(
+                        event(band).location(),
+                        SoundSource.PLAYERS,
+                        volume,
+                        1.0F,
+                        RandomSource.create(),
+                        false,
+                        0,
+                        Attenuation.NONE,
+                        x,
+                        y,
+                        z,
+                        false);
                 EffectEditMode.playSound(mc.getSoundManager(), instance);
             }
         }

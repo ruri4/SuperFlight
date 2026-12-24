@@ -1,12 +1,12 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import java.util.Random;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.Stage3Sequence;
 import org.joml.Matrix3x2fStack;
 
 public class SpeedLinesOverlay {
@@ -75,9 +75,15 @@ public class SpeedLinesOverlay {
                                 float p = raw * raw * 0.55F + raw * 0.45F;
                                 boolean hero = i % 7 == 0;
                                 float r0 = holeR + band * p * 1.02F;
-                                float len = lenBase * (0.39999998F + 1.2F * LENGTHS[i]) * (0.3F + 0.85F * p) * (hero ? 1.5F : 1.0F);
-                                float alpha =
-                                    level * (0.15F + 0.85F * p) * (1.0F - (float) Math.pow(p, 2.4)) * (hero ? 1.25F : 1.0F) * 0.95F;
+                                float len = lenBase
+                                        * (0.39999998F + 1.2F * LENGTHS[i])
+                                        * (0.3F + 0.85F * p)
+                                        * (hero ? 1.5F : 1.0F);
+                                float alpha = level
+                                        * (0.15F + 0.85F * p)
+                                        * (1.0F - (float) Math.pow(p, 2.4))
+                                        * (hero ? 1.25F : 1.0F)
+                                        * 0.95F;
                                 if (!(alpha <= 0.012F)) {
                                     float w = 1.6F * (0.55F + 0.95F * p) * WIDTHS[i] * (hero ? 2.1F : 1.0F);
                                     float head = r0 + len;
@@ -87,8 +93,12 @@ public class SpeedLinesOverlay {
                                     fillLine(graphics, r0, head, w * 6.0F, (int) (alpha * 0.16F * 0.6F * 255.0F));
                                     fillLine(graphics, r0, head, w * 2.6F, (int) (alpha * 0.34F * 0.6F * 255.0F));
                                     fillGradientLine(graphics, r0, head, w, alpha);
-                                    fillLine(graphics, r0 - len * 0.42F, r0 + len * 0.25F, Math.max(0.5F, w * 0.7F),
-                                        (int) (alpha * 0.2F * 255.0F));
+                                    fillLine(
+                                            graphics,
+                                            r0 - len * 0.42F,
+                                            r0 + len * 0.25F,
+                                            Math.max(0.5F, w * 0.7F),
+                                            (int) (alpha * 0.2F * 255.0F));
                                     pose.popMatrix();
                                 }
                             }
@@ -107,7 +117,8 @@ public class SpeedLinesOverlay {
         }
     }
 
-    private static void fillGradientLine(GuiGraphicsExtractor graphics, float from, float to, float thick, float alpha) {
+    private static void fillGradientLine(
+            GuiGraphicsExtractor graphics, float from, float to, float thick, float alpha) {
         int segments = 5;
         float span = to - from;
         if (!(span <= 0.0F)) {
@@ -120,7 +131,12 @@ public class SpeedLinesOverlay {
                 float shape = gradientAt(mid);
                 int a = Math.min(255, Math.max(0, (int) (alpha * shape * 255.0F)));
                 if (a > 2) {
-                    graphics.fill((int) (from + span * f0), (int) (-half), (int) (from + span * f1), (int) half, a << 24 | 16773858);
+                    graphics.fill(
+                            (int) (from + span * f0),
+                            (int) (-half),
+                            (int) (from + span * f1),
+                            (int) half,
+                            a << 24 | 16773858);
                 }
             }
         }

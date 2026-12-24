@@ -1,22 +1,10 @@
 package one.ruri.superflight.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import one.ruri.superflight.FxConfig;
-import net.fabricmc.loader.api.FabricLoader;
-import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.flight.BorderDash;
-import one.ruri.superflight.client.hud.UiSkin;
-import one.ruri.superflight.survival.ClientFeedback;
-import one.ruri.superflight.survival.MachCosts;
-import one.ruri.superflight.survival.OperatorClientState;
-import one.ruri.superflight.survival.OperatorControls;
-import one.ruri.superflight.survival.SurvivalClientState;
-import one.ruri.superflight.survival.SurvivalFeedback;
-import one.ruri.superflight.survival.SurvivalNetwork;
-import one.ruri.superflight.survival.SurvivalRules;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -28,6 +16,18 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.audio.PanelSounds;
+import one.ruri.superflight.client.flight.BorderDash;
+import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.survival.ClientFeedback;
+import one.ruri.superflight.survival.MachCosts;
+import one.ruri.superflight.survival.OperatorClientState;
+import one.ruri.superflight.survival.OperatorControls;
+import one.ruri.superflight.survival.SurvivalClientState;
+import one.ruri.superflight.survival.SurvivalFeedback;
+import one.ruri.superflight.survival.SurvivalNetwork;
+import one.ruri.superflight.survival.SurvivalRules;
 
 public final class ControlPanelScreen extends Screen {
     private static final float HEAD_H = 46.0F;
@@ -87,9 +87,9 @@ public final class ControlPanelScreen extends Screen {
     private static String version() {
         if (version.isEmpty()) {
             version = FabricLoader.getInstance()
-                          .getModContainer("superflight")
-                          .map(container -> container.getMetadata().getVersion().getFriendlyString())
-                          .orElse("");
+                    .getModContainer("superflight")
+                    .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                    .orElse("");
         }
 
         return version;
@@ -227,11 +227,24 @@ public final class ControlPanelScreen extends Screen {
             String title = "CONTROL PANEL";
             PanelDraw.text(title, 12.0F, 27.5F, 11.0F, PanelDraw.INK, 0.1F);
             float chipX = 12.0F + PanelDraw.textWidth(title, 11.0F, 0.1F) + 12.0F;
-            this.chip(chipX, 15.5F, PanelText.mk(SurvivalClientState.displayMk()), 7.5F, PanelDraw.BLUE, PanelDraw.PALE,
-                PanelDraw.LINE_BLUE, 0.22F);
+            this.chip(
+                    chipX,
+                    15.5F,
+                    PanelText.mk(SurvivalClientState.displayMk()),
+                    7.5F,
+                    PanelDraw.BLUE,
+                    PanelDraw.PALE,
+                    PanelDraw.LINE_BLUE,
+                    0.22F);
             this.headerControls();
         } else {
-            PanelDraw.gradientV(1.0F, 1.0F, 718.0F, 44.0F, PanelDraw.tone().headerTop(), PanelDraw.tone().headerBottom());
+            PanelDraw.gradientV(
+                    1.0F,
+                    1.0F,
+                    718.0F,
+                    44.0F,
+                    PanelDraw.tone().headerTop(),
+                    PanelDraw.tone().headerBottom());
             PanelDraw.hline(0.0F, 45.0F, 720.0F, PanelDraw.LINE);
             PanelDraw.logo();
             float x = 91.3F;
@@ -240,8 +253,15 @@ public final class ControlPanelScreen extends Screen {
             float dividerX = x + PanelDraw.textWidth(title, 11.0F, 0.2F) + 10.0F;
             PanelDraw.vline(dividerX, 15.0F, 16.0F, PanelDraw.LINE);
             float chipX = dividerX + 1.0F + 12.0F;
-            this.chip(chipX, 15.5F, PanelText.mk(SurvivalClientState.displayMk()), 7.5F, PanelDraw.BLUE, PanelDraw.PALE,
-                PanelDraw.LINE_BLUE, 0.22F);
+            this.chip(
+                    chipX,
+                    15.5F,
+                    PanelText.mk(SurvivalClientState.displayMk()),
+                    7.5F,
+                    PanelDraw.BLUE,
+                    PanelDraw.PALE,
+                    PanelDraw.LINE_BLUE,
+                    0.22F);
             this.headerControls();
         }
     }
@@ -253,7 +273,8 @@ public final class ControlPanelScreen extends Screen {
         float closeX = right - closeSize;
         this.navButton(closeX, buttonY, closeSize, "X", 9.0F, true, this::onClose);
         float nextX = closeX - 8.0F - closeSize;
-        this.navButton(nextX, buttonY, closeSize, ">", 9.0F, this.page < LAST_PAGE, () -> this.changePage(this.page + 1));
+        this.navButton(
+                nextX, buttonY, closeSize, ">", 9.0F, this.page < LAST_PAGE, () -> this.changePage(this.page + 1));
         String pageNo = String.format("%02d / %02d", this.page, LAST_PAGE);
         float pageNoRight = nextX - 8.0F;
         PanelDraw.textRight(pageNo, pageNoRight, 27.5F, 6.5F, PanelDraw.FAINT, 0.2F);
@@ -278,17 +299,30 @@ public final class ControlPanelScreen extends Screen {
         PanelDraw.textRight("SKIN", styleX - 6.0F, 27.5F, 6.2F, PanelDraw.FAINT, 0.12F);
     }
 
-    private void navButton(float x, float y, float size, String label, float pixelSize, boolean enabled, Runnable action) {
+    private void navButton(
+            float x, float y, float size, String label, float pixelSize, boolean enabled, Runnable action) {
         boolean hover = enabled && PanelDraw.inside(x, y, size, size);
         if (PanelDraw.vanilla()) {
             PanelDraw.vanillaButton(x, y, size, size, hover, enabled);
         } else {
-            PanelDraw.box(x, y, size, size, 0.0F, enabled ? (hover ? PanelDraw.PALE : PanelDraw.SURFACE) : PanelDraw.PALE2,
-                enabled ? (hover ? PanelDraw.BLUE : PanelDraw.LINE_BLUE) : PanelDraw.LINE, 1.0F);
+            PanelDraw.box(
+                    x,
+                    y,
+                    size,
+                    size,
+                    0.0F,
+                    enabled ? (hover ? PanelDraw.PALE : PanelDraw.SURFACE) : PanelDraw.PALE2,
+                    enabled ? (hover ? PanelDraw.BLUE : PanelDraw.LINE_BLUE) : PanelDraw.LINE,
+                    1.0F);
         }
 
-        PanelDraw.textCenter(label, x + size * 0.5F, y + size * 0.5F + pixelSize * 0.35F, pixelSize,
-            enabled ? (PanelDraw.vanilla() ? PanelDraw.INK : PanelDraw.BLUE) : PanelDraw.FAINT, 0.0F);
+        PanelDraw.textCenter(
+                label,
+                x + size * 0.5F,
+                y + size * 0.5F + pixelSize * 0.35F,
+                pixelSize,
+                enabled ? (PanelDraw.vanilla() ? PanelDraw.INK : PanelDraw.BLUE) : PanelDraw.FAINT,
+                0.0F);
         if (enabled && action != null) {
             this.hits.add(new PanelHit(x, y, size, size, action));
         }
@@ -308,15 +342,24 @@ public final class ControlPanelScreen extends Screen {
             }
 
             PanelDraw.textCenter(
-                label, x + width * 0.5F, PanelDraw.centeredBaseline(y, height, 6.2F), 6.2F, on ? -1 : PanelDraw.INK, 0.08F);
+                    label,
+                    x + width * 0.5F,
+                    PanelDraw.centeredBaseline(y, height, 6.2F),
+                    6.2F,
+                    on ? -1 : PanelDraw.INK,
+                    0.08F);
         } else {
             if (on) {
                 PanelDraw.fill(x, y, width, height, PanelDraw.BLUE);
             }
 
             PanelDraw.textCenter(
-                label, x + width * 0.5F, PanelDraw.centeredBaseline(y, height, 6.2F), 6.2F,
-                on ? PanelDraw.tone().onAccent() : PanelDraw.MUTED, 0.08F);
+                    label,
+                    x + width * 0.5F,
+                    PanelDraw.centeredBaseline(y, height, 6.2F),
+                    6.2F,
+                    on ? PanelDraw.tone().onAccent() : PanelDraw.MUTED,
+                    0.08F);
         }
 
         if (!on) {
@@ -328,11 +371,20 @@ public final class ControlPanelScreen extends Screen {
         }
     }
 
-    private float chip(float x, float y, String label, float pixelSize, int textColor, int background, int border, float tracking) {
+    private float chip(
+            float x,
+            float y,
+            String label,
+            float pixelSize,
+            int textColor,
+            int background,
+            int border,
+            float tracking) {
         float width = PanelDraw.textWidth(label, pixelSize, tracking) + 12.0F;
         float height = 15.0F;
         PanelDraw.box(x, y, width, height, 0.0F, background, border, 1.0F);
-        PanelDraw.textCenter(label, x + width * 0.5F, y + height * 0.5F + pixelSize * 0.35F, pixelSize, textColor, tracking);
+        PanelDraw.textCenter(
+                label, x + width * 0.5F, y + height * 0.5F + pixelSize * 0.35F, pixelSize, textColor, tracking);
         return x + width;
     }
 
@@ -353,9 +405,15 @@ public final class ControlPanelScreen extends Screen {
         String line = !hintText.isEmpty() ? hintText : feedbackText;
         String hint = "R / ESC CLOSE";
         int feedbackColor = !hintText.isEmpty()
-            ? PanelDraw.OK
-            : (feedback == null ? PanelDraw.FAINT : (feedback.success() ? PanelDraw.BLUE : PanelDraw.BAD));
-        PanelDraw.text(line.isEmpty() ? hint : line, 12.0F, baseline, 5.8F, line.isEmpty() ? PanelDraw.FAINT : feedbackColor, 0.12F);
+                ? PanelDraw.OK
+                : (feedback == null ? PanelDraw.FAINT : (feedback.success() ? PanelDraw.BLUE : PanelDraw.BAD));
+        PanelDraw.text(
+                line.isEmpty() ? hint : line,
+                12.0F,
+                baseline,
+                5.8F,
+                line.isEmpty() ? PanelDraw.FAINT : feedbackColor,
+                0.12F);
         String right = "SUPERFLIGHT" + (version().isEmpty() ? "" : " · " + version());
         PanelDraw.textRight(right, 708.0F, baseline, 5.8F, PanelDraw.FAINT, 0.16F);
     }
@@ -419,8 +477,14 @@ public final class ControlPanelScreen extends Screen {
                 PanelDraw.fill(bulletX - 3.0F, bulletY - 3.0F, 13.0F, 13.0F, 776903640);
             }
 
-            PanelDraw.fill(bulletX, bulletY, 7.0F, 7.0F, !unlocked && !active ? PanelDraw.tone().empty() : PanelDraw.BLUE);
-            PanelDraw.stroke(bulletX, bulletY, 7.0F, 7.0F, !unlocked && !active ? PanelDraw.BLUE_BRIGHT : PanelDraw.BLUE);
+            PanelDraw.fill(
+                    bulletX,
+                    bulletY,
+                    7.0F,
+                    7.0F,
+                    !unlocked && !active ? PanelDraw.tone().empty() : PanelDraw.BLUE);
+            PanelDraw.stroke(
+                    bulletX, bulletY, 7.0F, 7.0F, !unlocked && !active ? PanelDraw.BLUE_BRIGHT : PanelDraw.BLUE);
             float textX = x + 13.0F;
             int nameColor = active ? PanelDraw.BLUE : PanelDraw.INK;
             int speedColor = PanelDraw.MUTED;
@@ -431,7 +495,8 @@ public final class ControlPanelScreen extends Screen {
                 stateColor = fade(stateColor, 0.52F);
             }
 
-            PanelDraw.text(PanelText.mk(i + 1) + " · " + PanelText.stage(i), textX, rowTop + 13.0F, 8.0F, nameColor, 0.12F);
+            PanelDraw.text(
+                    PanelText.mk(i + 1) + " · " + PanelText.stage(i), textX, rowTop + 13.0F, 8.0F, nameColor, 0.12F);
             PanelDraw.text(PanelText.speed(i), textX, rowTop + 21.0F, 6.0F, speedColor, 0.04F);
             String state = active ? "ACTIVE" : (unlocked ? "UNLOCKED" : "LOCKED");
             float stateRight = x + width - 4.0F;
@@ -455,7 +520,13 @@ public final class ControlPanelScreen extends Screen {
             }
         } else {
             PanelDraw.text("NEXT UNLOCK", x, nextTop + 5.0F, 6.2F, PanelDraw.MUTED, 0.1F);
-            PanelDraw.textRight(PanelText.mk(mk + 1) + " · " + PanelText.stage(mk), x + width, nextTop + 5.0F, 6.2F, PanelDraw.BLUE, 0.12F);
+            PanelDraw.textRight(
+                    PanelText.mk(mk + 1) + " · " + PanelText.stage(mk),
+                    x + width,
+                    nextTop + 5.0F,
+                    6.2F,
+                    PanelDraw.BLUE,
+                    0.12F);
             y = nextTop + 11.0F;
             y += this.requirements(x, y, width, mk) + 6.0F;
         }
@@ -463,8 +534,15 @@ public final class ControlPanelScreen extends Screen {
         if (operatorMode()) {
             int ownedMk = SurvivalClientState.mk();
             float half = (width - 6.0F) * 0.5F;
-            this.primaryButton(x, y, half, 22.0F, ownedMk >= 6 ? "HIGHEST TIER" : "FREE " + PanelText.mk(ownedMk + 1), 6.2F,
-                OperatorControls.FREE_MK, ownedMk < 6);
+            this.primaryButton(
+                    x,
+                    y,
+                    half,
+                    22.0F,
+                    ownedMk >= 6 ? "HIGHEST TIER" : "FREE " + PanelText.mk(ownedMk + 1),
+                    6.2F,
+                    OperatorControls.FREE_MK,
+                    ownedMk < 6);
             this.primaryButton(x + half + 6.0F, y, half, 22.0F, "MAX EVERYTHING", 6.2F, OperatorControls.MAX_ALL, true);
             return;
         }
@@ -480,20 +558,34 @@ public final class ControlPanelScreen extends Screen {
         float boxY = rowTop + 14.5F - boxSize * 0.5F;
         float labelSize = 5.4F;
         float labelWidth = PanelDraw.textWidth("WARP", labelSize, 0.12F);
-        PanelDraw.textRight("WARP", boxX - 5.0F, boxY + 9.0F, labelSize, unlocked ? PanelDraw.BLUE : PanelDraw.FAINT, 0.12F);
+        PanelDraw.textRight(
+                "WARP", boxX - 5.0F, boxY + 9.0F, labelSize, unlocked ? PanelDraw.BLUE : PanelDraw.FAINT, 0.12F);
         boolean on = FxConfig.SPEC.isLoaded() && FxConfig.BORDER_DASH.get();
-        PanelDraw.box(boxX, boxY, boxSize, boxSize, 2.0F, unlocked && on ? PanelDraw.BLUE : PanelDraw.tone().empty(),
-            unlocked ? PanelDraw.LINE_BLUE : PanelDraw.LINE, 1.0F);
+        PanelDraw.box(
+                boxX,
+                boxY,
+                boxSize,
+                boxSize,
+                2.0F,
+                unlocked && on ? PanelDraw.BLUE : PanelDraw.tone().empty(),
+                unlocked ? PanelDraw.LINE_BLUE : PanelDraw.LINE,
+                1.0F);
         if (unlocked && on) {
-            PanelDraw.fill(boxX + 3.0F, boxY + 3.0F, boxSize - 6.0F, boxSize - 6.0F, PanelDraw.tone().onAccent());
+            PanelDraw.fill(
+                    boxX + 3.0F,
+                    boxY + 3.0F,
+                    boxSize - 6.0F,
+                    boxSize - 6.0F,
+                    PanelDraw.tone().onAccent());
         }
 
         if (unlocked) {
-            this.hits.add(new PanelHit(boxX - labelWidth - 10.0F, boxY - 3.0F, labelWidth + boxSize + 16.0F, boxSize + 6.0F, () -> {
-                PanelSounds.switchValue();
-                FxConfig.setValue(FxConfig.BORDER_DASH, !FxConfig.BORDER_DASH.get());
-                FxConfig.saveClient();
-            }));
+            this.hits.add(new PanelHit(
+                    boxX - labelWidth - 10.0F, boxY - 3.0F, labelWidth + boxSize + 16.0F, boxSize + 6.0F, () -> {
+                        PanelSounds.switchValue();
+                        FxConfig.setValue(FxConfig.BORDER_DASH, !FxConfig.BORDER_DASH.get());
+                        FxConfig.saveClient();
+                    }));
         }
 
         return labelWidth + boxSize + 6.0F;
@@ -517,22 +609,23 @@ public final class ControlPanelScreen extends Screen {
                 int level = trackLevel(branchTracks[i]);
                 boolean ok = level >= branchLevels[i];
                 String name = trackName(branchTracks[i]);
-                segments.add(
-                    new ControlPanelScreen.Seg(name + " " + level + "/" + branchLevels[i] + "  ", ok ? PanelDraw.INK2 : PanelDraw.BAD));
+                segments.add(new ControlPanelScreen.Seg(
+                        name + " " + level + "/" + branchLevels[i] + "  ", ok ? PanelDraw.INK2 : PanelDraw.BAD));
             }
         }
 
         int level = Minecraft.getInstance().player == null ? 0 : Minecraft.getInstance().player.experienceLevel;
         int requiredXp = SurvivalRules.MK_XP[Math.min(mk, 5)];
         segments.add(new ControlPanelScreen.Seg("XP ", PanelDraw.MUTED));
-        segments.add(new ControlPanelScreen.Seg(level + " / " + requiredXp + "  ", level >= requiredXp ? PanelDraw.INK2 : PanelDraw.BAD));
+        segments.add(new ControlPanelScreen.Seg(
+                level + " / " + requiredXp + "  ", level >= requiredXp ? PanelDraw.INK2 : PanelDraw.BAD));
 
         for (MachCosts.ItemCost cost : MachCosts.mkBill(mk)) {
             ItemStack stack = new ItemStack(cost.item());
             String name = stack.getHoverName().getString();
             int have = count(cost.item());
-            segments.add(
-                new ControlPanelScreen.Seg(name + " ×" + cost.count() + "  ", have >= cost.count() ? PanelDraw.INK2 : PanelDraw.BAD));
+            segments.add(new ControlPanelScreen.Seg(
+                    name + " ×" + cost.count() + "  ", have >= cost.count() ? PanelDraw.INK2 : PanelDraw.BAD));
         }
 
         if (operatorMode()) {
@@ -564,25 +657,63 @@ public final class ControlPanelScreen extends Screen {
             if (PanelDraw.vanilla()) {
                 this.vanillaCore(centerX, centerY, fuelPercent, heatPercent, offlineCore, coreOfflineColor);
             } else {
-                PanelRing.ticks(graphics, PanelDraw.sx(centerX), PanelDraw.sy(centerY), PanelDraw.sl(69.25F), PanelDraw.sl(3.5F), 48, 0.7F,
-                    offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.tone().coreTick()));
-                PanelRing.arc(graphics, PanelDraw.sx(centerX), PanelDraw.sy(centerY), PanelDraw.sl(61.25F), PanelDraw.sl(5.5F),
-                    offlineCore ? 1.0F : (float) heatPercent / 100.0F,
-                    offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.HEAT_SOFT),
-                    offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.HEAT),
-                    offlineCore ? PanelDraw.tint(869870367) : PanelDraw.tint(PanelDraw.HEAT_TRACK));
-                PanelRing.arc(graphics, PanelDraw.sx(centerX), PanelDraw.sy(centerY), PanelDraw.sl(54.5F), PanelDraw.sl(7.0F),
-                    offlineCore ? 1.0F : (float) fuelPercent / 100.0F,
-                    offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.BLUE),
-                    offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.BLUE_BRIGHT),
-                    offlineCore ? PanelDraw.tint(869870367) : PanelDraw.tint(PanelDraw.tone().coreTrack()));
-                PanelRing.disc(graphics, PanelDraw.sx(centerX), PanelDraw.sy(centerY), PanelDraw.sl(49.0F),
-                    PanelDraw.tint(PanelDraw.tone().discTop()),
-                    PanelDraw.tint(PanelDraw.tone().discBottom()), offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.LINE_BLUE), 1.0F);
-                PanelDraw.textCenter(PanelText.mk(SurvivalClientState.displayMk()), centerX, centerY + 10.0F, 18.0F, PanelDraw.INK, 0.08F);
+                PanelRing.ticks(
+                        graphics,
+                        PanelDraw.sx(centerX),
+                        PanelDraw.sy(centerY),
+                        PanelDraw.sl(69.25F),
+                        PanelDraw.sl(3.5F),
+                        48,
+                        0.7F,
+                        offlineCore
+                                ? PanelDraw.tint(coreOfflineColor)
+                                : PanelDraw.tint(PanelDraw.tone().coreTick()));
+                PanelRing.arc(
+                        graphics,
+                        PanelDraw.sx(centerX),
+                        PanelDraw.sy(centerY),
+                        PanelDraw.sl(61.25F),
+                        PanelDraw.sl(5.5F),
+                        offlineCore ? 1.0F : (float) heatPercent / 100.0F,
+                        offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.HEAT_SOFT),
+                        offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.HEAT),
+                        offlineCore ? PanelDraw.tint(869870367) : PanelDraw.tint(PanelDraw.HEAT_TRACK));
+                PanelRing.arc(
+                        graphics,
+                        PanelDraw.sx(centerX),
+                        PanelDraw.sy(centerY),
+                        PanelDraw.sl(54.5F),
+                        PanelDraw.sl(7.0F),
+                        offlineCore ? 1.0F : (float) fuelPercent / 100.0F,
+                        offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.BLUE),
+                        offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.BLUE_BRIGHT),
+                        offlineCore
+                                ? PanelDraw.tint(869870367)
+                                : PanelDraw.tint(PanelDraw.tone().coreTrack()));
+                PanelRing.disc(
+                        graphics,
+                        PanelDraw.sx(centerX),
+                        PanelDraw.sy(centerY),
+                        PanelDraw.sl(49.0F),
+                        PanelDraw.tint(PanelDraw.tone().discTop()),
+                        PanelDraw.tint(PanelDraw.tone().discBottom()),
+                        offlineCore ? PanelDraw.tint(coreOfflineColor) : PanelDraw.tint(PanelDraw.LINE_BLUE),
+                        1.0F);
+                PanelDraw.textCenter(
+                        PanelText.mk(SurvivalClientState.displayMk()),
+                        centerX,
+                        centerY + 10.0F,
+                        18.0F,
+                        PanelDraw.INK,
+                        0.08F);
                 PanelDraw.textCenter("MACH CORE", centerX, centerY + 20.5F, 5.4F, PanelDraw.MUTED, 0.28F);
-                PanelDraw.textCenter(SurvivalClientState.creative() ? "CREATIVE · FREE" : "SURVIVAL",
-                    centerX, centerY + 27.5F, 5.2F, PanelDraw.BLUE, 0.2F);
+                PanelDraw.textCenter(
+                        SurvivalClientState.creative() ? "CREATIVE · FREE" : "SURVIVAL",
+                        centerX,
+                        centerY + 27.5F,
+                        5.2F,
+                        PanelDraw.BLUE,
+                        0.2F);
             }
 
             PanelDraw.popBlock();
@@ -593,7 +724,9 @@ public final class ControlPanelScreen extends Screen {
             boolean heatWarn = heatPercent >= 85.0;
             float y = wrapTop + 132.0F + 2.0F;
             float bannerHeight = 19.0F;
-            int bannerBackground = offline ? PanelDraw.tone().offlineBanner() : (heatWarn ? PanelDraw.tone().heatBanner() : PanelDraw.PALE);
+            int bannerBackground = offline
+                    ? PanelDraw.tone().offlineBanner()
+                    : (heatWarn ? PanelDraw.tone().heatBanner() : PanelDraw.PALE);
             int bannerAccent = offline ? PanelDraw.HEAT : (heatWarn ? PanelDraw.HEAT_SOFT : PanelDraw.BLUE);
             PanelDraw.fill(x, y, width, bannerHeight, bannerBackground);
             PanelDraw.fill(x, y, 2.0F, bannerHeight, bannerAccent);
@@ -611,34 +744,62 @@ public final class ControlPanelScreen extends Screen {
             y += bannerHeight + 7.0F;
             double fuel = available ? SurvivalClientState.fuel() : 0.0;
             double tank = available ? SurvivalClientState.tank() : 0.0;
-            y = this.meter(y, x, width, "FUEL", fuelPercent,
-                    PanelText.num(fuel) + " / " + PanelText.num(tank) + " END.",
-                    PanelText.num(fuel / 2.5) + " COAL BLOCKS", false, PanelDraw.BLUE,
-                    PanelDraw.BLUE_BRIGHT)
-                + 6.0F;
+            y = this.meter(
+                            y,
+                            x,
+                            width,
+                            "FUEL",
+                            fuelPercent,
+                            PanelText.num(fuel) + " / " + PanelText.num(tank) + " END.",
+                            PanelText.num(fuel / 2.5) + " COAL BLOCKS",
+                            false,
+                            PanelDraw.BLUE,
+                            PanelDraw.BLUE_BRIGHT)
+                    + 6.0F;
             double heat = available ? SurvivalClientState.heat() : 0.0;
             double cap = available ? SurvivalClientState.cap() : 0.0;
             double cooling = SurvivalRules.coolingRate(SurvivalClientState.displayLevel(1));
-            String heatDetail = "DRAIN IN " + String.format("%.1f", cap / cooling / 60.0)
-                + " MIN · COOLING " + String.format("%.2f", cooling) + " U/S";
-            y = this.meter(y, x, width, "HEAT", heatPercent,
-                    PanelText.num(heat) + " / " + PanelText.num(cap) + " END.", heatDetail, heatWarn,
-                    PanelDraw.HEAT, PanelDraw.HEAT_SOFT)
-                + 6.0F;
+            String heatDetail = "DRAIN IN " + String.format("%.1f", cap / cooling / 60.0) + " MIN · COOLING "
+                    + String.format("%.2f", cooling) + " U/S";
+            y = this.meter(
+                            y,
+                            x,
+                            width,
+                            "HEAT",
+                            heatPercent,
+                            PanelText.num(heat) + " / " + PanelText.num(cap) + " END.",
+                            heatDetail,
+                            heatWarn,
+                            PanelDraw.HEAT,
+                            PanelDraw.HEAT_SOFT)
+                    + 6.0F;
             boolean free = SurvivalClientState.creative() || !SurvivalClientState.survivalActive();
             String coreState = free ? "FREE" : (offline ? "OFFLINE" : (heatWarn ? "OVERHEAT WARN" : "ONLINE"));
-            int coreStateColor = free ? PanelDraw.BLUE : (offline ? PanelDraw.HEAT : (heatWarn ? PanelDraw.WARN : PanelDraw.OK));
+            int coreStateColor =
+                    free ? PanelDraw.BLUE : (offline ? PanelDraw.HEAT : (heatWarn ? PanelDraw.WARN : PanelDraw.OK));
             y = this.statusRow(y, x, width, "CORE STATE", coreState, coreStateColor);
             boolean full = available && fuel >= tank - 0.05;
-            boolean flying = Minecraft.getInstance().player != null && Minecraft.getInstance().player.isFallFlying();
+            boolean flying = Minecraft.getInstance().player != null
+                    && Minecraft.getInstance().player.isFallFlying();
             String chargeState = offline ? "OFFLINE" : (full ? "TANK FULL" : (flying ? "IN FLIGHT" : "LANDED"));
-            int chargeStateColor = offline ? PanelDraw.HEAT : (full ? PanelDraw.MUTED : (flying ? PanelDraw.WARN : PanelDraw.INK2));
+            int chargeStateColor =
+                    offline ? PanelDraw.HEAT : (full ? PanelDraw.MUTED : (flying ? PanelDraw.WARN : PanelDraw.INK2));
             y = this.statusRow(y, x, width, "CHARGE WHEN", chargeState, chargeStateColor);
-            boolean canCharge = SurvivalClientState.survivalActive() && !SurvivalClientState.creative() && SurvivalClientState.hasCore()
-                && !full && !offline;
+            boolean canCharge = SurvivalClientState.survivalActive()
+                    && !SurvivalClientState.creative()
+                    && SurvivalClientState.hasCore()
+                    && !full
+                    && !offline;
             if (operatorMode()) {
                 this.primaryButton(
-                    x, y + 7.0F, width, 21.0F, "REFILL + COOL", 6.4F, OperatorControls.REFILL, SurvivalClientState.hasCore());
+                        x,
+                        y + 7.0F,
+                        width,
+                        21.0F,
+                        "REFILL + COOL",
+                        6.4F,
+                        OperatorControls.REFILL,
+                        SurvivalClientState.hasCore());
             } else {
                 this.primaryButton(x, y + 7.0F, width, 21.0F, "CHARGE", 6.4F, 5, canCharge);
             }
@@ -646,7 +807,8 @@ public final class ControlPanelScreen extends Screen {
         }
     }
 
-    private void vanillaCore(float centerX, float centerY, double fuelPercent, double heatPercent, boolean offline, int offlineColor) {
+    private void vanillaCore(
+            float centerX, float centerY, double fuelPercent, double heatPercent, boolean offline, int offlineColor) {
         float width = 144.0F;
         float height = 118.0F;
         float x = centerX - width * 0.5F;
@@ -654,38 +816,74 @@ public final class ControlPanelScreen extends Screen {
         PanelDraw.box(x, top, width, height, 0.0F, PanelDraw.CARD, PanelDraw.LINE, 1.0F);
         PanelDraw.fill(x + 1.0F, top + 1.0F, width - 2.0F, 2.0F, -11908534);
         int mkColor = offline ? offlineColor : PanelDraw.INK;
-        PanelDraw.textCenter(PanelText.mk(SurvivalClientState.displayMk()), centerX, top + 30.0F, 18.0F, mkColor, 0.06F);
+        PanelDraw.textCenter(
+                PanelText.mk(SurvivalClientState.displayMk()), centerX, top + 30.0F, 18.0F, mkColor, 0.06F);
         PanelDraw.textCenter("MACH CORE", centerX, top + 43.0F, 5.8F, PanelDraw.MUTED, 0.18F);
-        PanelDraw.textCenter(SurvivalClientState.creative() ? "CREATIVE · FREE" : "SURVIVAL", centerX, top + 53.0F, 5.4F,
-            offline ? offlineColor : PanelDraw.BLUE, 0.12F);
+        PanelDraw.textCenter(
+                SurvivalClientState.creative() ? "CREATIVE · FREE" : "SURVIVAL",
+                centerX,
+                top + 53.0F,
+                5.4F,
+                offline ? offlineColor : PanelDraw.BLUE,
+                0.12F);
         float barX = centerX - 58.0F;
         float barW = 116.0F;
         PanelDraw.text("FUEL", barX, top + 68.0F, 5.6F, PanelDraw.MUTED, 0.1F);
         PanelDraw.textRight(PanelText.percent(fuelPercent), barX + barW, top + 68.0F, 5.6F, PanelDraw.INK2, 0.03F);
         PanelDraw.inset(barX - 1.0F, top + 71.0F, barW + 2.0F, 7.0F);
         PanelDraw.bar(
-            barX, top + 72.0F, barW, 5.0F, (float) fuelPercent / 100.0F, PanelDraw.BAR_TRACK, PanelDraw.BLUE_BRIGHT, PanelDraw.BLUE);
+                barX,
+                top + 72.0F,
+                barW,
+                5.0F,
+                (float) fuelPercent / 100.0F,
+                PanelDraw.BAR_TRACK,
+                PanelDraw.BLUE_BRIGHT,
+                PanelDraw.BLUE);
         PanelDraw.text("HEAT", barX, top + 86.0F, 5.6F, PanelDraw.MUTED, 0.1F);
         PanelDraw.textRight(PanelText.percent(heatPercent), barX + barW, top + 86.0F, 5.6F, PanelDraw.INK2, 0.03F);
         PanelDraw.inset(barX - 1.0F, top + 89.0F, barW + 2.0F, 7.0F);
         PanelDraw.bar(
-            barX, top + 90.0F, barW, 5.0F, (float) heatPercent / 100.0F, PanelDraw.BAR_TRACK, PanelDraw.HEAT, PanelDraw.HEAT_SOFT);
+                barX,
+                top + 90.0F,
+                barW,
+                5.0F,
+                (float) heatPercent / 100.0F,
+                PanelDraw.BAR_TRACK,
+                PanelDraw.HEAT,
+                PanelDraw.HEAT_SOFT);
         if (offline) {
             PanelDraw.hline(barX - 1.0F, top + 99.0F, barW + 2.0F, -16777216);
             PanelDraw.textCenter("OFFLINE", centerX, top + 112.0F, 6.4F, offlineColor, 0.16F);
         }
     }
 
-    private float meter(float top, float x, float width, String label, double percent, String value, String sub, boolean warn,
-        int startColor, int endColor) {
+    private float meter(
+            float top,
+            float x,
+            float width,
+            String label,
+            double percent,
+            String value,
+            String sub,
+            boolean warn,
+            int startColor,
+            int endColor) {
         int valueColor = warn ? PanelDraw.HEAT : PanelDraw.INK2;
         PanelDraw.text(label, x, top + 5.2F, 6.0F, PanelDraw.MUTED, 0.16F);
-        PanelDraw.textRight(PanelText.percent(percent), x + width, top + 5.8F, 6.8F, warn ? PanelDraw.HEAT : PanelDraw.INK2, 0.03F);
+        PanelDraw.textRight(
+                PanelText.percent(percent), x + width, top + 5.8F, 6.8F, warn ? PanelDraw.HEAT : PanelDraw.INK2, 0.03F);
         PanelDraw.bar(x, top + 9.0F, width, 4.0F, (float) percent / 100.0F, PanelDraw.BAR_TRACK, startColor, endColor);
         float y = top + 15.0F;
         if (warn) {
             float pulse = 0.55F + 0.45F * (float) Math.sin(PanelDraw.time() / 300.0);
-            PanelDraw.text(sub + "  " + value, x, y + 4.6F, 5.3F, PanelDraw.mix(PanelDraw.FAINT, PanelDraw.HEAT, pulse * 0.8F), 0.03F);
+            PanelDraw.text(
+                    sub + "  " + value,
+                    x,
+                    y + 4.6F,
+                    5.3F,
+                    PanelDraw.mix(PanelDraw.FAINT, PanelDraw.HEAT, pulse * 0.8F),
+                    0.03F);
         } else {
             PanelDraw.text(sub + "  " + value, x, y + 4.6F, 5.3F, PanelDraw.FAINT, 0.03F);
         }
@@ -704,7 +902,12 @@ public final class ControlPanelScreen extends Screen {
         float step = 3.0F;
 
         for (float cursor = 0.0F; cursor < width; cursor += step) {
-            PanelDraw.fill(x + cursor, y, Math.min(1.5F, width - cursor), Math.max(1.0F, PanelDraw.scale()) / PanelDraw.scale(), color);
+            PanelDraw.fill(
+                    x + cursor,
+                    y,
+                    Math.min(1.5F, width - cursor),
+                    Math.max(1.0F, PanelDraw.scale()) / PanelDraw.scale(),
+                    color);
         }
     }
 
@@ -736,7 +939,7 @@ public final class ControlPanelScreen extends Screen {
             value = recoveryText(level);
         } else {
             value = PanelText.num(SurvivalClientState.tank()) + " END. ×"
-                + String.format(Locale.ROOT, "%.2f", SurvivalRules.fuelTankEfficiency(level));
+                    + String.format(Locale.ROOT, "%.2f", SurvivalRules.fuelTankEfficiency(level));
         }
 
         float left = x + 8.0F;
@@ -745,8 +948,9 @@ public final class ControlPanelScreen extends Screen {
         if (!maxed) {
             for (MachCosts.ItemCost cost : MachCosts.trackBill(track, level)) {
                 int have = count(cost.item());
-                bill.add(new ControlPanelScreen.Seg(new ItemStack(cost.item()).getHoverName().getString() + " ×" + cost.count() + "  ",
-                    have >= cost.count() ? PanelDraw.MUTED : PanelDraw.BAD));
+                bill.add(new ControlPanelScreen.Seg(
+                        new ItemStack(cost.item()).getHoverName().getString() + " ×" + cost.count() + "  ",
+                        have >= cost.count() ? PanelDraw.MUTED : PanelDraw.BAD));
             }
         } else {
             bill.add(new ControlPanelScreen.Seg("MAXED OUT", PanelDraw.FAINT));
@@ -768,7 +972,8 @@ public final class ControlPanelScreen extends Screen {
                 if (i < level) {
                     PanelDraw.fill(px, cursor, 10.0F, 5.0F, PanelDraw.BLUE_BRIGHT);
                 } else if (i == level && !maxed) {
-                    PanelDraw.fill(px, cursor + 1.0F, 10.0F, 3.0F, PanelDraw.tone().empty());
+                    PanelDraw.fill(
+                            px, cursor + 1.0F, 10.0F, 3.0F, PanelDraw.tone().empty());
                     PanelDraw.stroke(px, cursor + 1.0F, 10.0F, 3.0F, PanelDraw.BLUE);
                 } else {
                     PanelDraw.fill(px, cursor, 10.0F, 5.0F, PanelDraw.BAR_TRACK);
@@ -781,7 +986,14 @@ public final class ControlPanelScreen extends Screen {
             if (operatorMode()) {
                 boolean full = ownedLevel(track) >= 10;
                 this.primaryButton(
-                    left, cursor, inner, 17.0F, full ? "MAXED" : "FREE +1", 5.8F, OperatorControls.FREE_TRACK + track, !full);
+                        left,
+                        cursor,
+                        inner,
+                        17.0F,
+                        full ? "MAXED" : "FREE +1",
+                        5.8F,
+                        OperatorControls.FREE_TRACK + track,
+                        !full);
             } else {
                 boolean enabled = SurvivalClientState.survivalActive() && !SurvivalClientState.creative() && !maxed;
                 this.primaryButton(left, cursor, inner, 17.0F, maxed ? "MAXED" : "UPGRADE", 5.8F, track + 1, enabled);
@@ -796,8 +1008,8 @@ public final class ControlPanelScreen extends Screen {
         float inner = width - 18.0F;
         List<ControlPanelScreen.Seg> body = new ArrayList<>();
         body.add(new ControlPanelScreen.Seg(
-            "Upgrades need you landed and wearing the core; materials come from your inventory. Physics values are config only.",
-            PanelDraw.MUTED));
+                "Upgrades need you landed and wearing the core; materials come from your inventory. Physics values are config only.",
+                PanelDraw.MUTED));
         float bodyHeight = this.measureParagraph(inner, 5.8F, 0.02F, body);
         float height = 14.0F + bodyHeight + 5.0F;
         if (measureOnly) {
@@ -811,7 +1023,8 @@ public final class ControlPanelScreen extends Screen {
         return height;
     }
 
-    private float paragraph(float x, float top, float width, float pixelSize, float tracking, List<ControlPanelScreen.Seg> segments) {
+    private float paragraph(
+            float x, float top, float width, float pixelSize, float tracking, List<ControlPanelScreen.Seg> segments) {
         float lineHeight = pixelSize * 1.5F;
         float pen = 0.0F;
         int line = 0;
@@ -823,14 +1036,21 @@ public final class ControlPanelScreen extends Screen {
                 pen = 0.0F;
             }
 
-            PanelDraw.text(segment.text(), x + pen, top + line * lineHeight + pixelSize * 0.92F, pixelSize, segment.color(), tracking);
+            PanelDraw.text(
+                    segment.text(),
+                    x + pen,
+                    top + line * lineHeight + pixelSize * 0.92F,
+                    pixelSize,
+                    segment.color(),
+                    tracking);
             pen += segmentWidth;
         }
 
         return (line + 1) * lineHeight;
     }
 
-    private float measureParagraph(float width, float pixelSize, float tracking, List<ControlPanelScreen.Seg> segments) {
+    private float measureParagraph(
+            float width, float pixelSize, float tracking, List<ControlPanelScreen.Seg> segments) {
         float lineHeight = pixelSize * 1.5F;
         float pen = 0.0F;
         int line = 0;
@@ -848,17 +1068,30 @@ public final class ControlPanelScreen extends Screen {
         return (line + 1) * lineHeight;
     }
 
-    private void primaryButton(float x, float y, float width, float height, String label, float pixelSize, int action, boolean enabled) {
+    private void primaryButton(
+            float x, float y, float width, float height, String label, float pixelSize, int action, boolean enabled) {
         boolean hover = enabled && PanelDraw.inside(x, y, width, height);
         if (PanelDraw.vanilla()) {
             PanelDraw.vanillaButton(x, y, width, height, hover, enabled);
         } else {
-            PanelDraw.box(x, y, width, height, 0.0F, enabled ? (hover ? PanelDraw.PALE : PanelDraw.SURFACE) : PanelDraw.PALE2,
-                enabled ? (hover ? PanelDraw.BLUE : PanelDraw.LINE_BLUE) : PanelDraw.LINE, 1.0F);
+            PanelDraw.box(
+                    x,
+                    y,
+                    width,
+                    height,
+                    0.0F,
+                    enabled ? (hover ? PanelDraw.PALE : PanelDraw.SURFACE) : PanelDraw.PALE2,
+                    enabled ? (hover ? PanelDraw.BLUE : PanelDraw.LINE_BLUE) : PanelDraw.LINE,
+                    1.0F);
         }
 
-        PanelDraw.textCenter(label, x + width * 0.5F, y + height * 0.5F + pixelSize * 0.35F, pixelSize,
-            enabled ? (PanelDraw.vanilla() ? PanelDraw.INK : PanelDraw.BLUE) : PanelDraw.FAINT, 0.2F);
+        PanelDraw.textCenter(
+                label,
+                x + width * 0.5F,
+                y + height * 0.5F + pixelSize * 0.35F,
+                pixelSize,
+                enabled ? (PanelDraw.vanilla() ? PanelDraw.INK : PanelDraw.BLUE) : PanelDraw.FAINT,
+                0.2F);
         if (enabled) {
             this.hits.add(new PanelHit(x, y, width, height, () -> SurvivalNetwork.sendAction(action)));
         }

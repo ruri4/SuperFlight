@@ -6,18 +6,18 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.Minecraft;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.config.ConfigSpec;
-import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 
 public class PostFxHandler {
     private static final Logger LOG = one.ruri.superflight.ModLog.forClass(PostFxHandler.class);
     private static final BindGroupLayout SONIC_BOOM_UBO = MachRender.uboLayout("SonicBoomParams");
-    private static final RenderPipeline PIPELINE =
-        MachRender.createFullscreenPostPipeline("sonic_boom", "post/mach_sonic_boom", SONIC_BOOM_UBO, MachRender.BLEND_OPAQUE);
+    private static final RenderPipeline PIPELINE = MachRender.createFullscreenPostPipeline(
+            "sonic_boom", "post/mach_sonic_boom", SONIC_BOOM_UBO, MachRender.BLEND_OPAQUE);
     private static boolean failed;
 
     public static void onRenderAfterLevel(LevelRenderFrame frame) {
@@ -83,8 +83,8 @@ public class PostFxHandler {
                         return;
                     }
 
-                    GpuBufferSlice ubo =
-                        MachRender.uploadUniform(MachRender.packFloats(throttle, ripple, time, takeoff, shakeScale, 0.0F, 0.0F, 0.0F));
+                    GpuBufferSlice ubo = MachRender.uploadUniform(
+                            MachRender.packFloats(throttle, ripple, time, takeoff, shakeScale, 0.0F, 0.0F, 0.0F));
                     try (RenderPass pass = MachRender.openMainColorPass("Superflight SonicBoom")) {
                         pass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE, pass.activeSubpass()));
                         pass.setUniform("InSampler", sceneCopy, MachRender.linearClampSampler());

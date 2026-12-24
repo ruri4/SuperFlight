@@ -14,14 +14,16 @@ interface SliderFormat {
     Unit KMH = new Unit("", "km/h", 72.0);
 
     SliderFormat SPEED = new Speed(null, KMH);
-    SliderFormat SECONDS = new Scaled(new Unit("", "s", 1.0 / 20.0),
-        ticks -> String.format(Locale.ROOT, ticks >= 200.0 ? "%.0fs" : "%.1fs", ticks / 20.0));
-    SliderFormat DEGREES = new Scaled(new Unit("", "deg/s", Math.toDegrees(1.0) * 20.0),
-        radPerTick -> String.format(Locale.ROOT, "%.0f deg/s", Math.toDegrees(radPerTick) * 20.0));
-    SliderFormat PERCENT = new Scaled(new Unit("", "%", 100.0),
-        fraction -> String.format(Locale.ROOT, "%.0f%%", fraction * 100.0));
-    SliderFormat PERCENT_FINE = new Scaled(new Unit("", "%", 100.0),
-        fraction -> String.format(Locale.ROOT, "%.1f%%", fraction * 100.0));
+    SliderFormat SECONDS = new Scaled(
+            new Unit("", "s", 1.0 / 20.0),
+            ticks -> String.format(Locale.ROOT, ticks >= 200.0 ? "%.0fs" : "%.1fs", ticks / 20.0));
+    SliderFormat DEGREES = new Scaled(
+            new Unit("", "deg/s", Math.toDegrees(1.0) * 20.0),
+            radPerTick -> String.format(Locale.ROOT, "%.0f deg/s", Math.toDegrees(radPerTick) * 20.0));
+    SliderFormat PERCENT =
+            new Scaled(new Unit("", "%", 100.0), fraction -> String.format(Locale.ROOT, "%.0f%%", fraction * 100.0));
+    SliderFormat PERCENT_FINE =
+            new Scaled(new Unit("", "%", 100.0), fraction -> String.format(Locale.ROOT, "%.1f%%", fraction * 100.0));
 
     String show(double value);
 
@@ -61,8 +63,9 @@ interface SliderFormat {
             if (this.zeroLabel != null && value <= ZERO) {
                 return this.zeroLabel;
             }
-            return value >= BLOCKS_PER_TICK_PER_MACH ? String.format(Locale.ROOT, "M%.2f", value / BLOCKS_PER_TICK_PER_MACH)
-                                                     : String.format(Locale.ROOT, "%.0f km/h", value * 72.0);
+            return value >= BLOCKS_PER_TICK_PER_MACH
+                    ? String.format(Locale.ROOT, "M%.2f", value / BLOCKS_PER_TICK_PER_MACH)
+                    : String.format(Locale.ROOT, "%.0f km/h", value * 72.0);
         }
 
         @Override

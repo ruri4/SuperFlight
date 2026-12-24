@@ -1,16 +1,17 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.RealisticFlight;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.client.flight.RealisticFlight;
 import org.joml.Vector3f;
 
 public final class EffectAnchor {
     public static Vec3 offset() {
         return !FxConfig.SPEC.isLoaded()
-            ? Vec3.ZERO
-            : new Vec3(FxConfig.EFFECT_OFFSET_X.get(), FxConfig.EFFECT_OFFSET_Y.get(), FxConfig.EFFECT_OFFSET_Z.get());
+                ? Vec3.ZERO
+                : new Vec3(
+                        FxConfig.EFFECT_OFFSET_X.get(), FxConfig.EFFECT_OFFSET_Y.get(), FxConfig.EFFECT_OFFSET_Z.get());
     }
 
     public static boolean bodyFrame(LocalPlayer player) {
@@ -38,8 +39,12 @@ public final class EffectAnchor {
     }
 
     public static Vec3 local(LocalPlayer player, double x, double y, double z) {
-        return !bodyFrame(player) ? new Vec3(x, y, z)
-                                  : right(player).scale(x).add(up(player).scale(y)).add(axis(player, Vec3.ZERO).scale(z));
+        return !bodyFrame(player)
+                ? new Vec3(x, y, z)
+                : right(player)
+                        .scale(x)
+                        .add(up(player).scale(y))
+                        .add(axis(player, Vec3.ZERO).scale(z));
     }
 
     public static Vec3 local(LocalPlayer player, Vec3 offset) {

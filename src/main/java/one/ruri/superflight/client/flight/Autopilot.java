@@ -84,8 +84,10 @@ public final class Autopilot {
     public static void tickGesture(LocalPlayer player) {
         Minecraft mc = Minecraft.getInstance();
         if (player != null && mc.options != null) {
-            boolean usable =
-                mc.gui.screen() == null && !BorderDash.isLocked() && ElytraPhysics.wearingUnit(player) && player.isFallFlying();
+            boolean usable = mc.gui.screen() == null
+                    && !BorderDash.isLocked()
+                    && ElytraPhysics.wearingUnit(player)
+                    && player.isFallFlying();
             if (MachBinds.pressed(2) && usable) {
                 toggle(player);
             }
@@ -98,8 +100,14 @@ public final class Autopilot {
                 pilotWarning = false;
             }
 
-            if (player == null || !player.isFallFlying() || !ElytraPhysics.wearingUnit(player) || player.onGround() || player.isInWater()
-                || player.isInLava() || player.getAbilities().flying || BorderDash.isLocked()) {
+            if (player == null
+                    || !player.isFallFlying()
+                    || !ElytraPhysics.wearingUnit(player)
+                    || player.onGround()
+                    || player.isInWater()
+                    || player.isInLava()
+                    || player.getAbilities().flying
+                    || BorderDash.isLocked()) {
                 disengage("state");
             }
         }

@@ -42,7 +42,7 @@ public final class FxTheme {
 
     public static int shadow(int alpha) {
         return (clamp01(alpha / 255.0F) * 255.0F == 0.0F ? 0 : alpha) << 24
-            | packed(drop(r(), 0.45F), drop(g(), 0.45F), drop(b(), 0.45F)) & 16777215;
+                | packed(drop(r(), 0.45F), drop(g(), 0.45F), drop(b(), 0.45F)) & 16777215;
     }
 
     public static int textBright() {

@@ -1,8 +1,8 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.item.MachDriveItem;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import one.ruri.superflight.item.MachDriveItem;
 
 public final class ServerAbilitiesGuard {
     private ServerAbilitiesGuard() {}

@@ -3,8 +3,8 @@ package one.ruri.superflight.client.audio;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.Map.Entry;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -53,7 +53,8 @@ public final class RemoteFlightLoop extends AbstractTickableSoundInstance {
         this.lastUpdateMs = System.currentTimeMillis();
     }
 
-    public static void apply(int ownerId, Map<String, Float> targets, double x, double y, double z, float dopplerPitch) {
+    public static void apply(
+            int ownerId, Map<String, Float> targets, double x, double y, double z, float dopplerPitch) {
         Minecraft mc = Minecraft.getInstance();
         long now = System.currentTimeMillis();
         String prefix = ownerId + ":";
@@ -107,13 +108,13 @@ public final class RemoteFlightLoop extends AbstractTickableSoundInstance {
         for (Entry<String, RemoteFlightLoop> entry : ACTIVE.entrySet()) {
             RemoteFlightLoop loop = entry.getValue();
             out.append(entry.getKey())
-                .append("(v")
-                .append(String.format(Locale.ROOT, "%.2f", loop.volume))
-                .append("/t")
-                .append(String.format(Locale.ROOT, "%.2f", loop.targetVolume))
-                .append(" p")
-                .append(String.format(Locale.ROOT, "%.2f", loop.pitch))
-                .append(") ");
+                    .append("(v")
+                    .append(String.format(Locale.ROOT, "%.2f", loop.volume))
+                    .append("/t")
+                    .append(String.format(Locale.ROOT, "%.2f", loop.targetVolume))
+                    .append(" p")
+                    .append(String.format(Locale.ROOT, "%.2f", loop.pitch))
+                    .append(") ");
         }
 
         return out.toString();

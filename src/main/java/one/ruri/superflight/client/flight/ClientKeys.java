@@ -7,7 +7,7 @@ import net.minecraft.resources.Identifier;
 
 public final class ClientKeys {
     public static final KeyMapping.Category CATEGORY =
-        KeyMapping.Category.register(Identifier.fromNamespaceAndPath("superflight", "general"));
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath("superflight", "general"));
     private static final Map<KeyMapping, Boolean> WAS_DOWN = new IdentityHashMap<>();
 
     public static boolean pressed(KeyMapping mapping) {

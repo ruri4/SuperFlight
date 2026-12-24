@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
-import one.ruri.superflight.client.flight.ShoulderAim;
 import net.minecraft.client.Minecraft;
+import one.ruri.superflight.client.flight.ShoulderAim;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

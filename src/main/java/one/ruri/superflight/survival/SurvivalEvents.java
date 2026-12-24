@@ -1,7 +1,5 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.item.MachDriveItem;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +13,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.item.MachDriveItem;
 import org.slf4j.Logger;
 
 public final class SurvivalEvents {
@@ -34,7 +34,8 @@ public final class SurvivalEvents {
                 SurvivalEngine.tick(player);
                 ItemStack after = MachCoreData.wornCore(player);
                 boolean offlineAfter = !after.isEmpty() && MachCoreData.offline(after);
-                double burstAfter = after.isEmpty() ? 0.0 : MachCoreData.burstFuel(after) + MachCoreData.burstHeat(after);
+                double burstAfter =
+                        after.isEmpty() ? 0.0 : MachCoreData.burstFuel(after) + MachCoreData.burstHeat(after);
                 boolean burstCharging = burstAfter > 0.0 || burstBefore > 0.0;
                 if (offlineBefore != offlineAfter || burstCharging || player.tickCount % 10 == 0) {
                     SurvivalNetwork.send(player);
@@ -117,7 +118,8 @@ public final class SurvivalEvents {
 
                     boolean keepInventory = player.level().getGameRules().get(GameRules.KEEP_INVENTORY);
                     if (!keepInventory) {
-                        boolean chestCore = player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof MachDriveItem;
+                        boolean chestCore =
+                                player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof MachDriveItem;
                         if (!SurvivalConfig.dropCoreOnDeath() && chestCore) {
                             KEPT_CORES.put(player.getUUID(), core.copy());
                             player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);

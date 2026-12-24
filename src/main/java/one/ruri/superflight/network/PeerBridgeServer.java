@@ -1,13 +1,5 @@
 package one.ruri.superflight.network;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.mixin.ServerMoveBookkeepingAccessor;
-import one.ruri.superflight.survival.BodyGuard;
-import one.ruri.superflight.survival.MachCoreData;
-import one.ruri.superflight.survival.PassengerSync;
-import one.ruri.superflight.survival.PathSurfaceProbe;
-import one.ruri.superflight.survival.SurfaceRescue;
-import one.ruri.superflight.survival.SurvivalConfig;
 import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -34,6 +26,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.storage.LevelResource;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.mixin.ServerMoveBookkeepingAccessor;
+import one.ruri.superflight.survival.BodyGuard;
+import one.ruri.superflight.survival.MachCoreData;
+import one.ruri.superflight.survival.PassengerSync;
+import one.ruri.superflight.survival.PathSurfaceProbe;
+import one.ruri.superflight.survival.SurfaceRescue;
+import one.ruri.superflight.survival.SurvivalConfig;
 import org.slf4j.Logger;
 
 public final class PeerBridgeServer {
@@ -78,7 +78,10 @@ public final class PeerBridgeServer {
                                 pumpChunks(player, state);
                                 pumpSurfaces(player, state);
                             } catch (Throwable t) {
-                                LOG.debug("peer pump failed for {}: {}", player.getName().getString(), t.toString());
+                                LOG.debug(
+                                        "peer pump failed for {}: {}",
+                                        player.getName().getString(),
+                                        t.toString());
                             }
                         } else {
                             PEERS.remove(player.getUUID());
@@ -110,7 +113,10 @@ public final class PeerBridgeServer {
 
     public static void onLogin(ServerPlayer player) {
         if (player != null) {
-            ContrailNetwork.sendPeerHello(player, SurvivalConfig.peerChunkSkip(), worldIdentity(player.level().getServer()));
+            ContrailNetwork.sendPeerHello(
+                    player,
+                    SurvivalConfig.peerChunkSkip(),
+                    worldIdentity(player.level().getServer()));
         }
     }
 
@@ -139,21 +145,33 @@ public final class PeerBridgeServer {
     }
 
     public static void handleRequest(
-        ServerPlayer from, int seq, int op, double x, double y, double z, float yaw, float pitch, int a, int b) {
+            ServerPlayer from, int seq, int op, double x, double y, double z, float yaw, float pitch, int a, int b) {
         if (from != null && !from.hasDisconnected()) {
             if (op == 0) {
-                ContrailNetwork.sendPeerHello(from, SurvivalConfig.peerChunkSkip(), worldIdentity(from.level().getServer()));
+                ContrailNetwork.sendPeerHello(
+                        from,
+                        SurvivalConfig.peerChunkSkip(),
+                        worldIdentity(from.level().getServer()));
             } else if (SurvivalConfig.peerChunkSkip()) {
                 if (op == 12) {
                     ContrailNetwork.sendPeerReply(
-                        from, seq, op, 1, (int) Math.min(2147483647L, lastTickMs), (int) serverTickAgeMs(), pendingTasks(from));
+                            from,
+                            seq,
+                            op,
+                            1,
+                            (int) Math.min(2147483647L, lastTickMs),
+                            (int) serverTickAgeMs(),
+                            pendingTasks(from));
                 } else if (op == 10) {
                     try {
                         if (from.isFallFlying()) {
                             from.stopFallFlying();
                         }
                     } catch (Throwable var16) {
-                        LOG.debug("peer clear glide failed for {}: {}", from.getName().getString(), var16.toString());
+                        LOG.debug(
+                                "peer clear glide failed for {}: {}",
+                                from.getName().getString(),
+                                var16.toString());
                     }
                 } else if (op == 13) {
                     if (a == 2) {
@@ -164,7 +182,8 @@ public final class PeerBridgeServer {
                         BodyGuard.protect(from, a != 0);
                     }
                 } else if (MachCoreData.hasCore(from)) {
-                    PeerBridgeServer.PeerState state = PEERS.computeIfAbsent(from.getUUID(), key -> new PeerBridgeServer.PeerState());
+                    PeerBridgeServer.PeerState state =
+                            PEERS.computeIfAbsent(from.getUUID(), key -> new PeerBridgeServer.PeerState());
                     switch (op) {
                         case 1:
                             state.anchorPending = true;
@@ -217,7 +236,10 @@ public final class PeerBridgeServer {
                                     from.stopFallFlying();
                                 }
                             } catch (Throwable var19) {
-                                LOG.debug("peer clear glide failed for {}: {}", from.getName().getString(), var19.toString());
+                                LOG.debug(
+                                        "peer clear glide failed for {}: {}",
+                                        from.getName().getString(),
+                                        var19.toString());
                             }
                             break;
                         case 11:
@@ -226,7 +248,10 @@ public final class PeerBridgeServer {
                             try {
                                 from.connection.send(new ClientboundSetChunkCacheRadiusPacket(radius));
                             } catch (Throwable var18) {
-                                LOG.debug("peer cache radius send failed for {}: {}", from.getName().getString(), var18.toString());
+                                LOG.debug(
+                                        "peer cache radius send failed for {}: {}",
+                                        from.getName().getString(),
+                                        var18.toString());
                             }
                             break;
                         case 14:
@@ -240,9 +265,19 @@ public final class PeerBridgeServer {
                             break;
                         case 15:
                             try {
-                                SurfaceRescue.request(from.level().getServer(), from.getUUID(), from.level().dimension(), x, y, z, a);
+                                SurfaceRescue.request(
+                                        from.level().getServer(),
+                                        from.getUUID(),
+                                        from.level().dimension(),
+                                        x,
+                                        y,
+                                        z,
+                                        a);
                             } catch (Throwable var17) {
-                                LOG.debug("peer surface rescue request failed for {}: {}", from.getName().getString(), var17.toString());
+                                LOG.debug(
+                                        "peer surface rescue request failed for {}: {}",
+                                        from.getName().getString(),
+                                        var17.toString());
                             }
                             break;
                         case 16:
@@ -282,19 +317,34 @@ public final class PeerBridgeServer {
                         player.fallDistance = 0.0F;
                         resetMoveBookkeeping(player, state.ax, state.ay, state.az);
                         level.getChunkSource().move(player);
-                        PassengerSync.moveWithCarrier(player, level, PassengerSync.snapshot(player), state.ax, state.ay, state.az,
-                            state.anchorYaw, state.anchorPitch, false);
+                        PassengerSync.moveWithCarrier(
+                                player,
+                                level,
+                                PassengerSync.snapshot(player),
+                                state.ax,
+                                state.ay,
+                                state.az,
+                                state.anchorYaw,
+                                state.anchorPitch,
+                                false);
                         ContrailNetwork.sendPeerReply(player, seq, 1, 1, surface, 0, 0);
                         if (!anchorProbed) {
                             anchorProbed = true;
-                            LOG.debug("peer anchor applied for {} at {},{},{} surface={}",
-                                new Object[] {
-                                    player.getName().getString(), Mth.floor(state.ax), Mth.floor(state.ay), Mth.floor(state.az), surface});
+                            LOG.debug("peer anchor applied for {} at {},{},{} surface={}", new Object[] {
+                                player.getName().getString(),
+                                Mth.floor(state.ax),
+                                Mth.floor(state.ay),
+                                Mth.floor(state.az),
+                                surface
+                            });
                         }
                     } catch (Throwable t) {
                         state.anchorPending = false;
                         ContrailNetwork.sendPeerReply(player, seq, 1, 0, 0, 0, 0);
-                        LOG.debug("peer anchor failed for {}: {}", player.getName().getString(), t.toString());
+                        LOG.debug(
+                                "peer anchor failed for {}: {}",
+                                player.getName().getString(),
+                                t.toString());
                     }
                 }
             }
@@ -305,7 +355,9 @@ public final class PeerBridgeServer {
         if (state.resumePending) {
             if (++state.resumeWait > 600) {
                 state.resumePending = false;
-                LOG.info("peer resume gave up for {} (destination chunk never loaded)", player.getName().getString());
+                LOG.info(
+                        "peer resume gave up for {} (destination chunk never loaded)",
+                        player.getName().getString());
             } else {
                 ServerLevel level = player.level();
                 int chunkX = Mth.floor(state.rx) >> 4;
@@ -321,11 +373,23 @@ public final class PeerBridgeServer {
                         List<Entity> resumePassengers = PassengerSync.snapshot(player);
                         player.connection.teleport(state.rx, state.ry, state.rz, state.resumeYaw, state.resumePitch);
                         PassengerSync.moveWithCarrier(
-                            player, level, resumePassengers, state.rx, state.ry, state.rz, state.resumeYaw, state.resumePitch, true);
-                        LOG.debug("peer resume teleport for {} to {},{},{}",
-                            new Object[] {player.getName().getString(), Mth.floor(state.rx), Mth.floor(state.ry), Mth.floor(state.rz)});
+                                player,
+                                level,
+                                resumePassengers,
+                                state.rx,
+                                state.ry,
+                                state.rz,
+                                state.resumeYaw,
+                                state.resumePitch,
+                                true);
+                        LOG.debug("peer resume teleport for {} to {},{},{}", new Object[] {
+                            player.getName().getString(), Mth.floor(state.rx), Mth.floor(state.ry), Mth.floor(state.rz)
+                        });
                     } catch (Throwable t) {
-                        LOG.debug("peer resume failed for {}: {}", player.getName().getString(), t.toString());
+                        LOG.debug(
+                                "peer resume failed for {}: {}",
+                                player.getName().getString(),
+                                t.toString());
                     }
                 }
             }
@@ -347,7 +411,8 @@ public final class PeerBridgeServer {
         }
     }
 
-    private static void processChunkJob(ServerPlayer player, ServerLevel level, PeerBridgeServer.PeerState state, int[] job) {
+    private static void processChunkJob(
+            ServerPlayer player, ServerLevel level, PeerBridgeServer.PeerState state, int[] job) {
         int op = job[0];
         int chunkX = job[1];
         int chunkZ = job[2];
@@ -372,7 +437,9 @@ public final class PeerBridgeServer {
                     pushChunk(player, level, chunk);
                     if (!pushProbed) {
                         pushProbed = true;
-                        LOG.debug("peer chunk push for {} chunk={},{}", new Object[] {player.getName().getString(), chunkX, chunkZ});
+                        LOG.debug(
+                                "peer chunk push for {} chunk={},{}",
+                                new Object[] {player.getName().getString(), chunkX, chunkZ});
                     }
                 }
             }
@@ -501,7 +568,9 @@ public final class PeerBridgeServer {
             MinecraftServer server = level.getServer();
             Path root = server.getWorldPath(LevelResource.ROOT);
             String dimensionFolder = dimensionFolder(level.dimension().identifier());
-            Path regionDir = dimensionFolder.isEmpty() ? root.resolve("region") : root.resolve(dimensionFolder).resolve("region");
+            Path regionDir = dimensionFolder.isEmpty()
+                    ? root.resolve("region")
+                    : root.resolve(dimensionFolder).resolve("region");
             Path file = regionDir.resolve("r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca");
             if (!Files.exists(file)) {
                 return false;
@@ -515,7 +584,8 @@ public final class PeerBridgeServer {
 
             int index = (chunkX & 31) + (chunkZ & 31) * 32;
             int offset = index * 4;
-            int sectorOffset = (header[offset] & 255) << 16 | (header[offset + 1] & 255) << 8 | header[offset + 2] & 255;
+            int sectorOffset =
+                    (header[offset] & 255) << 16 | (header[offset + 1] & 255) << 8 | header[offset + 2] & 255;
             int sectorCount = header[offset + 3] & 255;
             return sectorOffset != 0 && sectorCount != 0;
         } catch (Throwable ignored) {

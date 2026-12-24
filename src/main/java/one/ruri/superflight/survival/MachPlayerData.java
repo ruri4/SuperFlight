@@ -53,7 +53,9 @@ public final class MachPlayerData {
     }
 
     public static boolean logEnabled(Player player) {
-        return player instanceof ServerPlayer server ? server.gameMode.getGameModeForPlayer() == GameType.SURVIVAL : false;
+        return player instanceof ServerPlayer server
+                ? server.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
+                : false;
     }
 
     public static CompoundTag snapshot(Player player) {
@@ -69,8 +71,8 @@ public final class MachPlayerData {
 
     public static boolean hasLog(Player player) {
         return !(PlayerDataStore.get(player).get("SuperflightPilot") instanceof CompoundTag tag)
-            ? false
-            : tag.contains("FlightTicks") || tag.contains("DistanceKm");
+                ? false
+                : tag.contains("FlightTicks") || tag.contains("DistanceKm");
     }
 
     public static int mk(Player player) {
@@ -175,7 +177,9 @@ public final class MachPlayerData {
 
     public static long stageTicks(Player player, int stage) {
         CompoundTag root = root(player);
-        return root.get("StageTicks") instanceof CompoundTag stages ? stages.getLongOr("s" + Math.max(0, Math.min(5, stage)), 0L) : 0L;
+        return root.get("StageTicks") instanceof CompoundTag stages
+                ? stages.getLongOr("s" + Math.max(0, Math.min(5, stage)), 0L)
+                : 0L;
     }
 
     public static void addStageTick(Player player, int stage) {

@@ -1,8 +1,8 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.ModLog;
 import java.lang.reflect.Field;
 import net.minecraft.server.level.ServerPlayer;
+import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 public final class FloatingGuard {
@@ -27,7 +27,8 @@ public final class FloatingGuard {
                     return;
                 }
 
-                if (!(playerField.get(listener) instanceof ServerPlayer serverPlayer && MachCoreData.hasCore(serverPlayer))) {
+                if (!(playerField.get(listener) instanceof ServerPlayer serverPlayer
+                        && MachCoreData.hasCore(serverPlayer))) {
                     return;
                 }
 

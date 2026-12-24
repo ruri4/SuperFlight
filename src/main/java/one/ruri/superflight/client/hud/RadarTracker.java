@@ -73,7 +73,8 @@ public final class RadarTracker {
         if (mc.level != lastLevel) {
             lastLevel = mc.level;
             clearCache();
-            scanRing = 0; scanIndex = 0;
+            scanRing = 0;
+            scanIndex = 0;
         }
         terrainSupported = !mc.level.dimensionType().hasCeiling();
         updateRange(mc);
@@ -93,14 +94,27 @@ public final class RadarTracker {
         rangeInitialized = false;
         cellStep = 32;
         terrainSupported = false;
-        scanRing = 0; scanIndex = 0;
+        scanRing = 0;
+        scanIndex = 0;
         tickCounter = 0L;
     }
 
-    public static float displayRange() { return displayRange; }
-    public static int cellStep() { return cellStep; }
-    public static boolean terrainSupported() { return terrainSupported; }
-    public static List<Blip> blips() { return BLIPS; }
+    public static float displayRange() {
+        return displayRange;
+    }
+
+    public static int cellStep() {
+        return cellStep;
+    }
+
+    public static boolean terrainSupported() {
+        return terrainSupported;
+    }
+
+    public static List<Blip> blips() {
+        return BLIPS;
+    }
+
     public static void sampleCached(int worldX, int worldZ, CellSample out) {
         int slot = findSlot(packKey(worldX, worldZ));
         if (slot < 0 || !cacheValid[slot]) {
@@ -136,18 +150,21 @@ public final class RadarTracker {
         }
         cellStep = chooseStep(displayRange);
     }
+
     private static double lerpClamped(double from, double to, double value, double min, double max) {
         double t = (value - min) / (max - min);
         if (t < 0.0) t = 0.0;
         if (t > 1.0) t = 1.0;
         return from + (to - from) * t;
     }
+
     private static int chooseStep(float range) {
         for (int step = MIN_STEP; step <= MAX_STEP; step <<= 1) {
             if ((double) step * (GRID_RADIUS - 1) >= range) return step;
         }
         return MAX_STEP;
     }
+
     private static void sampleTerrain(Minecraft mc) {
         boolean dhActive = LodTerrain.isAvailable();
         if (dhActive && tickCounter % 20L == 0L) DhCompat.primeLevelWrapper();
@@ -187,13 +204,16 @@ public final class RadarTracker {
             }
         }
     }
+
     private static int sampleCell(Minecraft mc, int wx, int wz, boolean dhActive, int dhMisses, long nowMs) {
         long key = packKey(wx, wz);
         int existing = findSlot(key);
         LevelChunk chunk = mc.level.getChunkSource().getChunk(wx >> 4, wz >> 4, ChunkStatus.FULL, false);
         if (chunk != null && chunk.getHighestFilledSectionIndex() >= 0) {
-            boolean freshChunk = existing >= 0 && cacheValid[existing] && cacheFromChunk[existing]
-                && nowMs - cacheTimes[existing] <= CHUNK_REFRESH_MS;
+            boolean freshChunk = existing >= 0
+                    && cacheValid[existing]
+                    && cacheFromChunk[existing]
+                    && nowMs - cacheTimes[existing] <= CHUNK_REFRESH_MS;
             if (freshChunk) return 0;
             int surfaceY = mc.level.getHeight(Types.WORLD_SURFACE, wx, wz);
             if (surfaceY > mc.level.getMinY() && surfaceY <= mc.level.getMaxY()) {
@@ -223,6 +243,7 @@ public final class RadarTracker {
         putEntry(key, 0.0F, false, false, false, nowMs);
         return 1;
     }
+
     private static void updateBlips(Minecraft mc) {
         BLIPS.clear();
         SEEN_IDS.clear();
@@ -232,30 +253,48 @@ public final class RadarTracker {
             ContrailRenderer.RemoteFxState state = REMOTE_FX.get(i);
             if (state.playerId != null && state.playerId.equals(mc.player.getUUID())) continue;
             if (state.playerId != null) SEEN_IDS.add(state.playerId);
-            BLIPS.add(new Blip(state.x, state.y, state.z, state.velX, state.velZ, state.stage,
-                (state.flags & 1) != 0 || state.speed > 4.0, true));
+            BLIPS.add(new Blip(
+                    state.x,
+                    state.y,
+                    state.z,
+                    state.velX,
+                    state.velZ,
+                    state.stage,
+                    (state.flags & 1) != 0 || state.speed > 4.0,
+                    true));
         }
         for (AbstractClientPlayer other : mc.level.players()) {
             if (other == mc.player || other.isSpectator() || other.isRemoved() || SEEN_IDS.contains(other.getUUID())) {
                 continue;
             }
             Vec3 velocity = other.getDeltaMovement();
-            BLIPS.add(new Blip(other.getX(), other.getY(), other.getZ(), velocity.x * 20.0, velocity.z * 20.0, 0,
-                other.isFallFlying(), false));
+            BLIPS.add(new Blip(
+                    other.getX(),
+                    other.getY(),
+                    other.getZ(),
+                    velocity.x * 20.0,
+                    velocity.z * 20.0,
+                    0,
+                    other.isFallFlying(),
+                    false));
         }
     }
+
     private static void clearCache() {
         Arrays.fill(cacheOccupied, false);
         Arrays.fill(cacheValid, false);
     }
+
     private static long packKey(int x, int z) {
         return ((long) x << 32) | (z & 0xFFFFFFFFL);
     }
+
     private static int cacheIndex(long key) {
         long mixed = key * 0x9E3779B97F4A7C15L;
         mixed ^= mixed >>> 32;
         return (int) mixed & CACHE_MASK;
     }
+
     private static int findSlot(long key) {
         int base = cacheIndex(key);
         for (int i = 0; i < CACHE_PROBES; i++) {
@@ -265,21 +304,28 @@ public final class RadarTracker {
         }
         return -1;
     }
+
     private static int putSlot(long key) {
         int base = cacheIndex(key);
         int oldest = base;
         long oldestTime = Long.MAX_VALUE;
         for (int i = 0; i < CACHE_PROBES; i++) {
             int slot = (base + i) & CACHE_MASK;
-            if (!cacheOccupied[slot]) { cacheOccupied[slot] = true; cacheKeys[slot] = key; return slot; }
+            if (!cacheOccupied[slot]) {
+                cacheOccupied[slot] = true;
+                cacheKeys[slot] = key;
+                return slot;
+            }
             if (cacheKeys[slot] == key) return slot;
             if (cacheTimes[slot] < oldestTime) {
-                oldestTime = cacheTimes[slot]; oldest = slot;
+                oldestTime = cacheTimes[slot];
+                oldest = slot;
             }
         }
         cacheKeys[oldest] = key;
         return oldest;
     }
+
     private static void putEntry(long key, float height, boolean valid, boolean water, boolean fromChunk, long nowMs) {
         int slot = putSlot(key);
         cacheHeights[slot] = height;

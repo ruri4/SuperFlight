@@ -79,7 +79,7 @@ public final class RealisticFlight {
     private static float renderRollDeg;
     private static float frozenBodyYaw = 0.0F / 0.0F;
     public static final KeyMapping HIDE_HAND_KEY =
-        new KeyMapping("key.superflight.hide_hand", Type.KEYBOARD, InputConstants.KEY_F9, ClientKeys.CATEGORY);
+            new KeyMapping("key.superflight.hide_hand", Type.KEYBOARD, InputConstants.KEY_F9, ClientKeys.CATEGORY);
     private static boolean handHidden;
     private static int handFlipHideTicks;
     private static boolean rollOff;
@@ -130,7 +130,9 @@ public final class RealisticFlight {
     }
 
     public static boolean isActive(LocalPlayer player) {
-        return player != null && FxConfig.SPEC.isLoaded() ? ElytraPhysics.wearingUnit(player) && player.isFallFlying() : false;
+        return player != null && FxConfig.SPEC.isLoaded()
+                ? ElytraPhysics.wearingUnit(player) && player.isFallFlying()
+                : false;
     }
 
     public static boolean isRealisticFlying(Entity entity) {
@@ -170,7 +172,8 @@ public final class RealisticFlight {
         if (player == null) {
             reset();
         } else {
-            if (FxConfig.SPEC.isLoaded() && FxConfig.FLIGHT_CONTROL_MODE.get() != FxConfig.FlightControlMode.REALISTIC) {
+            if (FxConfig.SPEC.isLoaded()
+                    && FxConfig.FLIGHT_CONTROL_MODE.get() != FxConfig.FlightControlMode.REALISTIC) {
                 FxConfig.setValue(FxConfig.FLIGHT_CONTROL_MODE, FxConfig.FlightControlMode.REALISTIC);
                 FxConfig.saveClient();
             }
@@ -313,10 +316,12 @@ public final class RealisticFlight {
 
         float stickAttack = cfgFloat(FxConfig.MANEUVER_STICK_ATTACK, 0.5F);
         float stickRelease = cfgFloat(FxConfig.MANEUVER_STICK_RELEASE, 0.22F);
-        stickRoll =
-            stickRoll + (targetStickRoll - stickRoll) * (Math.abs(targetStickRoll) > Math.abs(stickRoll) ? stickAttack : stickRelease);
-        stickPitch =
-            stickPitch + (targetStickPitch - stickPitch) * (Math.abs(targetStickPitch) > Math.abs(stickPitch) ? stickAttack : stickRelease);
+        stickRoll = stickRoll
+                + (targetStickRoll - stickRoll)
+                        * (Math.abs(targetStickRoll) > Math.abs(stickRoll) ? stickAttack : stickRelease);
+        stickPitch = stickPitch
+                + (targetStickPitch - stickPitch)
+                        * (Math.abs(targetStickPitch) > Math.abs(stickPitch) ? stickAttack : stickRelease);
         probeYawInput = yawInput;
         float maxPitchRate = cfgFloat(FxConfig.MANEUVER_PITCH_RATE, 0.09F);
         float maxYawRate = cfgFloat(FxConfig.MANEUVER_YAW_RATE, 0.032F);
@@ -421,7 +426,8 @@ public final class RealisticFlight {
             boolean boosting = DabrBoost.isOverdriveBurning();
             double accel = boosting ? DabrBoost.overdriveAccelPerTick() : thrust;
             double gravityTerm = boosting ? 0.0 : -gravity;
-            double alignSpeed = (velocity = velocity.add(bodyForward.scale(accel)).add(0.0, gravityTerm, 0.0)).length();
+            double alignSpeed =
+                    (velocity = velocity.add(bodyForward.scale(accel)).add(0.0, gravityTerm, 0.0)).length();
             if (alignSpeed > 0.05) {
                 double velocityAlign = FxConfig.SPEC.isLoaded() ? FxConfig.MANEUVER_VELOCITY_ALIGN.get() : 0.2;
                 Vec3 aligned = bodyForward.scale(alignSpeed);
@@ -468,7 +474,8 @@ public final class RealisticFlight {
 
         velocity = ChunkSkip.guardLowSpeedTerrain(player, velocity);
         boolean skipCollision;
-        if (!(skipCollision = ChunkSkip.shouldSkipCollision(player, Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z)))) {
+        if (!(skipCollision =
+                ChunkSkip.shouldSkipCollision(player, Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z)))) {
             velocity = ChunkSkip.landingFlare(player, velocity);
         }
 
@@ -482,9 +489,10 @@ public final class RealisticFlight {
         double gz = player.getZ();
         double step;
         if (!Double.isNaN(lastGuardX)
-            && (step = Math.sqrt(
-                    (gx - lastGuardX) * (gx - lastGuardX) + (gy - lastGuardY) * (gy - lastGuardY) + (gz - lastGuardZ) * (gz - lastGuardZ)))
-                > Math.max(6.0, velocity.length() * 3.0 + 2.0)) {
+                && (step = Math.sqrt((gx - lastGuardX) * (gx - lastGuardX)
+                                + (gy - lastGuardY) * (gy - lastGuardY)
+                                + (gz - lastGuardZ) * (gz - lastGuardZ)))
+                        > Math.max(6.0, velocity.length() * 3.0 + 2.0)) {
             player.xo = gx;
             player.yo = gy;
             player.zo = gz;
@@ -500,7 +508,8 @@ public final class RealisticFlight {
 
     public static Quaternionf getCameraRotation() {
         float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Quaternionf interpolated = new Quaternionf(PREV_ATTITUDE).slerp(ATTITUDE, Math.max(0.0F, Math.min(1.0F, partial)));
+        Quaternionf interpolated =
+                new Quaternionf(PREV_ATTITUDE).slerp(ATTITUDE, Math.max(0.0F, Math.min(1.0F, partial)));
         return interpolated.mul(new Quaternionf().rotationY(3.1415927F));
     }
 
@@ -542,18 +551,22 @@ public final class RealisticFlight {
     }
 
     public static boolean isYsmAnimMuted() {
-        return isYsmModelHandled() && cfgBool(FxConfig.MANEUVER_YSM_MUTE_ANIM, false) && isRealisticFlying(Minecraft.getInstance().player);
+        return isYsmModelHandled()
+                && cfgBool(FxConfig.MANEUVER_YSM_MUTE_ANIM, false)
+                && isRealisticFlying(Minecraft.getInstance().player);
     }
 
     public static boolean isYsmGlideVarsNeutralized() {
-        return isYsmModelHandled() && cfgBool(FxConfig.MANEUVER_YSM_NEUTRAL_GLIDE, true) ? isRealisticFlying(Minecraft.getInstance().player)
-                                                                                         : false;
+        return isYsmModelHandled() && cfgBool(FxConfig.MANEUVER_YSM_NEUTRAL_GLIDE, true)
+                ? isRealisticFlying(Minecraft.getInstance().player)
+                : false;
     }
 
     private static boolean ysmModelFlip() {
         return !cfgBool(FxConfig.MANEUVER_YSM_MODEL_FLIP, true)
-            ? false
-            : FabricLoader.getInstance().isModLoaded("yes_steve_model") || FabricLoader.getInstance().isModLoaded("ysm");
+                ? false
+                : FabricLoader.getInstance().isModLoaded("yes_steve_model")
+                        || FabricLoader.getInstance().isModLoaded("ysm");
     }
 
     public static float getCamYaw(float partialTicks) {
@@ -617,7 +630,8 @@ public final class RealisticFlight {
         dt = Math.max(0.001F, Math.min(0.1F, dt));
         float smoothing = cfgFloat(FxConfig.MANEUVER_CAMERA_SMOOTHING, 16.0F);
         float alpha = 1.0F - (float) Math.exp(-smoothing * dt);
-        float partial = Math.max(0.0F, Math.min(1.0F, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
+        float partial = Math.max(
+                0.0F, Math.min(1.0F, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));
         Quaternionf target = new Quaternionf(PREV_ATTITUDE).slerp(ATTITUDE, partial);
         if (!renderAttitudeInit) {
             RENDER_ATTITUDE.set(target);

@@ -85,8 +85,10 @@ public final class VoiceCallout {
             }
 
             overdriveWasStage3 = stage == 3;
-            boolean armed = flying && stage == 2 && mc.player.getDeltaMovement().length() >= DabrBoost.overdriveArmSpeed()
-                && DabrBoost.overdriveAvailable();
+            boolean armed = flying
+                    && stage == 2
+                    && mc.player.getDeltaMovement().length() >= DabrBoost.overdriveArmSpeed()
+                    && DabrBoost.overdriveAvailable();
             if (armed && !odReadyWasArmed && now >= nextOdReadyMs) {
                 nextOdReadyMs = now + 5000L;
                 call(ModSounds.VOICE_OD_READY);
@@ -135,7 +137,8 @@ public final class VoiceCallout {
                         if (mc.getSoundManager() != null) {
                             float gain = voiceVolume();
                             LOG.debug("voice callout gain={}", gain);
-                            EffectEditMode.playSound(mc.getSoundManager(), SimpleSoundInstance.forUI(Holder.direct(sound), 1.0F, gain));
+                            EffectEditMode.playSound(
+                                    mc.getSoundManager(), SimpleSoundInstance.forUI(Holder.direct(sound), 1.0F, gain));
                         }
                     } catch (Throwable t) {
                         LOG.warn("voice callout failed: {}", t.getMessage());

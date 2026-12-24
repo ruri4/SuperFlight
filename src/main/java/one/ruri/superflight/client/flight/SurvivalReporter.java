@@ -17,13 +17,17 @@ public final class SurvivalReporter {
         if (player != null && SurvivalClientState.survivalActive() && !player.isSpectator()) {
             SurvivalClientState.smoothTick();
             int stage = DabrBoost.getStage();
-            boolean thrust = !SurvivalGate.offline() && !FuelGauge.empty()
-                && (DabrBoost.isThrustHeld() || SpeedLock.isLocked() || Stage3Sequence.isBurning());
+            boolean thrust = !SurvivalGate.offline()
+                    && !FuelGauge.empty()
+                    && (DabrBoost.isThrustHeld() || SpeedLock.isLocked() || Stage3Sequence.isBurning());
             boolean dashing = BorderDash.isActive();
             boolean jumpIgnition = dashing && !wasDashing;
             boolean hover = ElytraPhysics.isHovering(player);
-            boolean urgent = stage != lastSentStage || jumpIgnition || DabrBoost.hasSupersonicBoost() || thrust != lastSentThrust
-                || hover != lastSentHover;
+            boolean urgent = stage != lastSentStage
+                    || jumpIgnition
+                    || DabrBoost.hasSupersonicBoost()
+                    || thrust != lastSentThrust
+                    || hover != lastSentHover;
             if (urgent || player.tickCount % 10 == 0) {
                 boolean flying = player.isFallFlying();
                 double speed = player.getDeltaMovement().length();
@@ -32,7 +36,8 @@ public final class SurvivalReporter {
                 lastSentStage = stage;
                 lastSentThrust = thrust;
                 lastSentHover = hover;
-                SurvivalNetwork.sendReport(stage, flying, hover, speed, player.getY(), thrust, jumpIgnition, boostIgnition);
+                SurvivalNetwork.sendReport(
+                        stage, flying, hover, speed, player.getY(), thrust, jumpIgnition, boostIgnition);
             }
         } else {
             lastSentStage = -1;

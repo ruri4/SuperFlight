@@ -1,11 +1,11 @@
 package one.ruri.superflight.client.flight;
 
-import net.fabricmc.loader.api.FabricLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -17,7 +17,8 @@ import org.slf4j.Logger;
 
 public final class FlightResume {
     private static final Logger LOG = ModLog.forClass(FlightResume.class);
-    private static final Path LEGACY_FILE = FabricLoader.getInstance().getConfigDir().resolve("superflight-flight-resume.txt");
+    private static final Path LEGACY_FILE =
+            FabricLoader.getInstance().getConfigDir().resolve("superflight-flight-resume.txt");
     private static final long MAX_AGE_MS = 43200000L;
     private static final long WRITE_INTERVAL_NS = 1000000000L;
     private static final int RESTORE_TIMEOUT_TICKS = 400;
@@ -125,9 +126,12 @@ public final class FlightResume {
             lastWrittenZ = z;
             String dimension = player.level().dimension().identifier().toString();
             String text = "v2" + System.lineSeparator() + kind.name() + System.lineSeparator()
-                + worldKey.replace('\n', ' ').replace('\r', ' ') + System.lineSeparator() + dimension + System.lineSeparator() + x
-                + System.lineSeparator() + y + System.lineSeparator() + z + System.lineSeparator() + player.getYRot()
-                + System.lineSeparator() + player.getXRot() + System.lineSeparator() + System.currentTimeMillis() + System.lineSeparator();
+                    + worldKey.replace('\n', ' ').replace('\r', ' ') + System.lineSeparator() + dimension
+                    + System.lineSeparator() + x
+                    + System.lineSeparator() + y + System.lineSeparator() + z + System.lineSeparator()
+                    + player.getYRot()
+                    + System.lineSeparator() + player.getXRot() + System.lineSeparator() + System.currentTimeMillis()
+                    + System.lineSeparator();
 
             try {
                 Files.writeString(fileFor(player.getUUID()), text, StandardCharsets.UTF_8);
@@ -196,7 +200,8 @@ public final class FlightResume {
                     return true;
                 }
 
-                if (!saved.worldKey.equals(mc.getSingleplayerServer().getWorldData().getLevelName())) {
+                if (!saved.worldKey.equals(
+                        mc.getSingleplayerServer().getWorldData().getLevelName())) {
                     finish("world changed");
                     return true;
                 }
@@ -229,7 +234,8 @@ public final class FlightResume {
                 return true;
             } else {
                 ServerBridge bridge = ServerBridge.current(mc);
-                if (bridge != null && bridge.resumeFlightAt(player, saved.x, saved.y, saved.z, saved.yaw, saved.pitch)) {
+                if (bridge != null
+                        && bridge.resumeFlightAt(player, saved.x, saved.y, saved.z, saved.yaw, saved.pitch)) {
                     finish(null);
                     return true;
                 } else {

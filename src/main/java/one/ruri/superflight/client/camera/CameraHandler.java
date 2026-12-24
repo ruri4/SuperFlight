@@ -39,7 +39,8 @@ public class CameraHandler {
         if (RealisticFlight.isRealisticFlying(flightMc.player)) {
             float partial = partialTick;
             float[] smoothed = RealisticFlight.smoothedCameraAngles();
-            boolean frontView = CameraController.getMode() == 0 && flightMc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT;
+            boolean frontView = CameraController.getMode() == 0
+                    && flightMc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT;
             float[] applied = frontView ? RealisticFlight.frontCameraAngles() : smoothed;
             yaw = applied[0];
             pitch = applied[1];
@@ -107,8 +108,10 @@ public class CameraHandler {
         float odRelease = ClientFxHandler.getOdReleaseShake();
         if (odRelease > 0.0F) {
             double releaseTime = EffectClock.nanos() / 1.0E9;
-            float releaseYaw = (float) (Math.sin(releaseTime * 611.0) * 0.6 + Math.sin(releaseTime * 887.0) * 0.4) * odRelease;
-            float releasePitch = (float) (Math.cos(releaseTime * 573.0) * 0.55 + Math.cos(releaseTime * 941.0) * 0.45) * odRelease;
+            float releaseYaw =
+                    (float) (Math.sin(releaseTime * 611.0) * 0.6 + Math.sin(releaseTime * 887.0) * 0.4) * odRelease;
+            float releasePitch =
+                    (float) (Math.cos(releaseTime * 573.0) * 0.55 + Math.cos(releaseTime * 941.0) * 0.45) * odRelease;
             yaw += releaseYaw;
             pitch += releasePitch;
         }
@@ -129,7 +132,8 @@ public class CameraHandler {
                 phaseRoll += 18.2 * speed;
                 phaseDrift += mc.isPaused() ? 0.0 : 0.05;
                 double buzzYaw = Math.sin(phaseYawA) * 0.55 + Math.sin(phaseYawB) * 0.3 + Math.sin(phaseYawC) * 0.15;
-                double buzzPitch = Math.cos(phasePitchA) * 0.55 + Math.cos(phasePitchB) * 0.3 + Math.sin(phasePitchC) * 0.15;
+                double buzzPitch =
+                        Math.cos(phasePitchA) * 0.55 + Math.cos(phasePitchB) * 0.3 + Math.sin(phasePitchC) * 0.15;
                 double buzzRoll = Math.sin(phaseRoll) * 0.45;
                 double drift = Math.sin(phaseDrift) * 0.12;
                 yaw += (float) ((buzzYaw + drift) * amplitude);

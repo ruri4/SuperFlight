@@ -21,8 +21,11 @@ public final class ShoulderAim {
     private static boolean aimUsedLogged;
 
     public static boolean inShoulder(Minecraft mc) {
-        return mc != null && mc.player != null && CameraController.getMode() == 1 && !CameraController.isOrbitActive()
-            && !mc.options.getCameraType().isFirstPerson();
+        return mc != null
+                && mc.player != null
+                && CameraController.getMode() == 1
+                && !CameraController.isOrbitActive()
+                && !mc.options.getCameraType().isFirstPerson();
     }
 
     public static void tick(LocalPlayer player) {

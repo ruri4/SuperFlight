@@ -10,22 +10,6 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.audio.RemoteFlightLoop;
-import one.ruri.superflight.client.audio.RemotePassSound;
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.fabric.client.FabricClientBridge;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.EntitySharedFlags;
-import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.flight.Throttle;
-import one.ruri.superflight.network.ContrailNetwork;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
-import one.ruri.superflight.client.world.ChunkSkip;
-import one.ruri.superflight.client.world.LodTerrain;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -41,11 +25,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
-import java.util.Map.Entry;
-import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -64,28 +47,42 @@ import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity.RemovalReason;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult.Type;
-import org.joml.Matrix3f;
+import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.audio.RemoteFlightLoop;
+import one.ruri.superflight.client.audio.RemotePassSound;
+import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.EntitySharedFlags;
+import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.flight.Throttle;
+import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.world.ChunkSkip;
+import one.ruri.superflight.client.world.LodTerrain;
+import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.network.ContrailNetwork;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class ContrailRenderer {
     private static final Logger LOG = ModLog.forClass(ContrailRenderer.class);
     private static final Random ORB_RANDOM = new Random();
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("superflight", "textures/effect/contrail_puff.png");
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath("superflight", "textures/effect/contrail_puff.png");
     private static final int MAX_POINTS = 8000;
     private static final double SAMPLE_SPACING = 2.0;
     private static final double MIN_SPEED = 1.2;
@@ -187,13 +184,22 @@ public final class ContrailRenderer {
     private static final BindGroupLayout CONTRAIL_TEX_SAMPLER = MachRender.samplerLayout("uTex");
     private static final BindGroupLayout CONTRAIL_DEPTH_SAMPLER = MachRender.samplerLayout("uDepth");
     private static final VertexFormat CONTRAIL_FORMAT = VertexFormat.builder(0)
-                                                            .addAttribute("aClip", GpuFormat.RGBA32_FLOAT)
-                                                            .addAttribute("aUv", GpuFormat.RG32_FLOAT)
-                                                            .addAttribute("aAlpha", GpuFormat.R32_FLOAT)
-                                                            .build();
-    private static final RenderPipeline CONTRAIL_PIPELINE =
-        MachRender.create3DPipeline("contrail", "core/mach_contrail", "core/mach_contrail", CONTRAIL_FORMAT, PrimitiveTopology.TRIANGLES,
-            null, MachRender.BLEND_TRANSLUCENT, false, CONTRAIL_UBO, CONTRAIL_TEX_SAMPLER, CONTRAIL_DEPTH_SAMPLER);
+            .addAttribute("aClip", GpuFormat.RGBA32_FLOAT)
+            .addAttribute("aUv", GpuFormat.RG32_FLOAT)
+            .addAttribute("aAlpha", GpuFormat.R32_FLOAT)
+            .build();
+    private static final RenderPipeline CONTRAIL_PIPELINE = MachRender.create3DPipeline(
+            "contrail",
+            "core/mach_contrail",
+            "core/mach_contrail",
+            CONTRAIL_FORMAT,
+            PrimitiveTopology.TRIANGLES,
+            null,
+            MachRender.BLEND_TRANSLUCENT,
+            false,
+            CONTRAIL_UBO,
+            CONTRAIL_TEX_SAMPLER,
+            CONTRAIL_DEPTH_SAMPLER);
     private static float projectionNear = 0.05F;
     private static float projectionFar = 1000.0F;
     private static boolean gpuDepthActive = true;
@@ -227,10 +233,12 @@ public final class ContrailRenderer {
     private static boolean poseProbeHooked;
     static long lastRemoteFxLogMs;
     private static long lastRemotePoseLogMs;
-    private static final double[] OCCLUSION_DISTANCES = new double[] {1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 14.0, 16.0,
-        18.0, 20.0, 24.0, 28.0, 32.0, 40.0, 48.0, 56.0, 64.0, 72.0, 80.0, 88.0, 96.0, 112.0, 128.0, 144.0, 160.0, 176.0, 192.0, 208.0,
-        224.0, 256.0, 288.0, 320.0, 352.0, 384.0, 416.0, 448.0, 480.0, 512.0, 576.0, 640.0, 704.0, 768.0, 896.0, 1024.0, 1280.0, 1536.0,
-        1792.0, 2048.0, 2560.0, 3072.0, 3584.0, 4096.0, 5120.0, 6144.0};
+    private static final double[] OCCLUSION_DISTANCES = new double[] {
+        1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0, 32.0, 40.0, 48.0,
+        56.0, 64.0, 72.0, 80.0, 88.0, 96.0, 112.0, 128.0, 144.0, 160.0, 176.0, 192.0, 208.0, 224.0, 256.0, 288.0, 320.0,
+        352.0, 384.0, 416.0, 448.0, 480.0, 512.0, 576.0, 640.0, 704.0, 768.0, 896.0, 1024.0, 1280.0, 1536.0, 1792.0,
+        2048.0, 2560.0, 3072.0, 3584.0, 4096.0, 5120.0, 6144.0
+    };
     private static final MutableBlockPos OCCLUSION_POS = new MutableBlockPos();
     private static final double[] SCRATCH_A = new double[4];
     private static final double[] SCRATCH_B = new double[4];
@@ -240,9 +248,14 @@ public final class ContrailRenderer {
     private static void syncLog(String message) {
         try {
             String side = Minecraft.getInstance().getSingleplayerServer() != null ? "HOST" : "GUEST";
-            String line = "[" + System.currentTimeMillis() + "] pid=" + SYNC_PID + " " + side + " " + message + System.lineSeparator();
-            Files.writeString(Paths.get("logs", "superflight-sync.log"), line, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND);
+            String line = "[" + System.currentTimeMillis() + "] pid=" + SYNC_PID + " " + side + " " + message
+                    + System.lineSeparator();
+            Files.writeString(
+                    Paths.get("logs", "superflight-sync.log"),
+                    line,
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
         } catch (Throwable t) {
             LOG.debug("contrail sync log append failed", t);
         }
@@ -255,40 +268,52 @@ public final class ContrailRenderer {
     private static void writeHangDump(long stalledMs) {
         try {
             StringBuilder out = new StringBuilder(65536);
-            out.append("=== superflight hang dump ").append(LocalDateTime.now()).append(" stalled_ms=").append(stalledMs).append(" ===\n");
+            out.append("=== superflight hang dump ")
+                    .append(LocalDateTime.now())
+                    .append(" stalled_ms=")
+                    .append(stalledMs)
+                    .append(" ===\n");
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
                 out.append("player=")
-                    .append(mc.player.getX())
-                    .append(',')
-                    .append(mc.player.getY())
-                    .append(',')
-                    .append(mc.player.getZ())
-                    .append(" level=")
-                    .append(mc.level == null ? "null" : "ok")
-                    .append(" screen=")
-                    .append(mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getName())
-                    .append('\n');
+                        .append(mc.player.getX())
+                        .append(',')
+                        .append(mc.player.getY())
+                        .append(',')
+                        .append(mc.player.getZ())
+                        .append(" level=")
+                        .append(mc.level == null ? "null" : "ok")
+                        .append(" screen=")
+                        .append(
+                                mc.gui.screen() == null
+                                        ? "none"
+                                        : mc.gui.screen().getClass().getName())
+                        .append('\n');
             }
 
-            for (Entry<Thread, StackTraceElement[]> entry : Thread.getAllStackTraces().entrySet()) {
+            for (Entry<Thread, StackTraceElement[]> entry :
+                    Thread.getAllStackTraces().entrySet()) {
                 Thread thread = entry.getKey();
                 out.append('\n')
-                    .append('"')
-                    .append(thread.getName())
-                    .append("\" id=")
-                    .append(thread.getId())
-                    .append(" state=")
-                    .append(thread.getState())
-                    .append('\n');
+                        .append('"')
+                        .append(thread.getName())
+                        .append("\" id=")
+                        .append(thread.getId())
+                        .append(" state=")
+                        .append(thread.getState())
+                        .append('\n');
 
                 for (StackTraceElement frame : entry.getValue()) {
                     out.append("    at ").append(frame).append('\n');
                 }
             }
 
-            Files.writeString(Paths.get("logs", "superflight-hang.txt"), out.toString(), StandardCharsets.UTF_8, StandardOpenOption.CREATE,
-                StandardOpenOption.APPEND);
+            Files.writeString(
+                    Paths.get("logs", "superflight-hang.txt"),
+                    out.toString(),
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE,
+                    StandardOpenOption.APPEND);
         } catch (Throwable t) {
             LOG.debug("contrail hang dump write failed", t);
         }
@@ -322,9 +347,11 @@ public final class ContrailRenderer {
             }
 
             if (tick % 200L == 0L && mc.getConnection() != null && mc.level != null) {
-                syncLog("state online=" + mc.getConnection().getOnlinePlayers().size() + " levelPlayers=" + mc.level.players().size()
-                    + " unit=" + (ElytraPhysics.wearingUnit(mc.player) ? 1 : 0) + " fall=" + (mc.player.isFallFlying() ? 1 : 0)
-                    + " y=" + String.format("%.0f", mc.player.getY()) + " driven=" + DRIVEN.size());
+                syncLog("state online=" + mc.getConnection().getOnlinePlayers().size() + " levelPlayers="
+                        + mc.level.players().size()
+                        + " unit=" + (ElytraPhysics.wearingUnit(mc.player) ? 1 : 0) + " fall="
+                        + (mc.player.isFallFlying() ? 1 : 0)
+                        + " y=" + String.format("%.0f", mc.player.getY()) + " driven=" + DRIVEN.size());
             }
 
             tickRemoteChargeOrbs();
@@ -340,7 +367,8 @@ public final class ContrailRenderer {
         } else {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                double globalVolume = cfgVolume(FxConfig.REMOTE_FLIGHT_VOLUME) * cfgVolume(FxConfig.REMOTE_MASTER_VOLUME) * 0.5;
+                double globalVolume =
+                        cfgVolume(FxConfig.REMOTE_FLIGHT_VOLUME) * cfgVolume(FxConfig.REMOTE_MASTER_VOLUME) * 0.5;
                 double airVolume = cfgVolume(FxConfig.REMOTE_AIR_VOLUME);
                 double superVolume = cfgVolume(FxConfig.REMOTE_SUPER_VOLUME);
                 double odVolume = cfgVolume(FxConfig.REMOTE_OD_VOLUME);
@@ -358,17 +386,22 @@ public final class ContrailRenderer {
                     double doppler = 1.0;
                     boolean fallFlying = (driven.flags & 2) != 0;
                     boolean hovering = (driven.flags & 4) != 0;
-                    if (RemoteHeadSync.isFresh(driven.id) && mc.player != null && nowMs - driven.lastMs <= 500L && fallFlying) {
+                    if (RemoteHeadSync.isFresh(driven.id)
+                            && mc.player != null
+                            && nowMs - driven.lastMs <= 500L
+                            && fallFlying) {
                         double dx = pose[0] - mc.player.getX();
                         double dy = pose[1] - mc.player.getY();
                         double dz = pose[2] - mc.player.getZ();
                         distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                        double speed =
-                            Math.sqrt(driven.fxVelX * driven.fxVelX + driven.fxVelY * driven.fxVelY + driven.fxVelZ * driven.fxVelZ);
+                        double speed = Math.sqrt(driven.fxVelX * driven.fxVelX
+                                + driven.fxVelY * driven.fxVelY
+                                + driven.fxVelZ * driven.fxVelZ);
                         mach = speed / 343.0;
                         overdrive = (driven.fxFlags & 4) != 0;
-                        double closing =
-                            distance > 0.001 ? -(driven.fxVelX * dx + driven.fxVelY * dy + driven.fxVelZ * dz) / distance : 0.0;
+                        double closing = distance > 0.001
+                                ? -(driven.fxVelX * dx + driven.fxVelY * dy + driven.fxVelZ * dz) / distance
+                                : 0.0;
                         doppler = Math.max(0.92, Math.min(1.08, 1.0 + closing / 343.0 * 0.12));
                         if (distance <= 50000.0) {
                             int stage = Math.max(0, driven.fxStage);
@@ -429,15 +462,15 @@ public final class ContrailRenderer {
 
                     if (probe.length() < 220) {
                         probe.append(" id=")
-                            .append(driven.id)
-                            .append(" d=")
-                            .append(String.format(Locale.ROOT, "%.0f", distance))
-                            .append(" m=")
-                            .append(String.format(Locale.ROOT, "%.2f", mach))
-                            .append(overdrive ? " od" : "")
-                            .append(fallFlying ? " fly" : (hovering ? " hov" : " gnd"))
-                            .append(" t=")
-                            .append(targets.keySet());
+                                .append(driven.id)
+                                .append(" d=")
+                                .append(String.format(Locale.ROOT, "%.0f", distance))
+                                .append(" m=")
+                                .append(String.format(Locale.ROOT, "%.2f", mach))
+                                .append(overdrive ? " od" : "")
+                                .append(fallFlying ? " fly" : (hovering ? " hov" : " gnd"))
+                                .append(" t=")
+                                .append(targets.keySet());
                     }
                 }
 
@@ -469,8 +502,10 @@ public final class ContrailRenderer {
     public static boolean isRemoteHovering(Entity entity) {
         if (entity != null && !DRIVEN.isEmpty()) {
             ContrailRenderer.Driven driven = DRIVEN.get(entity.getId());
-            return driven != null && driven.entity == entity && (driven.flags & 4) != 0
-                && System.currentTimeMillis() - driven.lastMs <= 500L;
+            return driven != null
+                    && driven.entity == entity
+                    && (driven.flags & 4) != 0
+                    && System.currentTimeMillis() - driven.lastMs <= 500L;
         } else {
             return false;
         }
@@ -480,8 +515,8 @@ public final class ContrailRenderer {
     public static Vec3 remoteVelocity(Entity entity) {
         ContrailRenderer.Driven driven = DRIVEN.get(entity.getId());
         return driven != null && driven.entity == entity
-            ? new Vec3(driven.fxVelX, driven.fxVelY, driven.fxVelZ).scale(0.05)
-            : Vec3.ZERO;
+                ? new Vec3(driven.fxVelX, driven.fxVelY, driven.fxVelZ).scale(0.05)
+                : Vec3.ZERO;
     }
 
     /** Synced pack state of a remote player, or null when nothing recent has arrived. */
@@ -500,8 +535,8 @@ public final class ContrailRenderer {
             overdrive = driven.fxCountdownProgress > 0.0F ? Math.min(driven.fxCountdownProgress, 1.0F) : 0.0F;
         }
 
-        WornPackJet.Drive drive =
-            new WornPackJet.Drive(powered, driven.fxStage, throttle, driven.fxPlume, (float) remoteVelocity(entity).y, overdrive);
+        WornPackJet.Drive drive = new WornPackJet.Drive(
+                powered, driven.fxStage, throttle, driven.fxPlume, (float) remoteVelocity(entity).y, overdrive);
         return new ContrailRenderer.RemotePack((driven.fxFlags & 16) != 0, driven.fxReveal, drive);
     }
 
@@ -517,7 +552,9 @@ public final class ContrailRenderer {
                 }
 
                 boolean hovering = (driven.flags & 4) != 0;
-                double horizontal = Math.sqrt((double) driven.fxVelX * driven.fxVelX + (double) driven.fxVelZ * driven.fxVelZ) / 20.0;
+                double horizontal =
+                        Math.sqrt((double) driven.fxVelX * driven.fxVelX + (double) driven.fxVelZ * driven.fxVelZ)
+                                / 20.0;
                 float swing = (float) Math.min(1.0, horizontal * 4.0);
                 if (!hovering) {
                     return swing;
@@ -590,8 +627,9 @@ public final class ContrailRenderer {
                         double dy = pose[1] - mc.player.getY();
                         double dz = pose[2] - mc.player.getZ();
                         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                        double speed =
-                            Math.sqrt(driven.fxVelX * driven.fxVelX + driven.fxVelY * driven.fxVelY + driven.fxVelZ * driven.fxVelZ);
+                        double speed = Math.sqrt(driven.fxVelX * driven.fxVelX
+                                + driven.fxVelY * driven.fxVelY
+                                + driven.fxVelZ * driven.fxVelZ);
                         boolean supersonic = speed >= 343.0 && speed <= 2500.0;
                         boolean overdrive = (driven.fxFlags & 4) != 0;
                         if (!overdrive && supersonic && !(distance > 10000.0) && !(distance < 0.001)) {
@@ -635,8 +673,12 @@ public final class ContrailRenderer {
                         float remaining = 1.0F - progress;
                         int gap = Math.max(1, Math.round(14.0F * remaining * remaining * remaining + 1.0F));
                         float duration = 0.1F + 0.42F * remaining;
-                        float baseRadius = FxConfig.SPEC.isLoaded() ? FxConfig.CHARGE_ORB_RADIUS.get().floatValue() : 9.0F;
-                        float variance = FxConfig.SPEC.isLoaded() ? FxConfig.CHARGE_ORB_VARIANCE.get().floatValue() : 4.5F;
+                        float baseRadius = FxConfig.SPEC.isLoaded()
+                                ? FxConfig.CHARGE_ORB_RADIUS.get().floatValue()
+                                : 9.0F;
+                        float variance = FxConfig.SPEC.isLoaded()
+                                ? FxConfig.CHARGE_ORB_VARIANCE.get().floatValue()
+                                : 4.5F;
                         float radius = baseRadius + ORB_RANDOM.nextFloat() * variance;
                         ChargeOrbRenderer.spawnRemote(driven.id, duration, radius, 0.55F + 0.35F * progress);
                         driven.chargeOrbCooldown = gap;
@@ -650,13 +692,17 @@ public final class ContrailRenderer {
     }
 
     private static void sendHeadIfDue(Minecraft mc) {
-        if (mc.getConnection() != null && mc.level != null && mc.player != null && mc.getConnection().getOnlinePlayers().size() > 1) {
+        if (mc.getConnection() != null
+                && mc.level != null
+                && mc.player != null
+                && mc.getConnection().getOnlinePlayers().size() > 1) {
             LocalPlayer player = mc.player;
             if (ElytraPhysics.wearingUnit(player) || player.isFallFlying()) {
                 long now = System.currentTimeMillis();
                 if (now - lastHeadSentMs >= 10L) {
                     if (lastHeadSentMs > 0L && now - lastHeadSentMs > 1500L) {
-                        syncLog("tx RESUME gapMs=" + (now - lastHeadSentMs) + " y=" + String.format("%.0f", player.getY()));
+                        syncLog("tx RESUME gapMs=" + (now - lastHeadSentMs) + " y="
+                                + String.format("%.0f", player.getY()));
                     }
 
                     lastHeadSentMs = now;
@@ -701,21 +747,49 @@ public final class ContrailRenderer {
                     float plume = AfterburnerFx.plumeStrength();
                     float reveal = AfterburnerFx.revealStrength();
                     float countdownProgress = Stage3Sequence.getState() == 1
-                        ? 1.0F - (float) Stage3Sequence.countdownTicksLeft() / Stage3Sequence.totalCountdownTicks()
-                        : -1.0F;
-                    float odElapsed = stage >= 3 ? (DabrBoost.stage3WindowTicks() - DabrBoost.stage3TicksLeftNow()) / 20.0F : -1.0F;
+                            ? 1.0F - (float) Stage3Sequence.countdownTicksLeft() / Stage3Sequence.totalCountdownTicks()
+                            : -1.0F;
+                    float odElapsed = stage >= 3
+                            ? (DabrBoost.stage3WindowTicks() - DabrBoost.stage3TicksLeftNow()) / 20.0F
+                            : -1.0F;
                     float odScale = OdMeteorFx.currentScale();
                     float odCamDist = OdMeteorFx.currentCamDistance();
-                    ContrailNetwork.sendHead(player.getUUID(), player.getX(), player.getY(), player.getZ(), player.getYRot(),
-                        player.getXRot(), attitude.x, attitude.y, attitude.z, attitude.w, flags, fxFlags, stage, throttle, plume, reveal,
-                        countdownProgress, odElapsed, odScale, odCamDist);
+                    ContrailNetwork.sendHead(
+                            player.getUUID(),
+                            player.getX(),
+                            player.getY(),
+                            player.getZ(),
+                            player.getYRot(),
+                            player.getXRot(),
+                            attitude.x,
+                            attitude.y,
+                            attitude.z,
+                            attitude.w,
+                            flags,
+                            fxFlags,
+                            stage,
+                            throttle,
+                            plume,
+                            reveal,
+                            countdownProgress,
+                            odElapsed,
+                            odScale,
+                            odCamDist);
                     if (System.currentTimeMillis() - syncLogLastMs > 1000L) {
                         syncLogLastMs = System.currentTimeMillis();
                         syncLog("tx players=" + mc.level.players().size() + " y=" + String.format("%.0f", player.getY())
-                            + " x=" + String.format("%.0f", player.getX()) + " z=" + String.format("%.0f", player.getZ())
-                            + " fall=" + (player.isFallFlying() ? 1 : 0) + " realistic=" + ((flags & 1) != 0 ? 1 : 0)
-                            + " hover=" + ((flags & 4) != 0 ? 1 : 0) + " quat="
-                            + String.format(Locale.ROOT, "%.2f,%.2f,%.2f,%.2f", attitude.x, attitude.y, attitude.z, attitude.w));
+                                + " x=" + String.format("%.0f", player.getX()) + " z="
+                                + String.format("%.0f", player.getZ())
+                                + " fall=" + (player.isFallFlying() ? 1 : 0) + " realistic="
+                                + ((flags & 1) != 0 ? 1 : 0)
+                                + " hover=" + ((flags & 4) != 0 ? 1 : 0) + " quat="
+                                + String.format(
+                                        Locale.ROOT,
+                                        "%.2f,%.2f,%.2f,%.2f",
+                                        attitude.x,
+                                        attitude.y,
+                                        attitude.z,
+                                        attitude.w));
                     }
                 }
             }
@@ -859,8 +933,9 @@ public final class ContrailRenderer {
                     reset();
                 }
 
-                Vec3 base =
-                    player.getPosition(1.0F).add(EffectAnchor.up(player).scale(0.45)).add(EffectOffsets.worldOffset(player, "contrail"));
+                Vec3 base = player.getPosition(1.0F)
+                        .add(EffectAnchor.up(player).scale(0.45))
+                        .add(EffectOffsets.worldOffset(player, "contrail"));
                 Vec3 point = base.subtract(axis.scale(previewTickCount * 1.5 * scale));
                 appendPoint(point.x, point.y, point.z, nowTicks);
                 previewTickCount++;
@@ -884,8 +959,11 @@ public final class ContrailRenderer {
 
         cumulative += step;
         if (netCapturing && netPendingCount < NET_PENDING.length / 3) {
-            boolean fresh =
-                !netHasLast || (x - netLastX) * (x - netLastX) + (y - netLastY) * (y - netLastY) + (z - netLastZ) * (z - netLastZ) > 0.25;
+            boolean fresh = !netHasLast
+                    || (x - netLastX) * (x - netLastX)
+                                    + (y - netLastY) * (y - netLastY)
+                                    + (z - netLastZ) * (z - netLastZ)
+                            > 0.25;
             if (fresh) {
                 int base = netPendingCount * 3;
                 NET_PENDING[base] = (float) x;
@@ -936,7 +1014,12 @@ public final class ContrailRenderer {
     }
 
     private static void buildFrame(
-        Minecraft mc, LevelRenderFrame frame, LocalPlayer player, float partialTicks, double nowTicks, boolean emitting) {
+            Minecraft mc,
+            LevelRenderFrame frame,
+            LocalPlayer player,
+            float partialTicks,
+            double nowTicks,
+            boolean emitting) {
         double lifetime = Math.max(1.0, lifetimeSeconds());
         double widthScale = FxConfig.CONTRAIL_WIDTH_SCALE.get() * EffectOffsets.scale("contrail");
         double startGap = Math.max(0.0, FxConfig.CONTRAIL_START_GAP.get());
@@ -996,8 +1079,26 @@ public final class ContrailRenderer {
         occlusionHold = 0;
         occlusionTick = 0;
         if (count > 1) {
-            emitTrailPuffs(mc, mc.level, camX, camY, camZ, nowTicks, lifetime, startGap, widthScale, PX, PY, PZ, BIRTH, CUM, SEED, 8000,
-                oldest, count, headCum);
+            emitTrailPuffs(
+                    mc,
+                    mc.level,
+                    camX,
+                    camY,
+                    camZ,
+                    nowTicks,
+                    lifetime,
+                    startGap,
+                    widthScale,
+                    PX,
+                    PY,
+                    PZ,
+                    BIRTH,
+                    CUM,
+                    SEED,
+                    8000,
+                    oldest,
+                    count,
+                    headCum);
         }
 
         pruneRemoteTrails(nowTicks);
@@ -1009,8 +1110,26 @@ public final class ContrailRenderer {
                 if (!(remoteHeadCum < 0.0)) {
                     int remoteOldest = (remote.head - remote.count + 8000) % 8000;
                     double remoteLife = Math.max(lifetime, remote.lifetimeSeconds);
-                    emitTrailPuffs(mc, mc.level, camX, camY, camZ, remoteNow, remoteLife, startGap, widthScale, remote.px, remote.py,
-                        remote.pz, remote.birth, remote.cum, remote.seed, 8000, remoteOldest, remote.count, remoteHeadCum);
+                    emitTrailPuffs(
+                            mc,
+                            mc.level,
+                            camX,
+                            camY,
+                            camZ,
+                            remoteNow,
+                            remoteLife,
+                            startGap,
+                            widthScale,
+                            remote.px,
+                            remote.py,
+                            remote.pz,
+                            remote.birth,
+                            remote.cum,
+                            remote.seed,
+                            8000,
+                            remoteOldest,
+                            remote.count,
+                            remoteHeadCum);
                 }
             }
         }
@@ -1055,7 +1174,8 @@ public final class ContrailRenderer {
                                 double halfW = Math.min(600.0, OCC_R[o] * 0.6);
                                 double halfH = OCC_R[o];
                                 double puffPx = half * pxPerBlockScale / Math.max(1.0, puffDist);
-                                if (Math.abs(screenX - OCC_X[o]) + puffPx < halfW && Math.abs(screenY - OCC_Y[o]) + puffPx < halfH) {
+                                if (Math.abs(screenX - OCC_X[o]) + puffPx < halfW
+                                        && Math.abs(screenY - OCC_Y[o]) + puffPx < halfH) {
                                     behindModel = true;
                                     break;
                                 }
@@ -1108,17 +1228,26 @@ public final class ContrailRenderer {
         rawVertexCount = write / 7;
     }
 
-    private static void collectModelOccluders(Minecraft mc, double camX, double camY, double camZ, double pxPerBlockScale) {
+    private static void collectModelOccluders(
+            Minecraft mc, double camX, double camY, double camZ, double pxPerBlockScale) {
         occluderCount = 0;
 
         try {
             if (mc.player != null && !mc.options.getCameraType().isFirstPerson()) {
-                addOccluder(mc.player.getX(), mc.player.getY() + 0.9, mc.player.getZ(), camX, camY, camZ, pxPerBlockScale);
+                addOccluder(
+                        mc.player.getX(), mc.player.getY() + 0.9, mc.player.getZ(), camX, camY, camZ, pxPerBlockScale);
             }
 
             for (ContrailRenderer.Driven driven : DRIVEN.values()) {
                 if (RemoteHeadSync.isFresh(driven.id) && !driven.entity.isRemoved() && driven.entity != mc.player) {
-                    addOccluder(driven.entity.getX(), driven.entity.getY() + 0.9, driven.entity.getZ(), camX, camY, camZ, pxPerBlockScale);
+                    addOccluder(
+                            driven.entity.getX(),
+                            driven.entity.getY() + 0.9,
+                            driven.entity.getZ(),
+                            camX,
+                            camY,
+                            camZ,
+                            pxPerBlockScale);
                 }
             }
         } catch (Throwable t) {
@@ -1126,7 +1255,8 @@ public final class ContrailRenderer {
         }
     }
 
-    private static void addOccluder(double x, double y, double z, double camX, double camY, double camZ, double pxPerBlockScale) {
+    private static void addOccluder(
+            double x, double y, double z, double camX, double camY, double camZ, double pxPerBlockScale) {
         if (occluderCount < 8) {
             double relX = x - camX;
             double relY = y - camY;
@@ -1148,9 +1278,26 @@ public final class ContrailRenderer {
         }
     }
 
-    private static void emitTrailPuffs(Minecraft mc, Level level, double camX, double camY, double camZ, double nowTicks, double lifetime,
-        double startGap, double widthScale, double[] sx, double[] sy, double[] sz, double[] sBirth, double[] sCum, int[] sSeed,
-        int ringSize, int oldest, int trailCount, double headCum) {
+    private static void emitTrailPuffs(
+            Minecraft mc,
+            Level level,
+            double camX,
+            double camY,
+            double camZ,
+            double nowTicks,
+            double lifetime,
+            double startGap,
+            double widthScale,
+            double[] sx,
+            double[] sy,
+            double[] sz,
+            double[] sBirth,
+            double[] sCum,
+            int[] sSeed,
+            int ringSize,
+            int oldest,
+            int trailCount,
+            double headCum) {
         for (int k = 0; k < trailCount && puffCount < 6000; k++) {
             int idx = (oldest + k) % ringSize;
             double behind = headCum - sCum[idx];
@@ -1191,7 +1338,8 @@ public final class ContrailRenderer {
                         if (step <= 1 || (int) Math.round(behind / 2.0) % step == 0) {
                             if (frameOccludeTerrain) {
                                 int occlusionMask = camDistSq < 2250000.0 ? 1 : (camDistSq < 1.6E7 ? 3 : 7);
-                                if ((occlusionTick & occlusionMask) == 0 && terrainOccluded(level, camX, camY, camZ, px, py - 2.5, pz)) {
+                                if ((occlusionTick & occlusionMask) == 0
+                                        && terrainOccluded(level, camX, camY, camZ, px, py - 2.5, pz)) {
                                     occlusionHold = Math.max(step, occlusionMask + 1);
                                 }
 
@@ -1249,18 +1397,38 @@ public final class ContrailRenderer {
                                     int seed = sSeed[idx];
                                     double coreHalf = sizeAt(2.0, ageSec) * (0.85 + 0.3 * hash(seed, 1)) * widthScale;
                                     double coreAlpha = 0.550000011920929 * envelope * (0.85 + 0.15 * hash(seed, 2));
-                                    addPuff(px, py, pz, (float) coreHalf, hash(seed, 3) * 3.141592653589793 * 2.0, (float) coreAlpha, camX,
-                                        camY, camZ);
+                                    addPuff(
+                                            px,
+                                            py,
+                                            pz,
+                                            (float) coreHalf,
+                                            hash(seed, 3) * 3.141592653589793 * 2.0,
+                                            (float) coreAlpha,
+                                            camX,
+                                            camY,
+                                            camZ);
 
                                     for (int j = 1; j < keep; j++) {
                                         double ang = hash(seed, 10 + j) * 3.141592653589793 * 2.0;
-                                        double off = coreHalf * (0.2 + 0.55 * spread) * (0.6 + 0.8 * hash(seed, 20 + j));
+                                        double off =
+                                                coreHalf * (0.2 + 0.55 * spread) * (0.6 + 0.8 * hash(seed, 20 + j));
                                         double cx = px + (sideX * Math.cos(ang) + vx * Math.sin(ang)) * off;
                                         double cy = py + (sideY * Math.cos(ang) + vy * Math.sin(ang)) * off;
                                         double cz = pz + (sideZ * Math.cos(ang) + vz * Math.sin(ang)) * off;
-                                        float half = (float) (sizeAt(2.8, ageSec) * (0.7 + 0.55 * hash(seed, 30 + j)) * widthScale);
-                                        float alpha = (float) (0.20000000298023224 * envelope * (0.55 + 0.7 * hash(seed, 40 + j)));
-                                        addPuff(cx, cy, cz, half, hash(seed, 50 + j) * 3.141592653589793 * 2.0, alpha, camX, camY, camZ);
+                                        float half = (float)
+                                                (sizeAt(2.8, ageSec) * (0.7 + 0.55 * hash(seed, 30 + j)) * widthScale);
+                                        float alpha = (float)
+                                                (0.20000000298023224 * envelope * (0.55 + 0.7 * hash(seed, 40 + j)));
+                                        addPuff(
+                                                cx,
+                                                cy,
+                                                cz,
+                                                half,
+                                                hash(seed, 50 + j) * 3.141592653589793 * 2.0,
+                                                alpha,
+                                                camX,
+                                                camY,
+                                                camZ);
                                     }
                                 }
                             }
@@ -1271,28 +1439,90 @@ public final class ContrailRenderer {
         }
     }
 
-    public static void applyRemoteHead(int senderId, UUID playerId, double x, double y, double z, float yaw, float pitch, float qx,
-        float qy, float qz, float qw, int flags, int fxFlags, int stage, float throttle, float plume, float reveal, float countdownProgress,
-        float odElapsed, float odScale, float odCamDist) {
+    public static void applyRemoteHead(
+            int senderId,
+            UUID playerId,
+            double x,
+            double y,
+            double z,
+            float yaw,
+            float pitch,
+            float qx,
+            float qy,
+            float qz,
+            float qw,
+            int flags,
+            int fxFlags,
+            int stage,
+            float throttle,
+            float plume,
+            float reveal,
+            float countdownProgress,
+            float odElapsed,
+            float odScale,
+            float odCamDist) {
         try {
-            applyRemoteHeadInternal(senderId, playerId, x, y, z, yaw, pitch, qx, qy, qz, qw, flags, fxFlags, stage, throttle, plume, reveal,
-                countdownProgress, odElapsed, odScale, odCamDist);
+            applyRemoteHeadInternal(
+                    senderId,
+                    playerId,
+                    x,
+                    y,
+                    z,
+                    yaw,
+                    pitch,
+                    qx,
+                    qy,
+                    qz,
+                    qw,
+                    flags,
+                    fxFlags,
+                    stage,
+                    throttle,
+                    plume,
+                    reveal,
+                    countdownProgress,
+                    odElapsed,
+                    odScale,
+                    odCamDist);
         } catch (Throwable t) {
             LOG.debug("remote head apply failed: {}", t.toString());
             syncLog("rx ERROR sender=" + senderId + " " + t.getClass().getSimpleName() + ": " + t.getMessage());
         }
     }
 
-    private static void applyRemoteHeadInternal(int senderId, UUID playerId, double x, double y, double z, float yaw, float pitch, float qx,
-        float qy, float qz, float qw, int flags, int fxFlags, int stage, float throttle, float plume, float reveal, float countdownProgress,
-        float odElapsed, float odScale, float odCamDist) {
+    private static void applyRemoteHeadInternal(
+            int senderId,
+            UUID playerId,
+            double x,
+            double y,
+            double z,
+            float yaw,
+            float pitch,
+            float qx,
+            float qy,
+            float qz,
+            float qw,
+            int flags,
+            int fxFlags,
+            int stage,
+            float throttle,
+            float plume,
+            float reveal,
+            float countdownProgress,
+            float odElapsed,
+            float odScale,
+            float odCamDist) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null && mc.player != null && senderId != mc.player.getId() && !playerId.equals(mc.player.getUUID())) {
+        if (mc.level != null
+                && mc.player != null
+                && senderId != mc.player.getId()
+                && !playerId.equals(mc.player.getUUID())) {
             if (System.currentTimeMillis() - syncLogLastMs > 1000L) {
                 syncLogLastMs = System.currentTimeMillis();
-                syncLog("rx sender=" + senderId + " uuid=" + playerId + " driven=" + DRIVEN.size() + " x=" + String.format("%.0f", x)
-                    + " y=" + String.format("%.0f", y) + " z=" + String.format("%.0f", z)
-                    + " own=" + (mc.player == null ? -1 : mc.player.getId()));
+                syncLog("rx sender=" + senderId + " uuid=" + playerId + " driven=" + DRIVEN.size() + " x="
+                        + String.format("%.0f", x)
+                        + " y=" + String.format("%.0f", y) + " z=" + String.format("%.0f", z)
+                        + " own=" + (mc.player == null ? -1 : mc.player.getId()));
             }
 
             ContrailRenderer.Driven driven = DRIVEN.get(senderId);
@@ -1362,8 +1592,8 @@ public final class ContrailRenderer {
                     DRIVEN.put(senderId, driven);
                     if (headLoggedIds.add(senderId)) {
                         LOG.debug("contrail sync driving ghost {}", senderId);
-                        syncLog(
-                            "drive GHOST sender=" + senderId + " uuid=" + playerId + " id=" + ghost.getId() + " name=" + profile.name());
+                        syncLog("drive GHOST sender=" + senderId + " uuid=" + playerId + " id=" + ghost.getId()
+                                + " name=" + profile.name());
                     }
                 }
             }
@@ -1489,8 +1719,10 @@ public final class ContrailRenderer {
     public static double[] smoothedPose(UUID playerId, long nowMs) {
         if (playerId != null && !DRIVEN.isEmpty()) {
             for (ContrailRenderer.Driven driven : DRIVEN.values()) {
-                if (driven.playerId != null && driven.playerId.equals(playerId) && RemoteHeadSync.isFresh(driven.id)
-                    && !driven.entity.isRemoved()) {
+                if (driven.playerId != null
+                        && driven.playerId.equals(playerId)
+                        && RemoteHeadSync.isFresh(driven.id)
+                        && !driven.entity.isRemoved()) {
                     double[] pose = driven.poseAt(nowMs - 160L);
                     if (pose != null) {
                         return pose;
@@ -1509,8 +1741,10 @@ public final class ContrailRenderer {
     public static double[] trackedPose(UUID playerId) {
         if (playerId != null && !DRIVEN.isEmpty()) {
             for (ContrailRenderer.Driven driven : DRIVEN.values()) {
-                if (driven.playerId != null && driven.playerId.equals(playerId) && RemoteHeadSync.isFresh(driven.id)
-                    && !driven.entity.isRemoved()) {
+                if (driven.playerId != null
+                        && driven.playerId.equals(playerId)
+                        && RemoteHeadSync.isFresh(driven.id)
+                        && !driven.entity.isRemoved()) {
                     if (!trackedPoseLogged) {
                         trackedPoseLogged = true;
                         syncLog("tracked pose override active for " + playerId);
@@ -1530,7 +1764,8 @@ public final class ContrailRenderer {
         Minecraft mc = Minecraft.getInstance();
         if (!DRIVEN.isEmpty() && mc.level != null) {
             long now = System.currentTimeMillis();
-            Iterator<Entry<Integer, ContrailRenderer.Driven>> iterator = DRIVEN.entrySet().iterator();
+            Iterator<Entry<Integer, ContrailRenderer.Driven>> iterator =
+                    DRIVEN.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 ContrailRenderer.Driven driven = iterator.next().getValue();
@@ -1610,7 +1845,8 @@ public final class ContrailRenderer {
             double fy;
             double fz;
             if (attitude != null) {
-                Vector3f forward = attitude.transform(new Vector3f(0.0F, 0.0F, 1.0F)).normalize();
+                Vector3f forward =
+                        attitude.transform(new Vector3f(0.0F, 0.0F, 1.0F)).normalize();
                 fx = forward.x;
                 fy = forward.y;
                 fz = forward.z;
@@ -1633,7 +1869,9 @@ public final class ContrailRenderer {
             long nowMs = System.currentTimeMillis();
 
             for (ContrailRenderer.Driven driven : DRIVEN.values()) {
-                if (RemoteHeadSync.isFresh(driven.id) && !driven.entity.isRemoved() && nowMs - driven.fxFreshMs <= 1000L) {
+                if (RemoteHeadSync.isFresh(driven.id)
+                        && !driven.entity.isRemoved()
+                        && nowMs - driven.fxFreshMs <= 1000L) {
                     ContrailRenderer.RemoteFxState state = new ContrailRenderer.RemoteFxState();
                     state.entityId = driven.id;
                     state.playerId = driven.playerId;
@@ -1669,7 +1907,8 @@ public final class ContrailRenderer {
                     state.velX = driven.fxVelX;
                     state.velY = driven.fxVelY;
                     state.velZ = driven.fxVelZ;
-                    state.speed = Math.sqrt(state.velX * state.velX + state.velY * state.velY + state.velZ * state.velZ);
+                    state.speed =
+                            Math.sqrt(state.velX * state.velX + state.velY * state.velY + state.velZ * state.velZ);
                     state.odPath = driven.odPath;
                     out.add(state);
                 }
@@ -1702,21 +1941,22 @@ public final class ContrailRenderer {
             }
             EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
             CameraRenderState cameraState = frame.cameraRenderState() != null
-                ? frame.cameraRenderState()
-                : mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+                    ? frame.cameraRenderState()
+                    : mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
             renderingDrivenInternally = true;
 
             try {
                 long nowMs = System.currentTimeMillis();
                 long frameNanos = System.nanoTime();
                 float frameDt = lastDrivenFrameNanos == 0L
-                    ? 0.016F
-                    : Math.min(0.12F, Math.max(0.001F, (float) (frameNanos - lastDrivenFrameNanos) / 1.0E9F));
+                        ? 0.016F
+                        : Math.min(0.12F, Math.max(0.001F, (float) (frameNanos - lastDrivenFrameNanos) / 1.0E9F));
                 lastDrivenFrameNanos = frameNanos;
 
                 for (ContrailRenderer.Driven driven : DRIVEN.values()) {
                     if (RemoteHeadSync.isFresh(driven.id) && !driven.entity.isRemoved()) {
-                        boolean hostModelHidden = OdMeteorFx.shown() && ((driven.fxFlags & 4) != 0 || driven.fxCountdownProgress >= 1.0F);
+                        boolean hostModelHidden =
+                                OdMeteorFx.shown() && ((driven.fxFlags & 4) != 0 || driven.fxCountdownProgress >= 1.0F);
                         if (!hostModelHidden) {
                             double smoothX = driven.entity.getX();
                             double smoothY = driven.entity.getY();
@@ -1757,7 +1997,7 @@ public final class ContrailRenderer {
                             float savedXRotO = 0.0F;
                             if (replacePose) {
                                 EntityRenderer<?, ?> renderer = dispatcher.getRenderer(entity);
-                                if (!(renderer instanceof AvatarRenderer<?>) ) {
+                                if (!(renderer instanceof AvatarRenderer<?>)) {
                                     poseQuat = null;
                                     replacePose = false;
                                 }
@@ -1788,14 +2028,20 @@ public final class ContrailRenderer {
 
                                 if (replacePose) {
                                     frame.poseStack().translate(dx, dy, dz);
-                                    float pivot = driven.customPosePath ? 0.0F : HoverPose.pivotHeight(entity) * (1.0F - driven.poseRamp);
+                                    float pivot = driven.customPosePath
+                                            ? 0.0F
+                                            : HoverPose.pivotHeight(entity) * (1.0F - driven.poseRamp);
                                     frame.poseStack().rotateAround(poseQuat, 0.0F, pivot, 0.0F);
                                     frame.poseStack().translate(-dx, -dy, -dz);
                                     if (livingModel != null) {
-                                        float headLimit =
-                                            FxConfig.SPEC.isLoaded() ? FxConfig.MANEUVER_HEAD_PITCH_LIMIT.get().floatValue() : 25.0F;
+                                        float headLimit = FxConfig.SPEC.isLoaded()
+                                                ? FxConfig.MANEUVER_HEAD_PITCH_LIMIT
+                                                        .get()
+                                                        .floatValue()
+                                                : 25.0F;
                                         if (headLimit < 89.0F) {
-                                            livingModel.setXRot(Math.clamp(livingModel.getXRot(), -headLimit, headLimit));
+                                            livingModel.setXRot(
+                                                    Math.clamp(livingModel.getXRot(), -headLimit, headLimit));
                                             livingModel.xRotO = Math.clamp(livingModel.xRotO, -headLimit, headLimit);
                                         }
                                     }
@@ -1805,7 +2051,8 @@ public final class ContrailRenderer {
                                 poseProbeDriven = driven;
                                 poseProbeHooked = false;
                                 EntityRenderState renderState = dispatcher.extractEntity(entity, partialTicks);
-                                dispatcher.submit(renderState, cameraState, dx, dy, dz, frame.poseStack(), submitCollector);
+                                dispatcher.submit(
+                                        renderState, cameraState, dx, dy, dz, frame.poseStack(), submitCollector);
                             } finally {
                                 if (livingModel != null) {
                                     livingModel.yBodyRot = savedYBodyRot;
@@ -1835,22 +2082,27 @@ public final class ContrailRenderer {
     }
 
     private static void posePerFrameProbe(
-        ContrailRenderer.Driven driven, float smoothYaw, float bodyYaw, Quaternionf poseQuat, boolean replacePose) {
+            ContrailRenderer.Driven driven, float smoothYaw, float bodyYaw, Quaternionf poseQuat, boolean replacePose) {
         long now = System.currentTimeMillis();
         if (now - lastRemotePoseLogMs >= 1000L) {
             lastRemotePoseLogMs = now;
             String quat = poseQuat == null
-                ? "none"
-                : String.format(Locale.ROOT, "%.2f,%.2f,%.2f,%.2f", poseQuat.x, poseQuat.y, poseQuat.z, poseQuat.w);
+                    ? "none"
+                    : String.format(Locale.ROOT, "%.2f,%.2f,%.2f,%.2f", poseQuat.x, poseQuat.y, poseQuat.z, poseQuat.w);
             String text = "remote_pose sender=" + driven.id + " src=" + (driven.isGhost ? "GHOST" : "REAL") + " path="
-                + (driven.customPosePath ? "CUSTOM" : "VANILLA") + " ramp=" + String.format(Locale.ROOT, "%.2f", driven.poseRamp)
-                + " replace=" + replacePose + " att=" + driven.hasAttitude + " flag=" + driven.attitudeFlag
-                + " fly=" + ((driven.flags & 2) != 0) + " hover=" + ((driven.flags & 4) != 0) + " ground=" + driven.entity.onGround()
-                + " yaw=" + String.format(Locale.ROOT, "%.1f", smoothYaw) + " body=" + String.format(Locale.ROOT, "%.1f", bodyYaw)
-                + " lead=" + String.format(Locale.ROOT, "%.1f", Mth.wrapDegrees(smoothYaw - bodyYaw)) + " hspeed="
-                + String.format(
-                    Locale.ROOT, "%.2f", Math.sqrt((double) driven.fxVelX * driven.fxVelX + (double) driven.fxVelZ * driven.fxVelZ))
-                + " quat=" + quat;
+                    + (driven.customPosePath ? "CUSTOM" : "VANILLA") + " ramp="
+                    + String.format(Locale.ROOT, "%.2f", driven.poseRamp)
+                    + " replace=" + replacePose + " att=" + driven.hasAttitude + " flag=" + driven.attitudeFlag
+                    + " fly=" + ((driven.flags & 2) != 0) + " hover=" + ((driven.flags & 4) != 0) + " ground="
+                    + driven.entity.onGround()
+                    + " yaw=" + String.format(Locale.ROOT, "%.1f", smoothYaw) + " body="
+                    + String.format(Locale.ROOT, "%.1f", bodyYaw)
+                    + " lead=" + String.format(Locale.ROOT, "%.1f", Mth.wrapDegrees(smoothYaw - bodyYaw)) + " hspeed="
+                    + String.format(
+                            Locale.ROOT,
+                            "%.2f",
+                            Math.sqrt((double) driven.fxVelX * driven.fxVelX + (double) driven.fxVelZ * driven.fxVelZ))
+                    + " quat=" + quat;
             syncLog(text);
         }
     }
@@ -1865,7 +2117,8 @@ public final class ContrailRenderer {
                     NET_AGES[i] = (float) Math.max(0.0, newestBirth - NET_PENDING_BIRTH[i]);
                 }
 
-                ContrailNetwork.sendSamples(NET_PENDING, NET_AGES, netPendingCount, newestBirth, (float) lifetimeSeconds());
+                ContrailNetwork.sendSamples(
+                        NET_PENDING, NET_AGES, netPendingCount, newestBirth, (float) lifetimeSeconds());
                 netPendingCount = 0;
             } else {
                 netPendingCount = 0;
@@ -1874,7 +2127,8 @@ public final class ContrailRenderer {
         }
     }
 
-    public static void acceptRemoteSamples(int senderId, float[] points, float[] ages, int count, double senderTime, float senderLifetime) {
+    public static void acceptRemoteSamples(
+            int senderId, float[] points, float[] ages, int count, double senderTime, float senderLifetime) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null && count > 0) {
             if (senderId != mc.player.getId() && FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_CONTRAIL.get()) {
@@ -1922,7 +2176,8 @@ public final class ContrailRenderer {
     }
 
     private static void pruneRemoteTrails(double nowTicks) {
-        Iterator<Entry<Integer, ContrailRenderer.RemoteTrail>> iterator = REMOTE_TRAILS.entrySet().iterator();
+        Iterator<Entry<Integer, ContrailRenderer.RemoteTrail>> iterator =
+                REMOTE_TRAILS.entrySet().iterator();
 
         while (iterator.hasNext()) {
             ContrailRenderer.RemoteTrail trail = iterator.next().getValue();
@@ -1950,7 +2205,7 @@ public final class ContrailRenderer {
     }
 
     private static boolean terrainOccluded(
-        Level level, double camX, double camY, double camZ, double targetX, double targetY, double targetZ) {
+            Level level, double camX, double camY, double camZ, double targetX, double targetY, double targetZ) {
         double dx = targetX - camX;
         double dy = targetY - camY;
         double dz = targetZ - camZ;
@@ -2008,7 +2263,15 @@ public final class ContrailRenderer {
     }
 
     private static void addPuff(
-        double x, double y, double z, float half, double rotation, float alpha, double camX, double camY, double camZ) {
+            double x,
+            double y,
+            double z,
+            float half,
+            double rotation,
+            float alpha,
+            double camX,
+            double camY,
+            double camZ) {
         if (puffCount < 6000 && !(alpha <= 0.004F) && !(half <= 1.0E-4F)) {
             PUFF_X[puffCount] = (float) x;
             PUFF_Y[puffCount] = (float) y;
@@ -2122,7 +2385,9 @@ public final class ContrailRenderer {
 
             Vec3 end = from.add(delta.scale((dist - 0.15) / dist));
             HitResult hit = mc.level.clip(new ClipContext(from, end, Block.COLLIDER, Fluid.NONE, mc.player));
-            return hit.getType() != Type.MISS ? true : terrainOccluded(mc.level, from.x, from.y, from.z, end.x, end.y, end.z);
+            return hit.getType() != Type.MISS
+                    ? true
+                    : terrainOccluded(mc.level, from.x, from.y, from.z, end.x, end.y, end.z);
         } else {
             return false;
         }
@@ -2213,21 +2478,23 @@ public final class ContrailRenderer {
     }
 
     static {
-        Thread watchdog = new Thread(() -> {
-            while (true) {
-                try {
-                    Thread.sleep(2000L);
-                } catch (InterruptedException interrupted) {
-                    return;
-                }
+        Thread watchdog = new Thread(
+                () -> {
+                    while (true) {
+                        try {
+                            Thread.sleep(2000L);
+                        } catch (InterruptedException interrupted) {
+                            return;
+                        }
 
-                long now = System.currentTimeMillis();
-                if (now - lastClientTickMs >= 8000L && now - lastHangDumpMs >= 60000L) {
-                    lastHangDumpMs = now;
-                    writeHangDump(now - lastClientTickMs);
-                }
-            }
-        }, "superflight-hang-watchdog");
+                        long now = System.currentTimeMillis();
+                        if (now - lastClientTickMs >= 8000L && now - lastHangDumpMs >= 60000L) {
+                            lastHangDumpMs = now;
+                            writeHangDump(now - lastClientTickMs);
+                        }
+                    }
+                },
+                "superflight-hang-watchdog");
         watchdog.setDaemon(true);
         watchdog.start();
     }
@@ -2329,7 +2596,9 @@ public final class ContrailRenderer {
             }
 
             float yawRad = (float) Math.toRadians(180.0 - bodyYaw);
-            Quaternionf hover = this.customPosePath ? new Quaternionf() : new Quaternionf().rotationY(yawRad).mul(HoverPose.lean(this.entity, bodyYaw));
+            Quaternionf hover = this.customPosePath
+                    ? new Quaternionf()
+                    : new Quaternionf().rotationY(yawRad).mul(HoverPose.lean(this.entity, bodyYaw));
             Quaternionf flight = new Quaternionf();
             if (this.hasAttitude) {
                 double t;
@@ -2537,16 +2806,74 @@ public final class ContrailRenderer {
             double h11 = u3 - u2;
             double g0 = t2 - t0;
             double g1 = t3 - t1;
-            return new double[] {this.hermite(this.chronoX(k0), this.chronoX(k1), this.chronoX(k2), this.chronoX(k3), t0, t1, t2, t3, g0,
-                                     g1, span, h00, h10, h01, h11),
-                this.hermite(this.chronoY(k0), this.chronoY(k1), this.chronoY(k2), this.chronoY(k3), t0, t1, t2, t3, g0, g1, span, h00, h10,
-                    h01, h11),
-                this.hermite(this.chronoZ(k0), this.chronoZ(k1), this.chronoZ(k2), this.chronoZ(k3), t0, t1, t2, t3, g0, g1, span, h00, h10,
-                    h01, h11)};
+            return new double[] {
+                this.hermite(
+                        this.chronoX(k0),
+                        this.chronoX(k1),
+                        this.chronoX(k2),
+                        this.chronoX(k3),
+                        t0,
+                        t1,
+                        t2,
+                        t3,
+                        g0,
+                        g1,
+                        span,
+                        h00,
+                        h10,
+                        h01,
+                        h11),
+                this.hermite(
+                        this.chronoY(k0),
+                        this.chronoY(k1),
+                        this.chronoY(k2),
+                        this.chronoY(k3),
+                        t0,
+                        t1,
+                        t2,
+                        t3,
+                        g0,
+                        g1,
+                        span,
+                        h00,
+                        h10,
+                        h01,
+                        h11),
+                this.hermite(
+                        this.chronoZ(k0),
+                        this.chronoZ(k1),
+                        this.chronoZ(k2),
+                        this.chronoZ(k3),
+                        t0,
+                        t1,
+                        t2,
+                        t3,
+                        g0,
+                        g1,
+                        span,
+                        h00,
+                        h10,
+                        h01,
+                        h11)
+            };
         }
 
-        private double hermite(double p0, double p1, double p2, double p3, double t0, double t1, double t2, double t3, double g0, double g1,
-            double span, double h00, double h10, double h01, double h11) {
+        private double hermite(
+                double p0,
+                double p1,
+                double p2,
+                double p3,
+                double t0,
+                double t1,
+                double t2,
+                double t3,
+                double g0,
+                double g1,
+                double span,
+                double h00,
+                double h10,
+                double h01,
+                double h11) {
             double m1 = g0 > 1.0E-6 ? (p2 - p0) / g0 * span : p2 - p1;
             double m2 = g1 > 1.0E-6 ? (p3 - p1) / g1 * span : p2 - p1;
             return h00 * p1 + h10 * m1 + h01 * p2 + h11 * m2;
@@ -2669,7 +2996,7 @@ public final class ContrailRenderer {
 
             int idx = newest;
 
-            for (int walked = 0; walked<this.count&& this.birth[idx]> timeTicks; walked++) {
+            for (int walked = 0; walked < this.count && this.birth[idx] > timeTicks; walked++) {
                 idx = (idx - 1 + 8000) % 8000;
             }
 

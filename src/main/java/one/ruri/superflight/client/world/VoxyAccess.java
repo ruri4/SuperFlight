@@ -6,8 +6,16 @@ import java.lang.invoke.MethodType;
 import net.minecraft.world.level.Level;
 
 /** Reflective binding to Voxy's stored terrain. A record, so the JIT can inline the handles. */
-record VoxyAccess(int coarsestLevel, MethodHandle engineOf, MethodHandle retain, MethodHandle release, MethodHandle acquire,
-    MethodHandle drop, MethodHandle data, MethodHandle index, MethodHandle air) {
+record VoxyAccess(
+        int coarsestLevel,
+        MethodHandle engineOf,
+        MethodHandle retain,
+        MethodHandle release,
+        MethodHandle acquire,
+        MethodHandle drop,
+        MethodHandle data,
+        MethodHandle index,
+        MethodHandle air) {
     static VoxyAccess bind() throws ReflectiveOperationException {
         Class<?> engine = Class.forName("me.cortex.voxy.common.world.WorldEngine");
         Class<?> section = Class.forName("me.cortex.voxy.common.world.WorldSection");
@@ -16,18 +24,25 @@ record VoxyAccess(int coarsestLevel, MethodHandle engineOf, MethodHandle retain,
         MethodHandles.Lookup lookup = MethodHandles.publicLookup();
         MethodType refCount = MethodType.methodType(void.class);
         MethodType onObject = MethodType.methodType(void.class, Object.class);
-        return new VoxyAccess(engine.getField("MAX_LOD_LAYER").getInt(null),
-            lookup.findStatic(identifier, "ofEngineNullable", MethodType.methodType(engine, Level.class))
-                .asType(MethodType.methodType(Object.class, Level.class)),
-            lookup.findVirtual(engine, "acquireRef", refCount).asType(onObject),
-            lookup.findVirtual(engine, "releaseRef", refCount).asType(onObject),
-            lookup.findVirtual(engine, "acquireIfExists", MethodType.methodType(section, int.class, int.class, int.class, int.class))
-                .asType(MethodType.methodType(Object.class, Object.class, int.class, int.class, int.class, int.class)),
-            lookup.findVirtual(section, "release", MethodType.methodType(int.class)).asType(onObject),
-            lookup.findVirtual(section, "_unsafeGetRawDataArray", MethodType.methodType(long[].class))
-                .asType(MethodType.methodType(long[].class, Object.class)),
-            lookup.findStatic(section, "getIndex", MethodType.methodType(int.class, int.class, int.class, int.class)),
-            lookup.findStatic(mapper, "isAir", MethodType.methodType(boolean.class, long.class)));
+        return new VoxyAccess(
+                engine.getField("MAX_LOD_LAYER").getInt(null),
+                lookup.findStatic(identifier, "ofEngineNullable", MethodType.methodType(engine, Level.class))
+                        .asType(MethodType.methodType(Object.class, Level.class)),
+                lookup.findVirtual(engine, "acquireRef", refCount).asType(onObject),
+                lookup.findVirtual(engine, "releaseRef", refCount).asType(onObject),
+                lookup.findVirtual(
+                                engine,
+                                "acquireIfExists",
+                                MethodType.methodType(section, int.class, int.class, int.class, int.class))
+                        .asType(MethodType.methodType(
+                                Object.class, Object.class, int.class, int.class, int.class, int.class)),
+                lookup.findVirtual(section, "release", MethodType.methodType(int.class))
+                        .asType(onObject),
+                lookup.findVirtual(section, "_unsafeGetRawDataArray", MethodType.methodType(long[].class))
+                        .asType(MethodType.methodType(long[].class, Object.class)),
+                lookup.findStatic(
+                        section, "getIndex", MethodType.methodType(int.class, int.class, int.class, int.class)),
+                lookup.findStatic(mapper, "isAir", MethodType.methodType(boolean.class, long.class)));
     }
 
     /** Returns null while Voxy has no terrain open for the level. */

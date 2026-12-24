@@ -1,10 +1,6 @@
 package one.ruri.superflight.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.flight.MachBinds;
-import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.hud.UiSkin;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,6 +11,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import one.ruri.superflight.client.audio.PanelSounds;
+import one.ruri.superflight.client.flight.MachBinds;
+import one.ruri.superflight.client.hud.MsdfFont;
+import one.ruri.superflight.client.hud.UiSkin;
 
 public final class KeyBindScreen extends Screen {
     private static final int[] PRESS_OPTIONS = new int[] {2, 3, 4, 5};
@@ -93,7 +93,15 @@ public final class KeyBindScreen extends Screen {
     }
 
     private void drawButton(
-        GuiGraphicsExtractor graphics, float x, float y, float w, float h, String label, boolean primary, int mouseX, int mouseY) {
+            GuiGraphicsExtractor graphics,
+            float x,
+            float y,
+            float w,
+            float h,
+            String label,
+            boolean primary,
+            int mouseX,
+            int mouseY) {
         boolean hover = this.inside(mouseX, mouseY, x, y, w, h);
         if (this.vanilla()) {
             int fill = primary ? (hover ? -10575030 : -11630020) : (hover ? -6250336 : -7631989);
@@ -121,8 +129,13 @@ public final class KeyBindScreen extends Screen {
             graphics.fill((int) x, (int) (y + h) - 1, (int) (x + w), (int) (y + h), border);
             graphics.fill((int) x, (int) y, (int) x + 1, (int) (y + h), border);
             graphics.fill((int) (x + w) - 1, (int) y, (int) (x + w), (int) (y + h), border);
-            this.drawText(graphics, label, x + w / 2.0F - this.textWidth(label, 6.0F) / 2.0F, y + h / 2.0F + 5.0F, 6.0F,
-                labelColor);
+            this.drawText(
+                    graphics,
+                    label,
+                    x + w / 2.0F - this.textWidth(label, 6.0F) / 2.0F,
+                    y + h / 2.0F + 5.0F,
+                    6.0F,
+                    labelColor);
         }
     }
 
@@ -185,7 +198,7 @@ public final class KeyBindScreen extends Screen {
 
         this.drawText(graphics, MachBinds.name(this.action), cx + 16.0F, cy + 22.0F, 8.0F, this.titleColor());
         this.drawText(
-            graphics, "NOW: " + MachBinds.describe(this.action), cx + 16.0F, cy + 36.0F, 5.6F, this.subColor());
+                graphics, "NOW: " + MachBinds.describe(this.action), cx + 16.0F, cy + 36.0F, 5.6F, this.subColor());
         switch (this.step) {
             case 0:
                 this.renderChoose(graphics, cx, cy, mouseX, mouseY);
@@ -197,8 +210,13 @@ public final class KeyBindScreen extends Screen {
                 this.renderCapture(graphics, cx, cy);
         }
 
-        this.drawText(graphics, this.axisOnly ? "DELETE CLEAR · ESC BACK" : "ESC BACK", cx + 16.0F, cy + 184.0F, 5.0F,
-            this.hintColor());
+        this.drawText(
+                graphics,
+                this.axisOnly ? "DELETE CLEAR · ESC BACK" : "ESC BACK",
+                cx + 16.0F,
+                cy + 184.0F,
+                5.0F,
+                this.hintColor());
     }
 
     private void renderChoose(GuiGraphicsExtractor graphics, float cx, float cy, int mouseX, int mouseY) {
@@ -219,7 +237,8 @@ public final class KeyBindScreen extends Screen {
         for (int i = 0; i < PRESS_OPTIONS.length; i++) {
             float x = cx + 74.0F + i * 46.0F;
             boolean selected = this.presses == PRESS_OPTIONS[i];
-            this.drawButton(graphics, x, cy + 66.0F, 40.0F, 16.0F, String.valueOf(PRESS_OPTIONS[i]), selected, mouseX, mouseY);
+            this.drawButton(
+                    graphics, x, cy + 66.0F, 40.0F, 16.0F, String.valueOf(PRESS_OPTIONS[i]), selected, mouseX, mouseY);
         }
 
         this.drawText(graphics, "GAP:", cx + 16.0F, cy + 106.0F, 5.6F, this.subColor());
@@ -227,7 +246,8 @@ public final class KeyBindScreen extends Screen {
         for (int i = 0; i < INTERVAL_OPTIONS.length; i++) {
             float x = cx + 74.0F + i * 62.0F;
             boolean selected = this.interval == INTERVAL_OPTIONS[i];
-            this.drawButton(graphics, x, cy + 94.0F, 56.0F, 16.0F, INTERVAL_OPTIONS[i] + " ms", selected, mouseX, mouseY);
+            this.drawButton(
+                    graphics, x, cy + 94.0F, 56.0F, 16.0F, INTERVAL_OPTIONS[i] + " ms", selected, mouseX, mouseY);
         }
 
         this.drawButton(graphics, cx + 16.0F, cy + 126.0F, 150.0F, 22.0F, "RECORD KEY", true, mouseX, mouseY);
@@ -256,16 +276,25 @@ public final class KeyBindScreen extends Screen {
                 held.append(MachBinds.label(token));
             }
 
-            this.drawText(graphics, held.length() == 0 ? "(nothing held yet)" : held.toString(), cx + 16.0F,
-                cy + 100.0F, 7.0F, this.titleColor());
+            this.drawText(
+                    graphics,
+                    held.length() == 0 ? "(nothing held yet)" : held.toString(),
+                    cx + 16.0F,
+                    cy + 100.0F,
+                    7.0F,
+                    this.titleColor());
         } else {
             this.drawText(graphics, "WAITING...", cx + 16.0F, cy + 100.0F, 6.0F, this.hintColor());
         }
 
         if (this.pendingType == 2) {
-            this.drawText(graphics,
-                "SETUP: " + this.presses + " x / " + this.interval + " ms", cx + 16.0F,
-                cy + 120.0F, 5.4F, this.subColor());
+            this.drawText(
+                    graphics,
+                    "SETUP: " + this.presses + " x / " + this.interval + " ms",
+                    cx + 16.0F,
+                    cy + 120.0F,
+                    5.4F,
+                    this.subColor());
         }
     }
 

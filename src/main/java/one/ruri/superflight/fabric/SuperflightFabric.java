@@ -1,5 +1,6 @@
 package one.ruri.superflight.fabric;
 
+import net.fabricmc.api.ModInitializer;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
@@ -9,7 +10,6 @@ import one.ruri.superflight.item.ModItems;
 import one.ruri.superflight.network.ContrailNetwork;
 import one.ruri.superflight.survival.SurvivalConfig;
 import one.ruri.superflight.survival.SurvivalNetwork;
-import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 
 public final class SuperflightFabric implements ModInitializer {

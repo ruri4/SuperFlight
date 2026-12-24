@@ -71,8 +71,9 @@ final class VoxyCursor implements AutoCloseable {
                 return new Vec3(x + 0.5, y + 0.5, z + 0.5);
             }
 
-            double exit = Math.min(exitDistance(px, x, direction.x, shift),
-                Math.min(exitDistance(py, y, direction.y, shift), exitDistance(pz, z, direction.z, shift)));
+            double exit = Math.min(
+                    exitDistance(px, x, direction.x, shift),
+                    Math.min(exitDistance(py, y, direction.y, shift), exitDistance(pz, z, direction.z, shift)));
             travelled += Math.max(0.0, exit) + EDGE_STEP;
         }
 

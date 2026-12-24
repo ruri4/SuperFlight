@@ -29,7 +29,11 @@ public final class OnboardingHandler {
 
     public static void markCompleted() {
         try {
-            FabricLoader.getInstance().getConfigDir().resolve("superflight-onboarding.done").toFile().createNewFile();
+            FabricLoader.getInstance()
+                    .getConfigDir()
+                    .resolve("superflight-onboarding.done")
+                    .toFile()
+                    .createNewFile();
         } catch (Throwable e) {
             LOG.debug("onboarding completion marker not written: {}", e.toString());
         }
@@ -37,7 +41,11 @@ public final class OnboardingHandler {
 
     public static boolean alreadyCompleted() {
         try {
-            return FabricLoader.getInstance().getConfigDir().resolve("superflight-onboarding.done").toFile().exists();
+            return FabricLoader.getInstance()
+                    .getConfigDir()
+                    .resolve("superflight-onboarding.done")
+                    .toFile()
+                    .exists();
         } catch (Throwable ignored) {
             return false;
         }

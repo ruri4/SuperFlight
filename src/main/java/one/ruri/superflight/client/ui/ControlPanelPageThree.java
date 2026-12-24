@@ -1,12 +1,12 @@
 package one.ruri.superflight.client.ui;
 
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.audio.SoundPreviews;
 import one.ruri.superflight.client.render.EffectOffsets;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class ControlPanelPageThree {
     private static final float LEFT_X = 14.0F;
@@ -53,7 +53,8 @@ public final class ControlPanelPageThree {
             boolean clipped = maxScroll > 0.0F;
             if (clipped) {
                 graphics.enableScissor(
-                    (int) PanelDraw.sx(0.0F), (int) PanelDraw.sy(49.0F), (int) PanelDraw.sx(720.0F), (int) PanelDraw.sy(364.0F));
+                        (int) PanelDraw.sx(0.0F), (int) PanelDraw.sy(49.0F), (int) PanelDraw.sx(720.0F), (int)
+                                PanelDraw.sy(364.0F));
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(0.0F, -scrollY * PanelDraw.scale());
             }
@@ -142,18 +143,56 @@ public final class ControlPanelPageThree {
             PanelDraw.box(230.0F, top, 476.0F, height, 0.0F, PanelDraw.CARD, PanelDraw.LINE, 1.0F);
             header(230.0F, top, 476.0F, "THIRD PERSON SOUND", null);
             float rowTop = top + 4.0F + 12.0F;
-            ControlPanelPageTwo.thirdPersonVolumeRow(230.0F, 476.0F, rowTop, hits, "volRemoteMaster", FxConfig.REMOTE_MASTER_VOLUME.get(),
-                4.0, v -> FxConfig.setValue(FxConfig.REMOTE_MASTER_VOLUME, v), SoundPreviews::remoteMaster);
-            ControlPanelPageTwo.thirdPersonVolumeRow(230.0F, 476.0F, rowTop + rowH, hits, "volRemoteBoom",
-                FxConfig.REMOTE_BOOM_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.REMOTE_BOOM_VOLUME, v), SoundPreviews::remoteBoomPass);
-            ControlPanelPageTwo.thirdPersonVolumeRow(230.0F, 476.0F, rowTop + 2.0F * rowH, hits, "volRemoteAir",
-                FxConfig.REMOTE_AIR_VOLUME.get(), 4.0, v -> FxConfig.setValue(FxConfig.REMOTE_AIR_VOLUME, v), SoundPreviews::remoteAir);
-            ControlPanelPageTwo.thirdPersonVolumeRow(230.0F, 476.0F, rowTop + 3.0F * rowH, hits, "volRemoteSuper",
-                FxConfig.REMOTE_SUPER_VOLUME.get(), 4.0,
-                v -> FxConfig.setValue(FxConfig.REMOTE_SUPER_VOLUME, v), SoundPreviews::remoteSuper);
-            ControlPanelPageTwo.thirdPersonVolumeRow(230.0F, 476.0F, rowTop + 4.0F * rowH, hits, "volRemoteOd",
-                FxConfig.REMOTE_OD_VOLUME.get(), 4.0, v -> FxConfig.setValue(FxConfig.REMOTE_OD_VOLUME, v), SoundPreviews::remoteOdPass);
+            ControlPanelPageTwo.thirdPersonVolumeRow(
+                    230.0F,
+                    476.0F,
+                    rowTop,
+                    hits,
+                    "volRemoteMaster",
+                    FxConfig.REMOTE_MASTER_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.REMOTE_MASTER_VOLUME, v),
+                    SoundPreviews::remoteMaster);
+            ControlPanelPageTwo.thirdPersonVolumeRow(
+                    230.0F,
+                    476.0F,
+                    rowTop + rowH,
+                    hits,
+                    "volRemoteBoom",
+                    FxConfig.REMOTE_BOOM_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.REMOTE_BOOM_VOLUME, v),
+                    SoundPreviews::remoteBoomPass);
+            ControlPanelPageTwo.thirdPersonVolumeRow(
+                    230.0F,
+                    476.0F,
+                    rowTop + 2.0F * rowH,
+                    hits,
+                    "volRemoteAir",
+                    FxConfig.REMOTE_AIR_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.REMOTE_AIR_VOLUME, v),
+                    SoundPreviews::remoteAir);
+            ControlPanelPageTwo.thirdPersonVolumeRow(
+                    230.0F,
+                    476.0F,
+                    rowTop + 3.0F * rowH,
+                    hits,
+                    "volRemoteSuper",
+                    FxConfig.REMOTE_SUPER_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.REMOTE_SUPER_VOLUME, v),
+                    SoundPreviews::remoteSuper);
+            ControlPanelPageTwo.thirdPersonVolumeRow(
+                    230.0F,
+                    476.0F,
+                    rowTop + 4.0F * rowH,
+                    hits,
+                    "volRemoteOd",
+                    FxConfig.REMOTE_OD_VOLUME.get(),
+                    4.0,
+                    v -> FxConfig.setValue(FxConfig.REMOTE_OD_VOLUME, v),
+                    SoundPreviews::remoteOdPass);
             PanelDraw.popBlock();
         }
     }
@@ -179,8 +218,10 @@ public final class ControlPanelPageThree {
             float trackY = rowTop + 9.5F;
             PanelDraw.fill(trackLeft, trackY, trackWidth, 2.0F, PanelDraw.TRACK_SOFT);
             PanelDraw.fill(trackLeft, trackY, trackWidth * ratio, 2.0F, PanelDraw.BLUE);
-            PanelDraw.box(trackLeft + trackWidth * ratio - 4.0F, trackY - 3.0F, 8.0F, 8.0F, 4.0F, -1, PanelDraw.BLUE, 1.0F);
-            PanelDraw.textRight(String.format("%.0f s", value), rightX - chip - 5.0F, rowTop + 12.5F, 6.2F, PanelDraw.INK2, 0.04F);
+            PanelDraw.box(
+                    trackLeft + trackWidth * ratio - 4.0F, trackY - 3.0F, 8.0F, 8.0F, 4.0F, -1, PanelDraw.BLUE, 1.0F);
+            PanelDraw.textRight(
+                    String.format("%.0f s", value), rightX - chip - 5.0F, rowTop + 12.5F, 6.2F, PanelDraw.INK2, 0.04F);
             resetChip(rightX, rowTop, hits, () -> {
                 setContrailLifetime(90.0);
                 if (FxConfig.SPEC.isLoaded()) {
@@ -232,7 +273,12 @@ public final class ControlPanelPageThree {
                 }
 
                 PanelDraw.text(
-                    name(entry), 23.0F + (active ? 4.0F : 0.0F), rowTop + 14.0F, 6.9F, active ? PanelDraw.BLUE : PanelDraw.INK2, 0.08F);
+                        name(entry),
+                        23.0F + (active ? 4.0F : 0.0F),
+                        rowTop + 14.0F,
+                        6.9F,
+                        active ? PanelDraw.BLUE : PanelDraw.INK2,
+                        0.08F);
                 String id = entry.id();
                 boolean shown = EffectOffsets.visible(id);
                 float toggleW = 34.0F;
@@ -240,8 +286,13 @@ public final class ControlPanelPageThree {
                 float toggleX = 220.0F - toggleW - 4.0F;
                 float toggleY = rowTop + 3.0F;
                 PanelDraw.fill(toggleX, toggleY, toggleW, toggleH, shown ? PanelDraw.BLUE : PanelDraw.PALE);
-                PanelDraw.textCenter(shown ? "ON" : "OFF", toggleX + toggleW * 0.5F,
-                    toggleY + toggleH * 0.5F + 2.0F, 5.2F, shown ? PanelDraw.tone().onAccent() : PanelDraw.INK2, 0.05F);
+                PanelDraw.textCenter(
+                        shown ? "ON" : "OFF",
+                        toggleX + toggleW * 0.5F,
+                        toggleY + toggleH * 0.5F + 2.0F,
+                        5.2F,
+                        shown ? PanelDraw.tone().onAccent() : PanelDraw.INK2,
+                        0.05F);
                 hits.add(new PanelHit(toggleX, toggleY, toggleW, toggleH, () -> {
                     PanelSounds.click();
                     EffectOffsets.toggleVisible(id);
@@ -259,24 +310,24 @@ public final class ControlPanelPageThree {
     private static List<ControlPanelPageThree.Row> rowsFor(String id) {
         List<ControlPanelPageThree.Row> rows = new ArrayList<>(6);
         rows.add(new ControlPanelPageThree.Row(
-            "LEFT / RIGHT", 0, EffectOffsets.componentMin(id, 0), EffectOffsets.componentMax(id, 0), "%+.2f"));
+                "LEFT / RIGHT", 0, EffectOffsets.componentMin(id, 0), EffectOffsets.componentMax(id, 0), "%+.2f"));
         rows.add(new ControlPanelPageThree.Row(
-            "FRONT / BACK", 1, EffectOffsets.componentMin(id, 1), EffectOffsets.componentMax(id, 1), "%+.2f"));
+                "FRONT / BACK", 1, EffectOffsets.componentMin(id, 1), EffectOffsets.componentMax(id, 1), "%+.2f"));
         rows.add(new ControlPanelPageThree.Row(
-            "UP / DOWN", 2, EffectOffsets.componentMin(id, 2), EffectOffsets.componentMax(id, 2), "%+.2f"));
+                "UP / DOWN", 2, EffectOffsets.componentMin(id, 2), EffectOffsets.componentMax(id, 2), "%+.2f"));
         if (EffectOffsets.scalable(id)) {
             rows.add(new ControlPanelPageThree.Row(
-                "SIZE", 3, EffectOffsets.componentMin(id, 3), EffectOffsets.componentMax(id, 3), "%.2f"));
+                    "SIZE", 3, EffectOffsets.componentMin(id, 3), EffectOffsets.componentMax(id, 3), "%.2f"));
         }
 
         if (EffectOffsets.lengthAdjustable(id)) {
             rows.add(new ControlPanelPageThree.Row(
-                "LENGTH", 4, EffectOffsets.componentMin(id, 4), EffectOffsets.componentMax(id, 4), "%.2f"));
+                    "LENGTH", 4, EffectOffsets.componentMin(id, 4), EffectOffsets.componentMax(id, 4), "%.2f"));
         }
 
         if (EffectOffsets.spacingAdjustable(id)) {
             rows.add(new ControlPanelPageThree.Row(
-                "SPACING", 5, EffectOffsets.componentMin(id, 5), EffectOffsets.componentMax(id, 5), "%.2f"));
+                    "SPACING", 5, EffectOffsets.componentMin(id, 5), EffectOffsets.componentMax(id, 5), "%.2f"));
         }
 
         return rows;
@@ -288,8 +339,7 @@ public final class ControlPanelPageThree {
         float height = boxHeight(rows.size() + 1);
         if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.06F, 0.18F), 8.0F)) {
             PanelDraw.box(230.0F, 57.0F, 476.0F, height, 0.0F, PanelDraw.CARD, PanelDraw.LINE, 1.0F);
-            header(230.0F, 57.0F, 476.0F, "PARAMETERS",
-                "LEFT/RIGHT · FRONT/BACK · UP/DOWN");
+            header(230.0F, 57.0F, 476.0F, "PARAMETERS", "LEFT/RIGHT · FRONT/BACK · UP/DOWN");
             float firstTop = 57.0F + boxRowStart();
 
             for (int i = 0; i < rows.size(); i++) {
@@ -298,22 +348,29 @@ public final class ControlPanelPageThree {
             }
 
             float resetTop = firstTop + rows.size() * 21.0F;
-            button(697.0F, resetTop, "RESET EFFECT", hits, () -> {
-                for (int component = 0; component <= 5; component++) {
-                    EffectOffsets.setComponent(id, component, EffectOffsets.componentDefault(id, component));
-                }
+            button(
+                    697.0F,
+                    resetTop,
+                    "RESET EFFECT",
+                    hits,
+                    () -> {
+                        for (int component = 0; component <= 5; component++) {
+                            EffectOffsets.setComponent(id, component, EffectOffsets.componentDefault(id, component));
+                        }
 
-                EffectOffsets.flush();
-                ControlPanelScreen.showHint("Effect placement reset");
-            }, 88.0F);
+                        EffectOffsets.flush();
+                        ControlPanelScreen.showHint("Effect placement reset");
+                    },
+                    88.0F);
             button(599.0F, resetTop, "EDIT", hits, () -> EffectEditScreen.open(selected), 88.0F);
-            PanelDraw.text("POSITION / SIZE / LENGTH / SPACING", 239.0F, resetTop + 14.0F, 6.2F,
-                PanelDraw.MUTED, 0.06F);
+            PanelDraw.text(
+                    "POSITION / SIZE / LENGTH / SPACING", 239.0F, resetTop + 14.0F, 6.2F, PanelDraw.MUTED, 0.06F);
             PanelDraw.popBlock();
         }
     }
 
-    private static void sliderRow(float boxX, float boxWidth, float rowTop, List<PanelHit> hits, ControlPanelPageThree.Row row, String id) {
+    private static void sliderRow(
+            float boxX, float boxWidth, float rowTop, List<PanelHit> hits, ControlPanelPageThree.Row row, String id) {
         float labelX = boxX + 9.0F;
         PanelDraw.text(row.label(), labelX, rowTop + 14.0F, 6.9F, PanelDraw.INK2, 0.08F);
         float rightX = boxX + boxWidth - 9.0F;
@@ -328,7 +385,8 @@ public final class ControlPanelPageThree {
         PanelDraw.fill(trackLeft, trackY, trackWidth, 2.0F, PanelDraw.TRACK_SOFT);
         PanelDraw.fill(trackLeft, trackY, trackWidth * ratio, 2.0F, PanelDraw.BLUE);
         PanelDraw.box(trackLeft + trackWidth * ratio - 4.0F, trackY - 3.0F, 8.0F, 8.0F, 4.0F, -1, PanelDraw.BLUE, 1.0F);
-        PanelDraw.textRight(String.format(row.format(), value), rightX - chip - 5.0F, rowTop + 12.5F, 6.2F, PanelDraw.INK2, 0.04F);
+        PanelDraw.textRight(
+                String.format(row.format(), value), rightX - chip - 5.0F, rowTop + 12.5F, 6.2F, PanelDraw.INK2, 0.04F);
         resetChip(rightX, rowTop, hits, () -> {
             EffectOffsets.setComponent(id, row.component(), EffectOffsets.componentDefault(id, row.component()));
             EffectOffsets.flush();
@@ -362,7 +420,8 @@ public final class ControlPanelPageThree {
         }));
     }
 
-    private static void button(float rightX, float rowTop, String label, List<PanelHit> hits, Runnable action, float width) {
+    private static void button(
+            float rightX, float rowTop, String label, List<PanelHit> hits, Runnable action, float width) {
         float height = 16.0F;
         float x = rightX - width;
         float y = rowTop + 2.5F;

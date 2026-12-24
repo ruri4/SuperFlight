@@ -182,7 +182,8 @@ public final class Stage3Sequence {
             } else {
                 stage2Wind = new WindLoopSound(ModSounds.WIND_STAGE2);
                 EffectEditMode.playSound(mc.getSoundManager(), stage2Wind);
-                float tailGain = (float) (cfgDouble(FxConfig.MASTER_VOLUME, 1.0) * cfgDouble(FxConfig.WIND_MAX_VOLUME_MULT, 1.0));
+                float tailGain = (float)
+                        (cfgDouble(FxConfig.MASTER_VOLUME, 1.0) * cfgDouble(FxConfig.WIND_MAX_VOLUME_MULT, 1.0));
                 stage2Wind.setTarget(0.85F * tailGain, 1.0F);
                 stage2WindStarted = true;
                 LOG.debug("stage 2 wind layered over the stage 3 tail");
@@ -243,8 +244,19 @@ public final class Stage3Sequence {
             gain *= (float) FxConfig.MASTER_VOLUME.get().doubleValue();
         }
 
-        SoundInstance instance = new SimpleSoundInstance(location, SoundSource.PLAYERS, gain, pitch, RandomSource.create(), false, 0,
-            Attenuation.NONE, position.x + offset, position.y, position.z + offset, true);
+        SoundInstance instance = new SimpleSoundInstance(
+                location,
+                SoundSource.PLAYERS,
+                gain,
+                pitch,
+                RandomSource.create(),
+                false,
+                0,
+                Attenuation.NONE,
+                position.x + offset,
+                position.y,
+                position.z + offset,
+                true);
         mc.getSoundManager().play(instance);
         return instance;
     }

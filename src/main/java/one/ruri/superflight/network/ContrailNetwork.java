@@ -1,8 +1,5 @@
 package one.ruri.superflight.network;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.ClientContrailSync;
-import one.ruri.superflight.client.world.ClientNetwork;
 import java.util.Arrays;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -14,6 +11,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.world.ClientContrailSync;
+import one.ruri.superflight.client.world.ClientNetwork;
 import org.slf4j.Logger;
 
 public final class ContrailNetwork {
@@ -63,13 +63,19 @@ public final class ContrailNetwork {
         PayloadTypeRegistry.serverboundPlay().register(C2SPathHeights.TYPE, C2SPathHeights.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(S2CPathHeights.TYPE, S2CPathHeights.CODEC);
 
-        ServerPlayNetworking.registerGlobalReceiver(C2SSamples.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SSamples.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
         ServerPlayNetworking.registerGlobalReceiver(C2SHead.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
-        ServerPlayNetworking.registerGlobalReceiver(C2SFxEvent.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
-        ServerPlayNetworking.registerGlobalReceiver(C2SSonicBoom.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
-        ServerPlayNetworking.registerGlobalReceiver(C2SAudioCue.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
-        ServerPlayNetworking.registerGlobalReceiver(C2SPeerRequest.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
-        ServerPlayNetworking.registerGlobalReceiver(C2SPathHeights.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SFxEvent.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SSonicBoom.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SAudioCue.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SPeerRequest.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SPathHeights.TYPE, (payload, ctx) -> payload.handleServer(ctx.player()));
     }
 
     private static void broadcastExcept(ServerPlayer from, CustomPacketPayload payload) {
@@ -85,7 +91,8 @@ public final class ContrailNetwork {
         }
     }
 
-    public static void sendPeerRequest(int seq, int op, double x, double y, double z, float yaw, float pitch, int a, int b) {
+    public static void sendPeerRequest(
+            int seq, int op, double x, double y, double z, float yaw, float pitch, int a, int b) {
         ClientNetwork.sendToServer(new C2SPeerRequest(seq, op, x, y, z, yaw, pitch, a, b));
     }
 
@@ -127,15 +134,53 @@ public final class ContrailNetwork {
         ClientNetwork.sendToServer(new C2SAudioCue(kind, x, y, z));
     }
 
-    public static void sendFxEvent(int type, double x, double y, double z, float ax, float ay, float az, float a, float b, float c) {
+    public static void sendFxEvent(
+            int type, double x, double y, double z, float ax, float ay, float az, float a, float b, float c) {
         ClientNetwork.sendToServer(new C2SFxEvent(type, x, y, z, ax, ay, az, a, b, c));
     }
 
-    public static void sendHead(UUID playerId, double x, double y, double z, float yaw, float pitch, float qx, float qy, float qz, float qw,
-        int flags, int fxFlags, int stage, float throttle, float plume, float reveal, float countdownProgress, float odElapsed,
-        float odScale, float odCamDist) {
-        ClientNetwork.sendToServer(new C2SHead(playerId, x, y, z, yaw, pitch, qx, qy, qz, qw, flags, fxFlags, stage, throttle, plume,
-            reveal, countdownProgress, odElapsed, odScale, odCamDist));
+    public static void sendHead(
+            UUID playerId,
+            double x,
+            double y,
+            double z,
+            float yaw,
+            float pitch,
+            float qx,
+            float qy,
+            float qz,
+            float qw,
+            int flags,
+            int fxFlags,
+            int stage,
+            float throttle,
+            float plume,
+            float reveal,
+            float countdownProgress,
+            float odElapsed,
+            float odScale,
+            float odCamDist) {
+        ClientNetwork.sendToServer(new C2SHead(
+                playerId,
+                x,
+                y,
+                z,
+                yaw,
+                pitch,
+                qx,
+                qy,
+                qz,
+                qw,
+                flags,
+                fxFlags,
+                stage,
+                throttle,
+                plume,
+                reveal,
+                countdownProgress,
+                odElapsed,
+                odScale,
+                odCamDist));
     }
 
     public static void sendSamples(float[] points, float[] ages, int count, double senderTime, float lifetimeSeconds) {
@@ -186,9 +231,9 @@ public final class ContrailNetwork {
 
     public static final class C2SAudioCue implements CustomPacketPayload {
         public static final Type<ContrailNetwork.C2SAudioCue> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_audio_cue"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_audio_cue"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.C2SAudioCue> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SAudioCue::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SAudioCue::decode);
         private final int kind;
         private final double x;
         private final double y;
@@ -213,7 +258,8 @@ public final class ContrailNetwork {
         }
 
         public static ContrailNetwork.C2SAudioCue decode(FriendlyByteBuf buf) {
-            return new ContrailNetwork.C2SAudioCue(buf.readByte() & 255, buf.readDouble(), buf.readDouble(), buf.readDouble());
+            return new ContrailNetwork.C2SAudioCue(
+                    buf.readByte() & 255, buf.readDouble(), buf.readDouble(), buf.readDouble());
         }
 
         public void handleServer(ServerPlayer from) {
@@ -223,9 +269,9 @@ public final class ContrailNetwork {
 
     public static final class C2SFxEvent implements CustomPacketPayload {
         public static final Type<ContrailNetwork.C2SFxEvent> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_fx_event"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_fx_event"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.C2SFxEvent> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SFxEvent::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SFxEvent::decode);
         private final int type;
         private final double x;
         private final double y;
@@ -237,7 +283,8 @@ public final class ContrailNetwork {
         private final float b;
         private final float c;
 
-        public C2SFxEvent(int type, double x, double y, double z, float ax, float ay, float az, float a, float b, float c) {
+        public C2SFxEvent(
+                int type, double x, double y, double z, float ax, float ay, float az, float a, float b, float c) {
             this.type = type;
             this.x = x;
             this.y = y;
@@ -283,15 +330,27 @@ public final class ContrailNetwork {
 
         public void handleServer(ServerPlayer from) {
             broadcastExcept(
-                from, new S2CFxEvent(from.getId(), this.type, this.x, this.y, this.z, this.ax, this.ay, this.az, this.a, this.b, this.c));
+                    from,
+                    new S2CFxEvent(
+                            from.getId(),
+                            this.type,
+                            this.x,
+                            this.y,
+                            this.z,
+                            this.ax,
+                            this.ay,
+                            this.az,
+                            this.a,
+                            this.b,
+                            this.c));
         }
     }
 
     public static final class C2SHead implements CustomPacketPayload {
         public static final Type<ContrailNetwork.C2SHead> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_head"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_head"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.C2SHead> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SHead::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SHead::decode);
         private final UUID playerId;
         private final double x;
         private final double y;
@@ -313,9 +372,27 @@ public final class ContrailNetwork {
         private final float odScale;
         private final float odCamDist;
 
-        public C2SHead(UUID playerId, double x, double y, double z, float yaw, float pitch, float qx, float qy, float qz, float qw,
-            int flags, int fxFlags, int stage, float throttle, float plume, float reveal, float countdownProgress, float odElapsed,
-            float odScale, float odCamDist) {
+        public C2SHead(
+                UUID playerId,
+                double x,
+                double y,
+                double z,
+                float yaw,
+                float pitch,
+                float qx,
+                float qy,
+                float qz,
+                float qw,
+                int flags,
+                int fxFlags,
+                int stage,
+                float throttle,
+                float plume,
+                float reveal,
+                float countdownProgress,
+                float odElapsed,
+                float odScale,
+                float odCamDist) {
             this.playerId = playerId;
             this.x = x;
             this.y = y;
@@ -386,23 +463,62 @@ public final class ContrailNetwork {
             float odElapsed = buf.readFloat();
             float odScale = buf.readFloat();
             float odCamDist = buf.readFloat();
-            return new ContrailNetwork.C2SHead(playerId, x, y, z, yaw, pitch, qx, qy, qz, qw, flags, fxFlags, stage, throttle, plume,
-                reveal, countdownProgress, odElapsed, odScale, odCamDist);
+            return new ContrailNetwork.C2SHead(
+                    playerId,
+                    x,
+                    y,
+                    z,
+                    yaw,
+                    pitch,
+                    qx,
+                    qy,
+                    qz,
+                    qw,
+                    flags,
+                    fxFlags,
+                    stage,
+                    throttle,
+                    plume,
+                    reveal,
+                    countdownProgress,
+                    odElapsed,
+                    odScale,
+                    odCamDist);
         }
 
         public void handleServer(ServerPlayer from) {
-            broadcastExcept(from,
-                new S2CHead(from.getId(), this.playerId, this.x, this.y, this.z, this.yaw, this.pitch, this.qx, this.qy, this.qz, this.qw,
-                    this.flags, this.fxFlags, this.stage, this.throttle, this.plume, this.reveal, this.countdownProgress, this.odElapsed,
-                    this.odScale, this.odCamDist));
+            broadcastExcept(
+                    from,
+                    new S2CHead(
+                            from.getId(),
+                            this.playerId,
+                            this.x,
+                            this.y,
+                            this.z,
+                            this.yaw,
+                            this.pitch,
+                            this.qx,
+                            this.qy,
+                            this.qz,
+                            this.qw,
+                            this.flags,
+                            this.fxFlags,
+                            this.stage,
+                            this.throttle,
+                            this.plume,
+                            this.reveal,
+                            this.countdownProgress,
+                            this.odElapsed,
+                            this.odScale,
+                            this.odCamDist));
         }
     }
 
     public static final class C2SPathHeights implements CustomPacketPayload {
         public static final Type<ContrailNetwork.C2SPathHeights> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_path_heights"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_path_heights"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.C2SPathHeights> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SPathHeights::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SPathHeights::decode);
         private final int count;
         private final int[] xs;
         private final int[] zs;
@@ -446,9 +562,9 @@ public final class ContrailNetwork {
 
     public static final class C2SPeerRequest implements CustomPacketPayload {
         public static final Type<ContrailNetwork.C2SPeerRequest> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_peer_request"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_peer_request"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.C2SPeerRequest> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SPeerRequest::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SPeerRequest::decode);
         private final int seq;
         private final int op;
         private final double x;
@@ -488,20 +604,29 @@ public final class ContrailNetwork {
         }
 
         public static ContrailNetwork.C2SPeerRequest decode(FriendlyByteBuf buf) {
-            return new ContrailNetwork.C2SPeerRequest(buf.readVarInt(), buf.readByte() & 255, buf.readDouble(), buf.readDouble(),
-                buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readVarInt());
+            return new ContrailNetwork.C2SPeerRequest(
+                    buf.readVarInt(),
+                    buf.readByte() & 255,
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readFloat(),
+                    buf.readFloat(),
+                    buf.readVarInt(),
+                    buf.readVarInt());
         }
 
         public void handleServer(ServerPlayer from) {
-            PeerBridgeServer.handleRequest(from, this.seq, this.op, this.x, this.y, this.z, this.yaw, this.pitch, this.a, this.b);
+            PeerBridgeServer.handleRequest(
+                    from, this.seq, this.op, this.x, this.y, this.z, this.yaw, this.pitch, this.a, this.b);
         }
     }
 
     public static final class C2SSamples implements CustomPacketPayload {
         public static final Type<ContrailNetwork.C2SSamples> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_samples"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_samples"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.C2SSamples> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SSamples::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SSamples::decode);
         private final int count;
         private final float[] points;
         private final float[] ages;
@@ -536,16 +661,23 @@ public final class ContrailNetwork {
         public void handleServer(ServerPlayer from) {
             if (this.count > 0) {
                 broadcastExcept(
-                    from, new S2CSamples(from.getId(), this.count, this.points, this.ages, this.senderTime, this.lifetimeSeconds));
+                        from,
+                        new S2CSamples(
+                                from.getId(),
+                                this.count,
+                                this.points,
+                                this.ages,
+                                this.senderTime,
+                                this.lifetimeSeconds));
             }
         }
     }
 
     public static final class C2SSonicBoom implements CustomPacketPayload {
         public static final Type<ContrailNetwork.C2SSonicBoom> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_sonic_boom"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/c2s_sonic_boom"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.C2SSonicBoom> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SSonicBoom::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.C2SSonicBoom::decode);
         private final double x;
         private final double y;
         private final double z;
@@ -570,7 +702,8 @@ public final class ContrailNetwork {
         }
 
         public static ContrailNetwork.C2SSonicBoom decode(FriendlyByteBuf buf) {
-            return new ContrailNetwork.C2SSonicBoom(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat());
+            return new ContrailNetwork.C2SSonicBoom(
+                    buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat());
         }
 
         public void handleServer(ServerPlayer from) {
@@ -580,9 +713,9 @@ public final class ContrailNetwork {
 
     public static final class S2CAudioCue implements CustomPacketPayload {
         public static final Type<ContrailNetwork.S2CAudioCue> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_audio_cue"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_audio_cue"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.S2CAudioCue> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CAudioCue::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CAudioCue::decode);
         private final int senderId;
         private final int kind;
         private final double x;
@@ -611,7 +744,7 @@ public final class ContrailNetwork {
 
         public static ContrailNetwork.S2CAudioCue decode(FriendlyByteBuf buf) {
             return new ContrailNetwork.S2CAudioCue(
-                buf.readVarInt(), buf.readByte() & 255, buf.readDouble(), buf.readDouble(), buf.readDouble());
+                    buf.readVarInt(), buf.readByte() & 255, buf.readDouble(), buf.readDouble(), buf.readDouble());
         }
 
         public void applyClient() {
@@ -621,9 +754,9 @@ public final class ContrailNetwork {
 
     public static final class S2CFxEvent implements CustomPacketPayload {
         public static final Type<ContrailNetwork.S2CFxEvent> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_fx_event"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_fx_event"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.S2CFxEvent> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CFxEvent::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CFxEvent::decode);
         private final int senderId;
         private final int type;
         private final double x;
@@ -636,7 +769,18 @@ public final class ContrailNetwork {
         private final float b;
         private final float c;
 
-        public S2CFxEvent(int senderId, int type, double x, double y, double z, float ax, float ay, float az, float a, float b, float c) {
+        public S2CFxEvent(
+                int senderId,
+                int type,
+                double x,
+                double y,
+                double z,
+                float ax,
+                float ay,
+                float az,
+                float a,
+                float b,
+                float c) {
             this.senderId = senderId;
             this.type = type;
             this.x = x;
@@ -685,15 +829,25 @@ public final class ContrailNetwork {
 
         public void applyClient() {
             ClientContrailSync.acceptFxEvent(
-                this.senderId, this.type, this.x, this.y, this.z, this.ax, this.ay, this.az, this.a, this.b, this.c);
+                    this.senderId,
+                    this.type,
+                    this.x,
+                    this.y,
+                    this.z,
+                    this.ax,
+                    this.ay,
+                    this.az,
+                    this.a,
+                    this.b,
+                    this.c);
         }
     }
 
     public static final class S2CHead implements CustomPacketPayload {
         public static final Type<ContrailNetwork.S2CHead> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_head"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_head"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.S2CHead> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CHead::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CHead::decode);
         private final int senderId;
         private final UUID playerId;
         private final double x;
@@ -716,9 +870,28 @@ public final class ContrailNetwork {
         private final float odScale;
         private final float odCamDist;
 
-        public S2CHead(int senderId, UUID playerId, double x, double y, double z, float yaw, float pitch, float qx, float qy, float qz,
-            float qw, int flags, int fxFlags, int stage, float throttle, float plume, float reveal, float countdownProgress,
-            float odElapsed, float odScale, float odCamDist) {
+        public S2CHead(
+                int senderId,
+                UUID playerId,
+                double x,
+                double y,
+                double z,
+                float yaw,
+                float pitch,
+                float qx,
+                float qy,
+                float qz,
+                float qw,
+                int flags,
+                int fxFlags,
+                int stage,
+                float throttle,
+                float plume,
+                float reveal,
+                float countdownProgress,
+                float odElapsed,
+                float odScale,
+                float odCamDist) {
             this.senderId = senderId;
             this.playerId = playerId;
             this.x = x;
@@ -792,22 +965,61 @@ public final class ContrailNetwork {
             float odElapsed = buf.readFloat();
             float odScale = buf.readFloat();
             float odCamDist = buf.readFloat();
-            return new ContrailNetwork.S2CHead(senderId, playerId, x, y, z, yaw, pitch, qx, qy, qz, qw, flags, fxFlags, stage, throttle,
-                plume, reveal, countdownProgress, odElapsed, odScale, odCamDist);
+            return new ContrailNetwork.S2CHead(
+                    senderId,
+                    playerId,
+                    x,
+                    y,
+                    z,
+                    yaw,
+                    pitch,
+                    qx,
+                    qy,
+                    qz,
+                    qw,
+                    flags,
+                    fxFlags,
+                    stage,
+                    throttle,
+                    plume,
+                    reveal,
+                    countdownProgress,
+                    odElapsed,
+                    odScale,
+                    odCamDist);
         }
 
         public void applyClient() {
-            ClientContrailSync.acceptHead(this.senderId, this.playerId, this.x, this.y, this.z, this.yaw, this.pitch, this.qx, this.qy,
-                this.qz, this.qw, this.flags, this.fxFlags, this.stage, this.throttle, this.plume, this.reveal, this.countdownProgress,
-                this.odElapsed, this.odScale, this.odCamDist);
+            ClientContrailSync.acceptHead(
+                    this.senderId,
+                    this.playerId,
+                    this.x,
+                    this.y,
+                    this.z,
+                    this.yaw,
+                    this.pitch,
+                    this.qx,
+                    this.qy,
+                    this.qz,
+                    this.qw,
+                    this.flags,
+                    this.fxFlags,
+                    this.stage,
+                    this.throttle,
+                    this.plume,
+                    this.reveal,
+                    this.countdownProgress,
+                    this.odElapsed,
+                    this.odScale,
+                    this.odCamDist);
         }
     }
 
     public static final class S2CPathHeights implements CustomPacketPayload {
         public static final Type<ContrailNetwork.S2CPathHeights> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_path_heights"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_path_heights"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.S2CPathHeights> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CPathHeights::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CPathHeights::decode);
         private final int count;
         private final int[] xs;
         private final int[] zs;
@@ -856,9 +1068,9 @@ public final class ContrailNetwork {
 
     public static final class S2CPeerReply implements CustomPacketPayload {
         public static final Type<ContrailNetwork.S2CPeerReply> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_peer_reply"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_peer_reply"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.S2CPeerReply> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CPeerReply::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CPeerReply::decode);
         private final int seq;
         private final int op;
         private final int status;
@@ -890,7 +1102,12 @@ public final class ContrailNetwork {
 
         public static ContrailNetwork.S2CPeerReply decode(FriendlyByteBuf buf) {
             return new ContrailNetwork.S2CPeerReply(
-                buf.readVarInt(), buf.readByte() & 255, buf.readByte() & 255, buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+                    buf.readVarInt(),
+                    buf.readByte() & 255,
+                    buf.readByte() & 255,
+                    buf.readVarInt(),
+                    buf.readVarInt(),
+                    buf.readVarInt());
         }
 
         public void applyClient() {
@@ -900,9 +1117,9 @@ public final class ContrailNetwork {
 
     public static final class S2CSamples implements CustomPacketPayload {
         public static final Type<ContrailNetwork.S2CSamples> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_samples"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_samples"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.S2CSamples> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CSamples::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CSamples::decode);
         private final int senderId;
         private final int count;
         private final float[] points;
@@ -910,7 +1127,8 @@ public final class ContrailNetwork {
         private final double senderTime;
         private final float lifetimeSeconds;
 
-        public S2CSamples(int senderId, int count, float[] points, float[] ages, double senderTime, float lifetimeSeconds) {
+        public S2CSamples(
+                int senderId, int count, float[] points, float[] ages, double senderTime, float lifetimeSeconds) {
             this.senderId = senderId;
             this.count = count;
             this.points = points;
@@ -935,19 +1153,21 @@ public final class ContrailNetwork {
             ContrailNetwork.Batch batch = ContrailNetwork.readPoints(buf);
             double senderTime = buf.readDouble();
             float lifetimeSeconds = buf.readFloat();
-            return new ContrailNetwork.S2CSamples(senderId, batch.count, batch.points, batch.ages, senderTime, lifetimeSeconds);
+            return new ContrailNetwork.S2CSamples(
+                    senderId, batch.count, batch.points, batch.ages, senderTime, lifetimeSeconds);
         }
 
         public void applyClient() {
-            ClientContrailSync.accept(this.senderId, this.points, this.ages, this.count, this.senderTime, this.lifetimeSeconds);
+            ClientContrailSync.accept(
+                    this.senderId, this.points, this.ages, this.count, this.senderTime, this.lifetimeSeconds);
         }
     }
 
     public static final class S2CSonicBoom implements CustomPacketPayload {
         public static final Type<ContrailNetwork.S2CSonicBoom> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_sonic_boom"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "contrail/s2c_sonic_boom"));
         public static final StreamCodec<FriendlyByteBuf, ContrailNetwork.S2CSonicBoom> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CSonicBoom::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), ContrailNetwork.S2CSonicBoom::decode);
         private final int senderId;
         private final double x;
         private final double y;
@@ -976,7 +1196,7 @@ public final class ContrailNetwork {
 
         public static ContrailNetwork.S2CSonicBoom decode(FriendlyByteBuf buf) {
             return new ContrailNetwork.S2CSonicBoom(
-                buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat());
+                    buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat());
         }
 
         public void applyClient() {

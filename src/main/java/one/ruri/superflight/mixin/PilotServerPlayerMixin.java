@@ -7,7 +7,11 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(ServerPlayer.class)
 public abstract class PilotServerPlayerMixin implements PilotServerPlayerAccess {
-    @Accessor("requestedViewDistance") @Override public abstract int superflight$getRequestedViewDistance();
+    @Accessor("requestedViewDistance")
+    @Override
+    public abstract int superflight$getRequestedViewDistance();
 
-    @Accessor("requestedViewDistance") @Override public abstract void superflight$setRequestedViewDistance(int var1);
+    @Accessor("requestedViewDistance")
+    @Override
+    public abstract void superflight$setRequestedViewDistance(int var1);
 }

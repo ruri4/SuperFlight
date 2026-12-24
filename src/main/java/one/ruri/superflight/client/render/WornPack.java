@@ -33,7 +33,7 @@ public final class WornPack {
     private static final float FAST_REVEAL_STEP = 0.2F;
     private static final long DRAWN_NANOS = 250_000_000L;
     private static final Identifier DISSOLVE_MASK =
-        Identifier.fromNamespaceAndPath("superflight", "textures/effect/jetpack_dissolve.png");
+            Identifier.fromNamespaceAndPath("superflight", "textures/effect/jetpack_dissolve.png");
     private static final Map<Integer, Motion> MOTIONS = new HashMap<>();
     private static @Nullable WornPackMesh mesh;
 
@@ -60,8 +60,11 @@ public final class WornPack {
             boolean wasBuilding = motion.presence.building();
             motion.tick(signal);
             // The boost deploy plays its own servo sound, and replaced player models never show this pack.
-            if (player == mc.player && motion.presence.building() && !wasBuilding && signal.reveal <= 0.02F
-                && !RealisticFlight.isYsmModelHandled()) {
+            if (player == mc.player
+                    && motion.presence.building()
+                    && !wasBuilding
+                    && signal.reveal <= 0.02F
+                    && !RealisticFlight.isYsmModelHandled()) {
                 AfterburnerFx.playBuildSound();
             }
         }
@@ -87,7 +90,11 @@ public final class WornPack {
 
     /** Draws the pack on the torso. The pose stack is at the model root and the model already holds this frame's pose. */
     public static void submit(
-        PoseStack poseStack, SubmitNodeCollector collector, HumanoidModel<?> model, AvatarRenderState state, int light) {
+            PoseStack poseStack,
+            SubmitNodeCollector collector,
+            HumanoidModel<?> model,
+            AvatarRenderState state,
+            int light) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(state.id) instanceof AbstractClientPlayer player)) {
             return;
@@ -116,11 +123,12 @@ public final class WornPack {
         WornPackMesh.Look look = motion.look(partial, presence, state.bodyRot, age);
         boolean building = presence < 1.0F;
         RenderType solid = building
-            ? RenderTypes.entityCutoutDissolve(AfterburnerFx.JETPACK_TEXTURE, DISSOLVE_MASK)
-            : RenderTypes.entityCutout(AfterburnerFx.JETPACK_TEXTURE);
+                ? RenderTypes.entityCutoutDissolve(AfterburnerFx.JETPACK_TEXTURE, DISSOLVE_MASK)
+                : RenderTypes.entityCutout(AfterburnerFx.JETPACK_TEXTURE);
         poseStack.pushPose();
         model.body.translateAndRotate(poseStack);
-        collector.submitCustomGeometry(poseStack, solid, (pose, out) -> parts.writeSolid(pose, out, look, light, overlay));
+        collector.submitCustomGeometry(
+                poseStack, solid, (pose, out) -> parts.writeSolid(pose, out, look, light, overlay));
         if (building || look.flame().visible() || look.rings().visible()) {
             WornPackGlow.capture(collector, parts, poseStack.last(), look, age);
         }
@@ -159,7 +167,8 @@ public final class WornPack {
         boolean powered = flying && ElytraPhysics.wearingUnit(player) && !FuelGauge.empty();
         float throttle = SpeedLock.isLocked() ? 1.0F : (float) Throttle.value();
         float climb = (float) player.getDeltaMovement().y;
-        return new WornPackJet.Drive(powered, DabrBoost.getStage(), throttle, AfterburnerFx.plumeStrength(), climb, localOverdrive());
+        return new WornPackJet.Drive(
+                powered, DabrBoost.getStage(), throttle, AfterburnerFx.plumeStrength(), climb, localOverdrive());
     }
 
     private static float localOverdrive() {
@@ -178,7 +187,8 @@ public final class WornPack {
         }
 
         boolean hovering = ContrailRenderer.isRemoteHovering(player);
-        boolean active = hovering || remote.drive().inOverdrive() || remote.drive().powered() || remote.reveal() > 0.02F;
+        boolean active =
+                hovering || remote.drive().inOverdrive() || remote.drive().powered() || remote.reveal() > 0.02F;
         boolean shown = remote.enabled() && (active || MachDriveItem.isWorn(player));
         return new Signal(shown, active, hovering, remote.reveal(), remote.drive());
     }
@@ -233,15 +243,21 @@ public final class WornPack {
             float out = this.hover.at(partial);
             float half = this.cruise.at(partial);
             float wide = this.deploy.at(partial);
-            WornPackMesh.Shape shape = WornPackMesh.Shape.FOLDED.blend(WornPackMesh.Shape.HOVER, out)
-                                           .blend(WornPackMesh.Shape.CRUISE, half)
-                                           .blend(WornPackMesh.Shape.FLIGHT, wide);
+            WornPackMesh.Shape shape = WornPackMesh.Shape.FOLDED
+                    .blend(WornPackMesh.Shape.HOVER, out)
+                    .blend(WornPackMesh.Shape.CRUISE, half)
+                    .blend(WornPackMesh.Shape.FLIGHT, wide);
             float powered = Math.clamp(Math.max(half, wide), 0.0F, 1.0F);
             float hovering = Math.clamp(out, 0.0F, 1.0F) * (1.0F - powered);
             float awake = Math.clamp(Math.max(out, powered), 0.0F, 1.0F);
             WornPackJet.Flame flame = this.jet.at(partial, age).dimmed(WornPackWire.smooth(0.4F, 0.9F, presence));
             return new WornPackMesh.Look(
-                shape, this.gimbal(bodyYaw, hovering), Mth.lerp(awake, IDLE_GLOW, 1.0F), presence, this.rings.at(partial), flame);
+                    shape,
+                    this.gimbal(bodyYaw, hovering),
+                    Mth.lerp(awake, IDLE_GLOW, 1.0F),
+                    presence,
+                    this.rings.at(partial),
+                    flame);
         }
 
         /** Turns the engines back against the body lean so the exhaust stays close to straight down. */

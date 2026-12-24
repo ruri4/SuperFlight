@@ -3,7 +3,6 @@ package one.ruri.superflight.client.flight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
@@ -55,8 +54,10 @@ public final class SpeedLock {
             lastTapMs = 0L;
             lockTapMs = 0L;
             commitAtMs = 0L;
-            LOG.debug("speed lock engaged from the quick menu at {}/t ({} km/h)", String.format("%.2f", targetSpeed),
-                String.format("%.0f", lockedKmh()));
+            LOG.debug(
+                    "speed lock engaged from the quick menu at {}/t ({} km/h)",
+                    String.format("%.2f", targetSpeed),
+                    String.format("%.0f", lockedKmh()));
             return true;
         } else {
             return false;
@@ -110,7 +111,9 @@ public final class SpeedLock {
             if (!(speed < 0.05) && !(targetSpeed < 0.05)) {
                 double accel = maxAccelPerTick();
                 double gain = accel * DabrBoost.gearFade(DabrBoost.getStage(), speed);
-                double wanted = speed < targetSpeed ? Math.min(targetSpeed, speed + gain) : Math.max(targetSpeed, speed - accel * 0.25);
+                double wanted = speed < targetSpeed
+                        ? Math.min(targetSpeed, speed + gain)
+                        : Math.max(targetSpeed, speed - accel * 0.25);
                 player.setDeltaMovement(motion.scale(wanted / speed));
             }
         }

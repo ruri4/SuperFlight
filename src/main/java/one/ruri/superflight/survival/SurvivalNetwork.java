@@ -1,7 +1,5 @@
 package one.ruri.superflight.survival;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.ClientNetwork;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.FriendlyByteBuf;
@@ -11,10 +9,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.world.ClientNetwork;
 import org.slf4j.Logger;
 
 public final class SurvivalNetwork {
     private static final Logger LOG = ModLog.forClass(SurvivalNetwork.class);
+
     public static void registerCommon() {
         PayloadTypeRegistry.clientboundPlay().register(StateMessage.TYPE, StateMessage.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Feedback.TYPE, Feedback.CODEC);
@@ -22,9 +23,11 @@ public final class SurvivalNetwork {
         PayloadTypeRegistry.serverboundPlay().register(FlightReport.TYPE, FlightReport.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Action.TYPE, Action.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(
-            FlightReport.TYPE, (payload, context) -> context.server().execute(() -> payload.handleServer(context.player())));
+                FlightReport.TYPE,
+                (payload, context) -> context.server().execute(() -> payload.handleServer(context.player())));
         ServerPlayNetworking.registerGlobalReceiver(
-            Action.TYPE, (payload, context) -> context.server().execute(() -> payload.handleServer(context.player())));
+                Action.TYPE,
+                (payload, context) -> context.server().execute(() -> payload.handleServer(context.player())));
     }
 
     public static void sendAction(int action) {
@@ -36,14 +39,25 @@ public final class SurvivalNetwork {
             try {
                 ServerPlayNetworking.send(player, new Feedback(feedback));
             } catch (Throwable ignored) {
-                LOG.debug("survival feedback send failed for {}: {}", player.getName().getString(), ignored.toString());
+                LOG.debug(
+                        "survival feedback send failed for {}: {}",
+                        player.getName().getString(),
+                        ignored.toString());
             }
         }
     }
 
-    public static void sendReport(int stage, boolean flying, boolean hover, double speed, double altitude, boolean thrust,
-        boolean jumpIgnition, boolean boostIgnition) {
-        ClientNetwork.sendToServer(new FlightReport(stage, flying, hover, speed, altitude, thrust, jumpIgnition, boostIgnition));
+    public static void sendReport(
+            int stage,
+            boolean flying,
+            boolean hover,
+            double speed,
+            double altitude,
+            boolean thrust,
+            boolean jumpIgnition,
+            boolean boostIgnition) {
+        ClientNetwork.sendToServer(
+                new FlightReport(stage, flying, hover, speed, altitude, thrust, jumpIgnition, boostIgnition));
     }
 
     public static void send(ServerPlayer player) {
@@ -54,7 +68,10 @@ public final class SurvivalNetwork {
                     ServerPlayNetworking.send(player, OperatorMessage.of(player));
                 }
             } catch (Throwable ignored) {
-                LOG.debug("survival state send failed for {}: {}", player.getName().getString(), ignored.toString());
+                LOG.debug(
+                        "survival state send failed for {}: {}",
+                        player.getName().getString(),
+                        ignored.toString());
             }
         }
     }
@@ -62,9 +79,10 @@ public final class SurvivalNetwork {
     private SurvivalNetwork() {}
 
     public static final class Action implements CustomPacketPayload {
-        public static final Type<SurvivalNetwork.Action> TYPE = new Type(Identifier.fromNamespaceAndPath("superflight", "survival/action"));
+        public static final Type<SurvivalNetwork.Action> TYPE =
+                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/action"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.Action> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Action::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Action::decode);
         private final int action;
 
         private Action(int action) {
@@ -92,7 +110,8 @@ public final class SurvivalNetwork {
             } else {
                 feedback = switch (this.action) {
                     case 0 -> SurvivalEngine.upgradeMk(player).feedback();
-                    case 1, 2, 3, 4 -> SurvivalEngine.upgradeTrack(player, this.action - 1).feedback();
+                    case 1, 2, 3, 4 ->
+                        SurvivalEngine.upgradeTrack(player, this.action - 1).feedback();
                     case 5 -> SurvivalEngine.chargeFromInventory(player);
                     default -> SurvivalFeedback.fail(14);
                 };
@@ -105,9 +124,9 @@ public final class SurvivalNetwork {
 
     public static final class Feedback implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.Feedback> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "survival/feedback"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/feedback"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.Feedback> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Feedback::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.Feedback::decode);
         private final SurvivalFeedback feedback;
 
         private Feedback(SurvivalFeedback feedback) {
@@ -129,7 +148,12 @@ public final class SurvivalNetwork {
 
         public static SurvivalNetwork.Feedback decode(FriendlyByteBuf buf) {
             return new SurvivalNetwork.Feedback(new SurvivalFeedback(
-                buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readVarInt(), buf.readUtf(128), buf.readBoolean()));
+                    buf.readVarInt(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readVarInt(),
+                    buf.readUtf(128),
+                    buf.readBoolean()));
         }
 
         public void applyClient() {
@@ -139,9 +163,9 @@ public final class SurvivalNetwork {
 
     public static final class FlightReport implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.FlightReport> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "survival/flight_report"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/flight_report"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.FlightReport> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.FlightReport::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.FlightReport::decode);
         private final int stage;
         private final boolean flying;
         private final boolean hover;
@@ -151,8 +175,15 @@ public final class SurvivalNetwork {
         private final boolean jumpIgnition;
         private final boolean boostIgnition;
 
-        private FlightReport(int stage, boolean flying, boolean hover, double speed, double altitude, boolean thrust, boolean jumpIgnition,
-            boolean boostIgnition) {
+        private FlightReport(
+                int stage,
+                boolean flying,
+                boolean hover,
+                double speed,
+                double altitude,
+                boolean thrust,
+                boolean jumpIgnition,
+                boolean boostIgnition) {
             this.stage = stage;
             this.flying = flying;
             this.hover = hover;
@@ -179,21 +210,36 @@ public final class SurvivalNetwork {
         }
 
         public static SurvivalNetwork.FlightReport decode(FriendlyByteBuf buf) {
-            return new SurvivalNetwork.FlightReport(buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readDouble(),
-                buf.readDouble(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
+            return new SurvivalNetwork.FlightReport(
+                    buf.readVarInt(),
+                    buf.readBoolean(),
+                    buf.readBoolean(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readBoolean(),
+                    buf.readBoolean(),
+                    buf.readBoolean());
         }
 
         public void handleServer(ServerPlayer player) {
             SurvivalReports.update(
-                player, this.stage, this.flying, this.hover, this.speed, this.altitude, this.thrust, this.jumpIgnition, this.boostIgnition);
+                    player,
+                    this.stage,
+                    this.flying,
+                    this.hover,
+                    this.speed,
+                    this.altitude,
+                    this.thrust,
+                    this.jumpIgnition,
+                    this.boostIgnition);
         }
     }
 
     public static final class StateMessage implements CustomPacketPayload {
         public static final Type<SurvivalNetwork.StateMessage> TYPE =
-            new Type(Identifier.fromNamespaceAndPath("superflight", "survival/state"));
+                new Type(Identifier.fromNamespaceAndPath("superflight", "survival/state"));
         public static final StreamCodec<FriendlyByteBuf, SurvivalNetwork.StateMessage> CODEC =
-            StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.StateMessage::decode);
+                StreamCodec.of((buf, msg) -> msg.encode(buf), SurvivalNetwork.StateMessage::decode);
         private final boolean active;
         private final boolean creative;
         private final int mk;
@@ -219,10 +265,31 @@ public final class SurvivalNetwork {
         private final long[] stageTicks;
         private final long[] counters;
 
-        private StateMessage(boolean active, boolean creative, int mk, int heatLevel, int coolLevel, int fuelLevel, int recoveryLevel,
-            double mileageKm, boolean hasCore, double fuel, double heat, double tank, double cap, boolean offline, long flightTicks,
-            double distanceKm, double maxSpeedKmh, double maxAltitude, double fuelCharged, long firstFlightDay, long maxSessionTicks,
-            double fuelBurned, long[] stageTicks, long[] counters) {
+        private StateMessage(
+                boolean active,
+                boolean creative,
+                int mk,
+                int heatLevel,
+                int coolLevel,
+                int fuelLevel,
+                int recoveryLevel,
+                double mileageKm,
+                boolean hasCore,
+                double fuel,
+                double heat,
+                double tank,
+                double cap,
+                boolean offline,
+                long flightTicks,
+                double distanceKm,
+                double maxSpeedKmh,
+                double maxAltitude,
+                double fuelCharged,
+                long firstFlightDay,
+                long maxSessionTicks,
+                double fuelBurned,
+                long[] stageTicks,
+                long[] counters) {
             this.active = active;
             this.creative = creative;
             this.mk = mk;
@@ -267,22 +334,41 @@ public final class SurvivalNetwork {
                 stageTicks[i] = MachPlayerData.stageTicks(player, i);
             }
 
-            long[] counters = new long[] {MachPlayerData.counter(player, MachPlayerData.Counter.OVERDRIVE),
+            long[] counters = new long[] {
+                MachPlayerData.counter(player, MachPlayerData.Counter.OVERDRIVE),
                 MachPlayerData.counter(player, MachPlayerData.Counter.BORDER_JUMP),
                 MachPlayerData.counter(player, MachPlayerData.Counter.OVERHEAT),
                 MachPlayerData.counter(player, MachPlayerData.Counter.CRASH),
                 MachPlayerData.counter(player, MachPlayerData.Counter.UPGRADE),
                 MachPlayerData.counter(player, MachPlayerData.Counter.CORE_LOST),
                 MachPlayerData.counter(player, MachPlayerData.Counter.CHARGE),
-                MachPlayerData.counter(player, MachPlayerData.Counter.FLIGHT)};
-            return new SurvivalNetwork.StateMessage(SurvivalConfig.survivalEnabled() && !player.isCreative() && !player.isSpectator(),
-                player.isCreative(), MachPlayerData.mk(player), heatLevel, coolLevel, fuelLevel, recoveryLevel,
-                MachPlayerData.mileageKm(player), worn, free ? SurvivalRules.tankMax(fuelLevel) : (worn ? MachCoreData.fuel(core) : 0.0),
-                free ? 0.0 : (worn ? MachCoreData.heat(core) : 0.0), SurvivalRules.tankMax(fuelLevel), SurvivalRules.heatCap(heatLevel),
-                !free && worn && MachCoreData.offline(core), MachPlayerData.flightTicks(player), MachPlayerData.distanceKm(player),
-                MachPlayerData.maxSpeedKmh(player), MachPlayerData.maxAltitude(player), MachPlayerData.fuelCharged(player),
-                MachPlayerData.firstFlightDay(player), MachPlayerData.maxSessionTicks(player), MachPlayerData.fuelBurned(player),
-                stageTicks, counters);
+                MachPlayerData.counter(player, MachPlayerData.Counter.FLIGHT)
+            };
+            return new SurvivalNetwork.StateMessage(
+                    SurvivalConfig.survivalEnabled() && !player.isCreative() && !player.isSpectator(),
+                    player.isCreative(),
+                    MachPlayerData.mk(player),
+                    heatLevel,
+                    coolLevel,
+                    fuelLevel,
+                    recoveryLevel,
+                    MachPlayerData.mileageKm(player),
+                    worn,
+                    free ? SurvivalRules.tankMax(fuelLevel) : (worn ? MachCoreData.fuel(core) : 0.0),
+                    free ? 0.0 : (worn ? MachCoreData.heat(core) : 0.0),
+                    SurvivalRules.tankMax(fuelLevel),
+                    SurvivalRules.heatCap(heatLevel),
+                    !free && worn && MachCoreData.offline(core),
+                    MachPlayerData.flightTicks(player),
+                    MachPlayerData.distanceKm(player),
+                    MachPlayerData.maxSpeedKmh(player),
+                    MachPlayerData.maxAltitude(player),
+                    MachPlayerData.fuelCharged(player),
+                    MachPlayerData.firstFlightDay(player),
+                    MachPlayerData.maxSessionTicks(player),
+                    MachPlayerData.fuelBurned(player),
+                    stageTicks,
+                    counters);
         }
 
         public Type<SurvivalNetwork.StateMessage> type() {
@@ -323,10 +409,31 @@ public final class SurvivalNetwork {
         }
 
         public static SurvivalNetwork.StateMessage decode(FriendlyByteBuf buf) {
-            return new SurvivalNetwork.StateMessage(buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
-                buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readBoolean(), buf.readDouble(),
-                buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean(), buf.readLong(), buf.readDouble(), buf.readDouble(),
-                buf.readDouble(), buf.readDouble(), buf.readLong(), buf.readLong(), buf.readDouble(), readLongs(buf, 6), readLongs(buf, 8));
+            return new SurvivalNetwork.StateMessage(
+                    buf.readBoolean(),
+                    buf.readBoolean(),
+                    buf.readVarInt(),
+                    buf.readVarInt(),
+                    buf.readVarInt(),
+                    buf.readVarInt(),
+                    buf.readVarInt(),
+                    buf.readDouble(),
+                    buf.readBoolean(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readBoolean(),
+                    buf.readLong(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readDouble(),
+                    buf.readLong(),
+                    buf.readLong(),
+                    buf.readDouble(),
+                    readLongs(buf, 6),
+                    readLongs(buf, 8));
         }
 
         private static long[] readLongs(FriendlyByteBuf buf, int count) {
@@ -340,10 +447,31 @@ public final class SurvivalNetwork {
         }
 
         public void applyClient() {
-            SurvivalClientState.update(this.active, this.creative, this.mk, this.heatLevel, this.coolLevel, this.fuelLevel,
-                this.recoveryLevel, this.mileageKm, this.hasCore, this.fuel, this.heat, this.tank, this.cap, this.offline, this.flightTicks,
-                this.distanceKm, this.maxSpeedKmh, this.maxAltitude, this.fuelCharged, this.firstFlightDay, this.maxSessionTicks,
-                this.fuelBurned, this.stageTicks, this.counters);
+            SurvivalClientState.update(
+                    this.active,
+                    this.creative,
+                    this.mk,
+                    this.heatLevel,
+                    this.coolLevel,
+                    this.fuelLevel,
+                    this.recoveryLevel,
+                    this.mileageKm,
+                    this.hasCore,
+                    this.fuel,
+                    this.heat,
+                    this.tank,
+                    this.cap,
+                    this.offline,
+                    this.flightTicks,
+                    this.distanceKm,
+                    this.maxSpeedKmh,
+                    this.maxAltitude,
+                    this.fuelCharged,
+                    this.firstFlightDay,
+                    this.maxSessionTicks,
+                    this.fuelBurned,
+                    this.stageTicks,
+                    this.counters);
         }
     }
 }

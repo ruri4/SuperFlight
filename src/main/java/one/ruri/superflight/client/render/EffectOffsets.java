@@ -1,8 +1,5 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.CoreGate;
-import one.ruri.superflight.client.ui.EffectWheelScreen;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -17,14 +14,21 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.flight.CoreGate;
+import one.ruri.superflight.client.ui.EffectWheelScreen;
 import org.slf4j.Logger;
 
 public final class EffectOffsets {
     private static final Logger LOG = ModLog.forClass(EffectOffsets.class);
-    public static final List<EffectOffsets.Entry> EFFECTS = List.of(new EffectOffsets.Entry("afterburner", "Jetpack flames"),
-        new EffectOffsets.Entry("thruster", "Jetpack"), new EffectOffsets.Entry("airflow", "Supersonic airflow"),
-        new EffectOffsets.Entry("vapour", "Condensation cloud"), new EffectOffsets.Entry("contrail", "Contrail"),
-        new EffectOffsets.Entry("odmeteor", "OD meteor"), new EffectOffsets.Entry("orb", "Charge orbs"));
+    public static final List<EffectOffsets.Entry> EFFECTS = List.of(
+            new EffectOffsets.Entry("afterburner", "Jetpack flames"),
+            new EffectOffsets.Entry("thruster", "Jetpack"),
+            new EffectOffsets.Entry("airflow", "Supersonic airflow"),
+            new EffectOffsets.Entry("vapour", "Condensation cloud"),
+            new EffectOffsets.Entry("contrail", "Contrail"),
+            new EffectOffsets.Entry("odmeteor", "OD meteor"),
+            new EffectOffsets.Entry("orb", "Charge orbs"));
     private static final Map<String, double[]> VALUES = new LinkedHashMap<>();
     private static final Map<String, Boolean> VISIBLE = new LinkedHashMap<>();
     private static final double STEP = 0.02;
@@ -247,7 +251,9 @@ public final class EffectOffsets {
         if (local.lengthSqr() < 1.0E-8 || player == null) {
             return Vec3.ZERO;
         } else {
-            return EffectSpace.active(player) ? EffectSpace.toWorld(EffectSpace.rotation(), local) : EffectAnchor.local(player, local);
+            return EffectSpace.active(player)
+                    ? EffectSpace.toWorld(EffectSpace.rotation(), local)
+                    : EffectAnchor.local(player, local);
         }
     }
 
@@ -271,8 +277,10 @@ public final class EffectOffsets {
         double[] defaults = fresh(id);
         System.arraycopy(defaults, 0, v, 0, defaults.length);
         save();
-        announce(Minecraft.getInstance(),
-            displayName(id) + (scalable(id) ? ": position, size and length reset to default" : ": position reset to zero"));
+        announce(
+                Minecraft.getInstance(),
+                displayName(id)
+                        + (scalable(id) ? ": position, size and length reset to default" : ": position reset to zero"));
     }
 
     private static void announce(Minecraft mc, String text) {
@@ -392,25 +400,26 @@ public final class EffectOffsets {
         if (file != null) {
             try {
                 Files.createDirectories(file.getParent());
-                StringBuilder text = new StringBuilder("# layout 2: x lateral, y towards the head, z out of the back").append('\n');
+                StringBuilder text =
+                        new StringBuilder("# layout 2: x lateral, y towards the head, z out of the back").append('\n');
 
                 for (EffectOffsets.Entry entry : EFFECTS) {
                     double[] v = VALUES.get(entry.id());
                     text.append(entry.id())
-                        .append('=')
-                        .append(String.format(Locale.ROOT, "%.3f", v[0]))
-                        .append(',')
-                        .append(String.format(Locale.ROOT, "%.3f", v[1]))
-                        .append(',')
-                        .append(String.format(Locale.ROOT, "%.3f", v[2]))
-                        .append(',')
-                        .append(String.format(Locale.ROOT, "%.3f", v[3]))
-                        .append(',')
-                        .append(String.format(Locale.ROOT, "%.3f", v[4]))
-                        .append(',')
-                        .append(String.format(Locale.ROOT, "%.3f", v[5]))
-                        .append(VISIBLE.getOrDefault(entry.id(), Boolean.TRUE) ? ",1" : ",0")
-                        .append('\n');
+                            .append('=')
+                            .append(String.format(Locale.ROOT, "%.3f", v[0]))
+                            .append(',')
+                            .append(String.format(Locale.ROOT, "%.3f", v[1]))
+                            .append(',')
+                            .append(String.format(Locale.ROOT, "%.3f", v[2]))
+                            .append(',')
+                            .append(String.format(Locale.ROOT, "%.3f", v[3]))
+                            .append(',')
+                            .append(String.format(Locale.ROOT, "%.3f", v[4]))
+                            .append(',')
+                            .append(String.format(Locale.ROOT, "%.3f", v[5]))
+                            .append(VISIBLE.getOrDefault(entry.id(), Boolean.TRUE) ? ",1" : ",0")
+                            .append('\n');
                 }
 
                 Files.writeString(file, text.toString(), StandardCharsets.UTF_8);
@@ -424,9 +433,9 @@ public final class EffectOffsets {
         double[] v = values(id);
         List<String> out = new ArrayList<>(1);
         out.add("X " + f(v[0]) + "  Y " + f(v[1]) + "  Z " + f(v[2])
-            + (scalable(id) ? "  size " + String.format(Locale.ROOT, "%.2f", v[3]) : "")
-            + (lengthAdjustable(id) ? "  length " + String.format(Locale.ROOT, "%.2f", v[4]) : "")
-            + (spacingAdjustable(id) ? "  spacing " + String.format(Locale.ROOT, "%.2f", v[5]) : ""));
+                + (scalable(id) ? "  size " + String.format(Locale.ROOT, "%.2f", v[3]) : "")
+                + (lengthAdjustable(id) ? "  length " + String.format(Locale.ROOT, "%.2f", v[4]) : "")
+                + (spacingAdjustable(id) ? "  spacing " + String.format(Locale.ROOT, "%.2f", v[5]) : ""));
         return out;
     }
 

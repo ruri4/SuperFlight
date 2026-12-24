@@ -11,10 +11,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(IntegratedServer.class)
 public class PilotIntegratedServerMixin {
-    @Redirect(method = "tickServer",
-        at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
-    private Object
-    superflight$keepSharedViewDistance(OptionInstance<Integer> option) {
+    @Redirect(
+            method = "tickServer",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            ordinal = 0,
+                            target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
+    private Object superflight$keepSharedViewDistance(OptionInstance<Integer> option) {
         if (PilotChunkRadius.isSuppressIntegratedViewSync()) {
             MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
             if (server != null) {

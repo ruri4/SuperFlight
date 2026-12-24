@@ -1,10 +1,10 @@
 package one.ruri.superflight.mixin;
 
-import one.ruri.superflight.client.flight.ElytraPhysics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import one.ruri.superflight.client.flight.ElytraPhysics;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

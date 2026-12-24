@@ -19,12 +19,16 @@ public final class PilotChunkRadius {
 
     public static void registerTickets() {
         if (PILOT_LOAD_TICKET == null) {
-            PILOT_LOAD_TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE,
-                Identifier.fromNamespaceAndPath("superflight", "pilot_load"), new TicketType(0L, TicketType.FLAG_LOADING));
+            PILOT_LOAD_TICKET = Registry.register(
+                    BuiltInRegistries.TICKET_TYPE,
+                    Identifier.fromNamespaceAndPath("superflight", "pilot_load"),
+                    new TicketType(0L, TicketType.FLAG_LOADING));
         }
         if (PILOT_SIM_TICKET == null) {
-            PILOT_SIM_TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE, Identifier.fromNamespaceAndPath("superflight", "pilot_sim"),
-                new TicketType(0L, TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
+            PILOT_SIM_TICKET = Registry.register(
+                    BuiltInRegistries.TICKET_TYPE,
+                    Identifier.fromNamespaceAndPath("superflight", "pilot_sim"),
+                    new TicketType(0L, TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE));
         }
     }
 

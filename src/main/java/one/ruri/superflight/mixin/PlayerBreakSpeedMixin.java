@@ -15,8 +15,9 @@ public class PlayerBreakSpeedMixin {
     private void superflight$breakSpeed(BlockState state, CallbackInfoReturnable<Float> cir) {
         Player player = (Player) (Object) this;
         float original = cir.getReturnValue();
-        float updated = player.level().isClientSide() ? HoverMining.adjustBreakSpeed(player, original)
-                                                      : HoverMiningServer.adjustBreakSpeed(player, original);
+        float updated = player.level().isClientSide()
+                ? HoverMining.adjustBreakSpeed(player, original)
+                : HoverMiningServer.adjustBreakSpeed(player, original);
         if (updated != original) {
             cir.setReturnValue(updated);
         }

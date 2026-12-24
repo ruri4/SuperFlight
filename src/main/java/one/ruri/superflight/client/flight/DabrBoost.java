@@ -106,8 +106,9 @@ public class DabrBoost {
         }
 
         double margin = 1.0;
-        return SurvivalClientState.fuel() < fuelCost + margin ? false
-                                                              : SurvivalClientState.heat() + heatCost + margin < SurvivalClientState.cap();
+        return SurvivalClientState.fuel() < fuelCost + margin
+                ? false
+                : SurvivalClientState.heat() + heatCost + margin < SurvivalClientState.cap();
     }
 
     public static boolean canAffordOverdrive() {
@@ -121,7 +122,9 @@ public class DabrBoost {
     public static boolean canAffordBurst(double fuelCost, double heatCost) {
         if (affordable(fuelCost, heatCost)) {
             return true;
-        } else if (SurvivalClientState.survivalActive() && SurvivalClientState.hasCore() && !SurvivalClientState.offline()) {
+        } else if (SurvivalClientState.survivalActive()
+                && SurvivalClientState.hasCore()
+                && !SurvivalClientState.offline()) {
             boolean fuelShort = SurvivalClientState.fuel() < fuelCost + 1.0;
             refuse(fuelShort ? 1 : 2);
             return false;
@@ -135,14 +138,20 @@ public class DabrBoost {
         denyPulseTicks = 24;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get())) {
-            float gain = FxConfig.SPEC.isLoaded() ? (float) FxConfig.MASTER_VOLUME.get().doubleValue() : 1.0F;
-            EffectEditMode.playSound(mc.getSoundManager(), SimpleSoundInstance.forUI(Holder.direct(ModSounds.UI_DENY), 1.0F, gain));
+            float gain = FxConfig.SPEC.isLoaded()
+                    ? (float) FxConfig.MASTER_VOLUME.get().doubleValue()
+                    : 1.0F;
+            EffectEditMode.playSound(
+                    mc.getSoundManager(), SimpleSoundInstance.forUI(Holder.direct(ModSounds.UI_DENY), 1.0F, gain));
         }
 
-        LOG.debug("supersonic boost refused ({}): fuel {} / tank {}, heat {} / cap {}",
-            new Object[] {reason == 1 ? "fuel" : "heat", String.format("%.1f", SurvivalClientState.fuel()),
-                String.format("%.0f", SurvivalClientState.tank()), String.format("%.1f", SurvivalClientState.heat()),
-                String.format("%.0f", SurvivalClientState.cap())});
+        LOG.debug("supersonic boost refused ({}): fuel {} / tank {}, heat {} / cap {}", new Object[] {
+            reason == 1 ? "fuel" : "heat",
+            String.format("%.1f", SurvivalClientState.fuel()),
+            String.format("%.0f", SurvivalClientState.tank()),
+            String.format("%.1f", SurvivalClientState.heat()),
+            String.format("%.0f", SurvivalClientState.cap())
+        });
     }
 
     public static boolean isActive() {
@@ -232,14 +241,20 @@ public class DabrBoost {
                         double speed = player.getDeltaMovement().length();
                         double armSpeed = overdriveArmSpeed();
                         if (speed < armSpeed) {
-                            LOG.debug("overdrive needs the red band to arm (speed {} < {})", String.format("%.2f", speed),
-                                String.format("%.2f", armSpeed));
+                            LOG.debug(
+                                    "overdrive needs the red band to arm (speed {} < {})",
+                                    String.format("%.2f", speed),
+                                    String.format("%.2f", armSpeed));
                         } else if (cooldownTicks > 0) {
                             LOG.debug("overdrive cooling down ({} ticks left)", cooldownTicks);
                         } else if (!overdriveAvailable()) {
-                            LOG.debug("overdrive not ready - fuel or heat headroom short (fuel {}, heat {} / cap {})",
-                                new Object[] {String.format("%.1f", SurvivalClientState.fuel()),
-                                    String.format("%.1f", SurvivalClientState.heat()), String.format("%.0f", SurvivalClientState.cap())});
+                            LOG.debug(
+                                    "overdrive not ready - fuel or heat headroom short (fuel {}, heat {} / cap {})",
+                                    new Object[] {
+                                        String.format("%.1f", SurvivalClientState.fuel()),
+                                        String.format("%.1f", SurvivalClientState.heat()),
+                                        String.format("%.0f", SurvivalClientState.cap())
+                                    });
                         } else if (System.currentTimeMillis() - lastBoostPressMs <= 300L) {
                             lastBoostPressMs = 0L;
                             enter(3, player);
@@ -304,23 +319,29 @@ public class DabrBoost {
             VoiceCallout.overdriveCancelled();
             double target = effectiveStageLimit(2);
             stageTarget = Math.min(stageTarget, currentSpeed);
-            LOG.debug("downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
-                String.format("%.2f", target));
+            LOG.debug(
+                    "downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})",
+                    String.format("%.2f", currentSpeed),
+                    String.format("%.2f", target));
         } else if (stage == 2) {
             stage = 1;
             double target = effectiveStageLimit(1);
             beginDownshiftEnvelope(currentSpeed, target);
             stageTarget = Math.min(stageTarget, currentSpeed);
-            LOG.debug("downshifted from MAX to PUSH (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
-                String.format("%.2f", target));
+            LOG.debug(
+                    "downshifted from MAX to PUSH (speed {} -> ceiling {})",
+                    String.format("%.2f", currentSpeed),
+                    String.format("%.2f", target));
         } else {
             stage = 0;
             double target = effectiveStageLimit(0);
             beginDownshiftEnvelope(currentSpeed, target);
             stageTarget = 0.0;
             playVanillaElytraSound();
-            LOG.debug("downshifted from PUSH to CRUISE (speed {} -> ceiling {})", String.format("%.2f", currentSpeed),
-                String.format("%.2f", target));
+            LOG.debug(
+                    "downshifted from PUSH to CRUISE (speed {} -> ceiling {})",
+                    String.format("%.2f", currentSpeed),
+                    String.format("%.2f", target));
         }
     }
 
@@ -405,7 +426,9 @@ public class DabrBoost {
                     player.setDeltaMovement(motion.scale(odCap / speed));
                 }
             } else {
-                double limit = CoastDrag.isActive(speed) ? absoluteSpeedLimit() : effectiveHardLimit(activeEnvelopeCeiling(stage));
+                double limit = CoastDrag.isActive(speed)
+                        ? absoluteSpeedLimit()
+                        : effectiveHardLimit(activeEnvelopeCeiling(stage));
                 if (speed > limit && speed > 0.05) {
                     player.setDeltaMovement(motion.scale(limit / speed));
                 }
@@ -440,8 +463,17 @@ public class DabrBoost {
                     sb.append("tick,stage,speed,thrust,ceiling,vx,vy,vz\n");
                 }
 
-                sb.append(String.format(Locale.ROOT, "%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f%n", tick, stage, motion.length(),
-                    Throttle.value(), ceiling, motion.x, motion.y, motion.z));
+                sb.append(String.format(
+                        Locale.ROOT,
+                        "%d,%d,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f%n",
+                        tick,
+                        stage,
+                        motion.length(),
+                        Throttle.value(),
+                        ceiling,
+                        motion.x,
+                        motion.y,
+                        motion.z));
                 Files.writeString(path, sb.toString(), StandardOpenOption.CREATE, StandardOpenOption.APPEND);
             } catch (Throwable var9) {
                 LOG.debug("could not append the flight telemetry row: {}", var9.toString());
@@ -599,9 +631,13 @@ public class DabrBoost {
                 ElytraSoundMute.silenceCurrent();
             }
 
-            LOG.debug("overdrive stage {}{} (speed {} -> {}, ceiling {})",
-                new Object[] {newStage, silent ? " (silent hand over)" : "", String.format("%.2f", speed),
-                    String.format("%.2f", stageTarget), String.format("%.1f", max)});
+            LOG.debug("overdrive stage {}{} (speed {} -> {}, ceiling {})", new Object[] {
+                newStage,
+                silent ? " (silent hand over)" : "",
+                String.format("%.2f", speed),
+                String.format("%.2f", stageTarget),
+                String.format("%.1f", max)
+            });
         }
     }
 
@@ -639,7 +675,9 @@ public class DabrBoost {
 
     private static void cancelStage3(LocalPlayer player) {
         if (stage == 3) {
-            LOG.debug("stage 3 cancelled by the pilot at {}/t", String.format("%.2f", player.getDeltaMovement().length()));
+            LOG.debug(
+                    "stage 3 cancelled by the pilot at {}/t",
+                    String.format("%.2f", player.getDeltaMovement().length()));
             BorderDash.finish("overdrive cancelled", false);
             stage = 2;
             stage3TicksLeft = 0;
@@ -673,9 +711,13 @@ public class DabrBoost {
 
         LocalPlayer burnedOut = Minecraft.getInstance().player;
         BorderDash.finish("overdrive burned out", false);
-        LOG.debug("stage 3 burned out at speed {} - back to stage 2, unwinding target {} to {}",
-            new Object[] {burnedOut == null ? "?" : String.format("%.2f", burnedOut.getDeltaMovement().length()),
-                String.format("%.2f", stageTarget), String.format("%.2f", stageMax(2))});
+        LOG.debug("stage 3 burned out at speed {} - back to stage 2, unwinding target {} to {}", new Object[] {
+            burnedOut == null
+                    ? "?"
+                    : String.format("%.2f", burnedOut.getDeltaMovement().length()),
+            String.format("%.2f", stageTarget),
+            String.format("%.2f", stageMax(2))
+        });
     }
 
     private static int configuredCooldown() {

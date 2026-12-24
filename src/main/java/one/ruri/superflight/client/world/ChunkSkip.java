@@ -1,12 +1,5 @@
 package one.ruri.superflight.client.world;
 
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.VoidLimits;
-import one.ruri.superflight.survival.PathHeights;
-import one.ruri.superflight.survival.SurfaceRescue;
-import net.fabricmc.loader.api.FabricLoader;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,14 +11,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
-import net.minecraft.util.Mth;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -35,9 +29,15 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.VoidLimits;
+import one.ruri.superflight.survival.PathHeights;
+import one.ruri.superflight.survival.SurfaceRescue;
 import org.slf4j.Logger;
 
 public class ChunkSkip {
@@ -219,7 +219,7 @@ public class ChunkSkip {
     private static int savedRenderDistance = -1;
     private static int playerRenderDistance = -1;
     private static final Path RENDER_DISTANCE_FILE =
-        FabricLoader.getInstance().getConfigDir().resolve("superflight-flight-render-distance.txt");
+            FabricLoader.getInstance().getConfigDir().resolve("superflight-flight-render-distance.txt");
     private static boolean renderDistanceRecovered;
     private static boolean preloadActive;
     private static int preloadRadius;
@@ -233,6 +233,7 @@ public class ChunkSkip {
     private static final GroundViewRamp GROUND_VIEW_RAMP = new GroundViewRamp();
     /** Null when Carry On is not installed. Resolved once because a failed lookup throws. */
     private static final Class<?> CARRY_ON_MANAGER = findCarryOnManager();
+
     private static int shrinkSettleTicks;
     private static int levelAgeTicks;
     private static int groundViewResyncTicks;
@@ -371,8 +372,9 @@ public class ChunkSkip {
                 }
 
                 long ms = (System.nanoTime() - start) / 1000000L;
-                LOG.debug("client render distance {} -> {} ({}) took {} ms{}",
-                    new Object[] {before, value, reason, ms, direct ? " [direct, no allChanged]" : ""});
+                LOG.debug(
+                        "client render distance {} -> {} ({}) took {} ms{}",
+                        new Object[] {before, value, reason, ms, direct ? " [direct, no allChanged]" : ""});
             }
         }
     }
@@ -388,8 +390,10 @@ public class ChunkSkip {
     }
 
     public static boolean shouldSkipCollision(LocalPlayer player, double horizontalSpeed) {
-        if (player == null || player.isSpectator() || !FxConfig.SPEC.isLoaded()
-            || !FxConfig.chunkSkipEnabled(Minecraft.getInstance().level)) {
+        if (player == null
+                || player.isSpectator()
+                || !FxConfig.SPEC.isLoaded()
+                || !FxConfig.chunkSkipEnabled(Minecraft.getInstance().level)) {
             skipWanted = false;
             skipThisTick = false;
             serverSkipHold = 0;
@@ -453,11 +457,15 @@ public class ChunkSkip {
         lowSpeedHoldVelocity = null;
     }
 
-    private static boolean lowSpeedChunksReady(Minecraft mc, ServerBridge bridge, LocalPlayer player, BlockPos feet, Vec3 step) {
-        BlockPos ahead = new BlockPos(
-            (int) Math.floor(player.getX() + step.x), (int) Math.floor(player.getY()), (int) Math.floor(player.getZ() + step.z));
-        return mc.level != null && mc.level.hasChunkAt(feet) && mc.level.hasChunkAt(ahead) && bridge.hasChunk(player, feet)
-            && bridge.hasChunk(player, ahead);
+    private static boolean lowSpeedChunksReady(
+            Minecraft mc, ServerBridge bridge, LocalPlayer player, BlockPos feet, Vec3 step) {
+        BlockPos ahead = new BlockPos((int) Math.floor(player.getX() + step.x), (int) Math.floor(player.getY()), (int)
+                Math.floor(player.getZ() + step.z));
+        return mc.level != null
+                && mc.level.hasChunkAt(feet)
+                && mc.level.hasChunkAt(ahead)
+                && bridge.hasChunk(player, feet)
+                && bridge.hasChunk(player, ahead);
     }
 
     private static boolean evaluate(LocalPlayer player, double horizontalSpeed) {
@@ -473,13 +481,14 @@ public class ChunkSkip {
                 Vec3 motion = player.getDeltaMovement();
                 double speed = motion.length();
                 double exitSpeed = FxConfig.chunkSkipExitSpeed();
-                double clampedExit = exitSpeed > 0.0 ? Math.min(exitSpeed, SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN) : 0.0;
+                double clampedExit =
+                        exitSpeed > 0.0 ? Math.min(exitSpeed, SAFE_PACKET_SPEED - EXIT_HYSTERESIS_MARGIN) : 0.0;
                 boolean postExitRestoring = reengageCooldown > 0
-                    || chunkPressureGraceTicks > 0
-                    || skipPhase == 2
-                    || bridge.syncPending()
-                    || savedRenderDistance >= 0
-                    || (bridge.local() && groundViewResyncTicks > 0);
+                        || chunkPressureGraceTicks > 0
+                        || skipPhase == 2
+                        || bridge.syncPending()
+                        || savedRenderDistance >= 0
+                        || (bridge.local() && groundViewResyncTicks > 0);
                 boolean aboveExitBand = clampedExit <= 0.0 || speed > clampedExit;
                 long observedTick = bridge.observedServerTickMs();
                 long tickMs = observedTick >= 0L ? observedTick : lastServerTickMs;
@@ -496,20 +505,23 @@ public class ChunkSkip {
                 boolean agePressure = serverAgeMs >= 90L;
                 boolean safeToDrop = canDropCollisionNow(player, mc);
                 boolean chunkPressure = !postExitRestoring
-                    && aboveExitBand
-                    && !chunkReadyWithMargin(mc, bridge, player, motion, horizontalSpeed);
+                        && aboveExitBand
+                        && !chunkReadyWithMargin(mc, bridge, player, motion, horizontalSpeed);
                 boolean packetPressure = player.isFallFlying() && speed > SAFE_PACKET_SPEED;
-                boolean terrainBlocked = (packetPressure || chunkPressure && safeToDrop) && realTerrainBlocksEntry(player, mc, motion);
+                boolean terrainBlocked =
+                        (packetPressure || chunkPressure && safeToDrop) && realTerrainBlocksEntry(player, mc, motion);
                 if (terrainBlocked && terrainVetoNotice <= 0) {
                     terrainVetoNotice = 40;
                 }
 
                 String reason = packetPressure && !terrainBlocked
-                    ? "packet-margin speed=" + String.format("%.2f", speed) + " limit=" + String.format("%.1f", SAFE_PACKET_SPEED)
-                    : (chunkPressure && safeToDrop && !terrainBlocked ? "chunk-margin hspeed=" + String.format("%.2f", horizontalSpeed)
-                                  + (tickPressure ? " +server-tick " + tickMs + "ms" : "")
-                                  + (agePressure ? " +server-age " + serverAgeMs + "ms" : "")
-                                                                      : null);
+                        ? "packet-margin speed=" + String.format("%.2f", speed) + " limit="
+                                + String.format("%.1f", SAFE_PACKET_SPEED)
+                        : (chunkPressure && safeToDrop && !terrainBlocked
+                                ? "chunk-margin hspeed=" + String.format("%.2f", horizontalSpeed)
+                                        + (tickPressure ? " +server-tick " + tickMs + "ms" : "")
+                                        + (agePressure ? " +server-age " + serverAgeMs + "ms" : "")
+                                : null);
                 if (reason == null) {
                     pressureTicks = 0;
                     return false;
@@ -545,8 +557,11 @@ public class ChunkSkip {
                     exitBelowThresholdTicks++;
                     if (exitBelowThresholdTicks >= Math.max(1, holdTicks)) {
                         exitBelowThresholdTicks = 0;
-                        LOG.debug("chunk skip auto-off at {} blocks/tick (exit threshold {}, held {} ticks)",
-                            String.format("%.2f", speed), String.format("%.2f", clampedExit), holdTicks);
+                        LOG.debug(
+                                "chunk skip auto-off at {} blocks/tick (exit threshold {}, held {} ticks)",
+                                String.format("%.2f", speed),
+                                String.format("%.2f", clampedExit),
+                                holdTicks);
                         return false;
                     }
                 } else {
@@ -591,7 +606,10 @@ public class ChunkSkip {
                 if (lastLoaded) {
                     for (double dy : new double[] {0.15, 0.95, 1.7}) {
                         BlockPos centre = new BlockPos(bx, (int) Math.floor(py + dy), bz);
-                        if (!mc.level.getBlockState(centre).getCollisionShape(mc.level, centre).isEmpty()) {
+                        if (!mc.level
+                                .getBlockState(centre)
+                                .getCollisionShape(mc.level, centre)
+                                .isEmpty()) {
                             return centre;
                         }
                     }
@@ -601,7 +619,10 @@ public class ChunkSkip {
                             int qx = (int) Math.floor(px + ox);
                             int qz = (int) Math.floor(pz - ox);
                             BlockPos corner = new BlockPos(qx, (int) Math.floor(py + dy), qz);
-                            if (!mc.level.getBlockState(corner).getCollisionShape(mc.level, corner).isEmpty()) {
+                            if (!mc.level
+                                    .getBlockState(corner)
+                                    .getCollisionShape(mc.level, corner)
+                                    .isEmpty()) {
                                 return corner;
                             }
                         }
@@ -616,7 +637,7 @@ public class ChunkSkip {
     }
 
     private static boolean chunkReadyWithMargin(
-        Minecraft mc, ServerBridge bridge, LocalPlayer player, Vec3 motion, double horizontalSpeed) {
+            Minecraft mc, ServerBridge bridge, LocalPlayer player, Vec3 motion, double horizontalSpeed) {
         BlockPos feet = player.blockPosition();
         if (mc.level != null && mc.level.hasChunkAt(feet)) {
             if (!bridge.hasChunk(player, feet)) {
@@ -697,7 +718,11 @@ public class ChunkSkip {
             } else {
                 int surface = mc.level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ());
                 if (surface > mc.level.getMinY() && surface <= mc.level.getMaxY()) {
-                    return mc.level.getBlockState(new BlockPos(feet.getX(), surface - 1, feet.getZ())).isAir() ? 0.0 / 0.0 : surface;
+                    return mc.level
+                                    .getBlockState(new BlockPos(feet.getX(), surface - 1, feet.getZ()))
+                                    .isAir()
+                            ? 0.0 / 0.0
+                            : surface;
                 } else {
                     return 0.0 / 0.0;
                 }
@@ -740,8 +765,11 @@ public class ChunkSkip {
 
             if (Double.isNaN(ground) && player.level().hasChunkAt(feet)) {
                 int h = player.level().getHeight(Types.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ());
-                if (h > player.level().getMinY() && h <= player.level().getMaxY()
-                    && !player.level().getBlockState(new BlockPos(feet.getX(), h - 1, feet.getZ())).isAir()) {
+                if (h > player.level().getMinY()
+                        && h <= player.level().getMaxY()
+                        && !player.level()
+                                .getBlockState(new BlockPos(feet.getX(), h - 1, feet.getZ()))
+                                .isAir()) {
                     ground = h;
                 }
             }
@@ -809,8 +837,10 @@ public class ChunkSkip {
                 }
 
                 for (int y = minY + 1; y < maxY; y++) {
-                    if (netherBlocked(mc, feet, y - 1) && !netherBlocked(mc, feet, y) && !netherBlocked(mc, feet, y + 1)
-                        && !netherFluid(mc, feet, y)) {
+                    if (netherBlocked(mc, feet, y - 1)
+                            && !netherBlocked(mc, feet, y)
+                            && !netherBlocked(mc, feet, y + 1)
+                            && !netherFluid(mc, feet, y)) {
                         return y;
                     }
                 }
@@ -831,11 +861,15 @@ public class ChunkSkip {
         int bz = Mth.floor(z);
         int by = Mth.floor(y);
         BlockPos feet = new BlockPos(bx, by, bz);
-        if (mc.level.getFluidState(feet).isEmpty() && mc.level.getFluidState(feet.above()).isEmpty()
-            && mc.level.getFluidState(feet.below()).isEmpty()) {
+        if (mc.level.getFluidState(feet).isEmpty()
+                && mc.level.getFluidState(feet.above()).isEmpty()
+                && mc.level.getFluidState(feet.below()).isEmpty()) {
             for (int dy = 1; dy <= 4; dy++) {
                 BlockPos below = feet.below(dy);
-                if (!mc.level.getBlockState(below).getCollisionShape(mc.level, below).isEmpty()) {
+                if (!mc.level
+                        .getBlockState(below)
+                        .getCollisionShape(mc.level, below)
+                        .isEmpty()) {
                     return true;
                 }
             }
@@ -855,7 +889,9 @@ public class ChunkSkip {
                 new BlockPos(column.getX(), y, column.getZ());
                 boolean solidFloor = netherBlocked(mc, column, y - 1);
                 boolean airHere = !netherBlocked(mc, column, y) && !netherBlocked(mc, column, y + 1);
-                boolean dry = !netherFluid(mc, column, y) && !netherFluid(mc, column, y + 1) && !netherFluid(mc, column, y - 1);
+                boolean dry = !netherFluid(mc, column, y)
+                        && !netherFluid(mc, column, y + 1)
+                        && !netherFluid(mc, column, y - 1);
                 if (solidFloor && airHere && dry) {
                     return y;
                 }
@@ -875,7 +911,10 @@ public class ChunkSkip {
 
             for (int y = maxY; y >= minY; y--) {
                 BlockPos pos = new BlockPos(feet.getX(), y, feet.getZ());
-                if (!mc.level.getBlockState(pos).getCollisionShape(mc.level, pos).isEmpty()) {
+                if (!mc.level
+                        .getBlockState(pos)
+                        .getCollisionShape(mc.level, pos)
+                        .isEmpty()) {
                     return y + 1.0;
                 }
             }
@@ -923,7 +962,8 @@ public class ChunkSkip {
                 return next;
             }
 
-            BlockPos surfaceBlock = new BlockPos(Mth.floor(player.getX()), (int) Math.floor(surface) - 1, Mth.floor(player.getZ()));
+            BlockPos surfaceBlock =
+                    new BlockPos(Mth.floor(player.getX()), (int) Math.floor(surface) - 1, Mth.floor(player.getZ()));
             if (!player.level().getFluidState(surfaceBlock).isEmpty()) {
                 return next;
             }
@@ -1025,21 +1065,27 @@ public class ChunkSkip {
                 LOD_HEIGHT_POOL.execute(() -> {
                     try {
                         long rayStart = System.nanoTime();
-                        Vec3 hit =
-                            LodTerrain.raycast(Minecraft.getInstance(), new Vec3(eyeX, eyeY, eyeZ), new Vec3(dirX, dirY, dirZ), maxDistance);
+                        Vec3 hit = LodTerrain.raycast(
+                                Minecraft.getInstance(),
+                                new Vec3(eyeX, eyeY, eyeZ),
+                                new Vec3(dirX, dirY, dirZ),
+                                maxDistance);
                         if (LOD_RAY_COUNT.incrementAndGet() % 10 == 0) {
-                            LOG.debug("lod ray speed={} maxD={} hit={} took={}ms",
-                                new Object[] {String.format("%.1f", speed), maxDistance,
-                                    hit == null ? "null" : String.format("%.1f,%.1f,%.1f", hit.x, hit.y, hit.z),
-                                    (System.nanoTime() - rayStart) / 1000000L});
+                            LOG.debug("lod ray speed={} maxD={} hit={} took={}ms", new Object[] {
+                                String.format("%.1f", speed),
+                                maxDistance,
+                                hit == null ? "null" : String.format("%.1f,%.1f,%.1f", hit.x, hit.y, hit.z),
+                                (System.nanoTime() - rayStart) / 1000000L
+                            });
                         }
 
                         if (hit != null) {
                             lodHitX = hit.x;
                             lodHitY = hit.y;
                             lodHitZ = hit.z;
-                            lodHitDist = Math.sqrt(
-                                (hit.x - eyeX) * (hit.x - eyeX) + (hit.y - eyeY) * (hit.y - eyeY) + (hit.z - eyeZ) * (hit.z - eyeZ));
+                            lodHitDist = Math.sqrt((hit.x - eyeX) * (hit.x - eyeX)
+                                    + (hit.y - eyeY) * (hit.y - eyeY)
+                                    + (hit.z - eyeZ) * (hit.z - eyeZ));
                             lodHitAtMs = System.currentTimeMillis();
                         }
                     } catch (Throwable var21) {
@@ -1056,8 +1102,8 @@ public class ChunkSkip {
         if (!Double.isNaN(lodHitX) && System.currentTimeMillis() - lodHitAtMs <= 800L) {
             double speed = player.getDeltaMovement().length();
             double travelled = Math.sqrt((player.getX() - lodCastX) * (player.getX() - lodCastX)
-                + (player.getY() + 1.0 - lodCastY) * (player.getY() + 1.0 - lodCastY)
-                + (player.getZ() - lodCastZ) * (player.getZ() - lodCastZ));
+                    + (player.getY() + 1.0 - lodCastY) * (player.getY() + 1.0 - lodCastY)
+                    + (player.getZ() - lodCastZ) * (player.getZ() - lodCastZ));
             double remaining = lodHitDist - travelled;
             double margin = Math.max(8.0, speed * 1.2 + 8.0);
             if (remaining <= margin && remaining > -speed * 2.0) {
@@ -1074,11 +1120,22 @@ public class ChunkSkip {
         }
     }
 
-    private static boolean holdHoverAnchor(LocalPlayer player, Minecraft mc, ServerBridge bridge, double horizontalSpeed) {
-        if (inhibitPackets && !skipWanted && !surfaceTpPending && !rescuePending && !landingHoldActive && ElytraPhysics.isHoverActive()
-            && bridge != null && bridge.local() && hoverCatchUpRequested && !player.onGround()) {
+    private static boolean holdHoverAnchor(
+            LocalPlayer player, Minecraft mc, ServerBridge bridge, double horizontalSpeed) {
+        if (inhibitPackets
+                && !skipWanted
+                && !surfaceTpPending
+                && !rescuePending
+                && !landingHoldActive
+                && ElytraPhysics.isHoverActive()
+                && bridge != null
+                && bridge.local()
+                && hoverCatchUpRequested
+                && !player.onGround()) {
             if (hostHoverAnchorTicks == 0 && horizontalSpeed > 2.0) {
-                LOG.debug("hover: coasting at {} blocks/tick, holding the anchor until it slows", String.format("%.2f", horizontalSpeed));
+                LOG.debug(
+                        "hover: coasting at {} blocks/tick, holding the anchor until it slows",
+                        String.format("%.2f", horizontalSpeed));
             }
 
             if (!(horizontalSpeed <= 2.0) && hostHoverAnchorTicks < 80) {
@@ -1087,8 +1144,10 @@ public class ChunkSkip {
             }
 
             if (hostHoverAnchorTicks > 0) {
-                LOG.debug("hover: anchor released after {} ticks at {} blocks/tick", hostHoverAnchorTicks,
-                    String.format("%.2f", horizontalSpeed));
+                LOG.debug(
+                        "hover: anchor released after {} ticks at {} blocks/tick",
+                        hostHoverAnchorTicks,
+                        String.format("%.2f", horizontalSpeed));
             }
 
             hostHoverAnchorTicks = 0;
@@ -1109,9 +1168,17 @@ public class ChunkSkip {
                 if (skipWanted) {
                     if (lodCollisionEnabled()) {
                         if (player.tickCount % 100 == 0) {
-                            LOG.debug("lod stats pending={} urgent={} budget={} queries={} rays={} pathReq={} pathHit={}",
-                                new Object[] {LOD_HEIGHT_PENDING.size(), LOD_URGENT_INFLIGHT.get(), lodHeightBudget, LOD_QUERY_COUNT.get(),
-                                    LOD_RAY_COUNT.get(), PATH_SAMPLES_REQUESTED.get(), PATH_SAMPLES_RESOLVED.get()});
+                            LOG.debug(
+                                    "lod stats pending={} urgent={} budget={} queries={} rays={} pathReq={} pathHit={}",
+                                    new Object[] {
+                                        LOD_HEIGHT_PENDING.size(),
+                                        LOD_URGENT_INFLIGHT.get(),
+                                        lodHeightBudget,
+                                        LOD_QUERY_COUNT.get(),
+                                        LOD_RAY_COUNT.get(),
+                                        PATH_SAMPLES_REQUESTED.get(),
+                                        PATH_SAMPLES_RESOLVED.get()
+                                    });
                         }
 
                         Vec3 flightMotion = player.getDeltaMovement();
@@ -1176,16 +1243,20 @@ public class ChunkSkip {
                                 int probe4X = Mth.floor(player.getX() + motion.x * 4.0);
                                 int probe4Z = Mth.floor(player.getZ() + motion.z * 4.0);
                                 if (!lodProbeMuted) {
-                                    LOG.debug("lod probe y={} feet={}({}) ahead2={}({}) ahead4={}({}) lod={} chunkFeet={} chunkAhead2={}",
-                                        new Object[] {String.format("%.1f", player.getY()),
-                                            String.format("%.1f", lodHeightCached(probeX, probeZ)),
-                                            lodEvidenceName(lodEvidenceState(probeX, probeZ)),
-                                            String.format("%.1f", lodHeightCached(probe2X, probe2Z)),
-                                            lodEvidenceName(lodEvidenceState(probe2X, probe2Z)),
-                                            String.format("%.1f", lodHeightCached(probe4X, probe4Z)),
-                                            lodEvidenceName(lodEvidenceState(probe4X, probe4Z)), LodTerrain.isAvailable(),
-                                            clientChunkUsable(mc, probeX >> 4, probeZ >> 4),
-                                            clientChunkUsable(mc, probe2X >> 4, probe2Z >> 4)});
+                                    LOG.debug(
+                                            "lod probe y={} feet={}({}) ahead2={}({}) ahead4={}({}) lod={} chunkFeet={} chunkAhead2={}",
+                                            new Object[] {
+                                                String.format("%.1f", player.getY()),
+                                                String.format("%.1f", lodHeightCached(probeX, probeZ)),
+                                                lodEvidenceName(lodEvidenceState(probeX, probeZ)),
+                                                String.format("%.1f", lodHeightCached(probe2X, probe2Z)),
+                                                lodEvidenceName(lodEvidenceState(probe2X, probe2Z)),
+                                                String.format("%.1f", lodHeightCached(probe4X, probe4Z)),
+                                                lodEvidenceName(lodEvidenceState(probe4X, probe4Z)),
+                                                LodTerrain.isAvailable(),
+                                                clientChunkUsable(mc, probeX >> 4, probeZ >> 4),
+                                                clientChunkUsable(mc, probe2X >> 4, probe2Z >> 4)
+                                            });
                                 }
                             }
 
@@ -1271,11 +1342,21 @@ public class ChunkSkip {
                                 }
 
                                 if (player.tickCount % 10 == 0) {
-                                    LOG.debug("seg scan known={}/{} querying={} noData={} unknown={} minGap={} y={} vy={} spd={}",
-                                        new Object[] {scanKnown, samplesNow, scanQuerying, scanNoData, scanUnknown,
-                                            scanMinGap == 1.7976931348623157E308 ? "none" : String.format("%.1f", scanMinGap),
-                                            String.format("%.1f", player.getY()), String.format("%.2f", motion.y),
-                                            String.format("%.1f", motion.length())});
+                                    LOG.debug(
+                                            "seg scan known={}/{} querying={} noData={} unknown={} minGap={} y={} vy={} spd={}",
+                                            new Object[] {
+                                                scanKnown,
+                                                samplesNow,
+                                                scanQuerying,
+                                                scanNoData,
+                                                scanUnknown,
+                                                scanMinGap == 1.7976931348623157E308
+                                                        ? "none"
+                                                        : String.format("%.1f", scanMinGap),
+                                                String.format("%.1f", player.getY()),
+                                                String.format("%.2f", motion.y),
+                                                String.format("%.1f", motion.length())
+                                            });
                                 }
                             }
                         }
@@ -1327,8 +1408,9 @@ public class ChunkSkip {
         }
 
         if (LOD_QUERY_COUNT.incrementAndGet() % 40 == 0) {
-            LOG.debug("lod column {} {} height={} took={}ms pending={} points={}",
-                new Object[] {x, z, String.format("%.1f", height), queryMs, LOD_HEIGHT_PENDING.size(), DhCompat.describeColumn(x, z)});
+            LOG.debug("lod column {} {} height={} took={}ms pending={} points={}", new Object[] {
+                x, z, String.format("%.1f", height), queryMs, LOD_HEIGHT_PENDING.size(), DhCompat.describeColumn(x, z)
+            });
         }
 
         LOD_HEIGHT_PENDING.remove(key);
@@ -1422,8 +1504,8 @@ public class ChunkSkip {
     private static boolean isJjtOverworldClient(Minecraft mc) {
         try {
             return !FabricLoader.getInstance().isModLoaded("jjthunder_to_the_max")
-                ? false
-                : mc != null && mc.level != null && mc.level.dimension() == Level.OVERWORLD;
+                    ? false
+                    : mc != null && mc.level != null && mc.level.dimension() == Level.OVERWORLD;
         } catch (Throwable ignored) {
             return false;
         }
@@ -1624,7 +1706,11 @@ public class ChunkSkip {
             return true;
         }
 
-        boolean loading = terrainLoadGrace > 0 || hoverLoadPending || fallbackLoad || landingHoldActive || isLandingCountdownActive();
+        boolean loading = terrainLoadGrace > 0
+                || hoverLoadPending
+                || fallbackLoad
+                || landingHoldActive
+                || isLandingCountdownActive();
         if (!loading) {
             return false;
         }
@@ -1643,7 +1729,11 @@ public class ChunkSkip {
 
     private static void alignChunkCenter(Minecraft mc, LocalPlayer player) {
         if (mc != null && mc.level != null && player != null) {
-            mc.level.getChunkSource().updateViewCenter(player.blockPosition().getX() >> 4, player.blockPosition().getZ() >> 4);
+            mc.level
+                    .getChunkSource()
+                    .updateViewCenter(
+                            player.blockPosition().getX() >> 4,
+                            player.blockPosition().getZ() >> 4);
         }
     }
 
@@ -1672,7 +1762,8 @@ public class ChunkSkip {
         player.fallDistance = 0.0F;
     }
 
-    private static void ritualFlightMonitor(LocalPlayer player, Minecraft mc, ServerBridge bridge, BlockPos feet, boolean skipping) {
+    private static void ritualFlightMonitor(
+            LocalPlayer player, Minecraft mc, ServerBridge bridge, BlockPos feet, boolean skipping) {
         if (!skipping && !surfaceTpPending) {
             Vec3 motion = player.getDeltaMovement();
             double descent = Math.max(0.0, -motion.y);
@@ -1690,7 +1781,9 @@ public class ChunkSkip {
             double requestGround = ground;
             boolean nearTerrain = nearTerrainContact(player, mc, bridge, feet);
             if (!skipping && nearTerrain && !Double.isNaN(requestGround)) {
-                double tti = descent > 0.05 ? Math.max(0.0, Math.min(120.0, (player.getY() - requestGround) / descent)) : 0.0;
+                double tti = descent > 0.05
+                        ? Math.max(0.0, Math.min(120.0, (player.getY() - requestGround) / descent))
+                        : 0.0;
                 int predictX = Mth.floor(player.getX() + motion.x * tti);
                 int predictZ = Mth.floor(player.getZ() + motion.z * tti);
                 if ((player.tickCount & 7) == 0) {
@@ -1704,7 +1797,9 @@ public class ChunkSkip {
 
             if (prelandEnabled() && !skipping && nearTerrain && !Double.isNaN(requestGround)) {
                 double tti = descent > 0.05 ? (player.getY() - requestGround) / descent : 0.0;
-                if (tti <= 200.0 && !clientChunkUsable(mc, chunkX, chunkZ) && bridge.serverChunkReady(player, chunkX, chunkZ)) {
+                if (tti <= 200.0
+                        && !clientChunkUsable(mc, chunkX, chunkZ)
+                        && bridge.serverChunkReady(player, chunkX, chunkZ)) {
                     if (pushCooldown > 0) {
                         pushCooldown--;
                     } else {
@@ -1734,7 +1829,10 @@ public class ChunkSkip {
                 }
             }
 
-            if (nearTerrain && !Double.isNaN(ground) && !clientChunkUsable(mc, chunkX, chunkZ) && player.getY() < ground + 6.0) {
+            if (nearTerrain
+                    && !Double.isNaN(ground)
+                    && !clientChunkUsable(mc, chunkX, chunkZ)
+                    && player.getY() < ground + 6.0) {
                 boolean first = !landingHoldActive;
                 landingHoldActive = true;
                 landingHoldTicks = 0;
@@ -1753,7 +1851,9 @@ public class ChunkSkip {
     }
 
     private static boolean landedForLoad(LocalPlayer player) {
-        return player.onGround() || player.verticalCollisionBelow ? true : !player.isFallFlying() && !ElytraPhysics.isHovering(player);
+        return player.onGround() || player.verticalCollisionBelow
+                ? true
+                : !player.isFallFlying() && !ElytraPhysics.isHovering(player);
     }
 
     private static boolean catchUpEnabled() {
@@ -1811,8 +1911,13 @@ public class ChunkSkip {
             HitResult hit = player.pick(maxDist, 0.0F, false);
             if (hit.getType() == Type.BLOCK) {
                 BlockHitResult blockHit = (BlockHitResult) hit;
-                finishAim(player, bridge, blockHit.getBlockPos().getX() + 0.5, blockHit.getBlockPos().getY() + 1.0,
-                    blockHit.getBlockPos().getZ() + 0.5, "pick");
+                finishAim(
+                        player,
+                        bridge,
+                        blockHit.getBlockPos().getX() + 0.5,
+                        blockHit.getBlockPos().getY() + 1.0,
+                        blockHit.getBlockPos().getZ() + 0.5,
+                        "pick");
             } else {
                 scanActive = true;
                 scanEyeX = eye.x;
@@ -1831,7 +1936,8 @@ public class ChunkSkip {
         }
     }
 
-    private static void finishAim(LocalPlayer player, ServerBridge bridge, double px, double py, double pz, String source) {
+    private static void finishAim(
+            LocalPlayer player, ServerBridge bridge, double px, double py, double pz, String source) {
         int radius = FxConfig.SPEC.isLoaded() ? FxConfig.PRELOAD_PATCH_RADIUS.get() : 2;
         cancelTargeting(player);
         preloadRadius = radius;
@@ -2002,7 +2108,8 @@ public class ChunkSkip {
 
             if (preloadActive || keyPreloadDoneFlash > 0) {
                 if (!preloadMarkValid) {
-                    double surface = surfaceEstimate(player, mc, bridge, BlockPos.containing(preloadMarkX, preloadMarkY, preloadMarkZ));
+                    double surface = surfaceEstimate(
+                            player, mc, bridge, BlockPos.containing(preloadMarkX, preloadMarkY, preloadMarkZ));
                     if (!Double.isNaN(surface)) {
                         preloadMarkY = surface + 0.2;
                         preloadMarkValid = true;
@@ -2167,7 +2274,9 @@ public class ChunkSkip {
             resetState();
         } else if (!player.isPassenger() && player.getVehicle() == null) {
             ChunkHoleRepair.tick(mc, player, bridge);
-            if (!FxConfig.SPEC.isLoaded() || !FxConfig.chunkSkipEnabled(mc.level) || !ElytraPhysics.wearingUnit(player)) {
+            if (!FxConfig.SPEC.isLoaded()
+                    || !FxConfig.chunkSkipEnabled(mc.level)
+                    || !ElytraPhysics.wearingUnit(player)) {
                 resetState();
             } else if (!mc.isPaused()) {
                 lodHeightBudget = skipWanted ? 28 : 8;
@@ -2290,11 +2399,14 @@ public class ChunkSkip {
                         } else {
                             inhibitPackets = false;
                             skipPhase = 2;
-                            restoreViewAfterFlightReopen = (staleFlight || skipExitHandoff) && !terrainLoad && !flightEnded;
+                            restoreViewAfterFlightReopen =
+                                    (staleFlight || skipExitHandoff) && !terrainLoad && !flightEnded;
                             alignChunkCenter(mc, player);
                             viewCenterAlignTicks = 40;
-                            LOG.debug("chunk center aligned to {},{} for gate reopen", player.blockPosition().getX() >> 4,
-                                player.blockPosition().getZ() >> 4);
+                            LOG.debug(
+                                    "chunk center aligned to {},{} for gate reopen",
+                                    player.blockPosition().getX() >> 4,
+                                    player.blockPosition().getZ() >> 4);
                             bridge.syncPlayer(player);
                             if (ElytraPhysics.isHoverActive()) {
                                 hoverLoadPending = true;
@@ -2351,22 +2463,40 @@ public class ChunkSkip {
                         }
                     }
 
-                    LOG.debug("chunk skip on at {} blocks/tick horizontal (total {}, threshold {}, terrainMissing {}, unhealthy {}, "
-                             + "serverTickMs={}, serverAgeMs={}, clientTickMs={}, clientRd={}, tracking={}, switches clientShrink={} "
-                             + "serverShrink={} dhOverdraw={} directRd={})",
-                        new Object[] {String.format("%.1f", horizontalSpeed), String.format("%.1f", speed),
-                            String.format("%.1f", threshold), terrainMissing(player, bridge), serverUnhealthy(bridge), lastServerTickMs,
-                            lastServerAgeMs, lastClientTickMs, mc.options.renderDistance().get(), bridge.trackingViewDistance(),
-                            testShrinkClientRd(), testShrinkServerViewDistance(), testWriteDhOverdraw(),
-                            testBypassRenderDistanceRebuild()});
+                    LOG.debug(
+                            "chunk skip on at {} blocks/tick horizontal (total {}, threshold {}, terrainMissing {}, unhealthy {}, "
+                                    + "serverTickMs={}, serverAgeMs={}, clientTickMs={}, clientRd={}, tracking={}, switches clientShrink={} "
+                                    + "serverShrink={} dhOverdraw={} directRd={})",
+                            new Object[] {
+                                String.format("%.1f", horizontalSpeed),
+                                String.format("%.1f", speed),
+                                String.format("%.1f", threshold),
+                                terrainMissing(player, bridge),
+                                serverUnhealthy(bridge),
+                                lastServerTickMs,
+                                lastServerAgeMs,
+                                lastClientTickMs,
+                                mc.options.renderDistance().get(),
+                                bridge.trackingViewDistance(),
+                                testShrinkClientRd(),
+                                testShrinkServerViewDistance(),
+                                testWriteDhOverdraw(),
+                                testBypassRenderDistanceRebuild()
+                            });
                     fallbackLoad = false;
                 }
 
                 if (!skipping && wasSkipping) {
                     forceLanding = false;
-                    LOG.debug("chunk skip off at {} blocks/tick horizontal (total {}), threshold {}, clientRd={}, tracking={}",
-                        new Object[] {String.format("%.1f", horizontalSpeed), String.format("%.1f", speed),
-                            String.format("%.1f", threshold), mc.options.renderDistance().get(), bridge.trackingViewDistance()});
+                    LOG.debug(
+                            "chunk skip off at {} blocks/tick horizontal (total {}), threshold {}, clientRd={}, tracking={}",
+                            new Object[] {
+                                String.format("%.1f", horizontalSpeed),
+                                String.format("%.1f", speed),
+                                String.format("%.1f", threshold),
+                                mc.options.renderDistance().get(),
+                                bridge.trackingViewDistance()
+                            });
                     reengageCooldown = 20;
                     chunkPressureGraceTicks = EXIT_CHUNK_GRACE_TICKS;
                     exitBelowThresholdTicks = 0;
@@ -2396,10 +2526,15 @@ public class ChunkSkip {
                     shrinkSettleTicks = 0;
                 }
 
-                if (inhibitPackets && ritualEnabled() && testShrinkServerViewDistance() && shrinkSettleTicks >= 40
-                    && appliedViewDistance != 2 && !flightShrinkAbandoned) {
+                if (inhibitPackets
+                        && ritualEnabled()
+                        && testShrinkServerViewDistance()
+                        && shrinkSettleTicks >= 40
+                        && appliedViewDistance != 2
+                        && !flightShrinkAbandoned) {
                     int desiredFlightRd = FxConfig.SPEC.isLoaded() ? FxConfig.FLIGHT_RENDER_DISTANCE.get() : 2;
-                    if (flightShrinkTooLate() && (Integer) mc.options.renderDistance().get() != desiredFlightRd) {
+                    if (flightShrinkTooLate()
+                            && (Integer) mc.options.renderDistance().get() != desiredFlightRd) {
                         abandonFlightShrink("server");
                     } else {
                         applyViewDistance(bridge, 2);
@@ -2407,8 +2542,15 @@ public class ChunkSkip {
                 }
 
                 boolean hovering = ElytraPhysics.isHoverActive();
-                if (inSkipFlow() && inhibitPackets && !skipping && !landingHoldActive && !surfaceTpPending && !hoverAnchorHold
-                    && catchUpEnabled() && (catchUpCooldown <= 0 || hovering) && hovering) {
+                if (inSkipFlow()
+                        && inhibitPackets
+                        && !skipping
+                        && !landingHoldActive
+                        && !surfaceTpPending
+                        && !hoverAnchorHold
+                        && catchUpEnabled()
+                        && (catchUpCooldown <= 0 || hovering)
+                        && hovering) {
                     alignChunkCenter(mc, player);
                     viewCenterAlignTicks = 40;
                     bridge.syncPlayer(player);
@@ -2441,8 +2583,10 @@ public class ChunkSkip {
                         }
                     }
 
-                    if (!inhibitPackets && groundViewResyncTicks > 0 && !bridge.syncPending()
-                        && (wantsTerrainLoad(mc, player) || restoreViewAfterFlightReopen)) {
+                    if (!inhibitPackets
+                            && groundViewResyncTicks > 0
+                            && !bridge.syncPending()
+                            && (wantsTerrainLoad(mc, player) || restoreViewAfterFlightReopen)) {
                         groundViewResyncTicks--;
                         if (groundViewResyncTicks == 0) {
                             restoreGroundView(bridge);
@@ -2450,8 +2594,12 @@ public class ChunkSkip {
                     }
                 }
 
-                if (restoreViewAfterFlightReopen && !inhibitPackets && savedRenderDistance < 0
-                    && (!bridge.local() || groundViewResyncTicks == 0) && !bridge.syncPending() && skipPhase == 0) {
+                if (restoreViewAfterFlightReopen
+                        && !inhibitPackets
+                        && savedRenderDistance < 0
+                        && (!bridge.local() || groundViewResyncTicks == 0)
+                        && !bridge.syncPending()
+                        && skipPhase == 0) {
                     restoreViewAfterFlightReopen = false;
                 }
 
@@ -2467,8 +2615,10 @@ public class ChunkSkip {
                     BlockPos hoverFeet = player.blockPosition();
                     if (terrainUnderFootReady(mc, hoverFeet)) {
                         hoverLoadPending = false;
-                    } else if (player.isFallFlying() && !landingHoldActive && !surfaceTpPending
-                        && player.getDeltaMovement().horizontalDistance() > 4.0) {
+                    } else if (player.isFallFlying()
+                            && !landingHoldActive
+                            && !surfaceTpPending
+                            && player.getDeltaMovement().horizontalDistance() > 4.0) {
                         hoverLoadPending = false;
                     } else if (++hoverLoadPendingTicks > 1200) {
                         hoverLoadPending = false;
@@ -2487,7 +2637,8 @@ public class ChunkSkip {
                 int clientChunks = Math.max(2, mc.options.getEffectiveRenderDistance());
                 int coveredChunks = Math.max(2, bridge.trackingViewDistance());
                 int lodStartChunks = Math.max(2, coveredChunks - 1);
-                float overdraw = inhibitPackets ? 0.0F : Math.max(0.05F, Math.min(1.0F, (float) lodStartChunks / clientChunks));
+                float overdraw =
+                        inhibitPackets ? 0.0F : Math.max(0.05F, Math.min(1.0F, (float) lodStartChunks / clientChunks));
                 if (testWriteDhOverdraw()) {
                     DhTuning.setOverdraw(overdraw);
                     DhTuning.setDitherFade(false);
@@ -2504,8 +2655,8 @@ public class ChunkSkip {
 
                 if (landingHoldActive && !inhibitPackets) {
                     boolean clientReady = clientChunkUsable(mc, feet.getX() >> 4, feet.getZ() >> 4);
-                    boolean groundKnown =
-                        !Double.isNaN(surfaceEstimate(player, mc, bridge, feet)) || bridge.landingSurface() != -2147483648;
+                    boolean groundKnown = !Double.isNaN(surfaceEstimate(player, mc, bridge, feet))
+                            || bridge.landingSurface() != -2147483648;
                     if (clientReady && (groundKnown || landingHoldTicks > 100)) {
                         landingHoldActive = false;
                         landingHoldTicks = 0;
@@ -2532,14 +2683,17 @@ public class ChunkSkip {
                                     landingAnchorTicks = 0;
                                     double knownGround = surfaceEstimate(player, mc, bridge, feet);
                                     if (!Double.isNaN(knownGround) && player.getY() < knownGround - 2.0) {
-                                        double liftMargin = FxConfig.SPEC.isLoaded() ? FxConfig.SAFE_LANDING_MARGIN.get() : 1.0;
+                                        double liftMargin =
+                                                FxConfig.SPEC.isLoaded() ? FxConfig.SAFE_LANDING_MARGIN.get() : 1.0;
                                         player.setPos(player.getX(), knownGround + liftMargin, player.getZ());
                                         player.setDeltaMovement(Vec3.ZERO);
                                         player.fallDistance = 0.0F;
                                     }
 
-                                    landingSurfaceChunkX = player.blockPosition().getX() >> 4;
-                                    landingSurfaceChunkZ = player.blockPosition().getZ() >> 4;
+                                    landingSurfaceChunkX =
+                                            player.blockPosition().getX() >> 4;
+                                    landingSurfaceChunkZ =
+                                            player.blockPosition().getZ() >> 4;
                                     bridge.syncPlayer(player);
                                 }
 
@@ -2596,7 +2750,9 @@ public class ChunkSkip {
                             ElytraPhysics.requestHover();
                         }
 
-                        LOG.debug("chunk skip: caught the aircraft on the nether roof floor from y={}", String.format("%.1f", from));
+                        LOG.debug(
+                                "chunk skip: caught the aircraft on the nether roof floor from y={}",
+                                String.format("%.1f", from));
                         return;
                     }
                 }
@@ -2604,8 +2760,10 @@ public class ChunkSkip {
                 double floor = mc.level.getMinY();
                 if (inSkipFlow()) {
                     boolean atVoidLine = VoidLimits.voidFall(player, mc);
-                    boolean preFloor = atVoidLine && !player.onGround() && (!isNether(mc) || !player.isInLava())
-                        && (player.getDeltaMovement().y < -0.3 || !player.isFallFlying());
+                    boolean preFloor = atVoidLine
+                            && !player.onGround()
+                            && (!isNether(mc) || !player.isInLava())
+                            && (player.getDeltaMovement().y < -0.3 || !player.isFallFlying());
                     if (preFloor && !surfaceTpPending) {
                         beginSurfaceTp(player, mc, bridge, player.getX(), player.getZ(), 1);
                     }
@@ -2650,7 +2808,9 @@ public class ChunkSkip {
                                     LOG.debug("chunk skip: caught the aircraft on the void floor in hover");
                                 }
 
-                                LOG.debug("chunk skip: holding the aircraft above the void at y={}", String.format("%.1f", floor));
+                                LOG.debug(
+                                        "chunk skip: holding the aircraft above the void at y={}",
+                                        String.format("%.1f", floor));
                             }
                         }
 
@@ -2664,7 +2824,8 @@ public class ChunkSkip {
                     voidStuckTicks = 0;
                 }
 
-                boolean settledRecently = settleGrace > 0 && Double.isFinite(settledY) && player.getY() >= settledY - 2.0;
+                boolean settledRecently =
+                        settleGrace > 0 && Double.isFinite(settledY) && player.getY() >= settledY - 2.0;
                 boolean fallFlying = player.isFallFlying();
                 boolean inFluid = player.isInWater() || player.isInLava();
                 boolean ascending = motion.y > 0.3;
@@ -2781,9 +2942,13 @@ public class ChunkSkip {
                 long tickMs = (System.nanoTime() - tickStart) / 1000000L;
                 lastClientTickMs = tickMs;
                 if (tickMs >= 40L) {
-                    LOG.debug("slow client tick {} ms (skip={} inhibit={} clientRd={} tracking={})",
-                        new Object[] {
-                            tickMs, skipWanted, inhibitPackets, mc.options.renderDistance().get(), bridge.trackingViewDistance()});
+                    LOG.debug("slow client tick {} ms (skip={} inhibit={} clientRd={} tracking={})", new Object[] {
+                        tickMs,
+                        skipWanted,
+                        inhibitPackets,
+                        mc.options.renderDistance().get(),
+                        bridge.trackingViewDistance()
+                    });
                 }
             }
         } else {
@@ -2814,8 +2979,9 @@ public class ChunkSkip {
                 lastServerTickMs = Math.min(ms, 5000L);
                 if (ms >= 60L && now - lastSlowServerLogNs > 3000000000L) {
                     lastSlowServerLogNs = now;
-                    LOG.debug("slow server tick {} ms (skip={} inhibit={} tracking={})",
-                        new Object[] {ms, skipWanted, inhibitPackets, appliedViewDistance});
+                    LOG.debug(
+                            "slow server tick {} ms (skip={} inhibit={} tracking={})",
+                            new Object[] {ms, skipWanted, inhibitPackets, appliedViewDistance});
                 }
             } else {
                 lastServerTickMs = 0L;
@@ -2879,10 +3045,12 @@ public class ChunkSkip {
 
         try {
             Class<?> typeClass = Class.forName("tschipp.carryon.common.carry.CarryOnData$CarryType");
-            Object data = CARRY_ON_MANAGER.getMethod("getCarryData", Player.class).invoke(null, player);
+            Object data =
+                    CARRY_ON_MANAGER.getMethod("getCarryData", Player.class).invoke(null, player);
             if (data != null) {
                 Object playerType = typeClass.getField("PLAYER").get(null);
-                Object carrying = data.getClass().getMethod("isCarrying", typeClass).invoke(data, playerType);
+                Object carrying =
+                        data.getClass().getMethod("isCarrying", typeClass).invoke(data, playerType);
                 return Boolean.TRUE.equals(carrying);
             }
         } catch (Throwable var7) {
@@ -2947,7 +3115,10 @@ public class ChunkSkip {
     private static void restoreAbandonedFlightView() {
         Minecraft mc = Minecraft.getInstance();
         ServerBridge bridge = ServerBridge.current(mc);
-        if (mc.level != null && bridge.local() && appliedViewDistance > 0 && appliedViewDistance < groundViewDistance()) {
+        if (mc.level != null
+                && bridge.local()
+                && appliedViewDistance > 0
+                && appliedViewDistance < groundViewDistance()) {
             restoreGroundView(bridge);
         }
     }
@@ -2958,8 +3129,11 @@ public class ChunkSkip {
             return;
         }
 
-        if (mc.level == null || mc.player == null || !bridge.local() || otherPlayersOnline(bridge, mc.player)
-            || GROUND_VIEW_RAMP.outdated(bridge.viewDistance())) {
+        if (mc.level == null
+                || mc.player == null
+                || !bridge.local()
+                || otherPlayersOnline(bridge, mc.player)
+                || GROUND_VIEW_RAMP.outdated(bridge.viewDistance())) {
             GROUND_VIEW_RAMP.cancel();
             return;
         }
@@ -3057,15 +3231,16 @@ public class ChunkSkip {
             groundViewResyncTicks = 20;
             fallbackLoad = false;
             voidEscapeTicks = Math.max(voidEscapeTicks, 40);
-            LOG.debug("chunk skip: no surface rescue on this server, hovering the aircraft above the void at y={} (fly out manually)",
-                String.format("%.1f", player.getY()));
+            LOG.debug(
+                    "chunk skip: no surface rescue on this server, hovering the aircraft above the void at y={} (fly out manually)",
+                    String.format("%.1f", player.getY()));
         }
     }
 
     private static int clientHeightAt(Minecraft mc, int blockX, int blockZ, double floor) {
         return mc.level != null && mc.level.hasChunk(blockX >> 4, blockZ >> 4)
-            ? mc.level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, blockX, blockZ)
-            : (int) floor;
+                ? mc.level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, blockX, blockZ)
+                : (int) floor;
     }
 
     private static double[] nearestClientGround(LocalPlayer player, Minecraft mc, double floor) {
@@ -3076,7 +3251,8 @@ public class ChunkSkip {
         for (int r = 1; r <= 8; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) == r && clientChunkUsable(mc, centreX + dx, centreZ + dz)) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == r
+                            && clientChunkUsable(mc, centreX + dx, centreZ + dz)) {
                         int blockX = (centreX + dx << 4) + 8;
                         int blockZ = (centreZ + dz << 4) + 8;
                         int height = mc.level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, blockX, blockZ);
@@ -3131,12 +3307,13 @@ public class ChunkSkip {
         return beginSurfaceTp(player, mc, bridge, player.getX(), player.getZ(), reason);
     }
 
-    private static boolean beginSurfaceTp(LocalPlayer player, Minecraft mc, ServerBridge bridge, double targetX, double targetZ) {
+    private static boolean beginSurfaceTp(
+            LocalPlayer player, Minecraft mc, ServerBridge bridge, double targetX, double targetZ) {
         return beginSurfaceTp(player, mc, bridge, targetX, targetZ, 0);
     }
 
     private static boolean beginSurfaceTp(
-        LocalPlayer player, Minecraft mc, ServerBridge bridge, double targetX, double targetZ, int reason) {
+            LocalPlayer player, Minecraft mc, ServerBridge bridge, double targetX, double targetZ, int reason) {
         if (surfaceTpPending) {
             return true;
         }
@@ -3239,11 +3416,14 @@ public class ChunkSkip {
 
                 boolean arrived;
                 if (bridge.local()) {
-                    arrived = surfaceTpAcked && (dist > 0.5 || surfaceTpReason != 1 && player.tickCount - surfaceTpAckTick >= 2);
+                    arrived = surfaceTpAcked
+                            && (dist > 0.5 || surfaceTpReason != 1 && player.tickCount - surfaceTpAckTick >= 2);
                 } else {
                     boolean atTargetColumn = Math.abs(player.getX() - (surfaceTpTargetX + 0.5)) <= 2.0
-                        && Math.abs(player.getZ() - (surfaceTpTargetZ + 0.5)) <= 2.0;
-                    arrived = dist > 0.5 && atTargetColumn && player.getDeltaMovement().lengthSqr() < 0.01;
+                            && Math.abs(player.getZ() - (surfaceTpTargetZ + 0.5)) <= 2.0;
+                    arrived = dist > 0.5
+                            && atTargetColumn
+                            && player.getDeltaMovement().lengthSqr() < 0.01;
                 }
 
                 if (acked && dist <= 0.5 && surfaceTpReason == 1) {
@@ -3260,14 +3440,16 @@ public class ChunkSkip {
                     int elapsedTicks = player.tickCount - surfaceTpStartTick;
                     if (elapsedTicks > 0 && elapsedTicks % 200 == 0 && surfaceTpPreRetick != elapsedTicks) {
                         surfaceTpPreRetick = elapsedTicks;
-                        LOG.debug("surface tp: still waiting after {}s for column {} {}",
-                            new Object[] {elapsedTicks / 20, surfaceTpTargetX, surfaceTpTargetZ});
+                        LOG.debug(
+                                "surface tp: still waiting after {}s for column {} {}",
+                                new Object[] {elapsedTicks / 20, surfaceTpTargetX, surfaceTpTargetZ});
                     }
                 }
 
                 if (player.tickCount - surfaceTpLastRetick >= 40) {
                     surfaceTpLastRetick = player.tickCount;
-                    bridge.beginSurfaceRescue(player, surfaceTpTargetX, surfaceTpStartY, surfaceTpTargetZ, surfaceTpReason);
+                    bridge.beginSurfaceRescue(
+                            player, surfaceTpTargetX, surfaceTpStartY, surfaceTpTargetZ, surfaceTpReason);
                 }
 
                 player.setPos(surfaceTpStartX, surfaceTpStartY, surfaceTpStartZ);
@@ -3328,8 +3510,10 @@ public class ChunkSkip {
     }
 
     private static void rescue(LocalPlayer player, Minecraft mc, ServerBridge bridge) {
-        if (player != null && !player.isInWater() && !player.isInLava()
-            && (!ElytraPhysics.isHovering(player) || isAtVoidFloor(player, mc))) {
+        if (player != null
+                && !player.isInWater()
+                && !player.isInLava()
+                && (!ElytraPhysics.isHovering(player) || isAtVoidFloor(player, mc))) {
             if (!player.isFallFlying() && !isStuckInSolid(player, mc) && !isAtVoidFloor(player, mc)) {
                 rescuePending = false;
             } else {
@@ -3339,7 +3523,8 @@ public class ChunkSkip {
                     rescuePending = false;
                 } else if (!surfaceTpPending) {
                     int rescueReason = isAtVoidFloor(player, mc) ? 1 : 0;
-                    if (!isStuckInSolid(player, mc) && !isAtVoidFloor(player, mc) || !beginSurfaceTp(player, mc, bridge, rescueReason)) {
+                    if (!isStuckInSolid(player, mc) && !isAtVoidFloor(player, mc)
+                            || !beginSurfaceTp(player, mc, bridge, rescueReason)) {
                         if (rescueCooldown > 0) {
                             rescueCooldown--;
                         } else {
@@ -3360,13 +3545,23 @@ public class ChunkSkip {
                             boolean impatient = rescueAttempts > 60;
                             if (!serverChunk || !clientChunk && !impatient) {
                                 if (rescueAttempts == 1 || rescueAttempts % 10 == 0) {
-                                    LOG.debug("chunk skip rescue: waiting for chunk {} {} (attempt {}, server {}, client {})",
-                                        new Object[] {feet.getX() >> 4, feet.getZ() >> 4, rescueAttempts, serverChunk, clientChunk});
+                                    LOG.debug(
+                                            "chunk skip rescue: waiting for chunk {} {} (attempt {}, server {}, client {})",
+                                            new Object[] {
+                                                feet.getX() >> 4,
+                                                feet.getZ() >> 4,
+                                                rescueAttempts,
+                                                serverChunk,
+                                                clientChunk
+                                            });
                                 }
                             } else {
                                 double estimate = surfaceEstimate(player, mc, bridge, feet);
-                                if (Double.isNaN(estimate) && !isNether(mc) && bridge.landingSurface() != -2147483648
-                                    && feet.getX() >> 4 == landingSurfaceChunkX && feet.getZ() >> 4 == landingSurfaceChunkZ) {
+                                if (Double.isNaN(estimate)
+                                        && !isNether(mc)
+                                        && bridge.landingSurface() != -2147483648
+                                        && feet.getX() >> 4 == landingSurfaceChunkX
+                                        && feet.getZ() >> 4 == landingSurfaceChunkZ) {
                                     estimate = bridge.landingSurface();
                                 }
 
@@ -3392,8 +3587,10 @@ public class ChunkSkip {
                                         player.setDeltaMovement(Vec3.ZERO);
                                         player.fallDistance = 0.0F;
                                         bridge.syncPlayer(player);
-                                        LOG.debug("chunk skip rescue: lifted onto the surface at y={} after {} attempts",
-                                            String.format("%.1f", target), rescueAttempts);
+                                        LOG.debug(
+                                                "chunk skip rescue: lifted onto the surface at y={} after {} attempts",
+                                                String.format("%.1f", target),
+                                                rescueAttempts);
                                     }
 
                                     settledY = player.getY();
@@ -3435,10 +3632,15 @@ public class ChunkSkip {
     private static void syncRenderDistanceBackup(Minecraft mc) {
         if (FxConfig.SPEC.isLoaded() && mc.options != null) {
             int flightRd = FxConfig.FLIGHT_RENDER_DISTANCE.get();
-            int current = playerRenderDistance > 0 ? playerRenderDistance : (Integer) mc.options.renderDistance().get();
+            int current = playerRenderDistance > 0
+                    ? playerRenderDistance
+                    : (Integer) mc.options.renderDistance().get();
             if (current > flightRd) {
                 try {
-                    if (Files.exists(RENDER_DISTANCE_FILE) && Integer.parseInt(Files.readString(RENDER_DISTANCE_FILE).trim()) == current) {
+                    if (Files.exists(RENDER_DISTANCE_FILE)
+                            && Integer.parseInt(Files.readString(RENDER_DISTANCE_FILE)
+                                            .trim())
+                                    == current) {
                         return;
                     }
 
@@ -3505,7 +3707,8 @@ public class ChunkSkip {
                     return;
                 }
 
-                boolean sharedFlight = inhibitPackets || savedRenderDistance >= 0 || pilotViewActive || anchorViewGraceActive;
+                boolean sharedFlight =
+                        inhibitPackets || savedRenderDistance >= 0 || pilotViewActive || anchorViewGraceActive;
                 PilotChunkRadius.setSuppressIntegratedViewSync(sharedFlight);
                 if (inhibitPackets && mc.player != null && !pilotViewActive) {
                     applyViewDistance(viewBridge, 2);
@@ -3566,7 +3769,8 @@ public class ChunkSkip {
                             return;
                         }
 
-                        if (flightShrinkAbandoned || (Integer) mc.options.renderDistance().get() == flightRd) {
+                        if (flightShrinkAbandoned
+                                || (Integer) mc.options.renderDistance().get() == flightRd) {
                             return;
                         }
 
@@ -3578,8 +3782,9 @@ public class ChunkSkip {
                         if ((Integer) mc.options.renderDistance().get() != flightRd) {
                             setClientRenderDistance(mc, flightRd, "shrink for flight");
                         }
-                    } else if (savedRenderDistance >= 0 && !surfaceTpPending
-                        && (wantsTerrainLoad(mc, mc.player) || restoreViewAfterFlightReopen)) {
+                    } else if (savedRenderDistance >= 0
+                            && !surfaceTpPending
+                            && (wantsTerrainLoad(mc, mc.player) || restoreViewAfterFlightReopen)) {
                         ServerBridge restoreBridge = ServerBridge.current(mc);
                         if (restoreBridge.syncPending()) {
                             if (handoffViewWaitTicks < 20) {
@@ -3631,7 +3836,8 @@ public class ChunkSkip {
                     return;
                 }
 
-                int value = Integer.parseInt(Files.readString(RENDER_DISTANCE_FILE).trim());
+                int value =
+                        Integer.parseInt(Files.readString(RENDER_DISTANCE_FILE).trim());
                 int flightRd = FxConfig.SPEC.isLoaded() ? FxConfig.FLIGHT_RENDER_DISTANCE.get() : 2;
                 if (value <= flightRd) {
                     Files.deleteIfExists(RENDER_DISTANCE_FILE);
@@ -3804,7 +4010,8 @@ public class ChunkSkip {
 
     private static Class<?> findCarryOnManager() {
         try {
-            return Class.forName("tschipp.carryon.common.carry.CarryOnDataManager", false, ChunkSkip.class.getClassLoader());
+            return Class.forName(
+                    "tschipp.carryon.common.carry.CarryOnDataManager", false, ChunkSkip.class.getClassLoader());
         } catch (ClassNotFoundException | LinkageError e) {
             // Expected when the optional mod is not installed.
             return null;
@@ -3817,9 +4024,11 @@ public class ChunkSkip {
         }
 
         try {
-            Object data = CARRY_ON_MANAGER.getMethod("getCarryData", Player.class).invoke(null, player);
+            Object data =
+                    CARRY_ON_MANAGER.getMethod("getCarryData", Player.class).invoke(null, player);
             if (data != null) {
-                return Boolean.TRUE.equals(data.getClass().getMethod("isCarrying").invoke(data));
+                return Boolean.TRUE.equals(
+                        data.getClass().getMethod("isCarrying").invoke(data));
             }
         } catch (Throwable var3) {
             LOG.trace("carry on state unavailable: {}", var3.toString());
@@ -3855,7 +4064,11 @@ public class ChunkSkip {
             boolean hasAnyPassenger = !player.getPassengers().isEmpty();
             boolean carryOnHolding = isCarryOnCarryingAnything(player);
             boolean carryFlightState = (carryingPlayer || hasAnyPassenger || carryOnHolding)
-                && (skipWanted || inhibitPackets || surfaceTpPending || ElytraPhysics.isHoverActive() || hoverCatchUpRequested);
+                    && (skipWanted
+                            || inhibitPackets
+                            || surfaceTpPending
+                            || ElytraPhysics.isHoverActive()
+                            || hoverCatchUpRequested);
             bridge.setBodyDamageProtected(player, carryFlightState);
             return suppress;
         } else {
@@ -3877,7 +4090,13 @@ public class ChunkSkip {
     }
 
     private static boolean inSkipFlow() {
-        return skipWanted || skipThisTick || inhibitPackets || surfaceTpPending || rescuePending || landingHoldActive || voidHold;
+        return skipWanted
+                || skipThisTick
+                || inhibitPackets
+                || surfaceTpPending
+                || rescuePending
+                || landingHoldActive
+                || voidHold;
     }
 
     public static boolean isSkipping() {

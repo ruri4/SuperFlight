@@ -1,14 +1,14 @@
 package one.ruri.superflight.client.hud;
 
 import com.google.gson.JsonObject;
-import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.DabrBoost;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
+import one.ruri.superflight.FxConfig;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.flight.DabrBoost;
 import org.slf4j.Logger;
 
 public final class HudTuning {

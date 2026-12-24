@@ -119,17 +119,24 @@ public final class ConfigSpec {
         }
 
         public IntValue defineInRange(String key, int defaultValue, int min, int max) {
-            return this.add(new IntValue(this.spec, key, this.pathOf(key), defaultValue, this.takeComments(), min, max));
+            return this.add(
+                    new IntValue(this.spec, key, this.pathOf(key), defaultValue, this.takeComments(), min, max));
         }
 
         public DoubleValue defineInRange(String key, double defaultValue, double min, double max) {
-            return this.add(new DoubleValue(this.spec, key, this.pathOf(key), defaultValue, this.takeComments(), min, max));
+            return this.add(
+                    new DoubleValue(this.spec, key, this.pathOf(key), defaultValue, this.takeComments(), min, max));
         }
 
         public <E extends Enum<E>> EnumValue<E> defineEnum(String key, E defaultValue) {
             Objects.requireNonNull(defaultValue, "defaultValue");
-            return this.add(
-                new EnumValue<>(this.spec, key, this.pathOf(key), defaultValue, this.takeComments(), defaultValue.getDeclaringClass()));
+            return this.add(new EnumValue<>(
+                    this.spec,
+                    key,
+                    this.pathOf(key),
+                    defaultValue,
+                    this.takeComments(),
+                    defaultValue.getDeclaringClass()));
         }
 
         public ConfigSpec build() {
@@ -245,7 +252,8 @@ public final class ConfigSpec {
             }
             if (this.defaultValue != null && !this.defaultValue.getClass().isInstance(raw)) {
                 throw new IllegalArgumentException(
-                    "expected " + this.defaultValue.getClass().getSimpleName() + " but got " + raw.getClass().getSimpleName());
+                        "expected " + this.defaultValue.getClass().getSimpleName() + " but got "
+                                + raw.getClass().getSimpleName());
             }
             this.value = this.coerce((T) raw);
         }
@@ -317,7 +325,14 @@ public final class ConfigSpec {
         private final double min;
         private final double max;
 
-        DoubleValue(ConfigSpec spec, String name, String path, double defaultValue, List<String> comments, double min, double max) {
+        DoubleValue(
+                ConfigSpec spec,
+                String name,
+                String path,
+                double defaultValue,
+                List<String> comments,
+                double min,
+                double max) {
             super(spec, name, path, defaultValue, comments);
             this.min = min;
             this.max = max;
@@ -379,9 +394,11 @@ public final class ConfigSpec {
                         return;
                     }
                 }
-                throw new IllegalArgumentException("invalid enum value '" + text + "' for " + this.enumType.getSimpleName());
+                throw new IllegalArgumentException(
+                        "invalid enum value '" + text + "' for " + this.enumType.getSimpleName());
             }
-            throw new IllegalArgumentException("expected enum string for " + this.enumType.getSimpleName() + " but got " + raw);
+            throw new IllegalArgumentException(
+                    "expected enum string for " + this.enumType.getSimpleName() + " but got " + raw);
         }
 
         public String allowedValuesText() {

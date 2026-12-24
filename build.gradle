@@ -1,5 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.diffplug.spotless' version "${spotless_version}"
 }
 
 version = project.version
@@ -38,7 +39,14 @@ jar {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = "UTF-8"
-	it.options.compilerArgs.addAll(['-Xmaxerrs', '5000'])
+	it.options.compilerArgs.addAll(['-Xmaxerrs', '5000', '-Xmaxwarns', '5000', '-Xlint:all,-classfile'])
+}
+
+spotless {
+	java {
+		target 'src/*/java/**/*.java'
+		palantirJavaFormat(project.palantir_java_format_version)
+	}
 }
 
 java {

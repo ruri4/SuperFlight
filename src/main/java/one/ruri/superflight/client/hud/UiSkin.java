@@ -29,7 +29,9 @@ public final class UiSkin {
         if (!vanilla()) {
             return FxTheme.rgb();
         } else {
-            return FxConfig.SPEC.isLoaded() && FxConfig.VANILLA_ACCENT_COLOR.get() != 0 ? FxConfig.VANILLA_ACCENT_COLOR.get() : 8191100;
+            return FxConfig.SPEC.isLoaded() && FxConfig.VANILLA_ACCENT_COLOR.get() != 0
+                    ? FxConfig.VANILLA_ACCENT_COLOR.get()
+                    : 8191100;
         }
     }
 

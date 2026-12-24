@@ -24,8 +24,12 @@ public class FovHandler {
     public static double computeFov(Camera camera, float partialTick, double fov) {
         double result = fov;
         Minecraft mc = Minecraft.getInstance();
-        if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_FOV.get() && !CameraController.isFlybyActive() && mc.player != null
-            && (FxConfig.FOV_IN_FIRST_PERSON.get() || !mc.options.getCameraType().isFirstPerson())) {
+        if (FxConfig.SPEC.isLoaded()
+                && FxConfig.ENABLE_FOV.get()
+                && !CameraController.isFlybyActive()
+                && mc.player != null
+                && (FxConfig.FOV_IN_FIRST_PERSON.get()
+                        || !mc.options.getCameraType().isFirstPerson())) {
             float target = ClientFxHandler.getFovMultiplier();
             long now = System.nanoTime();
             double dt = lastNanos == 0L ? 0.0 : (now - lastNanos) / 1.0E9;
@@ -64,14 +68,21 @@ public class FovHandler {
                 }
 
                 float applied = (float) (base * multiplier);
-                if (FxConfig.SPEC.isLoaded() && FxConfig.ENABLE_DEBUG.get() && !Float.isNaN(lastAppliedFov)
-                    && Math.abs(applied - lastAppliedFov) > 3.0F && System.nanoTime() - lastFovJumpNanos > 30000000L) {
+                if (FxConfig.SPEC.isLoaded()
+                        && FxConfig.ENABLE_DEBUG.get()
+                        && !Float.isNaN(lastAppliedFov)
+                        && Math.abs(applied - lastAppliedFov) > 3.0F
+                        && System.nanoTime() - lastFovJumpNanos > 30000000L) {
                     lastFovJumpNanos = System.nanoTime();
-                    LOG.debug("fov_jump applied={} prev={} base={} mult={} target={} dt={}ms stage={}",
-                        new Object[] {String.format(Locale.ROOT, "%.2f", applied), String.format(Locale.ROOT, "%.2f", lastAppliedFov),
-                            String.format(Locale.ROOT, "%.2f", base), String.format(Locale.ROOT, "%.3f", multiplier),
-                            String.format(Locale.ROOT, "%.3f", target), String.format(Locale.ROOT, "%.1f", dt * 1000.0),
-                            DabrBoost.getStage()});
+                    LOG.debug("fov_jump applied={} prev={} base={} mult={} target={} dt={}ms stage={}", new Object[] {
+                        String.format(Locale.ROOT, "%.2f", applied),
+                        String.format(Locale.ROOT, "%.2f", lastAppliedFov),
+                        String.format(Locale.ROOT, "%.2f", base),
+                        String.format(Locale.ROOT, "%.3f", multiplier),
+                        String.format(Locale.ROOT, "%.3f", target),
+                        String.format(Locale.ROOT, "%.1f", dt * 1000.0),
+                        DabrBoost.getStage()
+                    });
                 }
 
                 lastAppliedFov = applied;

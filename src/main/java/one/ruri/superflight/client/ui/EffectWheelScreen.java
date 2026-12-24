@@ -1,8 +1,6 @@
 package one.ruri.superflight.client.ui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.render.EffectOffsets;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,6 +8,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import one.ruri.superflight.client.audio.PanelSounds;
+import one.ruri.superflight.client.render.EffectOffsets;
 
 public final class EffectWheelScreen extends Screen {
     private static final float RADIUS = 112.0F;
@@ -47,10 +47,24 @@ public final class EffectWheelScreen extends Screen {
             graphics.fill(0, 0, this.width, this.height, PanelDraw.withAlpha(1711408651, fade));
             float cx = 360.0F;
             float cy = 196.5F;
-            PanelRing.disc(graphics, PanelDraw.sx(cx), PanelDraw.sy(cy), PanelDraw.sl(152.0F), PanelDraw.tint(-1726996948),
-                PanelDraw.tint(-1726733775), PanelDraw.tint(-867263528), PanelDraw.sl(1.2F));
-            PanelRing.ticks(graphics, PanelDraw.sx(cx), PanelDraw.sy(cy), PanelDraw.sl(132.0F), PanelDraw.sl(2.0F), 72, 0.6F,
-                PanelDraw.tint(-1434466049));
+            PanelRing.disc(
+                    graphics,
+                    PanelDraw.sx(cx),
+                    PanelDraw.sy(cy),
+                    PanelDraw.sl(152.0F),
+                    PanelDraw.tint(-1726996948),
+                    PanelDraw.tint(-1726733775),
+                    PanelDraw.tint(-867263528),
+                    PanelDraw.sl(1.2F));
+            PanelRing.ticks(
+                    graphics,
+                    PanelDraw.sx(cx),
+                    PanelDraw.sy(cy),
+                    PanelDraw.sl(132.0F),
+                    PanelDraw.sl(2.0F),
+                    72,
+                    0.6F,
+                    PanelDraw.tint(-1434466049));
             List<EffectOffsets.Entry> effects = EffectOffsets.EFFECTS;
             int count = effects.size();
             float mx = PanelDraw.mouseX();
@@ -72,7 +86,15 @@ public final class EffectWheelScreen extends Screen {
                 int colour = -1379073;
                 if (hover) {
                     colour = -7347201;
-                    PanelDraw.box(x - 47.0F, y - 13.0F, 94.0F, 20.0F, 4.0F, PanelDraw.tint(1429962160), PanelDraw.tint(-862985217), 1.0F);
+                    PanelDraw.box(
+                            x - 47.0F,
+                            y - 13.0F,
+                            94.0F,
+                            20.0F,
+                            4.0F,
+                            PanelDraw.tint(1429962160),
+                            PanelDraw.tint(-862985217),
+                            1.0F);
                 }
 
                 if (effect.id().equals(EffectOffsets.currentId())) {
@@ -89,8 +111,12 @@ public final class EffectWheelScreen extends Screen {
             String hint = hovered >= 0 ? "Click to select" : "Pick the effect to adjust";
             PanelDraw.textCenter(hint, cx, cy + 152.0F + 22.0F, 8.0F, -4204312, 0.02F);
             PanelDraw.textCenter(
-                "Y / Esc close · Arrows X/Z · PgUp/PgDn Y · , / . size · [ / ] length · Delete reset · Enter save",
-                cx, cy + 152.0F + 38.0F, 7.5F, -7362888, 0.02F);
+                    "Y / Esc close · Arrows X/Z · PgUp/PgDn Y · , / . size · [ / ] length · Delete reset · Enter save",
+                    cx,
+                    cy + 152.0F + 38.0F,
+                    7.5F,
+                    -7362888,
+                    0.02F);
         } finally {
             PanelDraw.end();
         }
@@ -147,7 +173,8 @@ public final class EffectWheelScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
-        if (keyCode >= InputConstants.KEY_1 && keyCode < InputConstants.KEY_1 + entries().size()) {
+        if (keyCode >= InputConstants.KEY_1
+                && keyCode < InputConstants.KEY_1 + entries().size()) {
             EffectOffsets.select(entries().get(keyCode - InputConstants.KEY_1).id());
             PanelSounds.open();
             this.onClose();
