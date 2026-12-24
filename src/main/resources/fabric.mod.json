@@ -8,7 +8,12 @@
     "Ruri"
   ],
   "contact": {},
-  "license": "CC BY-NC-SA 4.0",
+  "license": [
+    "All-Rights-Reserved",
+    "MIT",
+    "CC-BY-NC-SA-4.0",
+    "OFL-1.1"
+  ],
   "environment": "*",
   "entrypoints": {
     "main": [

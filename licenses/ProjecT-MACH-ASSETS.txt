@@ -1,0 +1,36 @@
+ProjecT MACH assets
+Copyright (c) 2026 YppahnU982 (ProjecT MACH / 马赫计划)
+Source: https://github.com/YppahnU982desuwa/project-mach
+
+Textures, icons, models, audio, UI artwork, and other art from ProjecT MACH,
+including the versions modified for SuperFlight, are licensed under the
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+License (CC BY-NC-SA 4.0).
+
+Summary: https://creativecommons.org/licenses/by-nc-sa/4.0/
+Full license: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+You are free to:
+  Share  - copy and redistribute the material in any medium or format
+  Adapt  - remix, transform, and build upon the material
+
+Under the following terms:
+  Attribution   - You must give appropriate credit to the original author,
+                  provide a link to the license, and indicate if changes were
+                  made.
+  NonCommercial - You may not use the material for commercial purposes. Paid
+                  modpacks, paid servers, selling ports, or selling extracted
+                  assets are not allowed.
+  ShareAlike    - If you remix, transform, or build upon the material, you must
+                  distribute your contributions under the same license as the
+                  original.
+
+Changes made for SuperFlight:
+  - Assets were moved to the "superflight" namespace.
+  - The jetpack texture was modified.
+  - SuperFlight branding was added.
+  - Chinese localization and CJK assets were removed.
+
+THIS WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT.

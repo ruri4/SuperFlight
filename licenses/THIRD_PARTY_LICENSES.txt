@@ -1,0 +1,30 @@
+SuperFlight - Third-Party Licenses
+==================================
+
+SuperFlight includes the third-party work listed below. Each item stays under
+its own license. The SuperFlight license does not replace or restrict those
+terms.
+
+
+1. ProjecT MACH
+---------------
+
+SuperFlight is an unofficial fork of ProjecT MACH by YppahnU982. It is not
+affiliated with or endorsed by the original author.
+
+Author:   YppahnU982
+Source:   https://github.com/YppahnU982desuwa/project-mach
+Mod page: https://www.curseforge.com/minecraft/mc-mods/project-mach
+
+Published source code: MIT License, see ProjecT-MACH-MIT.txt
+Art, models, and audio: CC BY-NC-SA 4.0, see ProjecT-MACH-ASSETS.txt
+
+
+2. Fonts
+--------
+
+Michroma, by The Michroma Project Authors
+Rajdhani, by Indian Type Foundry
+IBM Plex Mono, by IBM Corp.
+
+All three: SIL Open Font License 1.1, see OFL.txt

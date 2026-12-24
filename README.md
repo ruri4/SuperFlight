@@ -1,6 +1,6 @@
 # SuperFlight
 
-An unofficial fork of [ProjecT Mach](https://www.curseforge.com/minecraft/mc-mods/project-mach).
+An unofficial fork of [ProjecT MACH](https://www.curseforge.com/minecraft/mc-mods/project-mach) by YppahnU982.
 
 Realistic high-speed elytra flight for Fabric with hover, supersonic stages, Overdrive, a cockpit HUD and radar, survival progression, and high-speed chunk streaming.
 
@@ -78,6 +78,16 @@ On servers running SuperFlight, flight tuning on page 5 (speed, thrust, hover, o
 
 Settings are saved in `config/superflight/config.yml` (split into `client` and `server` sections). Most options can be edited directly in-game through the Control Panel (`R`).
 
+## Credits
+
+SuperFlight is based on [ProjecT MACH](https://github.com/YppahnU982desuwa/project-mach) by **YppahnU982**, who made the original mod and its art and audio. SuperFlight is not affiliated with or endorsed by the original author.
+
 ## License
 
-All Rights Reserved. See [LICENSE](LICENSE).
+Original SuperFlight work is All Rights Reserved. See [LICENSE](LICENSE).
+
+Third-party work keeps its own license, listed in [THIRD_PARTY_LICENSES.txt](licenses/THIRD_PARTY_LICENSES.txt):
+
+- ProjecT MACH's published source code: [MIT](licenses/ProjecT-MACH-MIT.txt)
+- ProjecT MACH's assets, including modified versions: [CC BY-NC-SA 4.0](licenses/ProjecT-MACH-ASSETS.txt)
+- Bundled fonts: [SIL Open Font License 1.1](licenses/OFL.txt)
