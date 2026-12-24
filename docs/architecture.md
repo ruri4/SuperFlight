@@ -9,7 +9,7 @@ Technical reference for the SuperFlight Fabric mod (`superflight`, group `one.ru
   - `minecraft_version=26.4.1`
   - `loader_version=0.20.1`
   - `fabric_api_version=0.170.0+26.4.1`
-  - `version=1.1.13+mc26.4.1`, `group=one.ruri.superflight`, archive base `superflight-26.4.1-fabric`
+  - `version=0.1.0+mc26.4.1`, `group=one.ruri.superflight`, archive base `superflight-26.4.1-fabric`
 - Commands: `./gradlew compileJava`, `./gradlew build`, `./gradlew runClient`.
 - `processResources` expands `${version}` into `src/main/resources/fabric.mod.json`.
 
