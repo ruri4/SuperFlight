@@ -7,22 +7,12 @@ import java.nio.file.StandardOpenOption;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.api.SuperflightApi;
-import one.ruri.superflight.client.audio.ElytraSoundMute;
-import one.ruri.superflight.client.audio.VoiceCallout;
-import one.ruri.superflight.client.audio.WindLoopSound;
-import one.ruri.superflight.client.render.AfterburnerFx;
-import one.ruri.superflight.client.render.ClientFxHandler;
-import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.engine.flight.Airframe;
 import one.ruri.superflight.engine.flight.DownshiftEnvelope;
 import one.ruri.superflight.survival.SurvivalClientState;
@@ -40,8 +30,6 @@ public class DabrBoost {
     private static long lastBoostPressMs;
     private static long lastThrottleTick = -2305843009213693952L;
     private static int stage3TicksLeft;
-    private static final int BURNOUT_FADE_TICKS = 100;
-    private static int burnoutFadeTicks;
     private static double downshiftCeiling = DownshiftEnvelope.NONE;
     private static int cooldownTicks;
     private static boolean brakeWasDown;
@@ -134,15 +122,7 @@ public class DabrBoost {
     private static void refuse(int reason) {
         denyReason = reason;
         denyPulseTicks = 24;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SOUND.get())) {
-            float gain = FxConfig.SPEC.isLoaded()
-                    ? (float) FxConfig.MASTER_VOLUME.get().doubleValue()
-                    : 1.0F;
-            EffectEditMode.playSound(
-                    mc.getSoundManager(), SimpleSoundInstance.forUI(Holder.direct(ModSounds.UI_DENY), 1.0F, gain));
-        }
-
+        FlightEvents.announce(FlightListener::boostRefused);
         LOG.debug("supersonic boost refused ({}): fuel {} / tank {}, heat {} / cap {}", new Object[] {
             reason == 1 ? "fuel" : "heat",
             String.format("%.1f", SurvivalClientState.fuel()),
@@ -193,7 +173,7 @@ public class DabrBoost {
             cooldownTicks--;
             if (cooldownTicks == 0) {
                 readyFlashTicks = 60;
-                ClientFxHandler.playCooldownReady();
+                FlightEvents.announce(FlightListener::overdriveReady);
                 LOG.debug("overdrive cooldown finished");
             }
         }
@@ -307,14 +287,14 @@ public class DabrBoost {
 
         double currentSpeed = player.getDeltaMovement().length();
         lastBoostPressMs = 0L;
-        burnoutFadeTicks = 0;
+        FlightEvents.announce(FlightListener::stageLowered);
         if (stage == 3) {
             BorderDash.finish("overdrive downshifted", false);
             Stage3Sequence.stop();
             stage = 2;
             stage3TicksLeft = 0;
             cooldownTicks = configuredCancelCooldown();
-            VoiceCallout.overdriveCancelled();
+            FlightEvents.announce(FlightListener::overdriveCancelled);
             double target = effectiveStageLimit(2);
             LOG.debug(
                     "downshifted from OVERDRIVE to MAX (speed {} -> ceiling {})",
@@ -332,7 +312,7 @@ public class DabrBoost {
             stage = 0;
             double target = effectiveStageLimit(0);
             beginDownshiftEnvelope(currentSpeed, target);
-            playVanillaElytraSound();
+            FlightEvents.announce(FlightListener::boostEnded);
             LOG.debug(
                     "downshifted from PUSH to CRUISE (speed {} -> ceiling {})",
                     String.format("%.2f", currentSpeed),
@@ -493,8 +473,7 @@ public class DabrBoost {
             dropToLicenceStage(player);
         } else {
             if (stage == 3) {
-                Stage3Sequence.tick();
-                Stage3Sequence.maybeLayerStage2Wind(stage3TicksLeft);
+                Stage3Sequence.tick(stage3TicksLeft);
                 if (stage3TicksLeft <= 0) {
                     revertToStage2();
                 } else {
@@ -519,7 +498,6 @@ public class DabrBoost {
         } else {
             int previousStage = stage;
             stage = newStage;
-            burnoutFadeTicks = 0;
             clearDownshiftEnvelope();
             if (!silent && newStage == 2 && previousStage == 1) {
                 supersonicBoostPending = true;
@@ -542,28 +520,18 @@ public class DabrBoost {
                 }
             }
 
-            if (!silent) {
+            if (silent) {
+                FlightEvents.announce(FlightListener::stageLowered);
+            } else {
                 if (newStage != 3) {
                     ignitePulseTicks = 15;
                 }
 
-                if (newStage == 2) {
-                    if (AfterburnerFx.jetpackVisualsEnabled()) {
-                        AfterburnerFx.onBoostKeyPress();
-                        ClientFxHandler.suppressMachCrossing(50);
-                    } else {
-                        ClientFxHandler.triggerBoom(newStage);
-                    }
-                } else {
-                    ClientFxHandler.triggerBoom(newStage);
-                }
-
+                FlightEvents.announce(listener -> listener.stageEntered(newStage));
                 if (newStage == 3) {
                     BorderDash.arm(player);
                     Stage3Sequence.begin();
                 }
-
-                ElytraSoundMute.silenceCurrent();
             }
 
             LOG.debug("overdrive stage {}{} (speed {} -> {}, ceiling {})", new Object[] {
@@ -602,32 +570,15 @@ public class DabrBoost {
             stage3TicksLeft = 0;
             Stage3Sequence.stop();
             cooldownTicks = configuredCancelCooldown();
-            VoiceCallout.overdriveCancelled();
+            FlightEvents.announce(FlightListener::overdriveCancelled);
         }
-    }
-
-    public static boolean burnoutFadeActive() {
-        if (burnoutFadeTicks > 0) {
-            burnoutFadeTicks--;
-        }
-
-        return burnoutFadeTicks > 0;
-    }
-
-    public static float burnoutFadeProgress() {
-        return 1.0F - (float) Math.max(0, burnoutFadeTicks) / BURNOUT_FADE_TICKS;
     }
 
     private static void revertToStage2() {
-        burnoutFadeTicks = BURNOUT_FADE_TICKS;
         stage = 2;
         cooldownTicks = configuredCooldown();
         stage3TicksLeft = 0;
-        WindLoopSound carried = Stage3Sequence.revertToStage2();
-        if (carried != null) {
-            ClientFxHandler.adoptWindLoop(carried);
-        }
-
+        Stage3Sequence.burnOut();
         LocalPlayer burnedOut = Minecraft.getInstance().player;
         BorderDash.finish("overdrive burned out", false);
         LOG.debug(
@@ -689,23 +640,11 @@ public class DabrBoost {
 
         stage = 0;
         stage3TicksLeft = 0;
-        burnoutFadeTicks = 0;
         clearDownshiftEnvelope();
         Stage3Sequence.stop();
         BorderDash.finish("overdrive off", false);
         LOG.debug("overdrive OFF from stage {} ({})", previous, reason);
-        playVanillaElytraSound();
-    }
-
-    private static void playVanillaElytraSound() {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.isFallFlying() && stage == 0 && !ElytraSoundMute.isPlaying()) {
-            try {
-                mc.getSoundManager().play(new ElytraOnPlayerSoundInstance(mc.player));
-            } catch (RuntimeException error) {
-                LOG.debug("could not restore the vanilla elytra wind sound: {}", error.toString());
-            }
-        }
+        FlightEvents.announce(FlightListener::boostEnded);
     }
 
     private static void push(LocalPlayer player, double add) {

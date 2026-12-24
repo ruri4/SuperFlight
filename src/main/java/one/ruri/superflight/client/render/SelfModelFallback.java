@@ -21,7 +21,6 @@ import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.world.ChunkSkip;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
@@ -197,11 +196,10 @@ public class SelfModelFallback {
             LocalPlayer player = mc.player;
             if (player != null && mc.level != null && mc.options != null) {
                 if (!mc.options.getCameraType().isFirstPerson()) {
-                    float wire =
-                            Stage3Sequence.modelWireProgress(frame.partialTick().getGameTimeDeltaPartialTick(false));
+                    float wire = ModelDissolve.progress(frame.partialTick().getGameTimeDeltaPartialTick(false));
                     boolean disintegrating = wire >= 0.0F;
                     if (disintegrating
-                            || !Stage3Sequence.modelHidden(frame.partialTick().getGameTimeDeltaPartialTick(false))) {
+                            || !ModelDissolve.hidden(frame.partialTick().getGameTimeDeltaPartialTick(false))) {
                         if (suppressVanillaRender(player)) {
                             Vec3 camera = frame.camera().position();
                             Vec3 position =

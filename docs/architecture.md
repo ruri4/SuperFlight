@@ -51,7 +51,7 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/ui/` | 5-page Control Panel (`ControlPanelScreen` + `ControlPanelPageTwo..Five`), `KeyBindScreen`, `EffectWheelScreen`, `EffectEditScreen`, `OnboardingScreen` |
 | `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
 | `client/render/` | `MachRender` pipeline/UBO helpers, contrails, afterburner plume/thruster mesh, worn drive unit (`WornPack` motion, `PresenceTimer` build and fade timing, `WornPackMesh` parts, `WornPackVertices` posing and block upload, `WornPackWire` build-in outline, `WornPackRings` overdrive opening, `WornPackSpring` part swing, `WornPackJet` exhaust length and strength; the solid parts are drawn from the armor layer, `WornPackGlow` draws flames, ring light and outline after the level so shader packs cannot restyle them; bodies without vanilla layers fall back to `AfterburnerFx`), shockwaves, overdrive meteor/rays/dim/charge orb, remote player FX, preload markers, effect edit mode |
-| `client/audio/` | `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
+| `client/audio/` | `FlightSounds`, `OverdriveSounds`, `HeatAlarm`, `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
 | `client/world/` | `ChunkSkip`, `ChunkHoleRepair`, `ServerBridge`, `PeerServerBridge`, `PilotViewDistanceServer`, `PilotChunkRadius`, `LodTerrain`, `DhCompat`, `DhTuning`, `DhPresence`, `VoxyCompat`, `VoxyCursor`, `VoxyAccess`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
 
 ## Configuration & Local State Files
@@ -83,6 +83,7 @@ All under `config/`:
 
 ### Flight control
 
+- `FlightListener` reports flight changes at the moment they happen: stage entered or lowered, boost ended or refused, OVERDRIVE charging, ignition, burn, burnout, cancel, stop and ready, border dash, autopilot. `client/flight` announces them through `FlightEvents` and must not import `client/audio` or `client/render`. `FabricClientBridge` registers the listeners in call order: `FlightEffects` (booms, shake, burnout fade), `FlightSounds` (voice lines, refusal cue, vanilla wind), `OverdriveSounds` (countdown, ignition and burn wind).
 - `FlightState` is the read-only view of the flight that HUD, rendering, camera and audio use: stage, throttle, hover, OVERDRIVE phase, speed lock, autopilot, border dash, fuel and heat. `FlightPublisher.publish()` replaces it in `FabricClientBridge` after every client tick step that changes flight state, so readers later in the same tick see current values. `ElytraSoundMute.filterSound` is the one live reader, because it runs in the middle of a stage change. Attitude is read per frame from `RealisticFlight`, since it is smoothed between ticks.
 - `ElytraPhysics`: hover over land/water/lava (`tickHoverState`, double-tap jump ignition). Gliding is handled by `RealisticFlight`.
 - `RealisticFlight` & `FlightFeel`: `MANEUVER` (realistic attitude/omega stick flight) is the only control style. `AIM` was removed, and `RealisticFlight` resets a saved `AIM` setting to `MANEUVER`.

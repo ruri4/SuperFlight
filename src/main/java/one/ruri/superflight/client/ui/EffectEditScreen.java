@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.flight.CoreGate;
 import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.UiSkin;
 import one.ruri.superflight.client.render.EffectEditMode;

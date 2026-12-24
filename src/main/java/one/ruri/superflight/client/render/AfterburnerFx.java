@@ -39,7 +39,6 @@ import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightBinds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
@@ -386,7 +385,7 @@ public final class AfterburnerFx {
                 plume = 0.0;
                 target = 0.0;
             } else if (!placing && (countingDown || flight.overdrive().burning())) {
-                double keep = Stage3Sequence.modelWireKeep(0.0F);
+                double keep = ModelDissolve.remaining(0.0F);
                 reveal = Math.min(reveal, keep);
                 plume = Math.min(plume, keep);
                 target = Math.min(target, keep);

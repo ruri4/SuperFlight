@@ -6,7 +6,6 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.audio.VoiceCallout;
 import one.ruri.superflight.engine.flight.BorderRun;
 import one.ruri.superflight.engine.flight.Vector;
 import org.slf4j.Logger;
@@ -158,7 +157,7 @@ public final class BorderDash {
                                 String.format("%.0f", accelPerSecond * 3.6),
                                 String.format("%.0f", finalSpeed / 20.0)
                             });
-                    VoiceCallout.warpJump();
+                    FlightEvents.announce(FlightListener::borderDashStarted);
                 }
             } else {
                 LOG.debug("[borderdash] not started: border is only {} blocks away", String.format("%.0f", distance));
@@ -236,7 +235,7 @@ public final class BorderDash {
                         ElytraPhysics.stopGlideBilateral(player);
                         ElytraPhysics.requestHover();
                         finish("border reached - hover", false);
-                        VoiceCallout.boundaryReached();
+                        FlightEvents.announce(FlightListener::borderReached);
                     } else {
                         double travelled = Math.hypot(player.getX() - startX, player.getZ() - startZ);
                         if (travelled >= runLength) {

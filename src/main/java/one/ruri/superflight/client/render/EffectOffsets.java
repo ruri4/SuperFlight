@@ -15,7 +15,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.CoreGate;
+import one.ruri.superflight.client.ui.CoreGate;
 import one.ruri.superflight.client.ui.EffectWheelScreen;
 import org.slf4j.Logger;
 

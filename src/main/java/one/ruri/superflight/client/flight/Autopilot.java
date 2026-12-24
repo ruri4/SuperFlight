@@ -3,7 +3,6 @@ package one.ruri.superflight.client.flight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.audio.VoiceCallout;
 import one.ruri.superflight.engine.flight.FlightHold;
 
 public final class Autopilot {
@@ -49,7 +48,7 @@ public final class Autopilot {
                 pilotWarning = false;
                 lastPilotInputMs = 0L;
                 lastWarningVoiceMs = System.currentTimeMillis();
-                VoiceCallout.autopilotEngaged();
+                FlightEvents.announce(FlightListener::autopilotEngaged);
             }
         }
     }
@@ -70,7 +69,7 @@ public final class Autopilot {
                     pilotWarning = true;
                     if (now - lastWarningVoiceMs >= 3000L) {
                         lastWarningVoiceMs = now;
-                        VoiceCallout.autopilotWarning();
+                        FlightEvents.announce(FlightListener::autopilotOverridden);
                     }
                 }
             } else if (now - lastPilotInputMs > 350L) {

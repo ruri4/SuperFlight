@@ -16,16 +16,19 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import one.ruri.superflight.client.audio.CruiseEdgeAudio;
 import one.ruri.superflight.client.audio.ElytraSoundMute;
+import one.ruri.superflight.client.audio.FlightSounds;
+import one.ruri.superflight.client.audio.HeatAlarm;
+import one.ruri.superflight.client.audio.OverdriveSounds;
 import one.ruri.superflight.client.audio.SoundPreviews;
 import one.ruri.superflight.client.audio.VoiceCallout;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightEvents;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.FlightLimbAnim;
 import one.ruri.superflight.client.flight.FlightPublisher;
 import one.ruri.superflight.client.flight.FlightResume;
-import one.ruri.superflight.client.flight.HeatAlarm;
 import one.ruri.superflight.client.flight.Milestones;
 import one.ruri.superflight.client.flight.OnboardingHandler;
 import one.ruri.superflight.client.flight.RealisticFlight;
@@ -53,6 +56,7 @@ import one.ruri.superflight.client.render.ContrailRenderer;
 import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.render.EffectClock;
 import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.FlightEffects;
 import one.ruri.superflight.client.render.HoverPose;
 import one.ruri.superflight.client.render.LevelRenderFrame;
 import one.ruri.superflight.client.render.PostFxHandler;
@@ -80,6 +84,9 @@ public final class FabricClientBridge {
         ClientNetwork.register();
         KeyMappingHelper.registerKeyMapping(ControlPanelKey.KEY);
         ServerTickEvents.END_SERVER_TICK.register(ChunkSkip::onServerTick);
+        FlightEvents.register(new FlightEffects());
+        FlightEvents.register(new FlightSounds());
+        FlightEvents.register(new OverdriveSounds());
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             fireShaderHooksOnce(client);

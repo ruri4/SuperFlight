@@ -13,7 +13,6 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.config.ConfigSpec;
@@ -310,7 +309,7 @@ public final class RawMeteorRenderer {
                                     if (burning) {
                                         handover = flight.overdrive().burnTicks() >= 297 ? 1.0F : 0.0F;
                                     } else if (flight.stage() == 2) {
-                                        handover = Math.max(0.0F, 1.0F - DabrBoost.burnoutFadeProgress());
+                                        handover = Math.max(0.0F, 1.0F - ClientFxHandler.burnoutFadeProgress());
                                     }
 
                                     burnoutHandover = handover;

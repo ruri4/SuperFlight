@@ -6,7 +6,6 @@ import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.flight.ClientKeys;
-import one.ruri.superflight.client.flight.CoreGate;
 import one.ruri.superflight.client.flight.MachBinds;
 import one.ruri.superflight.mixin.KeyMappingAccessor;
 

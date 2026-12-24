@@ -1,4 +1,4 @@
-package one.ruri.superflight.client.flight;
+package one.ruri.superflight.client.audio;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -11,6 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.survival.SurvivalClientState;
 import org.slf4j.Logger;
@@ -100,7 +101,8 @@ public final class HeatAlarm {
                 }
 
                 if (critical) {
-                    boolean airborne = mc.player.isFallFlying() || ElytraPhysics.isHovering(mc.player);
+                    boolean airborne =
+                            mc.player.isFallFlying() || FlightState.current().hovering();
                     if (airborne) {
                         if (repeatTicks <= 0) {
                             playBeep();

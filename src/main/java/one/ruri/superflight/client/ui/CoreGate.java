@@ -1,4 +1,4 @@
-package one.ruri.superflight.client.flight;
+package one.ruri.superflight.client.ui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;

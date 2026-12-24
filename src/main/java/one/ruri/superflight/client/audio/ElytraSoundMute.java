@@ -61,9 +61,13 @@ public class ElytraSoundMute {
         }
     }
 
-    public static boolean isPlaying() {
+    /** Restores the vanilla wind once no stage is active. */
+    static void resume() {
+        LocalPlayer player = Minecraft.getInstance().player;
         prune();
-        return !ACTIVE.isEmpty();
+        if (player != null && player.isFallFlying() && ACTIVE.isEmpty()) {
+            startVanillaWind();
+        }
     }
 
     // The boost wind loop is silent below this speed, so the vanilla elytra wind covers it.
@@ -88,7 +92,7 @@ public class ElytraSoundMute {
         }
     }
 
-    public static void silenceCurrent() {
+    static void silenceCurrent() {
         stopAll();
     }
 
