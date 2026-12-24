@@ -1191,15 +1191,17 @@ public class ChunkSkip {
                             int slamX = Mth.floor(player.getX() + motion.x);
                             int slamZ = Mth.floor(player.getZ() + motion.z);
                             double slamSurface = 0.0 / 0.0;
-                            if (clientChunkUsable(mc, slamX >> 4, slamZ >> 4)) {
+                            boolean slamChunkUsable = clientChunkUsable(mc, slamX >> 4, slamZ >> 4);
+                            if (slamChunkUsable) {
                                 slamSurface = clientColumnSurface(mc, new BlockPos(slamX, 0, slamZ));
                             }
 
-                            if (Double.isNaN(slamSurface)) {
-                                slamSurface = PathHeights.get(slamX, slamZ);
+                            int slamServerHeight = PathHeights.get(slamX, slamZ);
+                            if (Double.isNaN(slamSurface) && slamServerHeight != -2147483648) {
+                                slamSurface = slamServerHeight;
                             }
 
-                            if (Double.isNaN(slamSurface)) {
+                            if (Double.isNaN(slamSurface) && !slamChunkUsable) {
                                 slamSurface = lodHeightCached(slamX, slamZ);
                             }
 
