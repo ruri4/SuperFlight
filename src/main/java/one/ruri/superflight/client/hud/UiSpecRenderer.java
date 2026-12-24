@@ -17,16 +17,12 @@ import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.audio.VoiceCallout;
 import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.flight.Autopilot;
-import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightBinds;
-import one.ruri.superflight.client.flight.FuelGauge;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.HeatAlarm;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.SpeedLock;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.flight.Throttle;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
@@ -654,7 +650,7 @@ public class UiSpecRenderer {
     }
 
     private static void renderStick(GuiGraphicsExtractor graphics, UiSpec.Element element, int w, int h) {
-        float progress = BorderDash.isActive() ? 1.0F : stickProgress;
+        float progress = FlightState.current().borderDash().active() ? 1.0F : stickProgress;
         if (!(progress <= 0.002F) && HudStick.available()) {
             float halfW = Math.max(2.0F, (element.width > 0.0F ? element.width : 34.0F) * 0.5F);
             float halfH = Math.max(2.0F, (element.size > 0.0F ? element.size : 28.0F) * 0.5F);
@@ -822,6 +818,7 @@ public class UiSpecRenderer {
     }
 
     private static void renderFuel(GuiGraphicsExtractor graphics, UiSpec.Element element, int w, int h) {
+        FlightState flight = FlightState.current();
         if (HudFuel.available()) {
             float formM = hudBootFade();
             float alpha = 1.0F - (1.0F - instrumentFade()) * formM;
@@ -831,9 +828,9 @@ public class UiSpecRenderer {
             float centerY = ring.y();
             float halfW = ring.halfW();
             float halfH = ring.halfH();
-            float fill = (float) Math.max(0.0, Math.min(1.0, FuelGauge.percent() / 100.0));
+            float fill = (float) Math.max(0.0, Math.min(1.0, flight.tank().percent() / 100.0));
             int level = fuelLevelRgb();
-            boolean low = FuelGauge.percent() < 10.0;
+            boolean low = flight.tank().percent() < 10.0;
             float lowBlink = low ? (seconds() * 2.0F % 1.0F < 0.5F ? 1.0F : 0.25F) : 1.0F;
             int ringBase = level != 0 ? element.color & 0xFF000000 | level : FxTheme.remap(element.color);
             int ringColor = withDepthAlphaKeep(ringBase, alpha);
@@ -841,10 +838,10 @@ public class UiSpecRenderer {
                     ? 0xFF000000 | level
                     : FxTheme.remap(element.ringColor != 0 ? element.ringColor : -1378561);
             int liquidColor = withDepthAlphaKeep(arcRgb, alpha * lowBlink);
-            double heatPercent = FuelGauge.heatPercent();
+            double heatPercent = flight.tank().heatPercent();
             float heatFill = (float) Math.max(0.0, Math.min(1.0, heatPercent / 100.0));
-            boolean heatAlert = FuelGauge.heatCritical();
-            boolean heatWarnNow = FuelGauge.heatWarn();
+            boolean heatAlert = flight.tank().heatCritical();
+            boolean heatWarnNow = flight.tank().heatWarn();
             float heatBlink = heatAlert ? (seconds() * 2.0F % 1.0F < 0.5F ? 1.0F : 0.35F) : 1.0F;
             int heatRgb = heatAlert ? -29681 : (heatWarnNow ? -29681 : (heatPercent >= 60.0 ? -1544132 : -2531536));
             int heatColor = withDepthAlphaKeep(0xFF000000 | heatRgb, alpha * heatBlink);
@@ -908,7 +905,7 @@ public class UiSpecRenderer {
     private static void renderFpm(GuiGraphicsExtractor graphics, UiSpec.Element element, int w, int h) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player != null && (player.isFallFlying() || ElytraPhysics.isHovering(player))) {
+        if (player != null && (player.isFallFlying() || FlightState.current().hovering())) {
             if (!CameraController.isFreeLooking() && !CameraController.isFlybyActive()) {
                 Vec3 motion = player.getDeltaMovement();
                 double speed = motion.length();
@@ -1037,7 +1034,7 @@ public class UiSpecRenderer {
     }
 
     private static void renderProgress(GuiGraphicsExtractor graphics, UiSpec.Element element, int w, int h) {
-        if (BorderDash.isActive()) {
+        if (FlightState.current().borderDash().active()) {
             float progress = element.progress;
             if (!element.progressBind.isEmpty()) {
                 float max = element.progressMax > 1.0E-4F ? element.progressMax : 100.0F;
@@ -1072,7 +1069,8 @@ public class UiSpecRenderer {
     }
 
     private static void renderAutopilot(GuiGraphicsExtractor graphics, UiSpec.Element element, int w, int h) {
-        if (Autopilot.isActive()) {
+        FlightState flight = FlightState.current();
+        if (flight.autopilot().active()) {
             int anchorX = switch (element.anchor) {
                 case "TOP_LEFT", "LEFT_CENTER", "BOTTOM_LEFT" -> 0;
                 case "TOP_RIGHT", "RIGHT_CENTER", "BOTTOM_RIGHT" -> w;
@@ -1094,10 +1092,10 @@ public class UiSpecRenderer {
             float x = dollyPos(anchorX + element.marginX, w / 2.0F);
             float baseline = dollyPos(anchorY + element.marginY + sizeBase * 0.84F, h / 2.0F);
             float valueBaseline = baseline + gap * (size / sizeBase);
-            boolean dry = FuelGauge.empty();
+            boolean dry = flight.tank().empty();
             int color = autopilotColor(dry);
             String word = "A/P";
-            String value = dry ? "- - -" : "(" + Math.round(Autopilot.targetAltitude()) + " M)";
+            String value = dry ? "- - -" : "(" + Math.round(flight.autopilot().targetAltitude()) + " M)";
             float wordWidth = Math.max(1.0F, MsdfFont.width(word, size));
             float valueWidth = Math.max(1.0F, MsdfFont.width(value, valueSize));
             float blockWidth = Math.max(wordWidth, valueWidth);
@@ -1666,7 +1664,7 @@ public class UiSpecRenderer {
     }
 
     private static boolean idleHovering(LocalPlayer player) {
-        return player != null && ElytraPhysics.isHovering(player);
+        return player != null && FlightState.current().hovering();
     }
 
     private static UiSpecRenderer.IdleSlot idleSlot(UiSpec.Element element, int w, int h) {
@@ -1775,10 +1773,11 @@ public class UiSpecRenderer {
     }
 
     private static String idleRefuelText() {
+        FlightState flight = FlightState.current();
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && !player.isFallFlying() && ElytraPhysics.wearingUnit(player)) {
-            if (!idleHovering(player) && !(FuelGauge.percent() >= 99.95)) {
-                double remaining = FuelGauge.refuelSecondsToFull();
+            if (!idleHovering(player) && !(flight.tank().percent() >= 99.95)) {
+                double remaining = flight.tank().refuelSeconds();
                 if (remaining < 0.5) {
                     return "";
                 }
@@ -1795,7 +1794,7 @@ public class UiSpecRenderer {
     }
 
     private static int fuelLevelRgb() {
-        double pct = FuelGauge.percent();
+        double pct = FlightState.current().tank().percent();
         if (pct < 10.0) {
             return 16726830;
         } else if (pct < 25.0) {
@@ -1811,7 +1810,7 @@ public class UiSpecRenderer {
     }
 
     private static float instrumentEntrance() {
-        return BorderDash.isActive() ? 1.0F : Math.max(0.0F, Math.min(1.0F, stickProgress));
+        return FlightState.current().borderDash().active() ? 1.0F : Math.max(0.0F, Math.min(1.0F, stickProgress));
     }
 
     private static float instrumentFade() {
@@ -1828,12 +1827,17 @@ public class UiSpecRenderer {
     }
 
     private static boolean flyingForm(LocalPlayer player) {
+        FlightState flight = FlightState.current();
         if (player == null) {
             return false;
         }
 
         boolean worn = ElytraPhysics.wearingUnit(player);
-        return !worn ? false : player.isFallFlying() || DabrBoost.getStage() != 0 || BorderDash.isActive();
+        return !worn
+                ? false
+                : player.isFallFlying()
+                        || flight.stage() != 0
+                        || flight.borderDash().active();
     }
 
     private static boolean idleInstrumentShown(LocalPlayer player) {
@@ -1868,11 +1872,12 @@ public class UiSpecRenderer {
     }
 
     public static int stageTarget() {
+        FlightState flight = FlightState.current();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null
                 && ElytraPhysics.wearingUnit(mc.player)
-                && (mc.player.isFallFlying() || DabrBoost.getStage() > 0)) {
-            int stage = DabrBoost.getStage();
+                && (mc.player.isFallFlying() || flight.stage() > 0)) {
+            int stage = flight.stage();
             if (stage >= 3) {
                 return 4;
             } else if (stage >= 2) {
@@ -1886,10 +1891,11 @@ public class UiSpecRenderer {
     }
 
     private static void drawDenyTag(GuiGraphicsExtractor graphics, int w, int h) {
-        int pulse = DabrBoost.getDenyPulseTicks();
+        FlightState flight = FlightState.current();
+        int pulse = flight.refusal().pulseTicks();
         if (pulse > 0) {
             String head = "BOOST DENIED";
-            String why = DabrBoost.getDenyReason() == 2 ? "HEAT CAPACITY ALMOST FULL" : "NOT ENOUGH FUEL";
+            String why = flight.refusal().reason() == 2 ? "HEAT CAPACITY ALMOST FULL" : "NOT ENOUGH FUEL";
             float life = Math.min(1.0F, (float) pulse / Math.max(1, DabrBoost.denyPulseLength()));
             float strobe = seconds() * 8.0F % 1.0F < 0.5F ? 1.0F : 0.35F;
             int alpha = Math.round(255.0F * life * strobe);
@@ -1919,6 +1925,7 @@ public class UiSpecRenderer {
     }
 
     private static void applyFrameFx() {
+        FlightState flight = FlightState.current();
         HudTuning.tick();
         long now = System.nanoTime();
         float delta = stageFxLastNanos == 0L ? 0.016F : Math.min(0.1F, (float) (now - stageFxLastNanos) / 1.0E9F);
@@ -1967,7 +1974,7 @@ public class UiSpecRenderer {
                         + (float) Math.sin(secs * 31.0F) * 0.7F * limitAmp;
         Minecraft mc = Minecraft.getInstance();
         brakeHeld = FlightBinds.throttleDown() && Throttle.atZero();
-        boolean hovering = mc.player != null && ElytraPhysics.isHovering(mc.player);
+        boolean hovering = flight.hovering();
         if (hovering) {
             if (!idleHoverLast) {
                 idlePulseT = 1.0E-4F;
@@ -2001,9 +2008,9 @@ public class UiSpecRenderer {
 
         hudVel = hudVel + ((throttle - hudPush) * 46.0F * delta - hudVel * 7.2F * delta);
         hudPush = Math.max(-1.25F, Math.min(1.45F, hudPush + hudVel * delta));
-        float stickTarget = stageTargetLast < 1 && !BorderDash.isActive() ? 0.0F : 1.0F;
+        float stickTarget = stageTargetLast < 1 && !flight.borderDash().active() ? 0.0F : 1.0F;
         stickProgress = stickProgress + (stickTarget - stickProgress) * Math.min(1.0F, delta * 7.0F);
-        if (BorderDash.isActive()) {
+        if (flight.borderDash().active()) {
             stickProgress = 1.0F;
         }
 
@@ -2011,23 +2018,22 @@ public class UiSpecRenderer {
         float odChargeElapsed = 0.0F;
         LocalPlayer odPlayer = mc.player;
         if (odPlayer != null) {
-            int odPhase = Stage3Sequence.getState();
-            if (odPhase == 1) {
+            if (flight.overdrive().charging()) {
                 odNext = 2;
-                int total = Math.max(1, Stage3Sequence.totalCountdownTicks());
-                int left = Math.max(0, Math.min(total, Stage3Sequence.countdownTicksLeft()));
+                int total = FlightState.Overdrive.COUNTDOWN_TICKS;
+                int left = Math.max(0, Math.min(total, flight.overdrive().countdownTicksLeft()));
                 odChargeElapsed = (total - left) / 20.0F;
-            } else if (odPhase == 2) {
+            } else if (flight.overdrive().burning()) {
                 odNext = HeatAlarm.critical() ? 4 : 3;
             }
 
             if (odNext == 0) {
-                if (DabrBoost.getCooldownTicks() > 0) {
+                if (flight.overdrive().cooldownTicks() > 0) {
                     odNext = 5;
-                } else if (DabrBoost.getStage() == 2
+                } else if (flight.stage() == 2
                         && odPlayer.isFallFlying()
                         && odPlayer.getDeltaMovement().length() >= DabrBoost.overdriveArmSpeed()
-                        && DabrBoost.overdriveAvailable()) {
+                        && flight.overdrive().available()) {
                     odNext = 1;
                 }
             }
@@ -2077,9 +2083,10 @@ public class UiSpecRenderer {
         flowSpeedSmooth = flowSpeedSmooth + (flowTarget - flowSpeedSmooth) * Math.min(1.0F, delta * 4.0F);
         flowPhase = (flowPhase + flowSpeedSmooth * delta) % 1024.0F;
         MsdfFont.setFlowPhase(flowPhase);
-        warpGrade = warpGrade + ((BorderDash.isActive() ? 1.0F : 0.0F) - warpGrade) * Math.min(1.0F, delta * 6.0F);
+        warpGrade =
+                warpGrade + ((flight.borderDash().active() ? 1.0F : 0.0F) - warpGrade) * Math.min(1.0F, delta * 6.0F);
         MsdfFont.setWarp(warpGrade);
-        if (BorderDash.isActive()) {
+        if (flight.borderDash().active()) {
             flow = 1.0F;
             over = 1.0F;
         }
@@ -2091,7 +2098,7 @@ public class UiSpecRenderer {
         offlineBlink = offlineBlink * offlineBlink * (3.0F - 2.0F * offlineBlink);
         float offlineWeight = coreOffline ? 0.004F + 0.996F * offlineBlink : 0.0F;
         HudFx.setOffline(offlineWeight);
-        int denyTicks = DabrBoost.getDenyPulseTicks();
+        int denyTicks = flight.refusal().pulseTicks();
         float denyLevel =
                 denyTicks <= 0 ? 0.0F : Math.min(1.0F, (float) denyTicks / Math.max(1, DabrBoost.denyPulseLength()));
         float flowOut = !heatCritical && !heatWarmNow && !coreOffline ? flow : 0.0F;
@@ -2099,7 +2106,7 @@ public class UiSpecRenderer {
         float alarmShake = coreOffline
                 ? 0.0F
                 : Math.max(
-                        Math.max(over, BorderDash.isActive() ? 1.0F : 0.0F),
+                        Math.max(over, flight.borderDash().active() ? 1.0F : 0.0F),
                         Math.max(heatCritical ? 0.55F : 0.0F, denyLevel * 0.8F));
         if (alarmShake > 0.001F) {
             float bx = (float)
@@ -2427,7 +2434,7 @@ public class UiSpecRenderer {
                                 - Minecraft.getInstance().player.level().getSeaLevel()
                         : 0.0;
             case "vertical.speed" -> HudRenderer.measuredVertical() * 20.0;
-            case "border.progress" -> BorderDash.progress01() * 100.0;
+            case "border.progress" -> FlightState.current().borderDash().progress() * 100.0;
             case "attitude.yaw" -> RealisticFlight.probeYaw();
             case "attitude.pitch" -> RealisticFlight.probePitch();
             case "attitude.roll" -> RealisticFlight.probeRoll();
@@ -2438,14 +2445,15 @@ public class UiSpecRenderer {
     }
 
     private static String chargeLabel() {
+        FlightState flight = FlightState.current();
         if (HeatAlarm.active()) {
             return "OVERHEAT";
-        } else if (DabrBoost.getStage() == 3 && Stage3Sequence.isBurning()) {
+        } else if (flight.overdriveBurning()) {
             return "OVERDRIVE";
-        } else if (Stage3Sequence.getState() == 1) {
+        } else if (flight.overdrive().charging()) {
             return "CHARGING";
         } else {
-            return DabrBoost.getCooldownTicks() > 0 ? "COOLDOWN" : "READY";
+            return flight.overdrive().cooldownTicks() > 0 ? "COOLDOWN" : "READY";
         }
     }
 
@@ -2492,7 +2500,7 @@ public class UiSpecRenderer {
 
     private static int lockColor() {
         float pulse = 0.55F + 0.45F * (0.5F + 0.5F * (float) Math.sin(seconds() * 2.0F * 3.1415927F * 0.8F));
-        int alpha = SpeedLock.ignitePulseTicks() > 0 ? 255 : Math.round(255.0F * pulse);
+        int alpha = FlightState.current().speedHold().ignitePulseTicks() > 0 ? 255 : Math.round(255.0F * pulse);
         return alpha << 24 | 11069126;
     }
 
@@ -2538,7 +2546,7 @@ public class UiSpecRenderer {
             return -11702;
         }
 
-        if (!Autopilot.pilotInputWarning()) {
+        if (!FlightState.current().autopilot().inputWarning()) {
             return lockColor();
         }
 
@@ -2584,7 +2592,7 @@ public class UiSpecRenderer {
     }
 
     private static String terrainWarningText(LocalPlayer player) {
-        if (player != null && (player.isFallFlying() || ElytraPhysics.isHovering(player))) {
+        if (player != null && (player.isFallFlying() || FlightState.current().hovering())) {
             double altitude = radarAltitude(player);
             double descent = -verticalSpeed();
             if (!(altitude >= 2000.0) && !(descent <= 500.0)) {
@@ -2609,15 +2617,16 @@ public class UiSpecRenderer {
     }
 
     private static String borderReadoutText() {
-        if (!BorderDash.isActive()) {
+        FlightState flight = FlightState.current();
+        if (!flight.borderDash().active()) {
             return "";
         }
 
-        double km = BorderDash.remainingBlocks() / 1000.0;
+        double km = flight.borderDash().remainingBlocks() / 1000.0;
         String distance = km >= 1000.0
                 ? String.format("%.0fK KM", km / 1000.0)
                 : (km >= 100.0 ? String.format("%.0f KM", km) : String.format("%.2f KM", Math.max(0.0, km)));
-        double eta = BorderDash.etaSeconds();
+        double eta = flight.borderDash().etaSeconds();
         if (eta < 0.0) {
             return "BORDER " + distance;
         }
@@ -2630,6 +2639,7 @@ public class UiSpecRenderer {
     }
 
     public static String resolve(UiSpec.Element element, LocalPlayer player) {
+        FlightState flight = FlightState.current();
         return switch (element.bind) {
             case "speed.kmh" -> String.format("%.0f", FxConfig.displaySpeed(HudRenderer.measuredKmh()));
             case "speed.mach" -> String.format("M %.2f", HudRenderer.measuredMach());
@@ -2642,13 +2652,13 @@ public class UiSpecRenderer {
                     yield "OFFLINE";
                 } else if (HeatAlarm.warm()) {
                     yield "OVERHEAT";
-                } else if (BorderDash.isActive()) {
+                } else if (flight.borderDash().active()) {
                     yield "WARP";
                 } else if (Minecraft.getInstance().player == null
-                        || !Minecraft.getInstance().player.isFallFlying() && DabrBoost.getStage() <= 0) {
+                        || !Minecraft.getInstance().player.isFallFlying() && flight.stage() <= 0) {
                     yield idleHovering(player) ? "HOVER" : "GROUND";
                 } else {
-                    int stage = DabrBoost.getStage();
+                    int stage = flight.stage();
                     switch (stage) {
                         case 1:
                             yield "PUSH";
@@ -2680,17 +2690,21 @@ public class UiSpecRenderer {
                 !player.isFallFlying() ? "" : String.format(Locale.ROOT, "AOA %d", Math.round(angleOfAttack(player)));
             case "charge" -> chargeLabel();
             case "chunk" -> chunkLabel();
-            case "fuel.percent" -> FuelGauge.percentText();
+            case "fuel.percent" -> flight.tank().percentText();
             case "fuel.warning" -> fuelWarningText();
-            case "fuel.time" -> player.isFallFlying() ? FuelGauge.timeText() : "";
-            case "fuel.distance" -> player.isFallFlying() ? FuelGauge.distanceText() : "";
-            case "fuel.temperature" -> player.isFallFlying() ? FuelGauge.heatText() : "";
+            case "fuel.time" -> player.isFallFlying() ? flight.tank().timeText() : "";
+            case "fuel.distance" -> player.isFallFlying() ? flight.tank().distanceText() : "";
+            case "fuel.temperature" -> player.isFallFlying() ? flight.tank().heatText() : "";
             case "border.readout" -> borderReadoutText();
             case "terrain.warning" -> terrainWarningText(player);
             case "vertical.readout" -> verticalReadout();
             case "speed.lock" ->
-                SpeedLock.isLocked() ? String.format("LOCK %.0f", FxConfig.displaySpeed(SpeedLock.lockedKmh())) : "";
-            case "speed.lock.label" -> SpeedLock.isLocked() ? "S-LOCK" : "";
+                flight.speedHold().locked()
+                        ? String.format(
+                                "LOCK %.0f",
+                                FxConfig.displaySpeed(flight.speedHold().kmh()))
+                        : "";
+            case "speed.lock.label" -> flight.speedHold().locked() ? "S-LOCK" : "";
             case "od.state" -> {
                 switch (odState) {
                     case 1:
@@ -2702,45 +2716,47 @@ public class UiSpecRenderer {
                     case 4:
                         yield "OVERHEAT";
                     case 5:
-                        yield "COOLDOWN " + Math.max(0, (DabrBoost.getCooldownTicks() + 19) / 20) + "s";
+                        yield "COOLDOWN " + Math.max(0, (flight.overdrive().cooldownTicks() + 19) / 20) + "s";
                     default:
                         yield "";
                 }
             }
             case "speed.lock.value" ->
-                SpeedLock.isLocked()
+                flight.speedHold().locked()
                         ? String.format(
-                                "(%.0f %s)", FxConfig.displaySpeed(SpeedLock.lockedKmh()), FxConfig.speedUnitChip())
+                                "(%.0f %s)",
+                                FxConfig.displaySpeed(flight.speedHold().kmh()), FxConfig.speedUnitChip())
                         : "";
             default -> element.text;
         };
     }
 
     private static String fuelWarningText() {
+        FlightState flight = FlightState.current();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !mc.player.isFallFlying()) {
             return "";
         }
 
-        if (FuelGauge.empty()) {
+        if (flight.tank().empty()) {
             return "FUEL OUT";
         }
 
         if (HeatAlarm.warm()) {
-            return "OVERHEAT " + Math.round(FuelGauge.heatPercent()) + "%";
+            return "OVERHEAT " + Math.round(flight.tank().heatPercent()) + "%";
         }
 
-        if (FuelGauge.percent() > 10.0) {
+        if (flight.tank().percent() > 10.0) {
             return "";
         }
 
-        long secs = Math.max(1L, Math.round(FuelGauge.remainingSeconds()));
+        long secs = Math.max(1L, Math.round(flight.tank().remainingSeconds()));
         String time = secs >= 60L ? String.format("%dm%02ds", secs / 60L, secs % 60L) : secs + "s";
         return "LOW FUEL " + time;
     }
 
     private static int fuelWarningColor() {
-        boolean dry = FuelGauge.empty();
+        boolean dry = FlightState.current().tank().empty();
         if (HeatAlarm.critical()) {
             return -29681;
         }

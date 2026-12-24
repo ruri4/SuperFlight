@@ -15,13 +15,9 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.FuelGauge;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.SpeedLock;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.flight.Throttle;
 import one.ruri.superflight.item.MachDriveItem;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
@@ -153,7 +149,7 @@ public final class WornPack {
 
     private static Signal localSignal(AbstractClientPlayer player) {
         float reveal = AfterburnerFx.revealStrength();
-        boolean hovering = ElytraPhysics.isHovering(Minecraft.getInstance().player);
+        boolean hovering = FlightState.current().hovering();
         // Flight can be allowed without the item, so an active pack shows either way.
         WornPackJet.Drive drive = localDrive();
         boolean active = hovering || drive.inOverdrive() || drive.powered() || reveal > 0.02F;
@@ -162,20 +158,23 @@ public final class WornPack {
     }
 
     private static WornPackJet.Drive localDrive() {
+        FlightState flight = FlightState.current();
         LocalPlayer player = Minecraft.getInstance().player;
         boolean flying = player.isFallFlying() || RealisticFlight.isRealisticFlying(player);
-        boolean powered = flying && ElytraPhysics.wearingUnit(player) && !FuelGauge.empty();
-        float throttle = SpeedLock.isLocked() ? 1.0F : (float) Throttle.value();
+        boolean powered =
+                flying && ElytraPhysics.wearingUnit(player) && !flight.tank().empty();
+        float throttle = flight.speedHold().locked() ? 1.0F : (float) flight.throttle();
         float climb = (float) player.getDeltaMovement().y;
         return new WornPackJet.Drive(
-                powered, DabrBoost.getStage(), throttle, AfterburnerFx.plumeStrength(), climb, localOverdrive());
+                powered, flight.stage(), throttle, AfterburnerFx.plumeStrength(), climb, localOverdrive());
     }
 
     private static float localOverdrive() {
-        return switch (Stage3Sequence.getState()) {
-            case Stage3Sequence.COUNTDOWN ->
-                1.0F - (float) Stage3Sequence.countdownTicksLeft() / Stage3Sequence.totalCountdownTicks();
-            case Stage3Sequence.BURNING -> 1.0F;
+        FlightState flight = FlightState.current();
+        return switch (flight.overdrive().phase()) {
+            case FlightState.Overdrive.CHARGING ->
+                1.0F - (float) flight.overdrive().countdownTicksLeft() / FlightState.Overdrive.COUNTDOWN_TICKS;
+            case FlightState.Overdrive.BURNING -> 1.0F;
             default -> WornPackJet.Drive.NO_OVERDRIVE;
         };
     }

@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.survival.SurvivalClientState;
 
 public final class ControlPanelPageFour {
@@ -133,7 +133,7 @@ public final class ControlPanelPageFour {
             return 0;
         }
 
-        return switch (DabrBoost.getStage()) {
+        return switch (FlightState.current().stage()) {
             case 1 -> 2;
             case 2 -> 3;
             case 3 -> 4;

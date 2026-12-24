@@ -82,11 +82,11 @@ public class DabrBoost {
         return supersonicBoostPending;
     }
 
-    public static int getDenyPulseTicks() {
+    static int getDenyPulseTicks() {
         return denyPulseTicks;
     }
 
-    public static int getDenyReason() {
+    static int getDenyReason() {
         return denyReason;
     }
 
@@ -113,7 +113,7 @@ public class DabrBoost {
         return affordable(30.0, 30.0);
     }
 
-    public static boolean overdriveAvailable() {
+    static boolean overdriveAvailable() {
         return SurvivalGate.stageAllowed(3) && cooldownTicks <= 0 && canAffordOverdrive();
     }
 
@@ -156,7 +156,7 @@ public class DabrBoost {
         return stage != 0;
     }
 
-    public static int getCooldownTicks() {
+    static int getCooldownTicks() {
         return cooldownTicks;
     }
 
@@ -172,7 +172,7 @@ public class DabrBoost {
         return stage;
     }
 
-    public static int getIgnitePulseTicks() {
+    static int getIgnitePulseTicks() {
         return ignitePulseTicks;
     }
 
@@ -453,7 +453,7 @@ public class DabrBoost {
             } else if (player.isInWater() || player.isInLava()) {
                 LOG.debug("cruise launch ignored - in fluid ({})", player.isInWater() ? "water" : "lava");
             } else if (!FuelGauge.canEngage()) {
-                LOG.debug("cruise launch ignored - not enough fuel ({})", FuelGauge.percentText());
+                LOG.debug("cruise launch ignored - not enough fuel ({}%)", String.format("%.1f", FuelGauge.percent()));
             } else if (!SurvivalGate.canCruise()) {
                 LOG.debug("cruise launch ignored - survival licence (needs MK-II)");
             } else {
@@ -513,7 +513,7 @@ public class DabrBoost {
 
     private static void enter(int newStage, LocalPlayer player, boolean silent) {
         if (!FuelGauge.canEngage()) {
-            LOG.debug("boost unavailable - not enough fuel ({})", FuelGauge.percentText());
+            LOG.debug("boost unavailable - not enough fuel ({}%)", String.format("%.1f", FuelGauge.percent()));
         } else if (!SurvivalGate.stageAllowed(newStage)) {
             LOG.debug("stage {} blocked by survival licence", newStage);
         } else {
@@ -646,7 +646,7 @@ public class DabrBoost {
         return FxConfig.SPEC.isLoaded() ? FxConfig.STAGE3_CANCEL_COOLDOWN.get() : 100;
     }
 
-    public static int stage3TicksLeftNow() {
+    static int stage3TicksLeftNow() {
         return stage3TicksLeft;
     }
 
@@ -771,7 +771,7 @@ public class DabrBoost {
                 * FlightTuning.airframe().accelMultiplier();
     }
 
-    public static boolean isOverdriveBurning() {
+    static boolean isOverdriveBurning() {
         return stage == 3 && Stage3Sequence.getState() == 2;
     }
 }

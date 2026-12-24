@@ -17,7 +17,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
@@ -85,7 +85,7 @@ public class CountdownOverlay {
                 impactTicks--;
             }
 
-            int burn = Stage3Sequence.burnTicks();
+            int burn = FlightState.current().overdrive().burnTicks();
             if (burn >= 0 && burn <= 4 && flashTicks == 0) {
                 flashTicks = 6;
                 int configured = FxConfig.SPEC.isLoaded() ? FxConfig.IMPACT_TICKS.get() : 14;
@@ -98,13 +98,14 @@ public class CountdownOverlay {
     }
 
     private static void tickChargeOrbs() {
-        if (Stage3Sequence.getState() != 1) {
+        FlightState flight = FlightState.current();
+        if (!flight.overdrive().charging()) {
             chargeOrbCooldown = 0;
             chargeLevel = 0.0F;
             ChargeOrbRenderer.reset();
         } else {
-            int total = Math.max(1, Stage3Sequence.totalCountdownTicks());
-            int left = Math.max(0, Stage3Sequence.countdownTicksLeft());
+            int total = FlightState.Overdrive.COUNTDOWN_TICKS;
+            int left = Math.max(0, flight.overdrive().countdownTicksLeft());
             float progress = 1.0F - Math.min(1.0F, (float) left / total);
             chargeLevel = progress;
             if (chargeOrbCooldown > 0) {
@@ -144,25 +145,27 @@ public class CountdownOverlay {
     }
 
     public static void onRenderGuiPost(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        FlightState flight = FlightState.current();
         if (!ControlPanelScreen.isOpen()) {
             long gateNow = System.currentTimeMillis();
             if (gateNow - lastGateLog > 1000L) {
                 lastGateLog = gateNow;
                 LOG.debug(
                         "gate: state={} flashTicks={} impactTicks={}",
-                        new Object[] {Stage3Sequence.getState(), flashTicks, impactTicks});
+                        new Object[] {flight.overdrive().phase(), flashTicks, impactTicks});
             }
 
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
             if (mc.level != null && player != null && mc.gui.screen() == null && !mc.isPaused()) {
-                boolean counting = Stage3Sequence.getState() == 1;
+                boolean counting = flight.overdrive().charging();
                 float flash = flashTicks / 6.0F;
                 if (counting || !(flash <= 0.01F) || impactTicks > 0) {
                     float charge = 0.0F;
                     if (counting) {
-                        int total = Math.max(1, Stage3Sequence.totalCountdownTicks());
-                        charge = 1.0F - Math.min(1.0F, (float) Stage3Sequence.countdownTicksLeft() / total);
+                        int total = FlightState.Overdrive.COUNTDOWN_TICKS;
+                        charge =
+                                1.0F - Math.min(1.0F, (float) flight.overdrive().countdownTicksLeft() / total);
                     }
 
                     float ramp = charge * charge;
@@ -184,7 +187,7 @@ public class CountdownOverlay {
                     }
 
                     float starAnim = 0.7F + 0.3F * Math.min(1.0F, charge / 0.85F);
-                    if (counting && Stage3Sequence.countdownTicksLeft() <= 20) {
+                    if (counting && flight.overdrive().countdownTicksLeft() <= 20) {
                         long ticks = mc.level == null ? 0L : mc.level.getGameTime();
                         float twinkle = (float) (Math.sin(ticks * 1.1) * 0.5 + 0.5);
                         starAnim *= 0.5F + 0.5F * twinkle;

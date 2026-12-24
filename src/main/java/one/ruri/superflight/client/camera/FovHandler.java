@@ -5,7 +5,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.ClientFxHandler;
 import org.slf4j.Logger;
 
@@ -81,7 +81,7 @@ public class FovHandler {
                         String.format(Locale.ROOT, "%.3f", multiplier),
                         String.format(Locale.ROOT, "%.3f", target),
                         String.format(Locale.ROOT, "%.1f", dt * 1000.0),
-                        DabrBoost.getStage()
+                        FlightState.current().stage()
                     });
                 }
 

@@ -14,7 +14,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Mth;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.MachRender;
 import org.joml.Matrix3x2f;
 
@@ -102,7 +102,7 @@ public final class RadarHudRenderer {
         if (opacity <= 0.003F) {
             return;
         }
-        float redness = DabrBoost.getStage() >= 3 ? 0.65F : 0.0F;
+        float redness = FlightState.current().stage() >= 3 ? 0.65F : 0.0F;
         float offline = HudFx.offline();
         float time = (float) ((System.nanoTime() - START_NANOS) * 1.0E-9);
         graphics.pose().pushMatrix();

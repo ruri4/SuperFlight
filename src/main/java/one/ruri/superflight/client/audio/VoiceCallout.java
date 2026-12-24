@@ -8,9 +8,8 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.FuelGauge;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.HeatAlarm;
-import one.ruri.superflight.client.flight.SpeedLock;
 import one.ruri.superflight.client.render.EffectEditMode;
 import org.slf4j.Logger;
 
@@ -32,6 +31,7 @@ public final class VoiceCallout {
     private static final float VOICE_VOLUME_FALLBACK = 1.0F;
 
     public static void onClientTick() {
+        FlightState flight = FlightState.current();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             bingoFired = false;
@@ -46,7 +46,7 @@ public final class VoiceCallout {
         } else {
             long now = System.currentTimeMillis();
             boolean flying = mc.player.isFallFlying();
-            double percent = FuelGauge.percent();
+            double percent = flight.tank().percent();
             if (percent > 55.0) {
                 bingoFired = false;
             }
@@ -79,7 +79,7 @@ public final class VoiceCallout {
                 }
             }
 
-            int stage = DabrBoost.getStage();
+            int stage = flight.stage();
             if (stage == 3 && !overdriveWasStage3) {
                 call(ModSounds.VOICE_INITIATING_OVERDRIVE);
             }
@@ -88,14 +88,14 @@ public final class VoiceCallout {
             boolean armed = flying
                     && stage == 2
                     && mc.player.getDeltaMovement().length() >= DabrBoost.overdriveArmSpeed()
-                    && DabrBoost.overdriveAvailable();
+                    && flight.overdrive().available();
             if (armed && !odReadyWasArmed && now >= nextOdReadyMs) {
                 nextOdReadyMs = now + 5000L;
                 call(ModSounds.VOICE_OD_READY);
             }
 
             odReadyWasArmed = armed;
-            boolean locked = SpeedLock.isLocked();
+            boolean locked = flight.speedHold().locked();
             if (locked && !lockWasActive) {
                 call(ModSounds.VOICE_SPEED_LOCK);
             }

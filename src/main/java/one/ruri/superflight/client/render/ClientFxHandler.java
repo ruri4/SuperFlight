@@ -16,8 +16,8 @@ import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.audio.WindLoopSound;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.flight.SurvivalGate;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.network.ContrailNetwork;
@@ -73,12 +73,13 @@ public class ClientFxHandler {
     private static boolean fastWind;
 
     public static float getChargeProgress() {
-        if (Stage3Sequence.getState() != 1) {
+        FlightState flight = FlightState.current();
+        if (!flight.overdrive().charging()) {
             return 0.0F;
         }
 
-        int total = Math.max(1, Stage3Sequence.totalCountdownTicks());
-        int left = Stage3Sequence.countdownTicksLeft();
+        int total = FlightState.Overdrive.COUNTDOWN_TICKS;
+        int left = flight.overdrive().countdownTicksLeft();
         return Math.max(0.0F, Math.min(1.0F, 1.0F - (float) left / total));
     }
 
@@ -100,7 +101,7 @@ public class ClientFxHandler {
 
     public static float getOverdriveBuzz() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || DabrBoost.getStage() != 3) {
+        if (mc.player == null || mc.level == null || FlightState.current().stage() != 3) {
             return 0.0F;
         } else {
             return !odShakeEnabled() ? 0.0F : 0.055F;
@@ -244,9 +245,10 @@ public class ClientFxHandler {
     }
 
     public static void onClientTick() {
+        FlightState flight = FlightState.current();
         if (Minecraft.getInstance().player != null) {
             LocalPlayer tickPlayer = Minecraft.getInstance().player;
-            int nowStage = DabrBoost.getStage();
+            int nowStage = flight.stage();
             if (lastStage == 3 && nowStage != 3 && decelVapourDelay < 0) {
                 decelVapourDelay = 10;
                 decelVapourStep = 0;
@@ -259,7 +261,7 @@ public class ClientFxHandler {
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        int stage = DabrBoost.getStage();
+        int stage = flight.stage();
         tickApiBridge(player, stage);
         tickCountdownClouds(mc, player);
         updateFlameRoar(mc);
@@ -340,7 +342,7 @@ public class ClientFxHandler {
             double speed = player.getDeltaMovement().length();
             double previous = lastSpeed;
             lastSpeed = speed;
-            int stage = DabrBoost.getStage();
+            int stage = FlightState.current().stage();
             boolean inScope = stage == 1 || stage == 2;
             if (!SurvivalGate.supersonicAllowed()) {
                 machArmed = true;
@@ -451,9 +453,10 @@ public class ClientFxHandler {
     }
 
     private static void tickCountdownClouds(Minecraft mc, LocalPlayer player) {
+        FlightState flight = FlightState.current();
         if (player != null && mc.level != null) {
-            if (Stage3Sequence.getState() == 1) {
-                if (Stage3Sequence.countdownTicksLeft() <= 20) {
+            if (flight.overdrive().charging()) {
+                if (flight.overdrive().countdownTicksLeft() <= 20) {
                     if (cfgBool(FxConfig.ENABLE_VAPOUR, true)) {
                         if (!(CLOUD_RANDOM.nextFloat() > 0.45F)) {
                             float size = 0.14F + CLOUD_RANDOM.nextFloat() * 0.2F;
@@ -572,6 +575,7 @@ public class ClientFxHandler {
     }
 
     private static void updateFov(boolean active, boolean overStart, float intensity, int stage, double speed) {
+        FlightState flight = FlightState.current();
         fovMultiplierPrev = fovMultiplier;
         if (active) {
             fovSpeed = fovSpeed + (float) (speed - fovSpeed) * 0.35F;
@@ -585,14 +589,14 @@ public class ClientFxHandler {
             target = (float) fovAtSpeed(fovSpeedValue);
         }
 
-        if (Stage3Sequence.getState() == 1) {
-            int totalTicks = Math.max(1, Stage3Sequence.totalCountdownTicks());
-            float charge = 1.0F - Math.min(1.0F, (float) Stage3Sequence.countdownTicksLeft() / totalTicks);
+        if (flight.overdrive().charging()) {
+            int totalTicks = FlightState.Overdrive.COUNTDOWN_TICKS;
+            float charge = 1.0F - Math.min(1.0F, (float) flight.overdrive().countdownTicksLeft() / totalTicks);
             target *= 1.0F - (float) cfgDouble(FxConfig.CHARGE_FOV_PULL, 0.45) * charge;
         }
 
-        if (Stage3Sequence.isBurning()) {
-            int burn = Math.max(0, Stage3Sequence.burnTicks());
+        if (flight.overdrive().burning()) {
+            int burn = Math.max(0, flight.overdrive().burnTicks());
             if (!wasBurningFov) {
                 wasBurningFov = true;
                 odFovFrom = fovMultiplier;

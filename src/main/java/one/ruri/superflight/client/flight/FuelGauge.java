@@ -111,15 +111,15 @@ public final class FuelGauge {
         }
     }
 
-    public static double percent() {
+    static double percent() {
         return serverDriven() ? SurvivalClientState.fuelPercent() : fuelSeconds / 3600.0 * 100.0;
     }
 
-    public static double distanceKm() {
+    static double distanceKm() {
         return distanceBlocks / 1000.0;
     }
 
-    public static boolean empty() {
+    static boolean empty() {
         return !serverDriven()
                 ? fuelSeconds <= 0.1
                 : SurvivalClientState.fuel() <= 0.1 || SurvivalClientState.offline();
@@ -129,7 +129,7 @@ public final class FuelGauge {
         return SurvivalClientState.survivalActive() && SurvivalClientState.hasCore();
     }
 
-    public static double refuelSecondsToFull() {
+    static double refuelSecondsToFull() {
         if (serverDriven()) {
             if (!SurvivalConfig.naturalRefuelEnabled()) {
                 return 0.0;
@@ -163,7 +163,7 @@ public final class FuelGauge {
         }
     }
 
-    public static double remainingSeconds() {
+    static double remainingSeconds() {
         if (serverDriven()) {
             LocalPlayer player = Minecraft.getInstance().player;
             double speed = player == null ? 0.0 : player.getDeltaMovement().length();
@@ -187,38 +187,15 @@ public final class FuelGauge {
         }
     }
 
-    public static double heatPercent() {
+    static double heatPercent() {
         return serverDriven() ? SurvivalClientState.heatPercent() : 0.0;
     }
 
-    public static boolean heatCritical() {
+    static boolean heatCritical() {
         return serverDriven() && (SurvivalClientState.offline() || SurvivalClientState.heatPercent() >= 90.0);
     }
 
-    public static boolean heatWarn() {
+    static boolean heatWarn() {
         return serverDriven() && SurvivalClientState.heatPercent() >= 70.0;
-    }
-
-    public static String heatText() {
-        return String.format("%.0f%%", heatPercent());
-    }
-
-    public static String percentText() {
-        double percent = percent();
-        if (percent <= 0.0) {
-            return "0%";
-        } else {
-            return percent < 1.0 ? "<1%" : String.format("%.0f%%", percent);
-        }
-    }
-
-    public static String timeText() {
-        long minutes = (long) (remainingSeconds() / 60.0);
-        return minutes >= 60L ? String.format("%dh%02dm", minutes / 60L, minutes % 60L) : minutes + "m";
-    }
-
-    public static String distanceText() {
-        double km = distanceKm();
-        return km < 10.0 ? String.format("%.1fkm", km) : Math.round(km) + "km";
     }
 }

@@ -2,7 +2,7 @@ package one.ruri.superflight.client.hud;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.PresenceTimer;
 import one.ruri.superflight.client.render.WornPack;
 import org.jspecify.annotations.Nullable;
@@ -23,7 +23,7 @@ public final class HudPresence {
 
         if (player != null) {
             // Gliding with an empty tank or a plain elytra shows no pack, but still needs the readouts.
-            boolean flying = player.isFallFlying() || DabrBoost.getStage() != 0;
+            boolean flying = player.isFallFlying() || FlightState.current().stage() != 0;
             timer.tick(player, flying || WornPack.localActive());
         }
     }

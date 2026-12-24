@@ -65,9 +65,8 @@ import one.ruri.superflight.client.audio.RemotePassSound;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.EntitySharedFlags;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.flight.Throttle;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.client.world.LodTerrain;
@@ -693,6 +692,7 @@ public final class ContrailRenderer {
     }
 
     private static void sendHeadIfDue(Minecraft mc) {
+        FlightState flight = FlightState.current();
         if (mc.getConnection() != null
                 && mc.level != null
                 && mc.player != null
@@ -718,7 +718,7 @@ public final class ContrailRenderer {
                         flags |= 2;
                     }
 
-                    if (ElytraPhysics.isHovering(player)) {
+                    if (flight.hovering()) {
                         flags |= 4;
                     }
 
@@ -727,16 +727,16 @@ public final class ContrailRenderer {
                         fxFlags |= 1;
                     }
 
-                    int stage = Math.max(0, Math.min(15, DabrBoost.getStage()));
+                    int stage = Math.max(0, Math.min(15, flight.stage()));
                     if (stage >= 1) {
                         fxFlags |= 2;
                     }
 
-                    if (Stage3Sequence.isBurning()) {
+                    if (flight.overdrive().burning()) {
                         fxFlags |= 4;
                     }
 
-                    if (stage == 3 && Stage3Sequence.getState() == 1) {
+                    if (stage == 3 && flight.overdrive().charging()) {
                         fxFlags |= 8;
                     }
 
@@ -744,14 +744,18 @@ public final class ContrailRenderer {
                         fxFlags |= 16;
                     }
 
-                    float throttle = (float) Throttle.value();
+                    float throttle = (float) flight.throttle();
                     float plume = AfterburnerFx.plumeStrength();
                     float reveal = AfterburnerFx.revealStrength();
-                    float countdownProgress = Stage3Sequence.getState() == 1
-                            ? 1.0F - (float) Stage3Sequence.countdownTicksLeft() / Stage3Sequence.totalCountdownTicks()
+                    float countdownProgress = flight.overdrive().charging()
+                            ? 1.0F
+                                    - (float) flight.overdrive().countdownTicksLeft()
+                                            / FlightState.Overdrive.COUNTDOWN_TICKS
                             : -1.0F;
                     float odElapsed = stage >= 3
-                            ? (DabrBoost.stage3WindowTicks() - DabrBoost.stage3TicksLeftNow()) / 20.0F
+                            ? (DabrBoost.stage3WindowTicks()
+                                            - flight.overdrive().ticksLeft())
+                                    / 20.0F
                             : -1.0F;
                     float odScale = OdMeteorFx.currentScale();
                     float odCamDist = OdMeteorFx.currentCamDistance();

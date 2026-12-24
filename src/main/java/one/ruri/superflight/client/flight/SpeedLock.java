@@ -19,15 +19,15 @@ public final class SpeedLock {
     private static long commitAtMs;
     private static int ignitePulseTicks;
 
-    public static boolean isLocked() {
+    static boolean isLocked() {
         return locked && committed;
     }
 
-    public static double lockedKmh() {
+    static double lockedKmh() {
         return targetSpeed * 72.0;
     }
 
-    public static int ignitePulseTicks() {
+    static int ignitePulseTicks() {
         return ignitePulseTicks;
     }
 

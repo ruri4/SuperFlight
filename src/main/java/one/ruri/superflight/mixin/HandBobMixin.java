@@ -5,9 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.render.RemoteFxRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,6 +30,7 @@ public class HandBobMixin {
     }
 
     private static boolean modCameraFxActive() {
+        FlightState flight = FlightState.current();
         if (FxConfig.SPEC.isLoaded() && !FxConfig.ENABLE_CAMERA_OVERRIDES.get()) {
             return false;
         } else {
@@ -38,7 +38,7 @@ public class HandBobMixin {
             if (RealisticFlight.isRealisticFlying(mc.player)) {
                 return true;
             } else {
-                return DabrBoost.getStage() < 3 && Stage3Sequence.getState() == 0
+                return flight.stage() < 3 && flight.overdrive().phase() == FlightState.Overdrive.OFF
                         ? RemoteFxRenderer.remoteEffectsRecent()
                         : true;
             }

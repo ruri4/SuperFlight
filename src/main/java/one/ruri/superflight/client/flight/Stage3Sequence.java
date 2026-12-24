@@ -42,16 +42,16 @@ public final class Stage3Sequence {
 
     private Stage3Sequence() {}
 
-    public static int getState() {
+    static int getState() {
         return state;
     }
 
-    public static boolean isBurning() {
+    static boolean isBurning() {
         return state == 2;
     }
 
-    public static int burnTicks() {
-        return state == 2 ? ticks : -1;
+    static int phaseTicks() {
+        return ticks;
     }
 
     public static void begin() {
@@ -99,14 +99,6 @@ public final class Stage3Sequence {
                 return elapsed >= 60.0F ? 0.0F : 1.0F - (elapsed - 50.0F) / 10.0F;
             }
         }
-    }
-
-    public static int countdownTicksLeft() {
-        return state == 1 ? Math.max(0, 60 - ticks) : 0;
-    }
-
-    public static int totalCountdownTicks() {
-        return 60;
     }
 
     public static void tick() {

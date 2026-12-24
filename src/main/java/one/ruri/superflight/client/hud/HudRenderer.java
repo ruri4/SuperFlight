@@ -11,11 +11,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
-import one.ruri.superflight.client.flight.BorderDash;
-import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.HeatAlarm;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.world.ChunkSkip;
 import one.ruri.superflight.config.ConfigSpec;
@@ -79,7 +77,7 @@ public class HudRenderer {
             long now = mc.level.getGameTime();
             if (lastSamplePos != null && now == lastSampleTick + 1L) {
                 double moved = pos.distanceTo(lastSamplePos);
-                double teleportLimit = BorderDash.isActive()
+                double teleportLimit = FlightState.current().borderDash().active()
                         ? 5000000.0
                         : Math.max(2000.0, player.getDeltaMovement().length() * 10.0);
                 if (moved < teleportLimit) {
@@ -105,7 +103,7 @@ public class HudRenderer {
                         LocalPlayer player = mc.player;
                         if (player != null && !mc.gui.hud.isHidden() && !player.isSpectator()) {
                             if (ElytraPhysics.wearingUnit(player)) {
-                                int stage = DabrBoost.getStage();
+                                int stage = FlightState.current().stage();
                                 if (stage != 0 || !cfgBool(FxConfig.HUD_ONLY_IN_OVERDRIVE, true)) {
                                     Vec3 motion = player.getDeltaMovement();
                                     double blocksPerTick = measuredSpeed;
@@ -298,10 +296,11 @@ public class HudRenderer {
     }
 
     private static void drawOverheatStatus(GuiGraphicsExtractor graphics, Font font, int cx, int y, double time) {
-        boolean charging = Stage3Sequence.getState() == 1;
+        FlightState flight = FlightState.current();
+        boolean charging = flight.overdrive().charging();
         boolean alarm = HeatAlarm.active();
-        boolean overdrive = DabrBoost.getStage() == 3 && Stage3Sequence.isBurning();
-        int cooldown = Math.max(0, DabrBoost.getCooldownTicks());
+        boolean overdrive = flight.overdriveBurning();
+        int cooldown = Math.max(0, flight.overdrive().cooldownTicks());
         int tagColour;
         String tag;
         if (alarm) {
@@ -353,8 +352,9 @@ public class HudRenderer {
             int alpha = (int) (255.0 * (0.55 + 0.45 * pulse));
             graphics.fill(cx - halfMax, y, cx + halfMax, y + 2, alpha << 24 | 15398655);
         } else if (charging) {
-            int total = Math.max(1, Stage3Sequence.totalCountdownTicks());
-            float targetCharge = 1.0F - Math.min(1.0F, (float) Stage3Sequence.countdownTicksLeft() / total);
+            int total = FlightState.Overdrive.COUNTDOWN_TICKS;
+            float targetCharge =
+                    1.0F - Math.min(1.0F, (float) flight.overdrive().countdownTicksLeft() / total);
             if (!wasCharging) {
                 chargeVis = 0.0F;
                 wasCharging = true;

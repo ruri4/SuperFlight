@@ -22,15 +22,15 @@ public final class Autopilot {
 
     private Autopilot() {}
 
-    public static boolean isActive() {
+    static boolean isActive() {
         return active;
     }
 
-    public static boolean pilotInputWarning() {
+    static boolean pilotInputWarning() {
         return pilotWarning;
     }
 
-    public static double targetAltitude() {
+    static double targetAltitude() {
         return targetY;
     }
 

@@ -14,7 +14,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.FxTheme;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
@@ -167,6 +167,7 @@ public final class RawMeteorRenderer {
     }
 
     public static void onRenderAfterLevel(LevelRenderFrame frame) {
+        FlightState flight = FlightState.current();
         if (!ControlPanelScreen.isOpen()) {
             {
                 Minecraft mc = Minecraft.getInstance();
@@ -185,8 +186,8 @@ public final class RawMeteorRenderer {
                         boolean airflowEdit = EffectEditMode.isActive()
                                 && EffectEditMode.isEditing("airflow")
                                 && EffectEditMode.previewActive();
-                        boolean burning = Stage3Sequence.isBurning() || airflowEdit;
-                        boolean stage3 = DabrBoost.getStage() == 3;
+                        boolean burning = flight.overdrive().burning() || airflowEdit;
+                        boolean stage3 = flight.stage() == 3;
                         double speedNow = mc.player.getDeltaMovement().length();
                         float time = (float) (((float) mc.level.getGameTime()
                                         + frame.partialTick().getGameTimeDeltaPartialTick(false))
@@ -231,7 +232,7 @@ public final class RawMeteorRenderer {
                                 targetScale = 0.69F + 0.31F * t;
                                 whitenTarget = 1.0F - t;
                             }
-                        } else if (DabrBoost.getStage() == 2) {
+                        } else if (flight.stage() == 2) {
                             float ramp = (float) Math.min(1.0, Math.max(0.0, (speedNow - 17.0) / 2.5));
                             targetIntensity = 0.17F * ramp;
                             targetScale = 0.32F;
@@ -307,8 +308,8 @@ public final class RawMeteorRenderer {
                                     boolean stage3Flame = stage3 || airflowEdit;
                                     float handover = 0.0F;
                                     if (burning) {
-                                        handover = Stage3Sequence.burnTicks() >= 297 ? 1.0F : 0.0F;
-                                    } else if (DabrBoost.getStage() == 2) {
+                                        handover = flight.overdrive().burnTicks() >= 297 ? 1.0F : 0.0F;
+                                    } else if (flight.stage() == 2) {
                                         handover = Math.max(0.0F, 1.0F - DabrBoost.burnoutFadeProgress());
                                     }
 

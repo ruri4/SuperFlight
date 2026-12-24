@@ -15,6 +15,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -85,6 +86,7 @@ public final class OdMeteorFx {
 
     public static void render(
             Minecraft mc, LevelRenderFrame frame, Vec3 head, Vec3 axis, float time, float ramp, float exitSec) {
+        FlightState flight = FlightState.current();
         if (ensureInitialized() && mc != null && mc.player != null) {
             float shakeAmp = (float)
                     (FxConfig.SPEC.isLoaded() && ClientFxHandler.odShakeEnabled()
@@ -260,8 +262,9 @@ public final class OdMeteorFx {
                         / Math.max(mc.getWindow().getHeight(), 1);
                 int sceneW = ContrailRenderer.effectDepthWidth();
                 int sceneH = ContrailRenderer.effectDepthHeight();
-                float odElapsed = (DabrBoost.stage3WindowTicks() - DabrBoost.stage3TicksLeftNow()) / 20.0F
-                        + frame.partialTick().getGameTimeDeltaPartialTick(false) / 20.0F;
+                float odElapsed =
+                        (DabrBoost.stage3WindowTicks() - flight.overdrive().ticksLeft()) / 20.0F
+                                + frame.partialTick().getGameTimeDeltaPartialTick(false) / 20.0F;
                 float warm = clamp01((odElapsed - 12.0F) / 2.0F);
                 float flashAge;
                 if (odElapsed >= 17.85F) {

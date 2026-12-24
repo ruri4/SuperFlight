@@ -8,7 +8,7 @@ import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.config.ConfigSpec;
 import org.slf4j.Logger;
@@ -49,7 +49,7 @@ public class PostFxHandler {
                     float boomShake = secondsSinceBoom < 0.0F ? 0.0F : Math.max(0.0F, 1.0F - secondsSinceBoom * 3.0F);
                     float takeoff = Math.max(chargeShake, boomShake);
                     float time = (float) mc.level.getGameTime() * 0.05F;
-                    int stage = DabrBoost.getStage();
+                    int stage = FlightState.current().stage();
                     float shakeScale = 1.0F;
                     if (cfgBool(FxConfig.ENABLE_SHAKE, true)) {
                         double defaultTop;

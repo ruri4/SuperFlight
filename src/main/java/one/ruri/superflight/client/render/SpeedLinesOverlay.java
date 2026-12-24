@@ -5,8 +5,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.Stage3Sequence;
+import one.ruri.superflight.client.flight.FlightState;
 import org.joml.Matrix3x2fStack;
 
 public class SpeedLinesOverlay {
@@ -39,7 +38,7 @@ public class SpeedLinesOverlay {
             lastFrameNanos = now;
             dt = Math.min(Math.max(dt, 0.0F), 0.1F);
             realTime += dt;
-            boolean live = DabrBoost.getStage() == 3 && Stage3Sequence.isBurning() && !CountdownOverlay.impactActive();
+            boolean live = FlightState.current().overdriveBurning() && !CountdownOverlay.impactActive();
             if (live) {
                 gain = Math.min(1.0F, gain + dt / 0.6F);
             } else {

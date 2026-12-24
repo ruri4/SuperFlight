@@ -11,7 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import org.joml.Quaternionf;
 
@@ -134,7 +134,7 @@ public final class HoverPose {
 
     private static void tickPlayer(Minecraft mc, AbstractClientPlayer player) {
         boolean local = player == mc.player;
-        boolean hovering = (local ? ElytraPhysics.isHovering(mc.player) : ContrailRenderer.isRemoteHovering(player))
+        boolean hovering = (local ? FlightState.current().hovering() : ContrailRenderer.isRemoteHovering(player))
                 && !player.isVisuallySwimming();
         Motion motion = motionOf(player);
         if (motion == null && !hovering) {

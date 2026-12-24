@@ -37,10 +37,9 @@ import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.audio.ThrusterEngineAudio;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightBinds;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.flight.SpeedLock;
 import one.ruri.superflight.client.flight.Stage3Sequence;
-import one.ruri.superflight.client.flight.Throttle;
 import one.ruri.superflight.client.ui.ControlPanelScreen;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
@@ -285,23 +284,24 @@ public final class AfterburnerFx {
     private static int remoteSceneHeight = 1;
 
     public static void onClientTick() {
+        FlightState flight = FlightState.current();
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player != null && mc.level != null && !mc.isPaused()) {
-            int stage = DabrBoost.getStage();
+            int stage = flight.stage();
             boolean powered = stage >= 1 || EffectEditMode.isActive();
-            boolean countingDown = stage == 3 && Stage3Sequence.getState() == 1;
+            boolean countingDown = stage == 3 && flight.overdrive().charging();
 
             draw = Math.max(0.0, draw - 0.11904761904761904);
             double target = 0.0;
-            boolean speedLocked = SpeedLock.isLocked();
+            boolean speedLocked = flight.speedHold().locked();
             if (powered && !countingDown && (player.isFallFlying() || RealisticFlight.isRealisticFlying(player))) {
-                target = Throttle.value();
+                target = flight.throttle();
                 if (speedLocked) {
                     target = 1.0;
                 }
 
-                if (DabrBoost.isOverdriveBurning()) {
+                if (flight.overdriveBurning()) {
                     target = Math.max(target, 0.92);
                 }
             }
@@ -319,8 +319,8 @@ public final class AfterburnerFx {
                     player.isFallFlying() || RealisticFlight.isRealisticFlying(player) || EffectEditMode.isActive();
             double mach = player.getDeltaMovement().length() / DabrBoost.mach1Speed();
             passMach = mach;
-            boolean burningOverdrive = DabrBoost.isOverdriveBurning();
-            boolean leverOpen = Throttle.value() > 0.05;
+            boolean burningOverdrive = flight.overdriveBurning();
+            boolean leverOpen = flight.throttle() > 0.05;
             boolean thrustOn = leverOpen || speedLocked;
             boolean boostBuilding = boostSequence && !boostFired;
             boolean jetpackOn = jetpackVisualsEnabled();
@@ -385,7 +385,7 @@ public final class AfterburnerFx {
                 reveal = 0.0;
                 plume = 0.0;
                 target = 0.0;
-            } else if (!placing && (countingDown || Stage3Sequence.isBurning())) {
+            } else if (!placing && (countingDown || flight.overdrive().burning())) {
                 double keep = Stage3Sequence.modelWireKeep(0.0F);
                 reveal = Math.min(reveal, keep);
                 plume = Math.min(plume, keep);

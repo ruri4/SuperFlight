@@ -10,14 +10,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.flight.Autopilot;
-import one.ruri.superflight.client.flight.BorderDash;
-import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.FuelGauge;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.HeatAlarm;
-import one.ruri.superflight.client.flight.SpeedLock;
-import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.render.CountdownOverlay;
 import one.ruri.superflight.client.render.EffectEditMode;
 import one.ruri.superflight.client.render.RawMeteorRenderer;
@@ -52,7 +47,7 @@ public final class VanillaHudRenderer {
                             LocalPlayer player = mc.player;
                             if (player != null && !mc.gui.hud.isHidden() && !player.isSpectator()) {
                                 if (ElytraPhysics.wearingUnit(player)) {
-                                    int stage = DabrBoost.getStage();
+                                    int stage = FlightState.current().stage();
                                     float hudPresence = HudPresence.now();
                                     if (hudPresence > 0.0F
                                             && (stage != 0
@@ -113,6 +108,7 @@ public final class VanillaHudRenderer {
             int height,
             double time,
             Map<String, UiSpec.Element> spec) {
+        FlightState flight = FlightState.current();
         int left = width / 2 - 176;
         int top = height - 52 - 62;
         backdrop(graphics, left, top, 352, 62);
@@ -138,7 +134,7 @@ public final class VanillaHudRenderer {
         pen = seg(graphics, font, "  ", pen, row, 1.0F, GREY);
         seg(graphics, font, value(spec, "vertical", player, ""), pen, row, 0.85F, DIM);
         row = top + 39.0F;
-        double fuel = Math.max(0.0, Math.min(100.0, FuelGauge.percent()));
+        double fuel = Math.max(0.0, Math.min(100.0, flight.tank().percent()));
         int fuelColour =
                 fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
         pen = left + 8.0F;
@@ -147,9 +143,10 @@ public final class VanillaHudRenderer {
         pen += 60.0F;
         pen = seg(graphics, font, fuelPercentText(spec, player), pen, row, 0.85F, WHITE);
         pen += 14.0F;
-        double heat = Math.max(0.0, Math.min(100.0, FuelGauge.heatPercent()));
-        int heatColour =
-                FuelGauge.heatCritical() ? blink(-42422, time, 2.0, 0.35F) : (FuelGauge.heatWarn() ? -25027 : -2528708);
+        double heat = Math.max(0.0, Math.min(100.0, flight.tank().heatPercent()));
+        int heatColour = flight.tank().heatCritical()
+                ? blink(-42422, time, 2.0, 0.35F)
+                : (flight.tank().heatWarn() ? -25027 : -2528708);
         pen = seg(graphics, font, "HEAT", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 56.0F, 6.0F, (float) (heat / 100.0), heatColour);
         pen += 60.0F;
@@ -183,11 +180,12 @@ public final class VanillaHudRenderer {
             int height,
             double time,
             Map<String, UiSpec.Element> spec) {
+        FlightState flight = FlightState.current();
         String stage = value(spec, "stage", player, "");
         String alt = value(spec, "altitude", player, "0");
         String ralt = value(spec, "altitude_real", player, "0");
         String fuelPercent = fuelPercentText(spec, player);
-        String heatPercent = String.format("%.0f%%", FuelGauge.heatPercent());
+        String heatPercent = String.format("%.0f%%", flight.tank().heatPercent());
         float row1Width = 8.0F
                 + textWidth(font, "STG ", 0.85F)
                 + textWidth(font, stage, 1.0F)
@@ -221,7 +219,7 @@ public final class VanillaHudRenderer {
         seg(graphics, font, " M", pen, row, 0.85F, GREY);
         row = top + 21.0F;
         pen = left + 8.0F;
-        double fuel = Math.max(0.0, Math.min(100.0, FuelGauge.percent()));
+        double fuel = Math.max(0.0, Math.min(100.0, flight.tank().percent()));
         int fuelColour =
                 fuel < 10.0 ? blink(-42422, time, 2.0, 0.3F) : (fuel < 25.0 ? -25027 : (fuel < 50.0 ? -11702 : GREEN));
         pen = seg(graphics, font, "FUEL", pen, row, 0.85F, GREY);
@@ -229,9 +227,10 @@ public final class VanillaHudRenderer {
         pen += 48.0F;
         pen = seg(graphics, font, fuelPercent, pen, row, 0.85F, WHITE);
         pen += 12.0F;
-        double heat = Math.max(0.0, Math.min(100.0, FuelGauge.heatPercent()));
-        int heatColour =
-                FuelGauge.heatCritical() ? blink(-42422, time, 2.0, 0.35F) : (FuelGauge.heatWarn() ? -25027 : -2528708);
+        double heat = Math.max(0.0, Math.min(100.0, flight.tank().heatPercent()));
+        int heatColour = flight.tank().heatCritical()
+                ? blink(-42422, time, 2.0, 0.35F)
+                : (flight.tank().heatWarn() ? -25027 : -2528708);
         pen = seg(graphics, font, "HEAT", pen, row, 0.85F, GREY);
         drawBar(graphics, pen, row + 1.0F, 44.0F, 6.0F, (float) (heat / 100.0), heatColour);
         pen += 48.0F;
@@ -297,7 +296,9 @@ public final class VanillaHudRenderer {
 
     private static String fuelPercentText(Map<String, UiSpec.Element> spec, LocalPlayer player) {
         String value = value(spec, "fuel_pct", player, "");
-        return value.isEmpty() ? String.format("%.0f%%", FuelGauge.percent()) : value;
+        return value.isEmpty()
+                ? String.format("%.0f%%", FlightState.current().tank().percent())
+                : value;
     }
 
     private static String warningLine(LocalPlayer player, Map<String, UiSpec.Element> spec, double time) {
@@ -377,7 +378,7 @@ public final class VanillaHudRenderer {
         if (HeatAlarm.active()) {
             return "OVERHEAT";
         } else {
-            return Stage3Sequence.getState() == 1 ? "CHARGING" : "";
+            return FlightState.current().overdrive().charging() ? "CHARGING" : "";
         }
     }
 
@@ -386,20 +387,24 @@ public final class VanillaHudRenderer {
     }
 
     private static String extraTags(LocalPlayer player, Map<String, UiSpec.Element> spec) {
+        FlightState flight = FlightState.current();
         StringBuilder out = new StringBuilder();
-        if (SpeedLock.isLocked()) {
-            out.append("S-LOCK ").append(Math.round(FxConfig.displaySpeed(SpeedLock.lockedKmh())));
+        if (flight.speedHold().locked()) {
+            out.append("S-LOCK ")
+                    .append(Math.round(FxConfig.displaySpeed(flight.speedHold().kmh())));
         }
 
-        if (Autopilot.isActive()) {
+        if (flight.autopilot().active()) {
             if (out.length() > 0) {
                 out.append("   ");
             }
 
-            out.append("AP ").append(Math.round(Autopilot.targetAltitude())).append(" M");
+            out.append("AP ")
+                    .append(Math.round(flight.autopilot().targetAltitude()))
+                    .append(" M");
         }
 
-        if (BorderDash.isActive()) {
+        if (flight.borderDash().active()) {
             if (out.length() > 0) {
                 out.append("   ");
             }
@@ -414,7 +419,7 @@ public final class VanillaHudRenderer {
     private static void renderFpm(GuiGraphicsExtractor graphics, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player != null && (player.isFallFlying() || ElytraPhysics.isHovering(player))) {
+        if (player != null && (player.isFallFlying() || FlightState.current().hovering())) {
             if (!CameraController.isFreeLooking() && !CameraController.isFlybyActive()) {
                 Vec3 motion = player.getDeltaMovement();
                 double speed = motion.length();
@@ -495,36 +500,39 @@ public final class VanillaHudRenderer {
     }
 
     private static boolean overdriveBurning() {
-        return DabrBoost.getStage() == 3 && Stage3Sequence.isBurning();
+        return FlightState.current().overdriveBurning();
     }
 
     private static float odProgress() {
-        if (Stage3Sequence.getState() == 1) {
-            int total = Math.max(1, Stage3Sequence.totalCountdownTicks());
-            return 1.0F - Math.min(1.0F, (float) Stage3Sequence.countdownTicksLeft() / total);
+        FlightState flight = FlightState.current();
+        if (flight.overdrive().charging()) {
+            int total = FlightState.Overdrive.COUNTDOWN_TICKS;
+            return 1.0F - Math.min(1.0F, (float) flight.overdrive().countdownTicksLeft() / total);
         } else if (overdriveBurning()) {
             return 1.0F;
-        } else if (DabrBoost.getCooldownTicks() > 0) {
+        } else if (flight.overdrive().cooldownTicks() > 0) {
             int total = FxConfig.SPEC.isLoaded() ? Math.max(1, FxConfig.STAGE3_COOLDOWN.get()) : 600;
-            return Math.min(1.0F, (float) DabrBoost.getCooldownTicks() / total);
+            return Math.min(1.0F, (float) flight.overdrive().cooldownTicks() / total);
         } else {
             return 0.0F;
         }
     }
 
     private static int odColour(double time) {
+        FlightState flight = FlightState.current();
         if (HeatAlarm.active()) {
             return -42422;
         } else if (overdriveBurning()) {
             return blink(WHITE, time, 1.4, 0.6F);
-        } else if (Stage3Sequence.getState() == 1) {
+        } else if (flight.overdrive().charging()) {
             return WHITE;
         } else {
-            return DabrBoost.getCooldownTicks() > 0 ? -6503192 : GREEN;
+            return flight.overdrive().cooldownTicks() > 0 ? -6503192 : GREEN;
         }
     }
 
     private static String odLabel() {
+        FlightState flight = FlightState.current();
         if (HeatAlarm.active()) {
             return "OVERHEAT";
         }
@@ -533,11 +541,11 @@ public final class VanillaHudRenderer {
             return "OVERDRIVE";
         }
 
-        if (Stage3Sequence.getState() == 1) {
+        if (flight.overdrive().charging()) {
             return "CHARGING";
         }
 
-        int cooldown = DabrBoost.getCooldownTicks();
+        int cooldown = flight.overdrive().cooldownTicks();
         return cooldown > 0 ? "COOLDOWN " + Math.max(0, (cooldown + 19) / 20) + "s" : "READY";
     }
 
@@ -547,7 +555,7 @@ public final class VanillaHudRenderer {
         } else if (overdriveBurning()) {
             return blink(WHITE, time, 1.4, 0.55F);
         } else {
-            return Stage3Sequence.getState() == 1 ? WHITE : GREY;
+            return FlightState.current().overdrive().charging() ? WHITE : GREY;
         }
     }
 }

@@ -28,7 +28,7 @@ public final class Throttle {
         }
     }
 
-    public static double value() {
+    static double value() {
         return value;
     }
 

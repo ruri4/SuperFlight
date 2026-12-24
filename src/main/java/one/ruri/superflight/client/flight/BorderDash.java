@@ -30,7 +30,7 @@ public final class BorderDash {
         return FxConfig.SPEC.isLoaded() && FxConfig.BORDER_DASH.get();
     }
 
-    public static boolean isActive() {
+    static boolean isActive() {
         return active;
     }
 
@@ -42,15 +42,15 @@ public final class BorderDash {
         return lockedY;
     }
 
-    public static double remainingBlocks() {
+    static double remainingBlocks() {
         return !active ? 0.0 : Math.max(0.0, runLength - travelledBlocks());
     }
 
-    public static double progress01() {
+    static double progress01() {
         return active && !(runLength <= 1.0E-4) ? Math.max(0.0, Math.min(1.0, travelledBlocks() / runLength)) : 0.0;
     }
 
-    public static double etaSeconds() {
+    static double etaSeconds() {
         if (!active) {
             return -1.0;
         }

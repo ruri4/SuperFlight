@@ -16,7 +16,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
-import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.ContrailRenderer;
 import one.ruri.superflight.client.world.DhCompat;
 import one.ruri.superflight.client.world.LodTerrain;
@@ -130,7 +130,7 @@ public final class RadarTracker {
 
     private static void updateRange(Minecraft mc) {
         double speed = mc.player.getDeltaMovement().length();
-        int stage = DabrBoost.getStage();
+        int stage = FlightState.current().stage();
         double base;
         if (stage >= 3 || speed >= 60.0) {
             base = 3200.0;

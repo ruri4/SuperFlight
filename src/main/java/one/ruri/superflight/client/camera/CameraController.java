@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.ClientKeys;
-import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.MachBinds;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.hud.HudRing;
@@ -1111,7 +1111,7 @@ public final class CameraController {
                 double slow = Math.max(0.5, Math.min(0.999, config(FxConfig.CAMERA_FLYBY_SLOW, 0.97)));
                 double relative = speed * (1.0 - slow);
                 double cruise = !(relative >= 0.4) && !(speed <= 0.4) ? 1.0 - 0.4 / speed : slow;
-                boolean boosting = DabrBoost.getIgnitePulseTicks() > 0;
+                boolean boosting = FlightState.current().ignitePulseTicks() > 0;
                 if (flybyWasBoosting && !boosting) {
                     flybyPostBoostTicks = 20;
                 }

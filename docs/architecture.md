@@ -83,6 +83,7 @@ All under `config/`:
 
 ### Flight control
 
+- `FlightState` is the read-only view of the flight that HUD, rendering, camera and audio use: stage, throttle, hover, OVERDRIVE phase, speed lock, autopilot, border dash, fuel and heat. `FlightPublisher.publish()` replaces it in `FabricClientBridge` after every client tick step that changes flight state, so readers later in the same tick see current values. `ElytraSoundMute.filterSound` is the one live reader, because it runs in the middle of a stage change. Attitude is read per frame from `RealisticFlight`, since it is smoothed between ticks.
 - `ElytraPhysics`: hover over land/water/lava (`tickHoverState`, double-tap jump ignition). Gliding is handled by `RealisticFlight`.
 - `RealisticFlight` & `FlightFeel`: `MANEUVER` (realistic attitude/omega stick flight) is the only control style. `AIM` was removed, and `RealisticFlight` resets a saved `AIM` setting to `MANEUVER`.
 - `Throttle` (0..1 smoothed lever), `Autopilot` (PI-style altitude and heading hold), `SpeedLock` (double-tap forward within 280 ms or optional bind), `BorderDash` (world-border leap), `ShoulderAim` (third-person bow aim), `SafeLanding` (chunk pre-request).

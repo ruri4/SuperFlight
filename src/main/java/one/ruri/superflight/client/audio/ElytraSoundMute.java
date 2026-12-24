@@ -10,6 +10,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.DabrBoost;
+import one.ruri.superflight.client.flight.FlightState;
 import org.slf4j.Logger;
 
 public class ElytraSoundMute {
@@ -24,6 +25,7 @@ public class ElytraSoundMute {
         }
 
         stopAll();
+        // Reads the live stage: leaving a stage plays the vanilla wind before the next snapshot is published.
         if (DabrBoost.isActive() && !slowInGear) {
             return null;
         }
@@ -45,7 +47,7 @@ public class ElytraSoundMute {
         prune();
         boolean wasSlow = slowInGear;
         slowInGear = isSlowInGear();
-        if (DabrBoost.isActive() && !slowInGear) {
+        if (FlightState.current().stage() != 0 && !slowInGear) {
             stopAll();
             return;
         }

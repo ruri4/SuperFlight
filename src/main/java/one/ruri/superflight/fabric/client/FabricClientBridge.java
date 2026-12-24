@@ -23,6 +23,7 @@ import one.ruri.superflight.client.flight.BorderDash;
 import one.ruri.superflight.client.flight.DabrBoost;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.FlightLimbAnim;
+import one.ruri.superflight.client.flight.FlightPublisher;
 import one.ruri.superflight.client.flight.FlightResume;
 import one.ruri.superflight.client.flight.HeatAlarm;
 import one.ruri.superflight.client.flight.Milestones;
@@ -99,6 +100,9 @@ public final class FabricClientBridge {
             Throttle.onClientTick();
             ClientFxHandler.onClientTick();
             DabrBoost.onClientTick();
+            // Published after every step that changes the flight, so later readers in this tick are never a tick
+            // behind.
+            FlightPublisher.publish();
             HudRenderer.sampleSpeed();
             RadarTracker.onClientTick();
             ContrailRenderer.onClientTick();
@@ -116,14 +120,17 @@ public final class FabricClientBridge {
             EffectEditMode.onClientTick();
             ControlPanelKey.onClientTick();
             SurvivalReporter.onClientTick();
+            FlightPublisher.publish();
             HeatAlarm.onClientTick();
             VoiceCallout.onClientTick();
             SpeedLock.onClientTick();
+            FlightPublisher.publish();
             FlightLimbAnim.onClientTick();
             HoverPose.onClientTick();
             WornPack.onClientTick();
             HudPresence.onClientTick();
             BorderDash.onClientTick();
+            FlightPublisher.publish();
             Milestones.onClientTick();
         });
 

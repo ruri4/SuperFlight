@@ -19,6 +19,7 @@ import one.ruri.superflight.FxConfig;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.flight.Stage3Sequence;
 import one.ruri.superflight.client.world.ChunkSkip;
@@ -126,6 +127,7 @@ public class SelfModelFallback {
     }
 
     public static boolean suppressVanillaRender(Entity entity) {
+        FlightState flight = FlightState.current();
         if (renderingInternally) {
             return false;
         } else {
@@ -134,10 +136,10 @@ public class SelfModelFallback {
                 return false;
             } else if (mc.options.getCameraType().isFirstPerson()) {
                 return false;
-            } else if (Stage3Sequence.isBurning()) {
+            } else if (flight.overdrive().burning()) {
                 return true;
             } else {
-                return Stage3Sequence.getState() == 1 ? true : shouldTakeOver(mc);
+                return flight.overdrive().charging() ? true : shouldTakeOver(mc);
             }
         }
     }
@@ -151,8 +153,8 @@ public class SelfModelFallback {
                     player.blockPosition().getZ() >> 4);
             Vec3 cameraPos = mc.gameRenderer.mainCamera().position();
             boolean culled = !player.shouldRender(cameraPos.x, cameraPos.y, cameraPos.z);
-            boolean unitFlight =
-                    ElytraPhysics.wearingUnit(player) && (player.isFallFlying() || ElytraPhysics.isHovering(player));
+            boolean unitFlight = ElytraPhysics.wearingUnit(player)
+                    && (player.isFallFlying() || FlightState.current().hovering());
             boolean flightish = unitFlight || ChunkSkip.isSkipping() || ChunkSkip.shouldSuppressMovement();
             boolean farCamera = CameraController.farCameraActive();
             if (flightish || chunkMissing || culled || farCamera) {
