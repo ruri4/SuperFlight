@@ -13,5 +13,5 @@ public abstract class PilotServerPlayerMixin implements PilotServerPlayerAccess 
 
     @Accessor("requestedViewDistance")
     @Override
-    public abstract void superflight$setRequestedViewDistance(int var1);
+    public abstract void superflight$setRequestedViewDistance(int distance);
 }

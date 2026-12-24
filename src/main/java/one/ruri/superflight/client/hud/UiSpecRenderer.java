@@ -2166,9 +2166,9 @@ public class UiSpecRenderer {
             };
             float specX = anchorX + element.marginX;
             float specY = anchorY + element.marginY - 38.0F * stickProgress;
-            float var35 = dollyPos(specX, w / 2.0F);
+            float anchoredX = dollyPos(specX, w / 2.0F);
 
-            float x = var35
+            float x = anchoredX
                     - switch (element.align) {
                         case "right" -> width;
                         case "center" -> width / 2.0F;
@@ -2205,9 +2205,9 @@ public class UiSpecRenderer {
                         if (outP < 1.0F) {
                             float flash = (float) Math.sin(outP * 3.141592653589793);
                             float oldWidth = Math.max(1.0F, Math.round(MsdfFont.width(stageSwapFrom, pixelSize)));
-                            var35 = dollyPos(specX, w / 2.0F);
+                            anchoredX = dollyPos(specX, w / 2.0F);
 
-                            float oldX = var35
+                            float oldX = anchoredX
                                     - switch (element.align) {
                                         case "right" -> oldWidth;
                                         case "center" -> oldWidth / 2.0F;
@@ -2265,9 +2265,9 @@ public class UiSpecRenderer {
         };
         float specX = anchorX + element.marginX;
         float specY = anchorY + element.marginY - 38.0F * stickProgress;
-        float var22 = dollyPos(specX, w / 2.0F);
+        float anchoredX = dollyPos(specX, w / 2.0F);
 
-        float x = var22
+        float x = anchoredX
                 - switch (element.align) {
                     case "right" -> width;
                     case "center" -> width / 2.0F;

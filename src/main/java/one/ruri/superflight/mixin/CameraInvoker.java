@@ -13,5 +13,5 @@ public interface CameraInvoker {
     Quaternionf superflight$rotation();
 
     @Invoker("setPosition")
-    void superflight$setPosition(Vec3 var1);
+    void superflight$setPosition(Vec3 position);
 }

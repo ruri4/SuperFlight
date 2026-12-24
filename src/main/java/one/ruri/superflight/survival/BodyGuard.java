@@ -139,7 +139,7 @@ public final class BodyGuard {
                         }
                     }
 
-                    DAMAGE_ONLY_UNTIL.entrySet().removeIf(entryx -> (Long) entryx.getValue() <= serverTicks);
+                    DAMAGE_ONLY_UNTIL.entrySet().removeIf(entry -> (Long) entry.getValue() <= serverTicks);
                 }
             }
         }

@@ -7,5 +7,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(Entity.class)
 public interface EntitySharedFlagInvoker {
     @Invoker("setSharedFlag")
-    void superflight$setSharedFlag(int var1, boolean var2);
+    void superflight$setSharedFlag(int flag, boolean value);
 }

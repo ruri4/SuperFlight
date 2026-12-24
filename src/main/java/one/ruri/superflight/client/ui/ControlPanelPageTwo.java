@@ -1258,6 +1258,6 @@ public final class ControlPanelPageTwo {
     }
 
     private interface ControlPainter {
-        void paint(int var1);
+        void paint(int index);
     }
 }

@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public abstract class PilotChunkTrackingMixin implements PilotChunkTrackingInvoker {
     @Invoker("updatePlayerStatus")
     @Override
-    public abstract void superflight$updatePlayerStatus(ServerPlayer var1, boolean var2);
+    public abstract void superflight$updatePlayerStatus(ServerPlayer player, boolean added);
 }
