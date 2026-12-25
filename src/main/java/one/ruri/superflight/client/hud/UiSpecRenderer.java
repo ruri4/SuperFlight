@@ -8,7 +8,7 @@ import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.client.theme.Theme;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
 

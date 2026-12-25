@@ -10,7 +10,7 @@ import one.ruri.superflight.client.render.gpu.LevelRenderFrame;
 import one.ruri.superflight.client.render.gpu.SceneCopies;
 import one.ruri.superflight.client.render.meteor.OdMeteorFx;
 import one.ruri.superflight.client.render.pack.WornPack;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 

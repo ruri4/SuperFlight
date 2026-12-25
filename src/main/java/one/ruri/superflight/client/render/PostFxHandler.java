@@ -9,7 +9,7 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.gpu.*;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 

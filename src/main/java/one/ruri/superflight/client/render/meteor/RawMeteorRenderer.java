@@ -9,7 +9,7 @@ import one.ruri.superflight.client.render.contrail.VapourBursts;
 import one.ruri.superflight.client.render.effect.*;
 import one.ruri.superflight.client.render.gpu.LevelRenderFrame;
 import one.ruri.superflight.client.render.gpu.RenderHelper;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix3f;
 import org.joml.Vector3f;

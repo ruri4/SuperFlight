@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.ui.OnboardingScreen;
+import one.ruri.superflight.client.ui.onboarding.OnboardingScreen;
 import one.ruri.superflight.config.client.CompatSettings;
 import org.slf4j.Logger;
 

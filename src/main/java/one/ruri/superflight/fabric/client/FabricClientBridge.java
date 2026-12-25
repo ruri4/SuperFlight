@@ -33,7 +33,7 @@ import one.ruri.superflight.client.render.pack.WornPackGlow;
 import one.ruri.superflight.client.render.remote.RemoteFxRenderer;
 import one.ruri.superflight.client.survival.OperatorClientState;
 import one.ruri.superflight.client.ui.ControlPanelKey;
-import one.ruri.superflight.client.ui.PanelRing;
+import one.ruri.superflight.client.ui.draw.PanelRing;
 import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.TuningLock;

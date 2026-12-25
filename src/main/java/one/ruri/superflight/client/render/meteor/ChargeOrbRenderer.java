@@ -14,7 +14,7 @@ import one.ruri.superflight.client.render.TerrainSight;
 import one.ruri.superflight.client.render.effect.*;
 import one.ruri.superflight.client.render.gpu.*;
 import one.ruri.superflight.client.render.remote.RemotePilots;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix4f;
 import org.slf4j.Logger;

@@ -15,7 +15,7 @@ import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.client.render.meteor.RawMeteorRenderer;
 import one.ruri.superflight.client.render.overlay.CountdownOverlay;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.config.client.HudSettings;
 import org.joml.Vector3f;
 

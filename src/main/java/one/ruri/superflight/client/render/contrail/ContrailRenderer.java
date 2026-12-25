@@ -14,7 +14,7 @@ import one.ruri.superflight.client.render.effect.EffectOffsets;
 import one.ruri.superflight.client.render.gpu.LevelRenderFrame;
 import one.ruri.superflight.client.render.meteor.RawMeteorRenderer;
 import one.ruri.superflight.client.render.remote.*;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.config.client.EffectSettings;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;

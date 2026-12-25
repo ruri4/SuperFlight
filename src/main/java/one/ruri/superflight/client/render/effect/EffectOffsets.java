@@ -6,7 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.ui.CoreGate;
-import one.ruri.superflight.client.ui.EffectWheelScreen;
+import one.ruri.superflight.client.ui.effect.EffectWheelScreen;
 
 public final class EffectOffsets {
     public static final List<EffectOffsets.Entry> EFFECTS = List.of(

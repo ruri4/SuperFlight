@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.gpu.*;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.config.client.*;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Matrix4f;

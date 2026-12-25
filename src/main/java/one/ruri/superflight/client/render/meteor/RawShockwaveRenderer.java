@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.render.effect.EffectClock;
 import one.ruri.superflight.client.render.gpu.*;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import org.slf4j.Logger;
 
 public final class RawShockwaveRenderer {

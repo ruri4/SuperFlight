@@ -10,7 +10,7 @@ import one.ruri.superflight.client.render.effect.EffectOffsets;
 import one.ruri.superflight.client.render.effect.EffectSpace;
 import one.ruri.superflight.client.render.gpu.*;
 import one.ruri.superflight.client.render.pack.WornPack;
-import one.ruri.superflight.client.ui.ControlPanelScreen;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.config.client.EffectSettings;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.joml.Quaternionf;

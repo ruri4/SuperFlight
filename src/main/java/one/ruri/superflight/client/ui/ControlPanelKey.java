@@ -6,6 +6,7 @@ import com.mojang.blaze3d.platform.InputConstants.Type;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.ui.panel.ControlPanelScreen;
 import one.ruri.superflight.mixin.KeyMappingAccessor;
 
 public final class ControlPanelKey {
