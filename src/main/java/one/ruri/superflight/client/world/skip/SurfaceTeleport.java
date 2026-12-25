@@ -7,8 +7,8 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.elytra.ElytraFlightControl;
 import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
-import one.ruri.superflight.client.world.RescueResult;
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.RescueResult;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
 import one.ruri.superflight.server.world.skip.SurfaceRescue;
 import org.slf4j.Logger;
 

@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 import org.slf4j.Logger;
 

@@ -1,8 +1,8 @@
 package one.ruri.superflight.client.world.skip;
 
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.client.world.DhTuning;
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
+import one.ruri.superflight.client.world.lod.DhTuning;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.server.world.skip.PilotChunkRadius;
 

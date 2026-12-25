@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.LodTerrain;
+import one.ruri.superflight.client.world.lod.LodTerrain;
 import org.slf4j.Logger;
 
 final class LodRay {

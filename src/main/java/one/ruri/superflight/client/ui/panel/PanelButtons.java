@@ -7,7 +7,7 @@ import one.ruri.superflight.client.ui.draw.*;
 import one.ruri.superflight.client.ui.settings.ThemeColorBox;
 import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.config.client.HudSettings;
-import one.ruri.superflight.survival.SurvivalNetwork;
+import one.ruri.superflight.survival.network.SurvivalNetwork;
 
 /** Button rendering and hit registration for the control panel. */
 final class PanelButtons {

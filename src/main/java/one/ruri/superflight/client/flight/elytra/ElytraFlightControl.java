@@ -15,7 +15,7 @@ import one.ruri.superflight.client.flight.boost.DabrBoost;
 import one.ruri.superflight.client.flight.route.Autopilot;
 import one.ruri.superflight.client.flight.survival.FuelGauge;
 import one.ruri.superflight.client.flight.survival.SurvivalGate;
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
 import one.ruri.superflight.config.client.PhysicsSettings;
 import one.ruri.superflight.engine.flight.HoverFlight;
 import org.slf4j.Logger;

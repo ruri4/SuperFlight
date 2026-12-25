@@ -9,8 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.DhCompat;
-import one.ruri.superflight.client.world.LodTerrain;
+import one.ruri.superflight.client.world.lod.DhColumnDebug;
+import one.ruri.superflight.client.world.lod.LodTerrain;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.server.world.skip.PathHeights;
 import org.slf4j.Logger;
@@ -231,7 +231,7 @@ final class LodHeights {
                     String.format("%.1f", height),
                     queryMs,
                     PENDING.size(),
-                    DhCompat.describeColumn(x, z));
+                    DhColumnDebug.describeColumn(x, z));
         }
         PENDING.remove(key);
         if (CACHE.size() > CACHE_MAX_SIZE) {

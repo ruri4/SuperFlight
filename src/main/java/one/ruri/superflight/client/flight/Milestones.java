@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.boost.DabrBoost;
 import one.ruri.superflight.client.flight.route.BorderDash;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.BooleanValue;
 import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
@@ -34,7 +34,7 @@ public final class Milestones {
         }
     }
 
-    private static void grant(Minecraft mc, String id, ConfigSpec.BooleanValue flag) {
+    private static void grant(Minecraft mc, String id, BooleanValue flag) {
         MinecraftServer server = mc.getSingleplayerServer();
         if (server != null) {
             ServerPlayer serverPlayer = null;

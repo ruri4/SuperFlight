@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.survival.PassengerSync;
+import one.ruri.superflight.survival.guard.PassengerSync;
 import org.slf4j.Logger;
 
 public final class SurfaceRescue {

@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.world.LodTerrain;
+import one.ruri.superflight.client.world.lod.LodTerrain;
 
 /** Tests terrain and block line-of-sight occlusion against loaded chunks and LOD data. */
 public final class TerrainSight {

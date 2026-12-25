@@ -10,7 +10,10 @@ import net.minecraft.world.item.ItemStack;
 import one.ruri.superflight.item.MachDriveItem;
 import one.ruri.superflight.server.world.skip.PeerBridgeServer;
 import one.ruri.superflight.server.world.skip.SurfaceRescue;
-import one.ruri.superflight.survival.*;
+import one.ruri.superflight.survival.SurvivalEvents;
+import one.ruri.superflight.survival.command.SurvivalCommand;
+import one.ruri.superflight.survival.guard.BodyGuard;
+import one.ruri.superflight.survival.guard.ServerAbilitiesGuard;
 
 public final class FabricServerBridge {
     private FabricServerBridge() {}

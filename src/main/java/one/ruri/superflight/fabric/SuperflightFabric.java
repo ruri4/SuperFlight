@@ -10,7 +10,7 @@ import one.ruri.superflight.config.client.ConfigMigrations;
 import one.ruri.superflight.item.ModItems;
 import one.ruri.superflight.network.ContrailNetwork;
 import one.ruri.superflight.server.world.skip.PilotChunkRadius;
-import one.ruri.superflight.survival.SurvivalNetwork;
+import one.ruri.superflight.survival.network.SurvivalNetwork;
 import org.slf4j.Logger;
 
 public final class SuperflightFabric implements ModInitializer {

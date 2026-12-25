@@ -4,8 +4,7 @@ import java.util.List;
 import java.util.function.Function;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.ui.draw.*;
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.config.*;
 
 final class TuningToggleRows {
     private TuningToggleRows() {}
@@ -15,7 +14,7 @@ final class TuningToggleRows {
             float boxW,
             float rowTop,
             String label,
-            ConfigSpec.BooleanValue cfg,
+            BooleanValue cfg,
             List<PanelHit> hits,
             boolean editable) {
         boolean on = cfg.get();
@@ -96,7 +95,7 @@ final class TuningToggleRows {
             float boxW,
             float rowTop,
             String label,
-            ConfigSpec.EnumValue<E> cfg,
+            EnumValue<E> cfg,
             Function<E, String> fmt,
             List<PanelHit> hits,
             boolean editable) {

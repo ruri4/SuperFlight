@@ -118,7 +118,7 @@ Players logging out mid-skip can recover safely on rejoin.
 
 ### ServerBridge resolution
 
-`ServerBridge` is an interface in `client/world/`. `ServerBridge.current(mc)` resolves to one of:
+`ServerBridge` is an interface in `client/world/bridge/`. `ServerBridge.current(mc)` resolves to one of:
 
 - `LocalServerBridge` (with `LocalPlayerSync` and `LocalViewDistance`) for an integrated server
 - `PeerServerBridge.INSTANCE` (with `PeerChunkCache`) for a dedicated server with peer bridge enabled

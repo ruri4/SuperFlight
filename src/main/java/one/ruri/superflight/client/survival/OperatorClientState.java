@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.survival;
 
-import one.ruri.superflight.survival.OperatorCheat;
+import one.ruri.superflight.survival.operator.OperatorCheat;
 
 /** What the connected server allows the local player. Everything is unlocked until a server says otherwise. */
 public final class OperatorClientState {

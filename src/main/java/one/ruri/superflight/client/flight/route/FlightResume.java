@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.PeerServerBridge;
+import one.ruri.superflight.client.world.bridge.PeerServerBridge;
 import one.ruri.superflight.client.world.skip.ChunkSkip;
 import org.slf4j.Logger;
 

@@ -14,6 +14,11 @@ import net.minecraft.world.level.gamerules.GameRules;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.config.SurvivalConfig;
 import one.ruri.superflight.item.MachDriveItem;
+import one.ruri.superflight.survival.network.SurvivalNetwork;
+import one.ruri.superflight.survival.operator.OperatorCheat;
+import one.ruri.superflight.survival.operator.OperatorControls;
+import one.ruri.superflight.survival.player.MachCoreData;
+import one.ruri.superflight.survival.player.MachPlayerData;
 import org.slf4j.Logger;
 
 public final class SurvivalEvents {

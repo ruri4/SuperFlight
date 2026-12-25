@@ -6,7 +6,7 @@ import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.ui.draw.*;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 import one.ruri.superflight.survival.MachCosts;
-import one.ruri.superflight.survival.OperatorControls;
+import one.ruri.superflight.survival.operator.OperatorControls;
 
 /** Subsystem track upgrade cards column for page one. */
 final class SystemsColumn {

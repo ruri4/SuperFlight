@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.world.skip;
 
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
 
 final class FlightShrink {
     private static final int MAX_LEVEL_AGE_TICKS = 100000;

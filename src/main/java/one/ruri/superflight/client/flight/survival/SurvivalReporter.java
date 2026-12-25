@@ -7,7 +7,7 @@ import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
 import one.ruri.superflight.client.flight.route.BorderDash;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.world.ClientNetwork;
-import one.ruri.superflight.survival.SurvivalNetwork;
+import one.ruri.superflight.survival.network.SurvivalNetwork;
 
 public final class SurvivalReporter {
     private static boolean wasDashing;

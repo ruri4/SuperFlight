@@ -21,7 +21,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.Equippable;
 import one.ruri.superflight.config.client.PhysicsSettings;
-import one.ruri.superflight.survival.MachCoreData;
+import one.ruri.superflight.survival.player.MachCoreData;
 
 public class MachDriveItem extends Item {
 

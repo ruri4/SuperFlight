@@ -9,7 +9,7 @@ import one.ruri.superflight.client.flight.attitude.RealisticFlight;
 import one.ruri.superflight.client.flight.route.Autopilot;
 import one.ruri.superflight.client.flight.survival.FuelGauge;
 import one.ruri.superflight.client.flight.survival.SurvivalGate;
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
 import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.CompatSettings;
 import one.ruri.superflight.item.MachDriveItem;

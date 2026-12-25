@@ -2,14 +2,14 @@ package one.ruri.superflight.config.client;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.ConfigValue;
 
 public final class TuningLock {
     private TuningLock() {}
 
     /** Holds the settings that change flight performance at their defaults while the condition is true. */
     public static void lockWhen(BooleanSupplier condition) {
-        for (ConfigSpec.ConfigValue<?> value : List.of(
+        for (ConfigValue<?> value : List.of(
                 PhysicsSettings.ACCEL_MULTIPLIER,
                 CruiseSettings.CRUISE_MAX,
                 CruiseSettings.CRUISE_ACCEL,

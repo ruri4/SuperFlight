@@ -6,7 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
 import org.slf4j.Logger;
 
 public final class MovementHold {

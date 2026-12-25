@@ -14,7 +14,7 @@ import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.ChunkSkipSettings;
 import one.ruri.superflight.engine.survival.SurvivalRules;
 import one.ruri.superflight.survival.MachCosts;
-import one.ruri.superflight.survival.OperatorControls;
+import one.ruri.superflight.survival.operator.OperatorControls;
 
 /** Upgrade tier ladder, warp toggle, and requirements column for page one. */
 final class UpgradeColumn {

@@ -6,7 +6,7 @@ import one.ruri.superflight.client.flight.route.BorderDash;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.ui.draw.*;
 import one.ruri.superflight.engine.survival.SurvivalRules;
-import one.ruri.superflight.survival.OperatorControls;
+import one.ruri.superflight.survival.operator.OperatorControls;
 
 /** Core gauge, fuel/heat meters, and charge button column for page one. */
 final class CoreColumn {

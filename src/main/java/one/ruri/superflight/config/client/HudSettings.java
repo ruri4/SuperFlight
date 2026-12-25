@@ -1,65 +1,64 @@
 package one.ruri.superflight.config.client;
 
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.config.*;
 
 public final class HudSettings {
     public static final ConfigSpec.Section SECTION = ConfigSpec.section("hud");
 
-    public static final ConfigSpec.BooleanValue ENABLE_HUD =
+    public static final BooleanValue ENABLE_HUD =
             SECTION.comment("Show the speed / Mach / altitude readout.").define("enableHud", true);
-    public static final ConfigSpec.EnumValue<HorizonGuide> HORIZON_GUIDE = SECTION.comment(
+    public static final EnumValue<HorizonGuide> HORIZON_GUIDE = SECTION.comment(
                     "Horizon line, compass marks and pitch lines shown while flying: OFF, FAINT, SUBTLE or STRONG. They "
                             + "get stronger in steep climbs, dives and banks.")
             .defineEnum("horizonGuide", HorizonGuide.SUBTLE);
-    public static final ConfigSpec.BooleanValue HORIZON_COMPASS =
+    public static final BooleanValue HORIZON_COMPASS =
             SECTION.comment("Show compass marks and names on the horizon line.").define("horizonCompass", true);
-    public static final ConfigSpec.BooleanValue HORIZON_AXES = SECTION.comment(
+    public static final BooleanValue HORIZON_AXES = SECTION.comment(
                     "Show the X/Z direction next to N, E, S and W on the horizon line.")
             .define("horizonAxes", true);
-    public static final ConfigSpec.BooleanValue HORIZON_PITCH_LINES = SECTION.comment(
+    public static final BooleanValue HORIZON_PITCH_LINES = SECTION.comment(
                     "Show pitch lines while climbing, diving or banking steeply.")
             .define("horizonPitchLines", true);
-    public static final ConfigSpec.BooleanValue HORIZON_ARROW = SECTION.comment(
+    public static final BooleanValue HORIZON_ARROW = SECTION.comment(
                     "Show an arrow towards the horizon while it is off screen.")
             .define("horizonArrow", true);
-    public static final ConfigSpec.DoubleValue HORIZON_LINE_WIDTH =
+    public static final DoubleValue HORIZON_LINE_WIDTH =
             SECTION.comment("Thickness of the horizon guide lines.").defineInRange("horizonLineWidth", 1.0, 0.5, 3.0);
-    public static final ConfigSpec.DoubleValue HORIZON_LABEL_SIZE =
+    public static final DoubleValue HORIZON_LABEL_SIZE =
             SECTION.comment("Size of the horizon guide labels.").defineInRange("horizonLabelSize", 1.0, 0.5, 2.0);
-    public static final ConfigSpec.DoubleValue HUD_OUTLINE = SECTION.comment(
+    public static final DoubleValue HUD_OUTLINE = SECTION.comment(
                     "Width of the dark edge around the Mach HUD text and gauges and the horizon lines. 0 turns it off.")
             .defineInRange("hudOutline", 1.0, 0.0, 2.0);
-    public static final ConfigSpec.BooleanValue ATTITUDE_FILL =
+    public static final BooleanValue ATTITUDE_FILL =
             SECTION.comment("Fill the attitude ball with sky and ground.").define("attitudeFill", true);
-    public static final ConfigSpec.BooleanValue MILESTONE_SONIC_BARRIER = SECTION.comment(
+    public static final BooleanValue MILESTONE_SONIC_BARRIER = SECTION.comment(
                     "Internal: the sound barrier milestone has already been granted.")
             .define("milestoneSonicBarrier", false);
-    public static final ConfigSpec.BooleanValue MILESTONE_OVERDRIVE = SECTION.comment(
+    public static final BooleanValue MILESTONE_OVERDRIVE = SECTION.comment(
                     "Internal: the overdrive milestone has already been granted.")
             .define("milestoneOverdrive", false);
-    public static final ConfigSpec.BooleanValue MILESTONE_BORDER_LEAP = SECTION.comment(
+    public static final BooleanValue MILESTONE_BORDER_LEAP = SECTION.comment(
                     "Internal: the border leap milestone has already been granted.")
             .define("milestoneBorderLeap", false);
-    public static final ConfigSpec.BooleanValue HUD_ONLY_IN_OVERDRIVE = SECTION.comment(
+    public static final BooleanValue HUD_ONLY_IN_OVERDRIVE = SECTION.comment(
                     "Only show the readout while an overdrive stage is burning.")
             .define("hudOnlyInOverdrive", false);
-    public static final ConfigSpec.EnumValue<SpeedUnit> SPEED_UNIT = SECTION.comment(
+    public static final EnumValue<SpeedUnit> SPEED_UNIT = SECTION.comment(
                     "Speed unit for the HUD and the flight log: KPH (km/h), MPH or MPS (m/s).")
             .defineEnum("speedUnit", SpeedUnit.KPH);
-    public static final ConfigSpec.EnumValue<UiStyle> UI_STYLE = SECTION.comment(
+    public static final EnumValue<UiStyle> UI_STYLE = SECTION.comment(
                     "Skin of the in-game interfaces: MACH is the authored white panel and HUD design; MACH_DARK is the same "
                             + "design with dark panels; VANILLA is a Minecraft style skin (flat grey container, square beveled frames, "
                             + "no glow, shorter fades) with exactly the same pages, buttons, values and HUD readouts. The control panel "
                             + "also carries a style switch in its top right corner and the first run setup asks once, so this value can "
                             + "be changed in game.")
             .defineEnum("uiStyle", UiStyle.MACH);
-    public static final ConfigSpec.IntValue VANILLA_ACCENT_COLOR = SECTION.comment(
+    public static final IntValue VANILLA_ACCENT_COLOR = SECTION.comment(
                     "Vanilla skin accent colour as a packed 0xRRGGBB integer: gauge fills, the stick dot, active "
                             + "states and the panel accents. Edited by the control panel colour row while the vanilla skin is "
                             + "selected. It does not affect the MACH skin or any world effect.")
             .defineInRange("vanillaAccentColor", 8191100, 0, 16777215);
-    public static final ConfigSpec.IntValue VANILLA_TEXT_COLOR = SECTION.comment(
+    public static final IntValue VANILLA_TEXT_COLOR = SECTION.comment(
                     "Vanilla skin text colour as a packed 0xRRGGBB integer: the HUD readouts and the panel text. Edited "
                             + "by the control panel colour row while the vanilla skin is selected.")
             .defineInRange("vanillaTextColor", 16777215, 0, 16777215);

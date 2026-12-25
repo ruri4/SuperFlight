@@ -3,8 +3,7 @@ package one.ruri.superflight.client.ui.tuning;
 import java.util.List;
 import java.util.function.DoubleConsumer;
 import one.ruri.superflight.client.ui.draw.*;
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.config.*;
 
 final class TuningSliders {
     private static final float TRACK_W = 80.0F;
@@ -50,7 +49,7 @@ final class TuningSliders {
             float boxW,
             float rowTop,
             String label,
-            ConfigSpec.DoubleValue cfg,
+            DoubleValue cfg,
             double power,
             SliderFormat fmt,
             List<PanelHit> hits,
@@ -75,7 +74,7 @@ final class TuningSliders {
             float boxW,
             float rowTop,
             String label,
-            ConfigSpec.IntValue cfg,
+            IntValue cfg,
             double power,
             SliderFormat fmt,
             List<PanelHit> hits,

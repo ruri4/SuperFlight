@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.config.client.CompatSettings;
-import one.ruri.superflight.survival.MachCoreData;
+import one.ruri.superflight.survival.player.MachCoreData;
 
 public final class CoreGate {
 

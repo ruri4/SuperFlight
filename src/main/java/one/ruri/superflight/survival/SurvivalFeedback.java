@@ -1,5 +1,7 @@
 package one.ruri.superflight.survival;
 
+import one.ruri.superflight.survival.operator.OperatorCheat;
+
 public record SurvivalFeedback(int code, double a, double b, int index, String itemId, boolean success) {
     public static final int RULES_DISABLED = 0;
     public static final int LAND_FIRST = 1;

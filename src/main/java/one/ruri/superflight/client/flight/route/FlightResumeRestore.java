@@ -10,8 +10,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.world.PeerServerBridge;
-import one.ruri.superflight.client.world.ServerBridge;
+import one.ruri.superflight.client.world.bridge.PeerServerBridge;
+import one.ruri.superflight.client.world.bridge.ServerBridge;
 import org.slf4j.Logger;
 
 /** Restores pending flight resume snapshots from disk. */

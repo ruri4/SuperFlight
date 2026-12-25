@@ -7,7 +7,9 @@ import one.ruri.superflight.client.ui.draw.PanelDraw;
 import one.ruri.superflight.client.ui.draw.PanelHit;
 import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.config.client.*;
-import one.ruri.superflight.survival.*;
+import one.ruri.superflight.survival.network.SurvivalNetwork;
+import one.ruri.superflight.survival.operator.OperatorCheat;
+import one.ruri.superflight.survival.operator.OperatorControls;
 
 /** Renders the cheats, chunk skip, radar, and overdrive sections on the tuning page. */
 final class TuningSystemBoxes {

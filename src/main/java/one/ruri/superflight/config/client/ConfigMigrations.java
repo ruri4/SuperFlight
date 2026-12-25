@@ -2,8 +2,7 @@ package one.ruri.superflight.config.client;
 
 import java.util.Objects;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.config.ConfigStore;
+import one.ruri.superflight.config.*;
 import org.slf4j.Logger;
 
 /** Moves the defaults of older config files to the current ones. */
@@ -15,7 +14,7 @@ public final class ConfigMigrations {
             "Internal: bumped whenever the mod migrates defaults, so an old config file follows the new envelope without the player "
                     + "deleting it.");
 
-    public static final ConfigSpec.IntValue CONFIG_REVISION = SECTION.comment(
+    public static final IntValue CONFIG_REVISION = SECTION.comment(
                     "Configuration revision. On start the mod rewrites only the defaults it changed in a newer revision "
                             + "(logged), and leaves every other key - including your own edits - untouched. Do not edit by hand.")
             .defineInRange("configRevision", CURRENT_CONFIG_REVISION, 0, 100000);
@@ -194,7 +193,7 @@ public final class ConfigMigrations {
                 && PhysicsSettings.ACCEL_MULTIPLIER.get().equals(PhysicsSettings.ACCEL_MULTIPLIER.getDefault());
     }
 
-    private static <T> void applyDefault(String key, ConfigSpec.ConfigValue<T> value, T target) {
+    private static <T> void applyDefault(String key, ConfigValue<T> value, T target) {
         T current = value.get();
         if (!Objects.equals(current, target)) {
             ConfigStore.set(value, target);

@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.mixin.ServerMoveBookkeepingAccessor;
 import one.ruri.superflight.network.ContrailNetwork;
-import one.ruri.superflight.survival.PassengerSync;
+import one.ruri.superflight.survival.guard.PassengerSync;
 import org.slf4j.Logger;
 
 /** Pumps peer anchor, resume, and landing surface probes and resets server move bookkeeping. */

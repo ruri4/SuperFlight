@@ -8,8 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.config.SurvivalConfig;
 import one.ruri.superflight.network.ContrailNetwork;
-import one.ruri.superflight.survival.BodyGuard;
-import one.ruri.superflight.survival.MachCoreData;
+import one.ruri.superflight.survival.guard.BodyGuard;
+import one.ruri.superflight.survival.player.MachCoreData;
 import org.slf4j.Logger;
 
 public final class PeerBridgeServer {

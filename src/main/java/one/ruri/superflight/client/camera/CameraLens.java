@@ -53,7 +53,7 @@ public final class CameraLens {
                     if (!(distance < 0.5)) {
                         if (!player.onGround() || player.isFallFlying()) {
                             Vec3 velocity = player.getDeltaMovement();
-                            Vec3 axis = CameraController.flightAxis(velocity, FlybyCamera.flybyAxis);
+                            Vec3 axis = CameraPose.flightAxis(velocity, FlybyCamera.flybyAxis);
                             double axial = axis.dot(cameraPos.subtract(eye));
                             boolean zoomPhase = axial < 18.0;
                             double base = fov;

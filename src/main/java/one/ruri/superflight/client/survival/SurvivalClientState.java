@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.survival;
 
-import one.ruri.superflight.survival.SurvivalNetwork;
+import one.ruri.superflight.survival.network.SurvivalStateMessage;
 
 public final class SurvivalClientState {
     private static boolean available;
@@ -34,7 +34,7 @@ public final class SurvivalClientState {
     private static boolean lastCreative;
     private static boolean heldOnce;
 
-    public static void update(SurvivalNetwork.StateMessage state) {
+    public static void update(SurvivalStateMessage state) {
         available = true;
         survivalActive = state.active();
         creative = state.creative();

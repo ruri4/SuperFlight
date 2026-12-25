@@ -7,7 +7,7 @@ import one.ruri.superflight.client.audio.RemoteFlightLoop;
 import one.ruri.superflight.client.render.contrail.ContrailPuffs;
 import one.ruri.superflight.client.render.contrail.LocalTrail;
 import one.ruri.superflight.client.render.meteor.ChargeOrbRenderer;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.DoubleValue;
 import one.ruri.superflight.config.client.CountdownSettings;
 import one.ruri.superflight.config.client.SoundSettings;
 
@@ -144,7 +144,7 @@ public final class RemotePilotSounds {
         }
     }
 
-    private static double cfgVolume(ConfigSpec.DoubleValue value) {
+    private static double cfgVolume(DoubleValue value) {
         return Math.max(0.0, Math.min(4.0, value.get()));
     }
 

@@ -51,7 +51,7 @@ public final class ConfigStore {
         for (Map.Entry<String, ConfigSpec> entry : SECTIONS.entrySet()) {
             String prefix = entry.getKey() + ".";
             ConfigSpec spec = entry.getValue();
-            for (ConfigSpec.ConfigValue<?> value : spec.valueList()) {
+            for (ConfigValue<?> value : spec.valueList()) {
                 String fullPath = prefix + value.getPath();
                 if (!loadedValues.containsKey(fullPath)) {
                     needsWrite = true;
@@ -94,7 +94,7 @@ public final class ConfigStore {
     }
 
     /** Changes a setting. Returns false when the change failed. */
-    public static <T> boolean set(ConfigSpec.ConfigValue<T> value, T newValue) {
+    public static <T> boolean set(ConfigValue<T> value, T newValue) {
         try {
             value.set(newValue);
             return true;

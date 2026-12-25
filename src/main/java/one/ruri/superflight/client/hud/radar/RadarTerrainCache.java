@@ -7,8 +7,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import one.ruri.superflight.client.world.DhCompat;
-import one.ruri.superflight.client.world.LodTerrain;
+import one.ruri.superflight.client.world.lod.DhCompat;
+import one.ruri.superflight.client.world.lod.LodTerrain;
 
 /** Caches and incrementally samples radar terrain heights. */
 final class RadarTerrainCache {

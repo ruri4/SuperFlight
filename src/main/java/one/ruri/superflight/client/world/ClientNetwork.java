@@ -6,10 +6,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import one.ruri.superflight.client.render.remote.*;
 import one.ruri.superflight.client.survival.*;
+import one.ruri.superflight.client.world.bridge.PeerServerBridge;
 import one.ruri.superflight.network.*;
 import one.ruri.superflight.server.world.skip.PathHeights;
-import one.ruri.superflight.survival.OperatorMessage;
-import one.ruri.superflight.survival.SurvivalNetwork;
+import one.ruri.superflight.survival.network.SurvivalNetwork;
+import one.ruri.superflight.survival.network.SurvivalStateMessage;
+import one.ruri.superflight.survival.operator.OperatorMessage;
 
 public final class ClientNetwork {
     private ClientNetwork() {}
@@ -27,7 +29,7 @@ public final class ClientNetwork {
 
     private static void registerSurvival() {
         ClientPlayNetworking.registerGlobalReceiver(
-                SurvivalNetwork.StateMessage.TYPE,
+                SurvivalStateMessage.TYPE,
                 (state, context) -> context.client().execute(() -> SurvivalClientState.update(state)));
         ClientPlayNetworking.registerGlobalReceiver(
                 SurvivalNetwork.Feedback.TYPE,

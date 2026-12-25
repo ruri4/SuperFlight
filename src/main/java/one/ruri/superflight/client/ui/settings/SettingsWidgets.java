@@ -5,7 +5,7 @@ import java.util.function.IntConsumer;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.audio.VoiceCallout;
 import one.ruri.superflight.client.ui.draw.*;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.BooleanValue;
 import one.ruri.superflight.config.ConfigStore;
 
 /** Shared layout and control drawing helpers for settings pages. */
@@ -235,7 +235,7 @@ final class SettingsWidgets {
         }));
     }
 
-    static void setBoolean(ConfigSpec.BooleanValue value, boolean next) {
+    static void setBoolean(BooleanValue value, boolean next) {
         ConfigStore.set(value, next);
         ConfigStore.save();
     }

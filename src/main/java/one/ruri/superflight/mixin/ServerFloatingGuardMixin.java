@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import one.ruri.superflight.survival.FloatingGuard;
+import one.ruri.superflight.survival.guard.FloatingGuard;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

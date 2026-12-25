@@ -5,8 +5,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.client.survival.OperatorClientState;
 import one.ruri.superflight.client.ui.draw.PanelDraw;
 import one.ruri.superflight.client.ui.draw.PanelHit;
-import one.ruri.superflight.config.ConfigSpec;
-import one.ruri.superflight.survival.OperatorCheat;
+import one.ruri.superflight.config.ConfigValue;
+import one.ruri.superflight.survival.operator.OperatorCheat;
 
 public final class TuningPage {
     private static final float VISIBLE_TOP = 49.0F;
@@ -88,7 +88,7 @@ public final class TuningPage {
         TuningSurvivalBox.survival(hits, top);
     }
 
-    static Runnable tuningReset(ConfigSpec.ConfigValue<?>... values) {
+    static Runnable tuningReset(ConfigValue<?>... values) {
         return OperatorClientState.tuningLocked() ? null : () -> resetAll(values);
     }
 
@@ -110,13 +110,13 @@ public final class TuningPage {
         }
     }
 
-    static void resetAll(ConfigSpec.ConfigValue<?>... values) {
-        for (ConfigSpec.ConfigValue<?> value : values) {
+    static void resetAll(ConfigValue<?>... values) {
+        for (ConfigValue<?> value : values) {
             resetOne(value);
         }
     }
 
-    private static <T> void resetOne(ConfigSpec.ConfigValue<T> cfg) {
+    private static <T> void resetOne(ConfigValue<T> cfg) {
         cfg.set(cfg.getDefault());
     }
 

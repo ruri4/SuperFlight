@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.render.effect.EffectEditMode;
-import one.ruri.superflight.config.ConfigSpec;
+import one.ruri.superflight.config.DoubleValue;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;
 
@@ -55,7 +55,7 @@ public final class RemotePassSound {
         return distance <= 4000.0 || closing <= 0.0;
     }
 
-    private static float userVolume(ConfigSpec.DoubleValue value) {
+    private static float userVolume(DoubleValue value) {
         return (float) Math.max(0.0, Math.min(4.0, value.get()));
     }
 

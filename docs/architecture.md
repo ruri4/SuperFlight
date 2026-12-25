@@ -40,14 +40,19 @@ Root: `src/main/java/one/ruri/superflight/`
 |---|---|
 | root | `ModSounds` (73 `SoundEvent`s), `ModLog` (SLF4J logger factory: `Superflight` / `Superflight/<scope>`) |
 | `api/` | `SuperflightApi` (static modpack integration hooks, see [modpack-api.md](modpack-api.md)) |
-| `config/` | `SurvivalConfig` (server settings), `ConfigStore`, `ConfigSpec`, `YamlIO` (atomic `.tmp` + rename writer with `# Range:` and `# Allowed:` comments) |
+| `config/` | `SurvivalConfig` (server settings), `ConfigStore`, `ConfigSpec`, the setting types (`ConfigValue`, `BooleanValue`, `IntValue`, `DoubleValue`, `EnumValue`), `YamlIO` (atomic `.tmp` + rename writer with `# Range:` and `# Allowed:` comments), `YamlScalars` |
 | `config/client/` | one settings class per client section (`SoundSettings`, `HudSettings`, `ChunkSkipSettings`, ...), `ClientConfig` (section order), `TuningLock` and `ConfigMigrations` |
 | `fabric/`, `fabric/client/` | Fabric loader entrypoints and event bridges |
 | `item/` | `ModItems` (`superflight:mach_drive`, creative tab `superflight:main`), `MachDriveItem` (chest `Equippable`, armor 10 / toughness 5 / enchantability 12, elytra flight gated on core online state unless creative/spectator) |
 | `network/` | `ContrailNetwork` (payload registration and sending), the 7 C2S/S2C payload pairs (`SamplePackets`, `HeadPackets`, `EffectPackets`, `SoundPackets`, `PeerPackets`) |
 | `engine/flight/` | flight rules as plain Java: thrust, drag and stage limits (`Airframe`, `AirDrag`, `DownshiftEnvelope`), one tick of powered flight (`StickFlight`) and hover (`HoverFlight`), stick shaping (`StickResponse`), throttle, speed and course hold (`FlightHold`), border dash distance and acceleration (`BorderRun`) |
 | `engine/survival/` | fuel, heat, cooling, refuel and upgrade rules as plain Java (`SurvivalRules`, `SurvivalTick`), no Minecraft, Fabric or config access |
-| `survival/` | progression, the bridge from the player to the fuel/heat rules, commands, networking, NBT persistence, protection guards |
+| `survival/` | `SurvivalEngine` (the bridge from the player to the fuel/heat rules), `SurvivalUpgrades` (upgrades and charging), `SurvivalEvents`, `SurvivalFeedback`, `SurvivalReports`, `MachCosts`, `FuelItems`, `HoverMiningServer` |
+| `survival/player/` | saved progress: `MachCoreData`, `MachPlayerData`, `PlayerDataStore` |
+| `survival/network/` | `SurvivalNetwork`, `SurvivalStateMessage` |
+| `survival/command/` | `SurvivalCommand`, `SurvivalStatus`, `SurvivalMessages` |
+| `survival/operator/` | `OperatorControls`, `OperatorCheat`, `OperatorMessage`, `SurvivalGrants` |
+| `survival/guard/` | `BodyGuard`, `FloatingGuard`, `PassengerSync`, `ServerAbilitiesGuard` |
 | `server/world/skip/` | `PeerBridgeServer` (opcodes 0..16) with `PeerChunkPump` (chunk queue), `PeerAnchorPump` (anchor, resume and surface queues) and `PeerRescue` (rescue replies), `PeerState` (queued work per player), `PeerTickets` (chunk tickets), `SurfaceRescue` (surface/void lift rescue with an outcome callback, using `RescueTarget` to find the safe height and `SurfacePrewarm` to load the column early), terrain heights (`PathSurfaceProbe`, `PathHeights`), and pilot view distance and chunk tracking (`PilotChunkRadius`, `PilotViewDistanceServer`, `PilotChunkTrackingInvoker`, `PilotServerPlayerAccess`, `PilotTicketState`) |
 | `mixin/` | 9 common/server + 40 client mixins (`superflight.mixins.json`) |
 | `client/flight/` | the bridge from the player and settings to the flight rules: `FlightTuning` (reads the settings), `ShoulderAim`, `Milestones`, `OnboardingHandler` |
@@ -75,7 +80,7 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/ui/keybind/` | `KeyBindScreen` with `KeyBindViews` and `KeyBindStyle`, `KeyBindRows` on the settings page |
 | `client/ui/onboarding/` | first-time setup: `OnboardingScreen`, `OnboardingBoot`, `OnboardingSetup` pages, `OnboardingCards` |
 | `client/theme/` | `Theme` (player-picked colours and HUD recolouring), `Hsv` (colour conversions) |
-| `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `FlybyCamera`, `FreeLook`, `CameraZoom`, `CameraLens` (FOV and fog), `AimReticle`, `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
+| `client/camera/` | `CameraController` (OFF/SHOULDER/CHASE/FLYBY), `CameraPose` (camera position per mode), `CameraCrosshair`, `FlybyCamera`, `CameraFlybyTick`, `FreeLook`, `CameraZoom`, `CameraLens` (FOV and fog), `AimReticle`, `CameraRollHelper`, `CameraHandler` (procedural shake), `FovHandler` |
 | `client/render/` | speed effects (`ClientFxHandler`, `PostFxHandler`, `FlightEffects`, `FlightFov`, `FlightShake`, `FlightBooms`, `MachCrossing`, `FlightWind`, `StageRamp`), `PresenceTimer` build and fade timing, `TerrainSight` occlusion, freeze reports (`HangWatchdog`) |
 | `client/render/gpu/` | shared render helpers: `MachRender` passes, `MachPipelines`, `GpuUploads`, `SceneCopies`, `SceneDepth`, `PilotDepth`, `HudQuads`, `LevelRenderFrame` |
 | `client/render/effect/` | effect placement (`EffectOffsets` values, `EffectOffsetDefaults` limits, `EffectOffsetStore` saved file, `EffectAnchor`, `EffectSpace`), `EffectClock`, effect edit mode (`EffectEditMode`, `EffectEditGizmo`) |
@@ -87,7 +92,9 @@ Root: `src/main/java/one/ruri/superflight/`
 | `client/render/model/` | own pilot model: `SelfModelFallback`, `SelfModelPoseBlend`, `SelfModelWire`, `HoverPose`, `ModelDissolve`, `ModelAnchor` |
 | `client/render/overlay/` | screen overlays: `CountdownOverlay` with `CountdownOrbs` and `CountdownProjection`, `RingOverlay`, `SpeedLinesOverlay`, `TerrainLoadOverlay` |
 | `client/audio/` | `FlightSounds`, `OverdriveSounds`, `HeatAlarm`, `ThrusterEngineAudio`, `CruiseEdgeAudio`, `VoiceCallout`, `ElytraSoundMute`, remote/panel sound helpers |
-| `client/world/` | `ServerBridge` (interface), `LocalServerBridge` (with `LocalPlayerSync`, `LocalViewDistance`), `PeerServerBridge` (with `PeerRequests`, `PeerChunkCache`, `PeerServerStatus`), `ResendGate`, `RescueResult`, `ChunkHoleRepair`, `LodTerrain`, `DhCompat`, `DhTuning`, `DhPresence`, `VoxyCompat`, `VoxyCursor`, `VoxyAccess`, `YsmCompat`, `XaeroTrackedFeed`, `ClientNetwork` |
+| `client/world/` | `ClientNetwork`, `ChunkHoleRepair`, `YsmCompat`, `XaeroTrackedFeed` |
+| `client/world/bridge/` | `ServerBridge` (interface), `LocalServerBridge` (with `LocalPlayerSync`, `LocalViewDistance`), `PeerServerBridge` (with `PeerRequests`, `PeerChunkCache`, `PeerServerStatus`), `ResendGate`, `RescueResult` |
+| `client/world/lod/` | distant terrain: `LodTerrain`, Distant Horizons (`DhCompat`, `DhReflection`, `DhHeightCache`, `DhColumnDebug`, `DhTuning`, `DhTuningBackup`, `DhPresence`), Voxy (`VoxyCompat`, `VoxyCursor`, `VoxyAccess`) |
 | `client/world/skip/` | `ChunkSkip` (entry point), `SkipState` and `SkipPhase`, `SkipDecision`, `TerrainContact`, height sources (`TerrainProbe`, `NetherProbe`, `LodHeights`, `LodRay`), rescues (`TerrainRescue`, `SurfaceTeleport`, `RoofCatch`), `Handback`, `MovementHold`, view distance (`ServerFlightView`, `ClientFlightView`, `FlightShrink`, `RenderDistanceOption`, `GroundViewRamp`, `ViewCenter`), `LandingFlare`, `TerrainLoad`, `ServerClock` |
 | `client/survival/` | What the server last sent: `SurvivalClientState` (fuel, heat, MK, flight log), `OperatorClientState`, `ClientFeedback` |
 
