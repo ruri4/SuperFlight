@@ -15,7 +15,7 @@ import one.ruri.superflight.client.world.LodTerrain;
 
 /** Tests terrain and block line-of-sight occlusion against loaded chunks and LOD data. */
 public final class TerrainSight {
-    static int dhQueryBudget;
+    public static int dhQueryBudget;
     private static final double[] OCCLUSION_DISTANCES = new double[] {
         1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 24.0, 28.0, 32.0, 40.0, 48.0,
         56.0, 64.0, 72.0, 80.0, 88.0, 96.0, 112.0, 128.0, 144.0, 160.0, 176.0, 192.0, 208.0, 224.0, 256.0, 288.0, 320.0,
@@ -26,7 +26,7 @@ public final class TerrainSight {
 
     private TerrainSight() {}
 
-    static boolean isGroundViewer(Minecraft mc, double camX, double camY, double camZ) {
+    public static boolean isGroundViewer(Minecraft mc, double camX, double camY, double camZ) {
         if (mc.level == null) {
             return false;
         }
@@ -40,7 +40,7 @@ public final class TerrainSight {
         return camY - ground < 1000.0;
     }
 
-    static boolean terrainOccluded(
+    public static boolean terrainOccluded(
             Level level, double camX, double camY, double camZ, double targetX, double targetY, double targetZ) {
         double dx = targetX - camX;
         double dy = targetY - camY;

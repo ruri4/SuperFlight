@@ -6,7 +6,7 @@ import java.util.*;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import one.ruri.superflight.client.render.*;
+import one.ruri.superflight.client.render.gpu.*;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;

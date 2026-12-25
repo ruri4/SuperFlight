@@ -1,7 +1,7 @@
 package one.ruri.superflight.client.hud;
 
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.render.GpuUploads;
+import one.ruri.superflight.client.render.gpu.GpuUploads;
 import one.ruri.superflight.config.client.HudSettings;
 import org.slf4j.Logger;
 

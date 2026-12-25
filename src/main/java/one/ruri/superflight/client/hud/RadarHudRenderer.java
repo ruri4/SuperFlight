@@ -8,7 +8,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Mth;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.render.*;
+import one.ruri.superflight.client.render.gpu.*;
 import one.ruri.superflight.config.client.RadarSettings;
 
 public final class RadarHudRenderer {

@@ -1,8 +1,8 @@
 package one.ruri.superflight.client.camera;
 
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.render.EffectClock;
 import one.ruri.superflight.client.render.FlightShake;
+import one.ruri.superflight.client.render.effect.EffectClock;
 
 /** Computes camera look angles and applies flight shake buzz. */
 final class CameraShake {

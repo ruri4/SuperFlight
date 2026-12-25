@@ -9,7 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.client.render.effect.EffectOffsets;
 
 public final class EffectWheelScreen extends Screen {
 

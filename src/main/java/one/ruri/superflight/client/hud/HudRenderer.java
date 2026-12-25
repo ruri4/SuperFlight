@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.client.flight.ElytraPhysics;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.render.CountdownOverlay;
+import one.ruri.superflight.client.render.overlay.CountdownOverlay;
 import one.ruri.superflight.client.theme.Theme;
 import one.ruri.superflight.client.world.skip.ChunkSkip;
 import one.ruri.superflight.config.client.HudSettings;

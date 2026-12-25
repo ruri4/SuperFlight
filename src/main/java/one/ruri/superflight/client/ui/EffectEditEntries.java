@@ -2,7 +2,7 @@ package one.ruri.superflight.client.ui;
 
 import java.util.ArrayList;
 import java.util.List;
-import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.client.render.effect.EffectOffsets;
 import one.ruri.superflight.config.client.EffectSettings;
 
 /** Looks up editable effect entries, lock state, and component labels. */

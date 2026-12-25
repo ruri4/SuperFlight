@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import one.ruri.superflight.client.flight.FlightFeel;
 import one.ruri.superflight.client.flight.RenderAttitude;
-import one.ruri.superflight.client.render.SelfModelFallback;
+import one.ruri.superflight.client.render.model.SelfModelPoseBlend;
 import one.ruri.superflight.client.world.XaeroTrackedFeed;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,6 +23,6 @@ public class GameRendererFrameMixin {
 
     @Inject(method = "extract", at = @At("RETURN"))
     private void superflight$framePost(CallbackInfo ci) {
-        SelfModelFallback.onRenderFramePost(Minecraft.getInstance().getDeltaTracker());
+        SelfModelPoseBlend.onRenderFramePost(Minecraft.getInstance().getDeltaTracker());
     }
 }

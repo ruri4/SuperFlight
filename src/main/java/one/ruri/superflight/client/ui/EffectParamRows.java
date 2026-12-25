@@ -3,7 +3,7 @@ package one.ruri.superflight.client.ui;
 import java.util.ArrayList;
 import java.util.List;
 import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.client.render.effect.*;
 
 /** Effect parameter slider rows and drag state for page three. */
 final class EffectParamRows {
@@ -19,24 +19,48 @@ final class EffectParamRows {
     static List<EffectParamRows.Row> rowsFor(String id) {
         List<EffectParamRows.Row> rows = new ArrayList<>(6);
         rows.add(new EffectParamRows.Row(
-                "LEFT / RIGHT", 0, EffectOffsets.componentMin(id, 0), EffectOffsets.componentMax(id, 0), "%+.2f"));
+                "LEFT / RIGHT",
+                0,
+                EffectOffsetDefaults.componentMin(id, 0),
+                EffectOffsetDefaults.componentMax(id, 0),
+                "%+.2f"));
         rows.add(new EffectParamRows.Row(
-                "FRONT / BACK", 1, EffectOffsets.componentMin(id, 1), EffectOffsets.componentMax(id, 1), "%+.2f"));
+                "FRONT / BACK",
+                1,
+                EffectOffsetDefaults.componentMin(id, 1),
+                EffectOffsetDefaults.componentMax(id, 1),
+                "%+.2f"));
         rows.add(new EffectParamRows.Row(
-                "UP / DOWN", 2, EffectOffsets.componentMin(id, 2), EffectOffsets.componentMax(id, 2), "%+.2f"));
+                "UP / DOWN",
+                2,
+                EffectOffsetDefaults.componentMin(id, 2),
+                EffectOffsetDefaults.componentMax(id, 2),
+                "%+.2f"));
         if (EffectOffsets.scalable(id)) {
             rows.add(new EffectParamRows.Row(
-                    "SIZE", 3, EffectOffsets.componentMin(id, 3), EffectOffsets.componentMax(id, 3), "%.2f"));
+                    "SIZE",
+                    3,
+                    EffectOffsetDefaults.componentMin(id, 3),
+                    EffectOffsetDefaults.componentMax(id, 3),
+                    "%.2f"));
         }
 
         if (EffectOffsets.lengthAdjustable(id)) {
             rows.add(new EffectParamRows.Row(
-                    "LENGTH", 4, EffectOffsets.componentMin(id, 4), EffectOffsets.componentMax(id, 4), "%.2f"));
+                    "LENGTH",
+                    4,
+                    EffectOffsetDefaults.componentMin(id, 4),
+                    EffectOffsetDefaults.componentMax(id, 4),
+                    "%.2f"));
         }
 
         if (EffectOffsets.spacingAdjustable(id)) {
             rows.add(new EffectParamRows.Row(
-                    "SPACING", 5, EffectOffsets.componentMin(id, 5), EffectOffsets.componentMax(id, 5), "%.2f"));
+                    "SPACING",
+                    5,
+                    EffectOffsetDefaults.componentMin(id, 5),
+                    EffectOffsetDefaults.componentMax(id, 5),
+                    "%.2f"));
         }
 
         return rows;
@@ -64,10 +88,11 @@ final class EffectParamRows {
                     hits,
                     () -> {
                         for (int component = 0; component <= 5; component++) {
-                            EffectOffsets.setComponent(id, component, EffectOffsets.componentDefault(id, component));
+                            EffectOffsets.setComponent(
+                                    id, component, EffectOffsetDefaults.componentDefault(id, component));
                         }
 
-                        EffectOffsets.flush();
+                        EffectOffsetStore.flush();
                         ControlPanelScreen.showHint("Effect placement reset");
                     },
                     88.0F);
@@ -103,8 +128,8 @@ final class EffectParamRows {
                 PanelPalette.INK2,
                 0.04F);
         resetChip(rightX, rowTop, hits, () -> {
-            EffectOffsets.setComponent(id, row.component(), EffectOffsets.componentDefault(id, row.component()));
-            EffectOffsets.flush();
+            EffectOffsets.setComponent(id, row.component(), EffectOffsetDefaults.componentDefault(id, row.component()));
+            EffectOffsetStore.flush();
         });
         float fLeft = trackLeft;
         float fWidth = trackWidth;

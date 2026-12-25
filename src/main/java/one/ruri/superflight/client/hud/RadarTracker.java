@@ -11,7 +11,8 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.render.RemotePilots;
+import one.ruri.superflight.client.render.remote.RemoteFxCollector;
+import one.ruri.superflight.client.render.remote.RemotePilots;
 import one.ruri.superflight.client.world.DhCompat;
 import one.ruri.superflight.client.world.LodTerrain;
 import one.ruri.superflight.config.client.RadarSettings;
@@ -243,7 +244,7 @@ public final class RadarTracker {
         BLIPS.clear();
         SEEN_IDS.clear();
         if (!RadarSettings.RADAR_BLIPS.get()) return;
-        RemotePilots.collectRemoteFx(REMOTE_FX, 0.05F);
+        RemoteFxCollector.collectRemoteFx(REMOTE_FX, 0.05F);
         for (int i = 0; i < REMOTE_FX.size(); i++) {
             RemotePilots.RemoteFxState state = REMOTE_FX.get(i);
             if (state.playerId != null && state.playerId.equals(mc.player.getUUID())) continue;

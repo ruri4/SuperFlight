@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;

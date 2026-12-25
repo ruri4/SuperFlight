@@ -9,8 +9,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import one.ruri.superflight.client.flight.RealisticFlight;
 import one.ruri.superflight.client.flight.YsmModelPose;
-import one.ruri.superflight.client.render.HoverPose;
-import one.ruri.superflight.client.render.SelfModelFallback;
+import one.ruri.superflight.client.render.model.HoverPose;
+import one.ruri.superflight.client.render.model.SelfModelPoseBlend;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -44,7 +44,7 @@ public abstract class PlayerModelPoseMixin {
             flatten(accessor.superflight$rightLeg());
             flatten(accessor.superflight$leftLeg());
         } else if (!YsmModelPose.isYsmModelHandled() && entity == Minecraft.getInstance().player) {
-            float progress = Math.clamp(SelfModelFallback.poseBlendProgress(), 0.0F, 1.0F);
+            float progress = Math.clamp(SelfModelPoseBlend.poseBlendProgress(), 0.0F, 1.0F);
             if (!(progress <= 0.002F)) {
                 HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
                 HumanoidModelAccessor accessor = (HumanoidModelAccessor) this;

@@ -1,7 +1,7 @@
 package one.ruri.superflight.mixin;
 
 import net.minecraft.client.renderer.GameRenderer;
-import one.ruri.superflight.client.render.SceneDepth;
+import one.ruri.superflight.client.render.gpu.SceneDepth;
 import one.ruri.superflight.fabric.client.FabricClientBridge;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

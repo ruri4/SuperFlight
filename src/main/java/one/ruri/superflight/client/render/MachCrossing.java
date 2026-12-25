@@ -7,6 +7,7 @@ import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.flight.SurvivalGate;
+import one.ruri.superflight.client.render.contrail.VapourBursts;
 import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;
 

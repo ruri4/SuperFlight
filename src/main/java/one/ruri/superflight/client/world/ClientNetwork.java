@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import one.ruri.superflight.client.render.*;
+import one.ruri.superflight.client.render.remote.*;
 import one.ruri.superflight.client.survival.*;
 import one.ruri.superflight.network.*;
 import one.ruri.superflight.server.world.skip.PathHeights;

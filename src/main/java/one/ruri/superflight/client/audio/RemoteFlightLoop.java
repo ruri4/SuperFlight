@@ -11,7 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.effect.EffectEditMode;
 import org.slf4j.Logger;
 
 public final class RemoteFlightLoop extends AbstractTickableSoundInstance {

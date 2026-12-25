@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.render.EffectEditMode;
+import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;

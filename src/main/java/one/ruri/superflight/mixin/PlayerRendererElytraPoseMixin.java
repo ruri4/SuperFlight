@@ -6,7 +6,9 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import one.ruri.superflight.client.flight.RealisticFlight;
-import one.ruri.superflight.client.render.*;
+import one.ruri.superflight.client.render.model.HoverPose;
+import one.ruri.superflight.client.render.model.SelfModelPoseBlend;
+import one.ruri.superflight.client.render.remote.RemotePilotRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -27,7 +29,7 @@ public abstract class PlayerRendererElytraPoseMixin {
         boolean remote = RemotePilotRenderer.noteRemotePoseHook(player);
         if (remote && RemotePilotRenderer.shouldReplaceRemotePose(player)) {
             ci.cancel();
-        } else if (RealisticFlight.isRealisticFlying(player) || SelfModelFallback.isPoseBlending()) {
+        } else if (RealisticFlight.isRealisticFlying(player) || SelfModelPoseBlend.isPoseBlending()) {
             ci.cancel();
         }
     }

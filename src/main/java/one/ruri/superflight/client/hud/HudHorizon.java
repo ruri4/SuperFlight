@@ -5,7 +5,7 @@ import net.minecraft.client.gui.*;
 import net.minecraft.util.Mth;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.camera.FreeLook;
-import one.ruri.superflight.client.render.*;
+import one.ruri.superflight.client.render.gpu.*;
 import one.ruri.superflight.client.theme.Theme;
 import one.ruri.superflight.config.client.HudSettings;
 import one.ruri.superflight.config.client.RadarSettings;

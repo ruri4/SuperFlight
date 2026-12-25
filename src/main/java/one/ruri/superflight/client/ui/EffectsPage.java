@@ -4,7 +4,8 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.audio.SoundPreviews;
-import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.client.render.effect.EffectOffsetStore;
+import one.ruri.superflight.client.render.effect.EffectOffsets;
 import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.SoundSettings;
 
@@ -234,7 +235,7 @@ public final class EffectsPage {
     static void release() {
         if (EffectParamRows.draggingRow >= 0) {
             EffectParamRows.draggingRow = -1;
-            EffectOffsets.flush();
+            EffectOffsetStore.flush();
         }
 
         if (ContrailRows.draggingContrail) {

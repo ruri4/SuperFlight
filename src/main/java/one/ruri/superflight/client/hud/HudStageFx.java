@@ -3,7 +3,7 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import one.ruri.superflight.client.render.*;
+import one.ruri.superflight.client.render.gpu.*;
 
 public final class HudStageFx {
     private static final GuiPipeline PIPELINE =

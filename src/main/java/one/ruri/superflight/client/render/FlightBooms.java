@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
+import one.ruri.superflight.client.render.contrail.VapourBursts;
 import one.ruri.superflight.client.world.ClientNetwork;
 import one.ruri.superflight.config.client.*;
 import one.ruri.superflight.network.SoundPackets;

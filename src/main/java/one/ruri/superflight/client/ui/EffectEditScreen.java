@@ -12,8 +12,7 @@ import net.minecraft.network.chat.Component;
 import one.ruri.superflight.client.audio.PanelSounds;
 import one.ruri.superflight.client.camera.FreeLook;
 import one.ruri.superflight.client.hud.MsdfFont;
-import one.ruri.superflight.client.render.EffectEditMode;
-import one.ruri.superflight.client.render.EffectOffsets;
+import one.ruri.superflight.client.render.effect.*;
 
 public final class EffectEditScreen extends Screen {
     private static String pendingId = "afterburner";
@@ -86,8 +85,8 @@ public final class EffectEditScreen extends Screen {
         float rowY = cardY + 54.0F + rows * 21.0F + 8.0F;
 
         for (int component : components) {
-            float min = (float) EffectOffsets.componentMin(this.current, component);
-            float max = (float) EffectOffsets.componentMax(this.current, component);
+            float min = (float) EffectOffsetDefaults.componentMin(this.current, component);
+            float max = (float) EffectOffsetDefaults.componentMax(this.current, component);
             float trackLeft = cardX + 96.0F;
             float trackW = cardW - 96.0F - 54.0F;
             this.sliders.add(new EffectEditScreen.Slider(
@@ -377,8 +376,8 @@ public final class EffectEditScreen extends Screen {
                 EffectOffsets.setComponent(
                         this.current,
                         reset.component(),
-                        EffectOffsets.componentDefault(this.current, reset.component()));
-                EffectOffsets.flush();
+                        EffectOffsetDefaults.componentDefault(this.current, reset.component()));
+                EffectOffsetStore.flush();
                 PanelSounds.ok();
                 return true;
             }
@@ -448,7 +447,7 @@ public final class EffectEditScreen extends Screen {
     public boolean mouseReleased(MouseButtonEvent event) {
         if (this.draggingComponent >= 0) {
             this.draggingComponent = -1;
-            EffectOffsets.flush();
+            EffectOffsetStore.flush();
             return true;
         } else if (this.orbiting) {
             this.orbiting = false;

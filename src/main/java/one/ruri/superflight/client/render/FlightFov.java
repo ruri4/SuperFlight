@@ -41,7 +41,7 @@ public final class FlightFov {
     }
 
     /** 0 right after an OVERDRIVE burnout, 1 once the fade is over. */
-    static float burnoutFadeProgress() {
+    public static float burnoutFadeProgress() {
         return 1.0F - (float) burnoutFadeTicks / BURNOUT_FADE_TICKS;
     }
 

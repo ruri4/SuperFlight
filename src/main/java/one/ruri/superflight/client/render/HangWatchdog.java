@@ -11,9 +11,9 @@ import one.ruri.superflight.ModLog;
 import org.slf4j.Logger;
 
 /** Monitors client tick stalls and writes thread dumps to disk. */
-final class HangWatchdog {
+public final class HangWatchdog {
     private static final Logger LOG = ModLog.forClass(HangWatchdog.class);
-    static volatile long lastClientTickMs = System.currentTimeMillis();
+    public static volatile long lastClientTickMs = System.currentTimeMillis();
     private static volatile long lastHangDumpMs;
 
     static {

@@ -2,7 +2,7 @@ package one.ruri.superflight.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
-import one.ruri.superflight.client.render.TerrainLoadOverlay;
+import one.ruri.superflight.client.render.overlay.TerrainLoadOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

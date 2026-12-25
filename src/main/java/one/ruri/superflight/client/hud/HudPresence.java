@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.client.flight.FlightState;
 import one.ruri.superflight.client.render.PresenceTimer;
-import one.ruri.superflight.client.render.WornPack;
+import one.ruri.superflight.client.render.pack.WornPack;
 import org.jspecify.annotations.Nullable;
 
 /** How far the HUD and radar are open: 0 on the ground, 1 in flight, moving in step with the worn pack. */

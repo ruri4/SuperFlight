@@ -6,6 +6,7 @@ import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
 import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.render.meteor.RawShockwaveRenderer;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SpeedSettings;
 import org.slf4j.Logger;

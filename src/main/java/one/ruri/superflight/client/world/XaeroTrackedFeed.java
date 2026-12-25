@@ -8,8 +8,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.render.RemotePilots;
-import one.ruri.superflight.client.render.RemoteSyncLog;
+import one.ruri.superflight.client.render.remote.RemotePilots;
+import one.ruri.superflight.client.render.remote.RemoteSyncLog;
 import org.slf4j.Logger;
 
 public final class XaeroTrackedFeed {
