@@ -3,7 +3,7 @@ package one.ruri.superflight.client.world.skip;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
 
 final class TerrainLoad {
     private static final int GRACE_TICKS = 40;

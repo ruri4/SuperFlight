@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.client.flight.FlightListener;
+import one.ruri.superflight.client.flight.state.FlightListener;
 import one.ruri.superflight.client.render.afterburner.AfterburnerFx;
 
 /** Starts booms, shake and the burnout fade when the flight changes. */

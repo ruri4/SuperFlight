@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.flight.BorderDash;
+import one.ruri.superflight.client.flight.route.BorderDash;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.ui.draw.*;
 import one.ruri.superflight.config.ConfigStore;

@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.client.flight.boost.StageSpeeds;
 import one.ruri.superflight.client.hud.FlightSpeed;
 import one.ruri.superflight.config.client.*;
 import org.slf4j.Logger;

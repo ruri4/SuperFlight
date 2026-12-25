@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.audio.RemoteFlightLoop;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
 import one.ruri.superflight.client.render.effect.EffectAnchor;
 import one.ruri.superflight.client.render.effect.EffectOffsets;
 import one.ruri.superflight.client.render.meteor.ChargeOrbRenderer;

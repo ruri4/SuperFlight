@@ -9,7 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import one.ruri.superflight.client.audio.PanelSounds;
-import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.flight.input.*;
 
 public final class KeyBindScreen extends Screen {
     private final int action;

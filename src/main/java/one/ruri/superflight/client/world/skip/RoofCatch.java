@@ -3,7 +3,7 @@ package one.ruri.superflight.client.world.skip;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraFlightControl;
 import org.slf4j.Logger;
 
 final class RoofCatch {
@@ -44,10 +44,10 @@ final class RoofCatch {
         player.setPos(player.getX(), roofFloor + LAND_OFFSET, player.getZ());
         player.setDeltaMovement(0.0, 0.0, 0.0);
         player.fallDistance = 0.0F;
-        ElytraPhysics.endFlight(player, "roof floor");
+        ElytraFlightControl.endFlight(player, "roof floor");
         roofFloorGrace = 0;
-        if (ElytraPhysics.hoverAvailable() && !player.isSpectator()) {
-            ElytraPhysics.requestHover();
+        if (ElytraFlightControl.hoverAvailable() && !player.isSpectator()) {
+            ElytraFlightControl.requestHover();
         }
 
         LOG.debug("chunk skip: caught the aircraft on the nether roof floor from y={}", String.format("%.1f", from));

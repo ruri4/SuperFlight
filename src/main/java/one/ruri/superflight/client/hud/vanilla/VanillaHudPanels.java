@@ -4,7 +4,7 @@ import java.util.Map;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.hud.spec.UiSpec;
 
 /** Renders the vanilla HUD flight and idle status panels. */

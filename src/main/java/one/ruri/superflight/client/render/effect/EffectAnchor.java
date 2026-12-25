@@ -2,8 +2,8 @@ package one.ruri.superflight.client.render.effect;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.FlightAxes;
-import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.attitude.FlightAxes;
+import one.ruri.superflight.client.flight.attitude.RealisticFlight;
 import one.ruri.superflight.config.client.TrailSettings;
 import org.joml.Vector3f;
 

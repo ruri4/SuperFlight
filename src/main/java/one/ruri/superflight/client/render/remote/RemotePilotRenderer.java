@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.EntitySharedFlags;
+import one.ruri.superflight.client.flight.elytra.EntitySharedFlags;
 import one.ruri.superflight.client.render.gpu.LevelRenderFrame;
 import one.ruri.superflight.client.render.meteor.OdMeteorFx;
 import one.ruri.superflight.client.render.model.HoverPose;

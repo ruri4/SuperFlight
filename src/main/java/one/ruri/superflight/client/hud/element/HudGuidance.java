@@ -7,7 +7,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.camera.CameraController;
 import one.ruri.superflight.client.camera.FreeLook;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.hud.HudFx;
 import one.ruri.superflight.client.hud.frame.*;
 import one.ruri.superflight.client.hud.shape.HudFpm;

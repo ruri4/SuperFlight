@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.DabrBoost;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.boost.BoostTransitions;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.FlightShake;
 import one.ruri.superflight.client.render.TerrainSight;
 import one.ruri.superflight.client.render.effect.EffectOffsets;
@@ -157,9 +157,10 @@ public final class OdMeteorFx {
                         / Math.max(mc.getWindow().getHeight(), 1);
                 int sceneW = SceneDepth.effectDepthWidth();
                 int sceneH = SceneDepth.effectDepthHeight();
-                float odElapsed =
-                        (DabrBoost.stage3WindowTicks() - flight.overdrive().ticksLeft()) / 20.0F
-                                + frame.partialTick().getGameTimeDeltaPartialTick(false) / 20.0F;
+                float odElapsed = (BoostTransitions.stage3WindowTicks()
+                                        - flight.overdrive().ticksLeft())
+                                / 20.0F
+                        + frame.partialTick().getGameTimeDeltaPartialTick(false) / 20.0F;
                 float warm = clamp01((odElapsed - 12.0F) / 2.0F);
                 float flashAge = OdMeteorMotion.updateExitFlashAge(odElapsed);
 

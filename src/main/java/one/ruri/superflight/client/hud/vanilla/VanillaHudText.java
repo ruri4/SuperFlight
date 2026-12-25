@@ -4,7 +4,7 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.client.audio.HeatAlarm;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.hud.frame.HudReadouts;
 import one.ruri.superflight.client.hud.spec.UiSpec;
 import one.ruri.superflight.client.world.skip.ChunkSkip;

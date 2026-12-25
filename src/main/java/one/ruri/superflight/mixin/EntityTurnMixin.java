@@ -2,7 +2,9 @@ package one.ruri.superflight.mixin;
 
 import net.minecraft.world.entity.Entity;
 import one.ruri.superflight.client.camera.FreeLook;
-import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.flight.attitude.FlightFeel;
+import one.ruri.superflight.client.flight.attitude.RealisticFlight;
+import one.ruri.superflight.client.flight.route.BorderDash;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

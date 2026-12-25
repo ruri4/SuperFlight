@@ -5,7 +5,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraFlightControl;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
 import one.ruri.superflight.client.world.RescueResult;
 import one.ruri.superflight.client.world.ServerBridge;
 import one.ruri.superflight.server.world.skip.SurfaceRescue;
@@ -81,7 +82,7 @@ final class SurfaceTeleport {
         reason = rescueReason;
         landed = false;
         landedTick = 0;
-        ElytraPhysics.endFlight(player, "surface rescue");
+        ElytraFlightControl.endFlight(player, "surface rescue");
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
         SkipState.enter(
@@ -246,8 +247,8 @@ final class SurfaceTeleport {
     private static void fail(LocalPlayer player, String exitReason) {
         failCooldown = FAIL_COOLDOWN_TICKS;
         TerrainLoad.expect();
-        if (ElytraPhysics.hoverAvailable() && !player.isSpectator()) {
-            ElytraPhysics.requestHover();
+        if (ElytraFlightControl.hoverAvailable() && !player.isSpectator()) {
+            ElytraFlightControl.requestHover();
         }
 
         SkipState.enter(SkipPhase.COASTING, exitReason);

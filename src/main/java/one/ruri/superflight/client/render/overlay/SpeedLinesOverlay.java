@@ -4,7 +4,7 @@ import java.util.Random;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.config.client.EffectSettings;
 import org.joml.Matrix3x2fStack;
 

@@ -5,7 +5,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.api.SuperflightApi;
-import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.flight.attitude.RealisticFlight;
+import one.ruri.superflight.client.flight.elytra.ElytraFlightControl;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.meteor.RawShockwaveRenderer;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SpeedSettings;
@@ -87,7 +90,7 @@ public class ClientFxHandler {
                 && mc.level != null
                 && !mc.isPaused()
                 && ElytraPhysics.wearingUnit(player)
-                && ElytraPhysics.flyingForEffects(player);
+                && ElytraFlightControl.flyingForEffects(player);
         double speed = 0.0;
         if (active && player != null) {
             Vec3 motion = player.getDeltaMovement();

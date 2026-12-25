@@ -2,7 +2,7 @@ package one.ruri.superflight.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
-import one.ruri.superflight.client.flight.BindInput;
+import one.ruri.superflight.client.flight.input.BindInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

@@ -6,7 +6,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.client.render.meteor.ChargeOrbRenderer;
 import one.ruri.superflight.config.client.CountdownSettings;

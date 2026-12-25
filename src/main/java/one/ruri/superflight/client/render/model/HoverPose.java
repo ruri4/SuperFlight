@@ -11,8 +11,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.YsmModelPose;
+import one.ruri.superflight.client.flight.attitude.YsmModelPose;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.remote.RemotePilots;
 import org.joml.Quaternionf;
 

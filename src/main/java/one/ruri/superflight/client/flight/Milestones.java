@@ -6,6 +6,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.flight.boost.DabrBoost;
+import one.ruri.superflight.client.flight.route.BorderDash;
 import one.ruri.superflight.config.ConfigSpec;
 import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.HudSettings;

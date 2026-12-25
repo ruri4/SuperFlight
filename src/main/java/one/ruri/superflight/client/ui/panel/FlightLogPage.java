@@ -3,7 +3,7 @@ package one.ruri.superflight.client.ui.panel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.ui.draw.*;
 import one.ruri.superflight.config.client.HudSettings;

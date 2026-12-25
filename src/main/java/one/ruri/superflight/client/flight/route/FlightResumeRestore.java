@@ -1,0 +1,213 @@
+package one.ruri.superflight.client.flight.route;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.UUID;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import one.ruri.superflight.ModLog;
+import one.ruri.superflight.client.world.PeerServerBridge;
+import one.ruri.superflight.client.world.ServerBridge;
+import org.slf4j.Logger;
+
+/** Restores pending flight resume snapshots from disk. */
+final class FlightResumeRestore {
+    private static final Logger LOG = ModLog.forClass(FlightResumeRestore.class);
+    private static final Path LEGACY_FILE =
+            FabricLoader.getInstance().getConfigDir().resolve("superflight-flight-resume.txt");
+
+    static Saved pending;
+    static Path pendingFile;
+    private static int restoreTicks;
+
+    private FlightResumeRestore() {}
+
+    static Path fileFor(UUID id) {
+        return FabricLoader.getInstance().getConfigDir().resolve("superflight-flight-resume-" + id + ".txt");
+    }
+
+    static boolean tryRestore(Minecraft mc, LocalPlayer player) {
+        if (pending == null && pendingFile == null) {
+            Path own = fileFor(player.getUUID());
+            Saved snapshot = null;
+            if (Files.exists(own)) {
+                snapshot = read(own);
+                if (snapshot == null) {
+                    deleteQuietly(own);
+                }
+            }
+
+            pendingFile = snapshot != null ? own : null;
+            if (snapshot == null && Files.exists(LEGACY_FILE)) {
+                snapshot = read(LEGACY_FILE);
+                pendingFile = LEGACY_FILE;
+                if (snapshot == null) {
+                    deleteQuietly(LEGACY_FILE);
+                }
+            }
+
+            if (snapshot == null) {
+                return true;
+            }
+
+            pending = snapshot;
+            restoreTicks = 0;
+        }
+
+        Saved saved = pending;
+        if (saved == null) {
+            return true;
+        }
+
+        if (++restoreTicks > 400) {
+            finish();
+            return true;
+        }
+
+        if (System.currentTimeMillis() - saved.savedAt > 43200000L) {
+            finish();
+            return true;
+        }
+
+        if (mc.level != null && player.level() != null) {
+            String dimension = player.level().dimension().identifier().toString();
+            if (!dimension.equals(saved.dimension)) {
+                finish();
+                return true;
+            }
+
+            if (saved.kind == Kind.SP) {
+                if (mc.getSingleplayerServer() == null) {
+                    finish();
+                    return true;
+                }
+
+                if (!saved.worldKey.equals(
+                        mc.getSingleplayerServer().getWorldData().getLevelName())) {
+                    finish();
+                    return true;
+                }
+            } else {
+                if (mc.getSingleplayerServer() != null) {
+                    finish();
+                    return true;
+                }
+
+                if (!PeerServerBridge.active(mc)) {
+                    return false;
+                }
+
+                int hash = PeerServerBridge.currentWorldHash();
+                if (hash == -2147483648) {
+                    return false;
+                }
+
+                if (!Integer.toString(hash).equals(saved.worldKey)) {
+                    finish();
+                    return true;
+                }
+            }
+
+            double dx = player.getX() - saved.x;
+            double dy = player.getY() - saved.y;
+            double dz = player.getZ() - saved.z;
+            if (dx * dx + dy * dy + dz * dz < 1024.0) {
+                finish();
+                return true;
+            } else {
+                ServerBridge bridge = ServerBridge.current(mc);
+                if (bridge != null
+                        && bridge.resumeFlightAt(player, saved.x, saved.y, saved.z, saved.yaw, saved.pitch)) {
+                    finish();
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+        } else {
+            return false;
+        }
+    }
+
+    private static void finish() {
+        pending = null;
+        if (pendingFile != null) {
+            deleteQuietly(pendingFile);
+            pendingFile = null;
+        }
+    }
+
+    private static Saved read(Path path) {
+        try {
+            List<String> lines = Files.readAllLines(path, StandardCharsets.UTF_8);
+            if (!lines.isEmpty() && !lines.get(0).trim().isEmpty()) {
+                Saved saved = new Saved();
+                if ("v2".equals(lines.get(0).trim())) {
+                    if (lines.size() < 10) {
+                        return null;
+                    }
+
+                    saved.kind = Kind.valueOf(lines.get(1).trim());
+                    saved.worldKey = lines.get(2).trim();
+                    saved.dimension = lines.get(3).trim();
+                    saved.x = Double.parseDouble(lines.get(4).trim());
+                    saved.y = Double.parseDouble(lines.get(5).trim());
+                    saved.z = Double.parseDouble(lines.get(6).trim());
+                    saved.yaw = Float.parseFloat(lines.get(7).trim());
+                    saved.pitch = Float.parseFloat(lines.get(8).trim());
+                    saved.savedAt = Long.parseLong(lines.get(9).trim());
+                } else {
+                    if (lines.size() < 6) {
+                        return null;
+                    }
+
+                    saved.kind = Kind.SP;
+                    saved.worldKey = lines.get(0).trim();
+                    saved.dimension = lines.get(1).trim();
+                    saved.x = Double.parseDouble(lines.get(2).trim());
+                    saved.y = Double.parseDouble(lines.get(3).trim());
+                    saved.z = Double.parseDouble(lines.get(4).trim());
+                    saved.yaw = 0.0F;
+                    saved.pitch = 0.0F;
+                    saved.savedAt = Long.parseLong(lines.get(5).trim());
+                }
+
+                return saved;
+            } else {
+                return null;
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // Missing or corrupt snapshots are treated as no saved flight.
+            return null;
+        }
+    }
+
+    static void deleteQuietly(Path path) {
+        try {
+            Files.deleteIfExists(path);
+        } catch (IOException error) {
+            LOG.debug("could not delete the flight resume snapshot {}: {}", path, error.toString());
+        }
+    }
+
+    enum Kind {
+        SP,
+        PEER;
+    }
+
+    static final class Saved {
+        Kind kind;
+        String worldKey;
+        String dimension;
+        double x;
+        double y;
+        double z;
+        float yaw;
+        float pitch;
+        long savedAt;
+    }
+}

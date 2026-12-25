@@ -3,7 +3,11 @@ package one.ruri.superflight.client.render.remote;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.flight.attitude.RealisticFlight;
+import one.ruri.superflight.client.flight.attitude.RenderAttitude;
+import one.ruri.superflight.client.flight.boost.BoostTransitions;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.afterburner.AfterburnerFx;
 import one.ruri.superflight.client.render.meteor.OdMeteorFx;
 import one.ruri.superflight.client.world.ClientNetwork;
@@ -79,7 +83,7 @@ public final class LocalHeadSender {
                                             / FlightState.Overdrive.COUNTDOWN_TICKS
                             : -1.0F;
                     float odElapsed = stage >= 3
-                            ? (DabrBoost.stage3WindowTicks()
+                            ? (BoostTransitions.stage3WindowTicks()
                                             - flight.overdrive().ticksLeft())
                                     / 20.0F
                             : -1.0F;

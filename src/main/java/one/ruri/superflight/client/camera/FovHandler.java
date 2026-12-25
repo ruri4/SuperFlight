@@ -4,7 +4,7 @@ import java.util.Locale;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.FlightFov;
 import one.ruri.superflight.config.client.GeneralSettings;
 import org.slf4j.Logger;

@@ -2,8 +2,8 @@ package one.ruri.superflight.client.hud.frame;
 
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.client.audio.HeatAlarm;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.client.flight.boost.StageSpeeds;
+import one.ruri.superflight.client.flight.state.FlightState;
 
 /** Overdrive phase state and transition updates for the HUD. */
 public final class HudOverdriveState {

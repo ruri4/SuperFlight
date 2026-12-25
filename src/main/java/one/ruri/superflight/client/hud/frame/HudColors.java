@@ -1,7 +1,7 @@
 package one.ruri.superflight.client.hud.frame;
 
 import one.ruri.superflight.client.audio.HeatAlarm;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.theme.Theme;
 
 /** Color, tinting, blending, and pulse helpers for HUD elements. */

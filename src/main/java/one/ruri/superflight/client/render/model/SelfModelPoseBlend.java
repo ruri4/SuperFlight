@@ -5,8 +5,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.FlightAxes;
-import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.attitude.FlightAxes;
+import one.ruri.superflight.client.flight.attitude.RealisticFlight;
 import org.joml.Quaternionf;
 import org.slf4j.Logger;
 

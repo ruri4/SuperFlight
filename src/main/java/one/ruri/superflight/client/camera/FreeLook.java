@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.BorderDash;
+import one.ruri.superflight.client.flight.route.BorderDash;
 
 /** Tracks Alt free-look and edit-mode camera orbit state and direction. */
 public final class FreeLook {

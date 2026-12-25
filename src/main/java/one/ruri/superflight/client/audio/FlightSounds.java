@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.flight.FlightListener;
+import one.ruri.superflight.client.flight.state.FlightListener;
 import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;

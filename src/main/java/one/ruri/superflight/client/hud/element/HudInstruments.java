@@ -1,7 +1,9 @@
 package one.ruri.superflight.client.hud.element;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.flight.attitude.FlightAttitude;
+import one.ruri.superflight.client.flight.attitude.FlightProbes;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.hud.FlightSpeed;
 import one.ruri.superflight.client.hud.frame.*;
 import one.ruri.superflight.client.hud.shape.*;
@@ -40,8 +42,8 @@ public final class HudInstruments {
             float dolly = HudDepth.hudDolly();
             float centerX = HudDepth.dollyPos(anchorX + element.marginX, w / 2.0F);
             float centerY = HudDepth.dollyPos(anchorY + element.marginY, h / 2.0F);
-            float stickX = RealisticFlight.getStickRoll();
-            float stickY = -RealisticFlight.getStickPitch();
+            float stickX = FlightAttitude.getStickRoll();
+            float stickY = -FlightAttitude.getStickPitch();
             float baseSpeed = element.ringSpeed > 0.0F ? element.ringSpeed : 0.5F;
             float targetSpeed = baseSpeed + (float) (FlightSpeed.measuredKmh() / 500.0);
             stickSpeedSmooth =

@@ -3,7 +3,7 @@ package one.ruri.superflight.mixin;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
 import one.ruri.superflight.client.render.remote.RemotePilots;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

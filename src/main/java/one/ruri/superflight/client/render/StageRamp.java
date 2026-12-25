@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.render;
 
-import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.client.flight.boost.StageSpeeds;
 import one.ruri.superflight.config.client.OverdriveSettings;
 import one.ruri.superflight.config.client.SpeedSettings;
 

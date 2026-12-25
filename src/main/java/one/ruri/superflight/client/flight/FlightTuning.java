@@ -2,14 +2,15 @@ package one.ruri.superflight.client.flight;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import one.ruri.superflight.client.flight.survival.SurvivalGate;
 import one.ruri.superflight.config.client.*;
 import one.ruri.superflight.engine.flight.*;
 
 /** Reads the settings into engine values. The fallbacks apply until the config is loaded. */
-final class FlightTuning {
+public final class FlightTuning {
     private FlightTuning() {}
 
-    static Airframe airframe() {
+    public static Airframe airframe() {
         Airframe.Thrust thrust = new Airframe.Thrust(
                 CruiseSettings.CRUISE_ACCEL.get(),
                 PhysicsSettings.THRUST_PUSH_N.get(),
@@ -33,7 +34,7 @@ final class FlightTuning {
                 SurvivalGate.supersonicAllowed());
     }
 
-    static StickFlight.Handling handling() {
+    public static StickFlight.Handling handling() {
         return new StickFlight.Handling(
                 ManeuverSettings.MANEUVER_VELOCITY_ALIGN.get(),
                 ManeuverSettings.MANEUVER_BRAKE_DECAY.get(),
@@ -41,11 +42,11 @@ final class FlightTuning {
                 coastMultiplier());
     }
 
-    static StickFlight.Surroundings surroundings(LocalPlayer player) {
+    public static StickFlight.Surroundings surroundings(LocalPlayer player) {
         return new StickFlight.Surroundings(PhysicsSettings.GRAVITY_MS.get(), airDensity(player));
     }
 
-    static StickResponse.Shape stickShape() {
+    public static StickResponse.Shape stickShape() {
         return new StickResponse.Shape(
                 ManeuverSettings.MANEUVER_ROLL_DEADZONE.get().floatValue(),
                 ManeuverSettings.MANEUVER_PITCH_DEADZONE.get().floatValue(),
@@ -69,11 +70,11 @@ final class FlightTuning {
                 PhysicsSettings.AIR_MIN_DENSITY.get());
     }
 
-    static Vector vector(Vec3 value) {
+    public static Vector vector(Vec3 value) {
         return new Vector(value.x, value.y, value.z);
     }
 
-    static Vec3 vec3(Vector value) {
+    public static Vec3 vec3(Vector value) {
         return new Vec3(value.x(), value.y(), value.z());
     }
 }

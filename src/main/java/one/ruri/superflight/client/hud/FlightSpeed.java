@@ -3,7 +3,7 @@ package one.ruri.superflight.client.hud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 
 /** Tracks player speed and vertical motion per tick for HUD display. */
 public final class FlightSpeed {

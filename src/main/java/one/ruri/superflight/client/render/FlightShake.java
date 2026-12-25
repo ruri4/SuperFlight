@@ -1,8 +1,8 @@
 package one.ruri.superflight.client.render;
 
 import net.minecraft.client.Minecraft;
-import one.ruri.superflight.client.flight.FlightState;
-import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.client.flight.boost.StageSpeeds;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.config.client.*;
 
 /** Computes camera shake amplitude, buzz, crossing punch, and overdrive release shake. */

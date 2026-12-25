@@ -2,7 +2,7 @@ package one.ruri.superflight.client.ui.panel;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.flight.BorderDash;
+import one.ruri.superflight.client.flight.route.BorderDash;
 import one.ruri.superflight.client.survival.SurvivalClientState;
 import one.ruri.superflight.client.ui.draw.*;
 import one.ruri.superflight.engine.survival.SurvivalRules;

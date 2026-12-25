@@ -7,7 +7,7 @@ import net.minecraft.client.gui.*;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Mth;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.hud.*;
 import one.ruri.superflight.client.hud.shape.HudShape;
 import one.ruri.superflight.client.hud.text.*;

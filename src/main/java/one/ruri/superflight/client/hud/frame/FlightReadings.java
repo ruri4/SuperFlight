@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.FlightAxes;
+import one.ruri.superflight.client.flight.attitude.FlightAxes;
 import one.ruri.superflight.client.hud.FlightSpeed;
 import one.ruri.superflight.client.world.skip.TerrainProbe;
 

@@ -2,7 +2,7 @@ package one.ruri.superflight.client.camera;
 
 import net.minecraft.client.*;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.*;
+import one.ruri.superflight.client.flight.attitude.*;
 import one.ruri.superflight.client.render.FlightShake;
 import one.ruri.superflight.client.render.effect.EffectClock;
 

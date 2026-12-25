@@ -7,7 +7,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.entity.Entity;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.EntitySharedFlags;
+import one.ruri.superflight.client.flight.elytra.EntitySharedFlags;
 import org.joml.Quaternionf;
 import org.slf4j.Logger;
 

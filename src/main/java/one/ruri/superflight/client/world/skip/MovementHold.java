@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
 import one.ruri.superflight.client.world.ServerBridge;
 import org.slf4j.Logger;
 

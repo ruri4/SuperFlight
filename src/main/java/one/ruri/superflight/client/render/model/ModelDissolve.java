@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.render.model;
 
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.meteor.OdMeteorFx;
 
 /** The player model turns to wireframe at the end of the OVERDRIVE countdown and stays hidden during the burn. */

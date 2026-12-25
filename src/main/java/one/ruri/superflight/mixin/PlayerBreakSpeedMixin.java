@@ -2,7 +2,7 @@ package one.ruri.superflight.mixin;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
-import one.ruri.superflight.client.flight.HoverMining;
+import one.ruri.superflight.client.flight.elytra.HoverMining;
 import one.ruri.superflight.survival.HoverMiningServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

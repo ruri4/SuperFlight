@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.YsmModelPose;
+import one.ruri.superflight.client.flight.attitude.YsmModelPose;
 import one.ruri.superflight.client.render.pack.WornPackJet;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;

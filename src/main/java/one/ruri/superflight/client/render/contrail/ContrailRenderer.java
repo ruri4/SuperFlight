@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
 import one.ruri.superflight.client.render.HangWatchdog;
 import one.ruri.superflight.client.render.TerrainSight;
 import one.ruri.superflight.client.render.effect.EffectEditMode;

@@ -3,7 +3,7 @@ package one.ruri.superflight.client.render.meteor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.render.FlightFov;
 import one.ruri.superflight.client.render.contrail.VapourBursts;
 import one.ruri.superflight.client.render.effect.*;

@@ -5,7 +5,7 @@ import net.minecraft.sounds.SoundEvent;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
 import one.ruri.superflight.client.audio.WindLoopSound;
-import one.ruri.superflight.client.flight.StageSpeeds;
+import one.ruri.superflight.client.flight.boost.StageSpeeds;
 import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.client.render.meteor.RawMeteorRenderer;
 import one.ruri.superflight.config.client.*;

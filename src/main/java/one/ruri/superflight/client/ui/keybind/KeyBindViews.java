@@ -3,7 +3,7 @@ package one.ruri.superflight.client.ui.keybind;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.flight.BindLabels;
+import one.ruri.superflight.client.flight.input.BindLabels;
 
 final class KeyBindViews {
     static final int[] PRESS_OPTIONS = new int[] {2, 3, 4, 5};

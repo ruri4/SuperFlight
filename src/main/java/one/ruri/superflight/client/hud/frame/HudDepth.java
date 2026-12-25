@@ -1,8 +1,8 @@
 package one.ruri.superflight.client.hud.frame;
 
 import net.minecraft.client.player.LocalPlayer;
-import one.ruri.superflight.client.flight.ElytraPhysics;
-import one.ruri.superflight.client.flight.FlightState;
+import one.ruri.superflight.client.flight.elytra.ElytraPhysics;
+import one.ruri.superflight.client.flight.state.FlightState;
 import one.ruri.superflight.client.hud.spec.UiSpec;
 
 /** Depth projection, dolly scaling, and boot/power fades for HUD elements. */

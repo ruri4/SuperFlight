@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.ModLog;
-import one.ruri.superflight.client.flight.ElytraPhysics;
+import one.ruri.superflight.client.flight.elytra.ElytraFlightControl;
 import one.ruri.superflight.client.world.ServerBridge;
 import one.ruri.superflight.config.client.PhysicsSettings;
 import one.ruri.superflight.server.world.skip.SurfaceRescue;
@@ -133,7 +133,7 @@ final class TerrainRescue {
                     String.format("%.1f", target),
                     rescueAttempts);
             markSettled(player.getY());
-            ElytraPhysics.endFlight(player, "landing rescue");
+            ElytraFlightControl.endFlight(player, "landing rescue");
             SkipState.enter(SkipPhase.COASTING, "lifted onto the surface");
             return;
         }

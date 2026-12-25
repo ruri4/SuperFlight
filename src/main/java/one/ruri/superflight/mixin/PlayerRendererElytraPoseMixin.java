@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import one.ruri.superflight.client.flight.RealisticFlight;
+import one.ruri.superflight.client.flight.attitude.RealisticFlight;
 import one.ruri.superflight.client.render.model.HoverPose;
 import one.ruri.superflight.client.render.model.SelfModelPoseBlend;
 import one.ruri.superflight.client.render.remote.RemotePilotRenderer;
