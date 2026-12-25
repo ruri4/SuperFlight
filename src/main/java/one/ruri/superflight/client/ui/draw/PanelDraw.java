@@ -5,6 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.client.hud.*;
+import one.ruri.superflight.client.hud.text.MsdfEffects;
+import one.ruri.superflight.client.hud.text.MsdfFont;
 
 public final class PanelDraw {
     public static final float PANEL_W = 720.0F;

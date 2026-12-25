@@ -4,8 +4,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix3x2f;
 
 public final class UiScale {
-    static final int HUD_STAGE_W = 854;
-    static final int HUD_STAGE_H = 480;
+    public static final int HUD_STAGE_W = 854;
+    public static final int HUD_STAGE_H = 480;
 
     private UiScale() {}
 

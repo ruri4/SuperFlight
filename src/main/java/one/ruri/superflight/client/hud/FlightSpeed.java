@@ -10,8 +10,8 @@ public final class FlightSpeed {
 
     private static Vec3 lastSamplePos;
     private static long lastSampleTick = -1L;
-    static double measuredSpeed;
-    static double measuredVertical;
+    public static double measuredSpeed;
+    public static double measuredVertical;
 
     private FlightSpeed() {}
 

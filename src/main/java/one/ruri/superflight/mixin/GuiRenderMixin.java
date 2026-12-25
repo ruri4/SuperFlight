@@ -6,7 +6,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.Screen;
 import one.ruri.superflight.client.camera.CameraController;
-import one.ruri.superflight.client.hud.*;
+import one.ruri.superflight.client.hud.UiSpecRenderer;
+import one.ruri.superflight.client.hud.radar.RadarHudRenderer;
+import one.ruri.superflight.client.hud.vanilla.VanillaHudRenderer;
 import one.ruri.superflight.client.render.contrail.ContrailRenderer;
 import one.ruri.superflight.client.render.overlay.*;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,7 +35,6 @@ public class GuiRenderMixin {
             return;
         }
 
-        HudRenderer.onRenderHotbarPost(graphics, deltaTracker);
         SpeedLinesOverlay.onRenderHotbarPost(graphics, deltaTracker);
         UiSpecRenderer.onRenderHotbarPost(graphics, deltaTracker);
         VanillaHudRenderer.onRenderHotbarPost(graphics, deltaTracker);

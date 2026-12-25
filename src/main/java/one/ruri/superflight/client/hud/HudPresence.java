@@ -28,7 +28,7 @@ public final class HudPresence {
         }
     }
 
-    static float now() {
+    public static float now() {
         return timer.at(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 }

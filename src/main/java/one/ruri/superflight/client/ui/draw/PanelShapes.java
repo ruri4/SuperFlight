@@ -1,6 +1,6 @@
 package one.ruri.superflight.client.ui.draw;
 
-import one.ruri.superflight.client.hud.HudShape;
+import one.ruri.superflight.client.hud.shape.HudShape;
 
 /** Geometric shape, border, bar, and colour mixing helpers for panel drawing. */
 public final class PanelShapes {

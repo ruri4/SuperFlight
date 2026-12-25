@@ -14,7 +14,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 import one.ruri.superflight.client.flight.*;
-import one.ruri.superflight.client.hud.*;
+import one.ruri.superflight.client.hud.UiScale;
+import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.hud.shape.HudRing;
 import one.ruri.superflight.config.client.*;
 
 public final class CameraController {

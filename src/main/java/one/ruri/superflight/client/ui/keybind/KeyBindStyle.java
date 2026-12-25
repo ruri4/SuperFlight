@@ -2,8 +2,8 @@ package one.ruri.superflight.client.ui.keybind;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.hud.MsdfFont;
 import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.hud.text.MsdfFont;
 
 final class KeyBindStyle {
     private KeyBindStyle() {}

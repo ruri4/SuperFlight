@@ -51,7 +51,14 @@ Root: `src/main/java/one/ruri/superflight/`
 | `server/world/skip/` | `PeerBridgeServer` (opcodes 0..16) with `PeerChunkPump` (chunk queue), `PeerAnchorPump` (anchor, resume and surface queues) and `PeerRescue` (rescue replies), `PeerState` (queued work per player), `PeerTickets` (chunk tickets), `SurfaceRescue` (surface/void lift rescue with an outcome callback, using `RescueTarget` to find the safe height and `SurfacePrewarm` to load the column early), terrain heights (`PathSurfaceProbe`, `PathHeights`), and pilot view distance and chunk tracking (`PilotChunkRadius`, `PilotViewDistanceServer`, `PilotChunkTrackingInvoker`, `PilotServerPlayerAccess`, `PilotTicketState`) |
 | `mixin/` | 9 common/server + 40 client mixins (`superflight.mixins.json`) |
 | `client/flight/` | the bridge from the player and settings to the flight rules (`FlightTuning` reads the settings), stage state (`DabrBoost`, with `StageSpeeds` limits, `DownshiftCeiling`, `BoostFuelGate`), stick attitude (`RealisticFlight`, with `RenderAttitude` smoothing and `FlightAxes` directions), hover, throttle, autopilot, speed lock, border dash, keybinds (`MachBinds` actions, `BindStore`, `BindInput`, `BindLabels`), milestones, onboarding |
-| `client/hud/` | MSDF text (`MsdfFont`, `MsdfAtlas`, `MsdfEffects`), the main HUD (`UiSpecRenderer` draws the frame, `HudFrame` holds its per-frame state, `HudInstruments`, `HudGuidance`, `HudStages`, `HudChips`, `HudIdle`, `HudReadouts`), the vanilla-style HUD (`VanillaHudRenderer`), the editable layout (`UiSpec`, `UiSpecFile`, `UiSpecReader`), HSD radar (`RadarHudRenderer`, `RadarTerrain`, `RadarBlips`) and terrain tracker |
+| `client/hud/` | `UiSpecRenderer` (draws the main HUD each frame) and pieces every HUD shares: `UiScale`, `UiSkin`, `HudFx` fades, `HudPop`, `HudPresence`, `FlightSpeed` |
+| `client/hud/frame/` | per-frame HUD state and values: `HudFrame`, `HudOverdriveState`, `HudReadouts`, `HudColors`, `HudDepth`, `HudGather`, `HudEase`, `HudTuning`, `FlightReadings` |
+| `client/hud/element/` | the parts the main HUD draws: `HudTextElement` layout with `HudTextDraw`, `HudShapeElement`, `HudBoxes`, `HudInstruments`, `HudGuidance`, `HudHorizon`, `HudStages`, `HudChips`, `HudOverdrive`, `HudIdle` |
+| `client/hud/shape/` | shader-drawn shapes: `HudShape` boxes, `HudRing`, `HudStick`, `HudOd`, `HudAttitude`, `HudFuel`, `HudFpm`, `HudStageFx` |
+| `client/hud/text/` | MSDF text: `MsdfFont` entry points, `MsdfQuads` glyph meshes, `MsdfStage` stage glyphs, `MsdfAtlas`, `MsdfEffects`, and the vanilla font fallback `HudText` |
+| `client/hud/spec/` | the editable HUD layout: `UiSpec`, `UiSpecFile`, `UiSpecReader` |
+| `client/hud/radar/` | HSD radar: `RadarHudRenderer`, `RadarTerrain`, `RadarBlips`, `RadarTracker` range and contacts, `RadarTerrainCache` terrain heights |
+| `client/hud/vanilla/` | the vanilla-style HUD: `VanillaHudRenderer`, `VanillaHudPanels`, `VanillaHudText` |
 | `client/ui/` | `ControlPanelKey` (opens the panel), `CoreGate` (whether the pilot wears the drive and may open the panel) |
 | `client/ui/panel/` | 5-page Control Panel: `ControlPanelScreen`, `PanelHeader`, `PanelChrome` (border, footer, hints), page one columns (`UpgradeColumn`, `CoreColumn`, `SystemsColumn`), `FlightLogPage`, `PanelButtons`, `PanelParts` |
 | `client/ui/draw/` | panel drawing: `PanelDraw`, `PanelShapes`, `PanelText`, `PanelImages`, `PanelPalette`, `PanelTone`, `PanelHit` click areas, `PanelRing` |
@@ -165,7 +172,7 @@ Flight tuning keys are listed in `TuningLock.lockWhen(...)`, which `FabricClient
 
 ### HUD
 
-- `HudRenderer` hooks post-hotbar rendering; `HudLayout` manages anchors/scale/visibility.
+- `GuiRenderMixin` runs the HUD renderers after the vanilla HUD is drawn. They are skipped while a pause menu is open.
 - `UiSpec`/`UiSpecRenderer` render the editable JSON HUD layer; `UiSkin` switches `MACH`/`VANILLA`.
 - `MsdfFont` draws MSDF text (`core/mach_msdf_text`). `MsdfEffects.setOutlined` adds a dark edge around the glyphs. The HUD turns it on for its own readouts, and the gauge shaders draw the same edge, so both stay readable on a white sky.
 - `HudHorizon` (`core/mach_hud_horizon`) draws the horizon line, compass marks, pitch lines and the arrow back to the horizon in both skins. Angles and focal length come from `MachRender.stageCameraBasis`, so the line sits on the world's horizon in every camera mode it is shown in (it hides in free look and Flyby). `HudSettings.HORIZON_GUIDE` (`hud.horizonGuide`) sets the strength, which rises with pitch and bank. The other `hud.horizon*` keys switch its parts and scale its lines and labels, and `hud.hudOutline` scales the dark edge on the guide, text and gauges. The lines fade out over the default readout area, the hotbar, the radar and the flight marker, whose position both skins report through `HudHorizon.placeMarker`. Compass labels that would land on the marker slide above it.

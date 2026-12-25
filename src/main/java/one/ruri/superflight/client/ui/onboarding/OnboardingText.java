@@ -3,7 +3,7 @@ package one.ruri.superflight.client.ui.onboarding;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import one.ruri.superflight.client.hud.MsdfFont;
+import one.ruri.superflight.client.hud.text.MsdfFont;
 import org.joml.Matrix3x2fStack;
 
 /** Renders MSDF and fallback vanilla text for the onboarding screen. */

@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import one.ruri.superflight.ModLog;
 import one.ruri.superflight.ModSounds;
-import one.ruri.superflight.client.hud.HudFrame;
+import one.ruri.superflight.client.hud.frame.HudFrame;
 import one.ruri.superflight.client.render.effect.EffectEditMode;
 import one.ruri.superflight.config.client.GeneralSettings;
 import one.ruri.superflight.config.client.SoundSettings;

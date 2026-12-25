@@ -4,7 +4,9 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import one.ruri.superflight.client.flight.BindInput;
-import one.ruri.superflight.client.hud.*;
+import one.ruri.superflight.client.hud.UiScale;
+import one.ruri.superflight.client.hud.UiSkin;
+import one.ruri.superflight.client.hud.text.MsdfFont;
 import one.ruri.superflight.config.ConfigStore;
 import one.ruri.superflight.config.client.CameraSettings;
 
