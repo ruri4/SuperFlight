@@ -47,13 +47,6 @@ public final class HudSettings {
     public static final ConfigSpec.EnumValue<SpeedUnit> SPEED_UNIT = SECTION.comment(
                     "Speed unit for the HUD and the flight log: KPH (km/h), MPH or MPS (m/s).")
             .defineEnum("speedUnit", SpeedUnit.KPH);
-    public static final ConfigSpec.IntValue HUD_X =
-            SECTION.comment("Readout X offset in pixels.").defineInRange("hudX", 6, 0, 4000);
-    public static final ConfigSpec.IntValue HUD_Y =
-            SECTION.comment("Readout Y offset in pixels (positive = lower).").defineInRange("hudY", 0, -400, 4000);
-    public static final ConfigSpec.BooleanValue HUD_BLINK = SECTION.comment(
-                    "Blink the readout when the speed approaches the stage ceiling.")
-            .define("blinkNearTopSpeed", true);
     public static final ConfigSpec.EnumValue<UiStyle> UI_STYLE = SECTION.comment(
                     "Skin of the in-game interfaces: MACH is the authored white panel and HUD design; MACH_DARK is the same "
                             + "design with dark panels; VANILLA is a Minecraft style skin (flat grey container, square beveled frames, "
